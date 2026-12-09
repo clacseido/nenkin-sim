@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>自営業者の年金対策シミュレーション｜目標額からの逆算</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f3f5f1;
+        --surface: #ffffff;
+        --surface-2: #eef2ec;
+        --ink: #182420;
+        --muted: #5b6a61;
+        --line: #d9e0d7;
+        --accent: #0d6b48;
+        --accent-strong: #084d33;
+        --accent-soft: #e2f0e8;
+        --gold: #b07d1e;
+        --gold-soft: #faf1dc;
+        --warn-bg: #fdf3e0;
+        --warn-ink: #7c5410;
+        --warn-line: #ecd9a8;
+        --bar-ideco: #0d6b48;
+        --bar-small: #7fae94;
+        --bar-out: #c98f1b;
+        --shadow: 0 1px 2px rgba(20, 40, 30, .05), 0 8px 24px rgba(20, 40, 30, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1411;
+          --surface: #17211b;
+          --surface-2: #1d2a21;
+          --ink: #e9f0ea;
+          --muted: #9db1a3;
+          --line: #2c3d32;
+          --accent: #43c48b;
+          --accent-strong: #7adcae;
+          --accent-soft: #1c3327;
+          --gold: #d9a94a;
+          --gold-soft: #33290f;
+          --warn-bg: #2e2510;
+          --warn-ink: #e8c877;
+          --warn-line: #57471c;
+          --bar-ideco: #43c48b;
+          --bar-small: #5d7d68;
+          --bar-out: #d9a94a;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        line-height: 1.7;
+        font-size: 16px;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 56px; }
+
+      /* ---------- header ---------- */
+      header { padding: 34px 0 6px; }
+      .kicker {
+        display: inline-block;
+        font-size: 12.5px; font-weight: 700; letter-spacing: .12em;
+        color: var(--accent); border: 1px solid var(--accent);
+        border-radius: 999px; padding: 3px 12px; margin-bottom: 14px;
+      }
+      h1 {
+        font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
+        font-weight: 900; font-size: clamp(26px, 5.4vw, 40px);
+        line-height: 1.35; margin: 0 0 12px; letter-spacing: .01em;
+      }
+      .lead { color: var(--muted); font-size: 15.5px; margin: 0; max-width: 46em; }
+      .lead strong { color: var(--ink); }
+
+      /* ---------- mode tabs ---------- */
+      .mode-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px;
+      }
+      .mode-tab {
+        font: inherit; text-align: left; cursor: pointer;
+        background: var(--surface); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 12px 16px; min-height: 56px; line-height: 1.45;
+      }
+      .mode-tab .t { display: block; font-weight: 900; font-size: 16.5px; }
+      .mode-tab .d { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+      .mode-tab.active {
+        border-color: var(--accent); background: var(--accent-soft);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .mode-tab.active .t { color: var(--accent-strong); }
+      .mode-tab:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+
+      /* ---------- layout ---------- */
+      .layout {
+        display: grid; gap: 20px; margin-top: 20px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (min-width: 880px) {
+        .layout { grid-template-columns: 400px minmax(0, 1fr); align-items: start; }
+        .panel-inputs { position: sticky; top: 16px; }
+      }
+      .panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; box-shadow: var(--shadow); padding: 22px 20px;
+        min-width: 0;
+      }
+      .panel h2 {
+        font-size: 17px; font-weight: 900; margin: 0 0 4px;
+        display: flex; align-items: baseline; gap: 8px;
+      }
+      .panel h2 .sub { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+      /* ---------- inputs ---------- */
+      .field { padding: 16px 0 4px; border-bottom: 1px dashed var(--line); }
+      .field:last-of-type { border-bottom: none; }
+      .field label, .field .flabel { display: block; font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+      .field .hint { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.6; }
+      .input-row { display: flex; align-items: center; gap: 10px; }
+      .input-row input[type="number"] {
+        flex: 1; min-width: 0; min-height: 50px;
+        font: inherit; font-size: 19px; font-weight: 700; text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink); background: var(--surface-2);
+        border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px;
+      }
+      .input-row input[type="number"]:focus {
+        outline: none; border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .unit { font-weight: 700; font-size: 14px; white-space: nowrap; }
+      .man-yen { font-size: 12.5px; color: var(--muted); text-align: right; margin-top: 4px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+      input[type="range"] {
+        width: 100%; min-height: 36px; margin: 6px 0 0; accent-color: var(--accent); cursor: pointer;
+      }
+      .warn {
+        display: none; margin-top: 8px; font-size: 13px; line-height: 1.6;
+        background: var(--warn-bg); color: var(--warn-ink);
+        border: 1px solid var(--warn-line); border-radius: 8px; padding: 8px 12px;
+      }
+      .warn.show { display: block; }
+      .monthly-total {
+        margin-top: 16px; background: var(--accent-soft); border-radius: 10px;
+        padding: 12px 14px; font-size: 14px; line-height: 1.6;
+      }
+      .monthly-total b { font-size: 17px; font-variant-numeric: tabular-nums; }
+
+      /* radio group (pension base) */
+      .radio-group { display: grid; gap: 8px; margin-bottom: 4px; }
+      .radio-row {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 9px 12px; cursor: pointer; font-size: 14.5px; font-weight: 700;
+        background: var(--surface);
+      }
+      .radio-row:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+      .radio-row input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none; }
+      .radio-row .amt { font-variant-numeric: tabular-nums; }
+      .radio-row small { font-weight: 500; color: var(--muted); font-size: 12px; flex-basis: 100%; margin-left: 26px; line-height: 1.5; }
+      .radio-row .custom-amt { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+      .radio-row .custom-amt input[type="number"] {
+        width: 110px; min-height: 40px; font: inherit; font-size: 16px; font-weight: 700;
+        text-align: right; font-variant-numeric: tabular-nums;
+        color: var(--ink); background: var(--surface-2);
+        border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 8px;
+      }
+      .radio-row .custom-amt input[type="number"]:focus {
+        outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      /* segmented control (return assumption) */
+      .seg { display: flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+      .seg-btn {
+        flex: 1; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+        background: var(--surface); color: var(--ink); border: none;
+        border-right: 1.5px solid var(--line); padding: 10px 4px; min-height: 48px;
+        font-variant-numeric: tabular-nums;
+      }
+      .seg-btn:last-child { border-right: none; }
+      .seg-btn.active { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .seg-btn.active { color: #0e1411; } }
+      .seg-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: -3px; }
+
+      /* ---------- results ---------- */
+      .hero-result { text-align: left; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+      .hero-label { font-size: 13.5px; font-weight: 700; color: var(--muted); margin: 0; }
+      .hero-num {
+        font-size: clamp(38px, 7vw, 54px); font-weight: 900; line-height: 1.15;
+        color: var(--accent-strong); margin: 2px 0 0; font-variant-numeric: tabular-nums;
+        letter-spacing: -.01em;
+      }
+      .hero-num .yen { font-size: .45em; font-weight: 700; }
+      .hero-sub { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+      .hero-sub b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .covered {
+        margin-top: 12px; background: var(--accent-soft); border: 1px solid var(--accent);
+        border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 700;
+        color: var(--accent-strong); line-height: 1.6;
+      }
+
+      .rows { margin: 6px 0 0; }
+      .row {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+        padding: 11px 0; border-bottom: 1px dashed var(--line);
+      }
+      .row:last-child { border-bottom: none; }
+      .row .name { font-size: 14.5px; }
+      .row .name small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .row .val { font-size: 18px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .row .val small { font-size: 12px; font-weight: 500; color: var(--muted); }
+      .row.total-row .name { font-weight: 900; font-size: 15.5px; }
+      .row.total-row .val { font-size: 22px; color: var(--accent-strong); }
+      .row.out-row .name, .row.out-row .val { color: var(--warn-ink); }
+
+      .section-title {
+        font-size: 16px; font-weight: 900; margin: 26px 0 2px;
+        padding-top: 20px; border-top: 1px solid var(--line);
+        display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+      }
+      .section-title .sub { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+      .bar {
+        display: flex; height: 18px; border-radius: 6px; overflow: hidden;
+        background: var(--surface-2); margin: 12px 0 6px;
+      }
+      .bar .seg-ideco { background: var(--bar-ideco); }
+      .bar .seg-small { background: var(--bar-small); }
+      .bar .seg-out { background: var(--bar-out); }
+      .bar-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+      .bar-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+      .fv-table { width: 100%; max-width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+      .fv-table th, .fv-table td { padding: 9px 8px; font-size: 14px; text-align: right; border-bottom: 1px solid var(--line); }
+      .fv-table th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+      .fv-table td:first-child, .fv-table th:first-child { text-align: left; }
+      .fv-table .gain { color: var(--accent-strong); font-weight: 700; }
+      .fv-table tr:last-child td { border-bottom: none; }
+
+      .note { font-size: 12.5px; color: var(--muted); line-height: 1.7; margin: 10px 0 0; }
+
+      .pension-box {
+        margin-top: 14px; background: var(--gold-soft); border: 1px solid var(--line);
+        border-radius: 12px; padding: 16px;
+      }
+      .pension-box .big { font-size: 22px; font-weight: 900; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+      .pension-box .big .years { color: var(--gold); font-size: 30px; }
+      .pension-box p { margin: 0; font-size: 13.5px; line-height: 1.7; }
+
+      .target-note {
+        margin-top: 20px; border-left: 4px solid var(--gold); background: var(--gold-soft);
+        border-radius: 0 10px 10px 0; padding: 14px 16px; font-size: 14px; line-height: 1.8;
+      }
+      .target-note b { font-weight: 900; }
+
+      /* ---------- detail / notes sections ---------- */
+      .below { margin-top: 20px; }
+      details.panel { padding: 0; }
+      details.panel summary {
+        cursor: pointer; font-weight: 900; font-size: 16px; padding: 18px 20px; min-height: 44px;
+        list-style: none;
+      }
+      details.panel summary::-webkit-details-marker { display: none; }
+      details.panel summary::after { content: "＋"; float: right; color: var(--accent); }
+      details.panel[open ] summary::after { content: "－"; }
+      .detail-body { padding: 0 20px 20px; }
+      .detail-table { width: 100%; max-width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .detail-table th, .detail-table td { padding: 8px 6px; font-size: 13.5px; border-bottom: 1px solid var(--line); text-align: right; }
+      .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
+      .detail-table thead th { color: var(--muted); font-weight: 500; font-size: 12px; }
+      .detail-table tr:last-child td { border-bottom: none; font-weight: 700; }
+
+      .info-panel h2 { margin-bottom: 10px; }
+      .info-panel p, .info-panel li { font-size: 14px; line-height: 1.8; }
+      .info-panel ul { margin: 6px 0; padding-left: 1.3em; }
+      .info-panel p { margin: 0 0 10px; }
+      .info-panel p:last-child { margin-bottom: 0; }
+      .disclaimer {
+        border-left: 4px solid var(--gold); background: var(--gold-soft);
+        border-radius: 0 10px 10px 0; padding: 14px 16px; font-size: 14px; line-height: 1.8;
+      }
+      footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+      @media (max-width: 480px) {
+        .panel { padding: 18px 14px; }
+        .detail-body { padding: 0 14px 16px; }
+        details.panel summary { padding: 16px 14px; }
+        .fv-table th, .fv-table td { padding: 8px 4px; font-size: 13px; }
+        .detail-table th, .detail-table td { padding: 7px 4px; font-size: 12.5px; }
+        .row .val { font-size: 16.5px; }
+        .row.total-row .val { font-size: 20px; }
+        .mode-tabs { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="kicker">自営業者・フリーランス向け</span>
+        <h1>年金対策シミュレーション<br />老後の目標額から、必要な掛金を逆算する</h1>
+        <p class="lead">
+          国民年金だけでは老後資金に不安が残る自営業者・フリーランスのために、<strong>65歳時点の目標額</strong>と<strong>老齢基礎年金の土台</strong>から、
+          不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。
+          iDeCo・小規模企業共済への配分と、その掛金で得られる節税の目安までその場で計算します。
+          掛金を入れて節税額と積立額を出す従来の計算は、下の「順算モード」に切り替えて使えます。
+        </p>
+      </header>
+
+      <div class="mode-tabs" role="tablist" aria-label="計算モードの切替">
+        <button type="button" class="mode-tab active" id="tabReverse" role="tab" aria-selected="true" aria-controls="modeReverse">
+          <span class="t">逆算モード</span>
+          <span class="d">目標額から、必要な月額掛金を出す</span>
+        </button>
+        <button type="button" class="mode-tab" id="tabForward" role="tab" aria-selected="false" aria-controls="modeForward">
+          <span class="t">順算モード</span>
+          <span class="d">掛金から、節税額と積立額を出す</span>
+        </button>
+      </div>
+
+      <!-- ================= 逆算モード ================= -->
+      <section id="modeReverse" role="tabpanel" aria-label="逆算モード">
+        <div class="layout">
+          <!-- ===== inputs ===== -->
+          <section class="panel panel-inputs" aria-label="逆算モードの入力">
+            <h2>あなたの条件 <span class="sub">入力すると自動で再計算</span></h2>
+
+            <div class="field">
+              <label for="rAge">現在の年齢</label>
+              <p class="hint">いまの年齢を入れてください。積立期間は65歳までとして計算します（20〜64歳）。</p>
+              <div class="input-row">
+                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
+                <span class="unit">歳</span>
+              </div>
+              <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
+              <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+            </div>
+
+            <div class="field">
+              <label for="rTarget">65歳時点の目標額</label>
+              <p class="hint">老後資金として65歳時点で用意したい金額です。初期値は「老後2,000万円問題」を起点にした仮置きで、変更できます。</p>
+              <div class="input-row">
+                <input type="number" id="rTarget" inputmode="numeric" min="0" step="100000" value="20000000" />
+                <span class="unit">円</span>
+              </div>
+              <div class="man-yen" id="rTargetMan"></div>
+            </div>
+
+            <div class="field">
+              <span class="flabel" id="rPensionLabel">土台となる老齢基礎年金の見込み月額</span>
+              <p class="hint">65歳から受け取る老齢基礎年金の見込みです。この金額を「土台」として資産換算します。</p>
+              <div class="radio-group" role="radiogroup" aria-labelledby="rPensionLabel">
+                <label class="radio-row">
+                  <input type="radio" name="rPension" value="full" />
+                  満額 <span class="amt">月70,608円</span>
+                  <small>2026年度の金額。40年間（480か月）納付した場合</small>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="rPension" value="avg" checked />
+                  平均 <span class="amt">月59,310円</span>
+                  <small>老齢基礎年金の平均的な受給月額の目安</small>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="rPension" value="custom" id="rPensionCustomRadio" />
+                  直接入力
+                  <span class="custom-amt"><input type="number" id="rPensionCustom" inputmode="numeric" min="0" step="100" value="59310" aria-label="老齢基礎年金の見込み月額（直接入力）" /> 円／月</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rPeriod">土台の受給期間</label>
+              <p class="hint">65歳から何年分を受け取る前提で、年金を資産換算するかです。</p>
+              <div class="input-row">
+                <input type="number" id="rPeriod" inputmode="numeric" min="0" max="50" step="1" value="20" />
+                <span class="unit">年分</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="flabel" id="rRateLabel">運用益の前提</span>
+              <p class="hint">積立の運用利回り（年率）の<strong>切替式の前提</strong>です。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。運用成果を保証するものではありません。</p>
+              <div class="seg" role="group" aria-labelledby="rRateLabel">
+                <button type="button" class="seg-btn active" data-rate="0">年0%</button>
+                <button type="button" class="seg-btn" data-rate="0.01">年1%</button>
+                <button type="button" class="seg-btn" data-rate="0.03">年3%</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rIncome">事業所得（年額）</label>
+              <p class="hint">節税目安の計算に使います。青色申告特別控除を差し引く<strong>前</strong>の事業の利益です。青色申告特別控除65万円は計算の中で差し引きます。</p>
+              <div class="input-row">
+                <input type="number" id="rIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
+                <span class="unit">円</span>
+              </div>
+              <div class="man-yen" id="rIncomeMan"></div>
+            </div>
+          </section>
+
+          <!-- ===== results ===== -->
+          <section class="panel" aria-label="逆算モードの試算結果">
+            <div class="hero-result">
+              <p class="hero-label">不足分（目標額 − 年金の土台）</p>
+              <p class="hero-num">約<span id="rShortfall">5,765,600</span><span class="yen">円</span></p>
+              <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 土台で見込める額 <b>14,234,400円</b></p>
+              <div class="covered" id="rCovered" hidden>年金の土台だけで目標額に届く計算です。この条件では、追加の積立は不要です。</div>
+            </div>
+
+            <div class="rows">
+              <div class="row">
+                <span class="name">土台で見込める額<small id="rBaseDetail">年金 月59,310円 × 12か月 × 20年分</small></span>
+                <span class="val"><span id="rBaseAmount">14,234,400</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">積立期間<small>現在年齢から65歳まで</small></span>
+                <span class="val" id="rPeriodLabel">あと25年（300か月）</span>
+              </div>
+            </div>
+
+            <h3 class="section-title">不足分を埋めるのに必要な掛金 <span class="sub">月額</span></h3>
+
+            <div class="bar" aria-hidden="true">
+              <div class="seg-ideco" id="rBarIdeco" style="width:100%"></div>
+              <div class="seg-small" id="rBarSmall" style="width:0%"></div>
+              <div class="seg-out" id="rBarOut" style="width:0%"></div>
+            </div>
+            <div class="bar-legend">
+              <span><span class="dot" style="background:var(--bar-ideco)"></span>iDeCo</span>
+              <span><span class="dot" style="background:var(--bar-small)"></span>小規模企業共済</span>
+              <span><span class="dot" style="background:var(--bar-out)"></span>制度の枠では埋めきれない分</span>
+            </div>
+
+            <div class="rows">
+              <div class="row total-row">
+                <span class="name">必要月額（合計）</span>
+                <span class="val">月<span id="rMonthlyTotal">19,219</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">iDeCo<small>上限 月75,000円。まずこちらに充てます</small></span>
+                <span class="val">月<span id="rAllocIdeco">19,219</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">小規模企業共済<small>上限 月70,000円。iDeCoで余った分を充てます</small></span>
+                <span class="val">月<span id="rAllocSmall">0</span>円</span>
+              </div>
+              <div class="row" id="rOutRow">
+                <span class="name">制度の枠では埋めきれない分<small>両制度の上限を使っても届かない分。別途の備えが必要です</small></span>
+                <span class="val">月<span id="rAllocOut">0</span>円</span>
+              </div>
+            </div>
+            <p class="note">配分は iDeCo（月75,000円上限）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。</p>
+
+            <h3 class="section-title">その掛金での節税目安 <span class="sub">年額・所得税＋住民税</span></h3>
+            <div class="rows">
+              <div class="row total-row">
+                <span class="name">節税の合計</span>
+                <span class="val">約<span id="rTaxTotal">69,966</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">所得税の軽減額の目安<small>復興特別所得税2.1%を含む</small></span>
+                <span class="val">約<span id="rTaxIncome">46,966</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">住民税の軽減額の目安<small>所得割10%のみ（均等割は含まない）</small></span>
+                <span class="val">約<span id="rTaxResident">23,000</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">年間の所得控除額<small>枠内の掛金（iDeCo＋小規模企業共済）の年額</small></span>
+                <span class="val"><span id="rDeduction">230,624</span>円</span>
+              </div>
+            </div>
+            <p class="note">節税の計算には、制度の枠内（iDeCo＋小規模企業共済）の掛金だけを含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。</p>
+
+            <h3 class="section-title">65歳時点の見込み</h3>
+            <div class="rows">
+              <div class="row">
+                <span class="name">枠内の積立見込額<small id="rProjectedDetail">iDeCo＋小規模企業共済を前提の運用益で積み立てた場合</small></span>
+                <span class="val"><span id="rProjected">5,765,600</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">土台と合わせた合計見込額<small>土台で見込める額＋枠内の積立見込額</small></span>
+                <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">目標額との差</span>
+                <span class="val" id="rGapText">目標額に届く計算です</span>
+              </div>
+            </div>
+            <p class="note">小規模企業共済の実際の共済金は、予定利率1.0%を前提にした基本共済金に付加共済金が上乗せされる仕組みで、この見込額とは一致しません（加入期間や解約の時期によっては元本割れする場合があります）。ここでは両制度を同じ運用前提で並べるための概算です。</p>
+          </section>
+        </div>
+
+        <div class="target-note">
+          <b>目標額は仮置きです。</b>「老後2,000万円」は金融庁の報告書で示された高齢夫婦無職世帯の試算が出どころで、必要額は世帯の支出によって大きく変わります。ご自身の暮らしに合わせて、目標額を変えて試算してください。
+        </div>
+      </section>
+
+      <!-- ================= 順算モード ================= -->
+      <section id="modeForward" role="tabpanel" aria-label="順算モード" hidden>
+        <div class="layout">
+          <!-- ===== inputs ===== -->
+          <section class="panel panel-inputs" aria-label="順算モードの入力">
+            <h2>あなたの条件 <span class="sub">入力すると自動で再計算</span></h2>
+
+            <div class="field">
+              <label for="fAge">開始年齢</label>
+              <p class="hint">いまの年齢を入れてください。積立期間は65歳までとして計算します（20〜64歳）。</p>
+              <div class="input-row">
+                <input type="number" id="fAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
+                <span class="unit">歳</span>
+              </div>
+              <input type="range" id="fAgeRange" min="20" max="64" step="1" value="40" aria-label="開始年齢（スライダー）" />
+              <div class="warn" id="fAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+            </div>
+
+            <div class="field">
+              <label for="fIncome">事業所得（年額）</label>
+              <p class="hint">青色申告特別控除を差し引く<strong>前</strong>の事業の利益です。青色申告特別控除65万円は計算の中で差し引きます。</p>
+              <div class="input-row">
+                <input type="number" id="fIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
+                <span class="unit">円</span>
+              </div>
+              <div class="man-yen" id="fIncomeMan"></div>
+            </div>
+
+            <div class="field">
+              <label for="fIdeco">iDeCo 月額掛金</label>
+              <p class="hint">上限は月7万5,000円。国民年金基金の掛金・付加保険料との合算枠です（第1号被保険者の場合）。</p>
+              <div class="input-row">
+                <input type="number" id="fIdeco" inputmode="numeric" min="0" max="75000" step="1000" value="75000" />
+                <span class="unit">円／月</span>
+              </div>
+              <input type="range" id="fIdecoRange" min="0" max="75000" step="1000" value="75000" aria-label="iDeCo月額掛金（スライダー）" />
+              <div class="warn" id="fIdecoWarn">iDeCoの掛金が上限を超えています。上限の月75,000円に丸めて計算しています。</div>
+            </div>
+
+            <div class="field">
+              <label for="fSmall">小規模企業共済 月額掛金</label>
+              <p class="hint">掛金は月1,000円〜7万円の範囲で、500円単位で設定できます（このツールでは上限7万円で計算します）。</p>
+              <div class="input-row">
+                <input type="number" id="fSmall" inputmode="numeric" min="0" max="70000" step="1000" value="70000" />
+                <span class="unit">円／月</span>
+              </div>
+              <input type="range" id="fSmallRange" min="0" max="70000" step="1000" value="70000" aria-label="小規模企業共済月額掛金（スライダー）" />
+              <div class="warn" id="fSmallWarn">小規模企業共済の掛金が上限を超えています。上限の月70,000円に丸めて計算しています。</div>
+            </div>
+
+            <div class="monthly-total">
+              掛金の合計は <b id="fMonthlyTotal">月145,000円</b>（年<span id="fYearlyTotal">1,740,000</span>円）です。全額が所得控除の対象になります。
+            </div>
+          </section>
+
+          <!-- ===== results ===== -->
+          <section class="panel" aria-label="順算モードの試算結果">
+            <div class="hero-result">
+              <p class="hero-label">節税の目安（年額・所得税＋住民税）</p>
+              <p class="hero-num">約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
+              <p class="hero-sub">
+                この節税が<span id="fYearsLabel1">25</span>年間続くと、累計で約<b id="fCumulativeSaving">—</b>円になります（今の所得・掛金が65歳まで続いた場合）。
+              </p>
+            </div>
+
+            <div class="rows">
+              <div class="row">
+                <span class="name">所得税の軽減額の目安<small>復興特別所得税2.1%を含む</small></span>
+                <span class="val">約<span id="fIncomeTaxSaving">296,499</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">住民税の軽減額の目安<small>所得割10%のみ（均等割は含まない）</small></span>
+                <span class="val">約<span id="fResidentTaxSaving">174,000</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">年間の所得控除額<small>iDeCo年額＋小規模企業共済年額</small></span>
+                <span class="val"><span id="fDeductionTotal">1,740,000</span>円</span>
+              </div>
+            </div>
+
+            <h3 class="section-title">65歳までの積立 <span class="sub" id="fPeriodLabel">40歳から25年間</span></h3>
+
+            <div class="bar" aria-hidden="true">
+              <div class="seg-ideco" id="fBarIdeco" style="width:51.7%"></div>
+              <div class="seg-small" id="fBarSmall" style="width:48.3%"></div>
+            </div>
+            <div class="bar-legend">
+              <span><span class="dot" style="background:var(--bar-ideco)"></span>iDeCo 元本</span>
+              <span><span class="dot" style="background:var(--bar-small)"></span>小規模企業共済 元本</span>
+            </div>
+
+            <div class="rows">
+              <div class="row">
+                <span class="name">積立元本の合計</span>
+                <span class="val"><span id="fPrincipalTotal">43,500,000</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">iDeCo 元本<small>運用益は下の参考試算を参照</small></span>
+                <span class="val"><span id="fIdecoPrincipal">22,500,000</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">小規模企業共済 元本</span>
+                <span class="val"><span id="fSmallPrincipal">21,000,000</span>円</span>
+              </div>
+            </div>
+            <p class="note">実際の共済金は予定利率1.0%を前提にした基本共済金に付加共済金が上乗せされ、元本を上回ります（加入期間や解約の時期によっては元本割れする場合があります）。</p>
+
+            <table class="fv-table" aria-label="iDeCo運用の参考試算">
+              <thead>
+                <tr><th>iDeCo 運用利回り（年）</th><th>65歳時点の評価額</th><th>うち運用益</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>0%（元本のみ）</td><td id="fv0">22,500,000円</td><td id="fv0gain">0円</td></tr>
+                <tr><td>1%</td><td id="fv1">25,550,257円</td><td class="gain" id="fv1gain">+3,050,257円</td></tr>
+                <tr><td>3%</td><td id="fv3">33,450,587円</td><td class="gain" id="fv3gain">+10,950,587円</td></tr>
+              </tbody>
+            </table>
+            <p class="note">運用の参考試算は、逆算モードと同じ終価係数（毎月積立・月複利、月利＝年率÷12）で計算しています。運用成果を保証するものではありません。</p>
+
+            <h3 class="section-title">老齢基礎年金（国民年金）との対比</h3>
+            <div class="pension-box">
+              <p>老齢基礎年金の満額は <b>月70,608円・年847,296円</b>（2026年度、40年間納付した場合）。</p>
+              <p class="big">積立元本の合計は、満額の約 <span class="years" id="fPensionYears">51.3</span> 年分</p>
+              <p>つまり、iDeCoと小規模企業共済の積立元本だけで、老齢基礎年金の満額をこれだけの年数分受け取るのと同額の老後資金を、公的年金とは別に用意できる計算です（受け取り時の税金や運用成果は含みません）。</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ===== detail ===== -->
+      <details class="panel below">
+        <summary>計算の内訳を見る</summary>
+        <div class="detail-body">
+          <p class="note" style="margin:0 0 8px">いま表示中のモードの入力条件（事業所得と掛金控除額）で計算した、税額の内訳です。</p>
+          <table class="detail-table" aria-label="計算の内訳">
+            <thead>
+              <tr><th>項目</th><th>掛金控除なし</th><th>掛金控除あり</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>合計所得金額（事業所得−青色申告特別控除65万円）</td><td colspan="2" id="dTotalIncome">5,350,000円</td></tr>
+              <tr><td>社会保険料控除（国民年金保険料）</td><td colspan="2">215,040円</td></tr>
+              <tr><td>所得税の基礎控除（2026年分）</td><td colspan="2" id="dBasic">670,000円</td></tr>
+              <tr><td>掛金控除（小規模企業共済等掛金控除）</td><td>0円</td><td id="dDeduction">230,624円</td></tr>
+              <tr><td>所得税の課税所得（千円未満切り捨て）</td><td id="dTaxableNo">4,464,000円</td><td id="dTaxableYes">4,234,000円</td></tr>
+              <tr><td>所得税額（復興特別所得税を含む）</td><td id="dItaxNo">475,071円</td><td id="dItaxYes">428,105円</td></tr>
+              <tr><td>住民税の課税所得（基礎控除43万円）</td><td id="dRtaxableNo">4,704,000円</td><td id="dRtaxableYes">4,474,000円</td></tr>
+              <tr><td>住民税額（所得割10%）</td><td id="dRtaxNo">470,400円</td><td id="dRtaxYes">447,400円</td></tr>
+            </tbody>
+          </table>
+          <p class="note">軽減額は「掛金控除がない場合の税額 − ある場合の税額」で計算しています。</p>
+        </div>
+      </details>
+
+      <!-- ===== assumptions ===== -->
+      <section class="panel below info-panel" aria-label="計算の前提">
+        <h2>計算の前提</h2>
+        <ul>
+          <li>逆算モードの「土台で見込める額」は、老齢基礎年金の見込み月額 × 12か月 × 受給期間（年）で資産換算した概算です。年金の受給額そのものを保証するものではありません。</li>
+          <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
+          <li>配分は iDeCo（月75,000円上限）にまず充て、残りを小規模企業共済（月70,000円上限）に充てます。両制度の上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
+          <li>青色申告特別控除は65万円（e-Tax等による申告の場合）として、事業所得から差し引いて合計所得金額を求めます。</li>
+          <li>社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
+          <li>所得税の基礎控除は2026年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税の基礎控除は43万円、所得割は一律10%とし、均等割は含みません。</li>
+          <li>所得税は速算表で計算し、復興特別所得税2.1%を加えています。課税所得は千円未満を切り捨てます。</li>
+          <li>配偶者控除・扶養控除など、他の所得控除は考慮していません。所得は事業所得のみとしています。</li>
+          <li>掛金は、開始年齢から65歳まで同額を続けるものとして積立額を計算しています。</li>
+        </ul>
+      </section>
+
+      <!-- ===== notes ===== -->
+      <section class="panel below info-panel" aria-label="注意書き">
+        <h2>ご利用にあたって</h2>
+        <p class="disclaimer">この試算は概算です。実際の税額は、所得の内訳、家族構成、国民健康保険料の金額、お住まいの自治体などで変わります。個別の税額や加入の判断は、税理士などの専門家にご確認ください。</p>
+        <p style="margin-top:14px"><strong>経営セーフティ共済について：</strong>経営セーフティ共済は、掛金（年240万円まで）を必要経費にできますが、解約手当金は受け取った年に事業所得として課税される『課税の繰り延べ』であり、本来は取引先倒産への備えです。年金づくりの主軸ではないため、このツールでは計算対象にしていません。</p>
+      </section>
+
+      <footer>制度情報総研「くらしの制度メモ」— 制度変更の速報と解説を X（@ClaCSeido）と note で発信しています。</footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var NP_PREMIUM = 215040;        // 国民年金保険料（2026年度 月17,920円×12）
+        var BLUE_DEDUCTION = 650000;    // 青色申告特別控除
+        var RESIDENT_BASIC = 430000;    // 住民税の基礎控除
+        var IDECO_MAX = 75000;
+        var SMALL_MAX = 70000;
+        var PENSION_FULL_YEAR = 847296; // 老齢基礎年金 満額（2026年度・年額）
+        var PENSION_FULL_MONTH = 70608; // 老齢基礎年金 満額（2026年度・月額）
+        var PENSION_AVG_MONTH = 59310;  // 老齢基礎年金 平均（月額）
+
+        var $ = function (id) { return document.getElementById(id); };
+        var fmt = function (n) { return Math.round(n).toLocaleString("ja-JP"); };
+
+        // 所得税の基礎控除（2026年分）
+        function basicDeduction(total) {
+          if (total <= 4890000) return 1040000;
+          if (total <= 6550000) return 670000;
+          if (total <= 23500000) return 620000;
+          if (total <= 24000000) return 480000;
+          if (total <= 24500000) return 320000;
+          if (total <= 25000000) return 160000;
+          return 0;
+        }
+        function floor1000(n) { return Math.floor(Math.max(n, 0) / 1000) * 1000; }
+
+        // 所得税額（速算表＋復興特別所得税2.1%）
+        function incomeTax(total, contribution) {
+          var taxable = floor1000(total - NP_PREMIUM - basicDeduction(total) - contribution);
+          var rate, ded;
+          if (taxable < 1950000) { rate = 0.05; ded = 0; }
+          else if (taxable < 3300000) { rate = 0.10; ded = 97500; }
+          else if (taxable < 6950000) { rate = 0.20; ded = 427500; }
+          else if (taxable < 9000000) { rate = 0.23; ded = 636000; }
+          else if (taxable < 18000000) { rate = 0.33; ded = 1536000; }
+          else if (taxable < 40000000) { rate = 0.40; ded = 2796000; }
+          else { rate = 0.45; ded = 4796000; }
+          var tax = taxable * rate - ded;
+          if (tax < 0) tax = 0;
+          return Math.floor(tax * 1.021);
+        }
+        function incomeTaxable(total, contribution) {
+          return floor1000(total - NP_PREMIUM - basicDeduction(total) - contribution);
+        }
+        // 住民税額（所得割10%）
+        function residentTax(total, contribution) {
+          return floor1000(total - NP_PREMIUM - RESIDENT_BASIC - contribution) * 0.10;
+        }
+        function residentTaxable(total, contribution) {
+          return floor1000(total - NP_PREMIUM - RESIDENT_BASIC - contribution);
+        }
+        // 終価係数（毎月積立・月複利、月利＝年率÷12）
+        function fvFactor(months, annualRate) {
+          if (months <= 0) return 0;
+          if (annualRate === 0) return months;
+          var m = annualRate / 12;
+          return (Math.pow(1 + m, months) - 1) / m;
+        }
+        function parseNum(el) {
+          var v = parseFloat(el.value);
+          return isNaN(v) ? 0 : v;
+        }
+        function manYen(el, v) {
+          el.textContent = v > 0 ? "＝ 約" + (v / 10000).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "万円" : "";
+        }
+
+        // 税額の内訳（表示中のモードの条件で更新）
+        function renderDetail(total, contribution) {
+          $("dTotalIncome").textContent = fmt(total) + "円";
+          $("dBasic").textContent = fmt(basicDeduction(total)) + "円";
+          $("dDeduction").textContent = fmt(contribution) + "円";
+          $("dTaxableNo").textContent = fmt(incomeTaxable(total, 0)) + "円";
+          $("dTaxableYes").textContent = fmt(incomeTaxable(total, contribution)) + "円";
+          $("dItaxNo").textContent = fmt(incomeTax(total, 0)) + "円";
+          $("dItaxYes").textContent = fmt(incomeTax(total, contribution)) + "円";
+          $("dRtaxableNo").textContent = fmt(residentTaxable(total, 0)) + "円";
+          $("dRtaxableYes").textContent = fmt(residentTaxable(total, contribution)) + "円";
+          $("dRtaxNo").textContent = fmt(residentTax(total, 0)) + "円";
+          $("dRtaxYes").textContent = fmt(residentTax(total, contribution)) + "円";
+        }
+
+        /* ================= 逆算モード ================= */
+        var rRate = 0; // 運用益の前提（年率）
+
+        var rAgeEl = $("rAge"), rAgeRange = $("rAgeRange"),
+            rTargetEl = $("rTarget"), rPeriodEl = $("rPeriod"),
+            rIncomeEl = $("rIncome"), rCustomEl = $("rPensionCustom");
+
+        function pensionMonthly() {
+          var sel = document.querySelector('input[name="rPension"]:checked');
+          var v = sel ? sel.value : "avg";
+          if (v === "full") return PENSION_FULL_MONTH;
+          if (v === "custom") return Math.max(0, parseNum(rCustomEl));
+          return PENSION_AVG_MONTH;
+        }
+
+        function calcReverse() {
+          // 年齢（20〜64にクランプ）
+          var ageRaw = parseNum(rAgeEl);
+          var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
+          $("rAgeWarn").classList.toggle("show", ageRaw !== age || ageRaw < 20 || ageRaw > 64);
+          rAgeRange.value = age;
+
+          var target = Math.max(0, parseNum(rTargetEl));
+          manYen($("rTargetMan"), target);
+
+          var monthly = pensionMonthly();
+          var periodYears = Math.min(50, Math.max(0, Math.round(parseNum(rPeriodEl))));
+
+          var income = Math.max(0, parseNum(rIncomeEl));
+          manYen($("rIncomeMan"), income);
+
+          // --- 逆算 ---
+          var base = monthly * 12 * periodYears;                // 土台で見込める額
+          var shortfall = Math.max(0, target - base);           // 不足分
+          var months = (65 - age) * 12;                         // 積立月数
+          var factor = fvFactor(months, rRate);                 // 終価係数
+          var rawMonthly = factor > 0 ? shortfall / factor : 0; // 必要月額（未丸め）
+
+          // 配分：iDeCo → 小規模企業共済 → 枠外
+          var allocIdeco = Math.min(rawMonthly, IDECO_MAX);
+          var allocSmall = Math.min(Math.max(rawMonthly - allocIdeco, 0), SMALL_MAX);
+          var allocOut = Math.max(rawMonthly - allocIdeco - allocSmall, 0);
+
+          // --- 税額（枠内の掛金のみ所得控除） ---
+          var contribution = Math.round((allocIdeco + allocSmall) * 12);
+          var total = Math.max(0, income - BLUE_DEDUCTION);
+          var itSaving = incomeTax(total, 0) - incomeTax(total, contribution);
+          var rtSaving = residentTax(total, 0) - residentTax(total, contribution);
+
+          // --- 65歳時点の見込み ---
+          var projected = (allocIdeco + allocSmall) * factor;
+          var outlook = base + projected;
+          var gap = Math.max(0, target - outlook);
+
+          // --- 表示 ---
+          $("rShortfall").textContent = fmt(shortfall);
+          $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 土台で見込める額 <b>" + fmt(base) + "円</b>";
+          $("rCovered").hidden = shortfall > 0;
+          $("rBaseAmount").textContent = fmt(base);
+          $("rBaseDetail").textContent = "年金 月" + fmt(monthly) + "円 × 12か月 × " + periodYears + "年分";
+          $("rPeriodLabel").textContent = "あと" + (65 - age) + "年（" + months + "か月）";
+
+          $("rMonthlyTotal").textContent = fmt(rawMonthly);
+          $("rAllocIdeco").textContent = fmt(allocIdeco);
+          $("rAllocSmall").textContent = fmt(allocSmall);
+          $("rAllocOut").textContent = fmt(allocOut);
+          $("rOutRow").classList.toggle("out-row", allocOut > 0);
+          var barDenom = rawMonthly > 0 ? rawMonthly : 1;
+          $("rBarIdeco").style.width = (allocIdeco / barDenom * 100) + "%";
+          $("rBarSmall").style.width = (allocSmall / barDenom * 100) + "%";
+          $("rBarOut").style.width = (allocOut / barDenom * 100) + "%";
+
+          $("rTaxTotal").textContent = fmt(itSaving + rtSaving);
+          $("rTaxIncome").textContent = fmt(itSaving);
+          $("rTaxResident").textContent = fmt(rtSaving);
+          $("rDeduction").textContent = fmt(contribution);
+
+          $("rProjected").textContent = fmt(projected);
+          $("rProjectedDetail").textContent =
+            "枠内の月" + fmt(allocIdeco + allocSmall) + "円を、運用の前提 年" + (rRate * 100) + "%・毎月積立で" + months + "か月積み立てた場合";
+          $("rOutlookTotal").textContent = fmt(outlook);
+          if (shortfall <= 0) {
+            $("rGapText").textContent = "目標額に届いています";
+          } else if (gap > 0) {
+            $("rGapText").textContent = "あと約" + fmt(gap) + "円 不足します";
+          } else {
+            $("rGapText").textContent = "目標額に届く計算です";
+          }
+
+          renderDetail(total, contribution);
+        }
+
+        rAgeRange.addEventListener("input", function () { rAgeEl.value = rAgeRange.value; calcReverse(); });
+        [rAgeEl, rTargetEl, rPeriodEl, rIncomeEl].forEach(function (el) {
+          el.addEventListener("input", calcReverse);
+          el.addEventListener("change", calcReverse);
+        });
+        var pensionRadios = document.querySelectorAll('input[name="rPension"]');
+        for (var i = 0; i < pensionRadios.length; i++) {
+          pensionRadios[i].addEventListener("change", calcReverse);
+        }
+        rCustomEl.addEventListener("input", function () {
+          $("rPensionCustomRadio").checked = true;
+          calcReverse();
+        });
+        rCustomEl.addEventListener("focus", function () {
+          $("rPensionCustomRadio").checked = true;
+          calcReverse();
+        });
+        var segBtns = document.querySelectorAll(".seg-btn");
+        for (var j = 0; j < segBtns.length; j++) {
+          segBtns[j].addEventListener("click", function () {
+            rRate = parseFloat(this.getAttribute("data-rate")) || 0;
+            for (var k = 0; k < segBtns.length; k++) segBtns[k].classList.toggle("active", segBtns[k] === this);
+            calcReverse();
+          });
+        }
+
+        /* ================= 順算モード ================= */
+        var fAgeEl = $("fAge"), fAgeRange = $("fAgeRange"),
+            fIncomeEl = $("fIncome"),
+            fIdecoEl = $("fIdeco"), fIdecoRange = $("fIdecoRange"),
+            fSmallEl = $("fSmall"), fSmallRange = $("fSmallRange");
+
+        function calcForward() {
+          // 年齢（20〜64にクランプ）
+          var ageRaw = parseNum(fAgeEl);
+          var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
+          $("fAgeWarn").classList.toggle("show", ageRaw !== age || ageRaw < 20 || ageRaw > 64);
+          fAgeRange.value = age;
+
+          var income = Math.max(0, parseNum(fIncomeEl));
+          manYen($("fIncomeMan"), income);
+
+          // iDeCo（上限75,000に丸め＋注意表示）
+          var idecoRaw = parseNum(fIdecoEl);
+          var ideco = Math.min(IDECO_MAX, Math.max(0, idecoRaw));
+          $("fIdecoWarn").classList.toggle("show", idecoRaw > IDECO_MAX);
+          fIdecoRange.value = ideco;
+
+          // 小規模企業共済（上限70,000に丸め＋注意表示）
+          var smallRaw = parseNum(fSmallEl);
+          var small = Math.min(SMALL_MAX, Math.max(0, smallRaw));
+          $("fSmallWarn").classList.toggle("show", smallRaw > SMALL_MAX);
+          fSmallRange.value = small;
+
+          var years = 65 - age;
+          var months = years * 12;
+          var contribution = (ideco + small) * 12; // 年間の所得控除額
+
+          // 税額
+          var total = Math.max(0, income - BLUE_DEDUCTION);
+          var itSaving = incomeTax(total, 0) - incomeTax(total, contribution);
+          var rtSaving = residentTax(total, 0) - residentTax(total, contribution);
+          var totalSaving = itSaving + rtSaving;
+
+          // 積立（毎月積立・月複利の終価係数で統一）
+          var idecoPrincipal = ideco * months;
+          var smallPrincipal = small * months;
+          var principalTotal = idecoPrincipal + smallPrincipal;
+          var fv0 = ideco * fvFactor(months, 0);
+          var fv1 = ideco * fvFactor(months, 0.01);
+          var fv3 = ideco * fvFactor(months, 0.03);
+
+          // 表示
+          $("fMonthlyTotal").textContent = "月" + fmt(ideco + small) + "円";
+          $("fYearlyTotal").textContent = fmt(contribution);
+          $("fTotalSaving").textContent = fmt(totalSaving);
+          $("fYearsLabel1").textContent = years;
+          $("fCumulativeSaving").textContent = fmt(totalSaving * years);
+          $("fIncomeTaxSaving").textContent = fmt(itSaving);
+          $("fResidentTaxSaving").textContent = fmt(rtSaving);
+          $("fDeductionTotal").textContent = fmt(contribution);
+          $("fPeriodLabel").textContent = age + "歳から" + years + "年間（65歳まで）";
+          $("fPrincipalTotal").textContent = fmt(principalTotal);
+          $("fIdecoPrincipal").textContent = fmt(idecoPrincipal);
+          $("fSmallPrincipal").textContent = fmt(smallPrincipal);
+          $("fv0").textContent = fmt(fv0) + "円";
+          $("fv0gain").textContent = "0円";
+          $("fv1").textContent = fmt(fv1) + "円";
+          $("fv1gain").textContent = "+" + fmt(fv1 - idecoPrincipal) + "円";
+          $("fv3").textContent = fmt(fv3) + "円";
+          $("fv3gain").textContent = "+" + fmt(fv3 - idecoPrincipal) + "円";
+          $("fPensionYears").textContent = principalTotal > 0 ? (principalTotal / PENSION_FULL_YEAR).toFixed(1) : "0.0";
+
+          var barTotal = principalTotal > 0 ? principalTotal : 1;
+          $("fBarIdeco").style.width = (idecoPrincipal / barTotal * 100) + "%";
+          $("fBarSmall").style.width = (smallPrincipal / barTotal * 100) + "%";
+
+          renderDetail(total, contribution);
+        }
+
+        function bindRange(rangeEl, numEl, calc) {
+          rangeEl.addEventListener("input", function () {
+            numEl.value = rangeEl.value;
+            calc();
+          });
+        }
+        bindRange(fAgeRange, fAgeEl, calcForward);
+        bindRange(fIdecoRange, fIdecoEl, calcForward);
+        bindRange(fSmallRange, fSmallEl, calcForward);
+        [fAgeEl, fIncomeEl, fIdecoEl, fSmallEl].forEach(function (el) {
+          el.addEventListener("input", calcForward);
+          el.addEventListener("change", calcForward);
+        });
+
+        /* ================= モード切替 ================= */
+        function setMode(mode) {
+          var rev = mode === "reverse";
+          $("modeReverse").hidden = !rev;
+          $("modeForward").hidden = rev;
+          $("tabReverse").classList.toggle("active", rev);
+          $("tabForward").classList.toggle("active", !rev);
+          $("tabReverse").setAttribute("aria-selected", rev ? "true" : "false");
+          $("tabForward").setAttribute("aria-selected", rev ? "false" : "true");
+          if (rev) { calcReverse(); } else { calcForward(); }
+        }
+        $("tabReverse").addEventListener("click", function () { setMode("reverse"); });
+        $("tabForward").addEventListener("click", function () { setMode("forward"); });
+
+        calcReverse();
+      })();
+    </script>
+  </body>
+</html>
