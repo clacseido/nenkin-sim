@@ -537,11 +537,12 @@
         }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
-        .ms-val { font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .range-row { margin-top: 10px; }
         .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
         .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
         .ms-item:last-child .ms-val { color: var(--accent-strong, var(--accent)); }
+        .ms-val.ms-anim { color: #c96a1e; }
       }
     </style>
   </head>
@@ -2099,15 +2100,23 @@
             st.cur = value; el.textContent = format(value); return;
           }
           if (st.raf) cancelAnimationFrame(st.raf);
-          var from = st.cur, start = null, dur = 450;
+          var from = st.cur, start = null, dur = 600;
+          el.classList.add('ms-anim');
           function frame(ts) {
             if (!start) start = ts;
             var p = Math.min(1, (ts - start) / dur);
             var e = 1 - Math.pow(1 - p, 3);
             st.cur = from + (value - from) * e;
             el.textContent = format(st.cur);
+            // 動いている間は大きく膨らんで、最後に元の大きさへ戻る
+            var scale = 1 + 0.28 * Math.sin(Math.PI * p);
+            el.style.transform = 'scale(' + scale.toFixed(3) + ')';
             if (p < 1) st.raf = requestAnimationFrame(frame);
-            else { st.cur = value; el.textContent = format(value); st.raf = null; }
+            else {
+              st.cur = value; el.textContent = format(value); st.raf = null;
+              el.style.transform = '';
+              el.classList.remove('ms-anim');
+            }
           }
           st.raf = requestAnimationFrame(frame);
         }
