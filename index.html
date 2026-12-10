@@ -1060,6 +1060,10 @@
                 <span class="name">小規模企業共済 元本</span>
                 <span class="val"><span id="fSmallPrincipal">21,000,000</span>円</span>
               </div>
+              <div class="row" id="fKikinRow" hidden>
+                <span class="name">国民年金基金・付加保険料 元本<small>既に払っている分</small></span>
+                <span class="val"><span id="fKikinPrincipal">0</span>円</span>
+              </div>
             </div>
             <p class="note">実際の共済金は予定利率1.0%を前提にした基本共済金に付加共済金が上乗せされ、元本を上回ります（加入期間や解約の時期によっては元本割れする場合があります）。</p>
 
@@ -1685,7 +1689,7 @@
           var tm = taxModel(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0);
 
           // --- 65歳時点の見込み ---
-          var projected = (allocKikin + allocIdeco + allocSmall) * factor;
+          var projected = (allocIdeco + allocSmall) * factor + allocKikin * months;
           var outlook = base + projected;
           var gap = Math.max(0, target - outlook);
 
@@ -1743,7 +1747,7 @@
 
           $("rProjected").textContent = fmt(projected);
           $("rProjectedDetail").textContent =
-            "枠内の月" + fmt(allocKikin + allocIdeco + allocSmall) + "円を、運用の前提 年" + (rRate * 100) + "%・毎月積立で" + months + "か月積み立てた場合";
+            "枠内の月" + fmt(allocIdeco + allocSmall) + "円を運用の前提 年" + (rRate * 100) + "%・毎月積立で" + months + "か月積み立てた額に、基金・付加の既払い分（元本のみ）を加えた場合";
           $("rOutlookTotal").textContent = fmt(outlook);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
@@ -1806,15 +1810,17 @@
           var tm = taxModel(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0);
           var totalSaving = tm.itSaving + tm.rtSaving;
 
+          var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
           var idecoPrincipal = ideco * months;
           var smallPrincipal = small * months;
-          var principalTotal = idecoPrincipal + smallPrincipal;
+          var kikinPrincipal = kikinMonthly * months;
+          var principalTotal = idecoPrincipal + smallPrincipal + kikinPrincipal;
           var fv0 = ideco * fvFactor(months, 0);
           var fv1 = ideco * fvFactor(months, 0.01);
           var fv3 = ideco * fvFactor(months, 0.03);
 
-          $("fMonthlyTotal").textContent = "月" + fmt(ideco + small) + "円";
-          $("fYearlyTotal").textContent = fmt(contribution);
+          $("fMonthlyTotal").textContent = "月" + fmt(ideco + small + kikinMonthly) + "円";
+          $("fYearlyTotal").textContent = fmt(contribution + kikinMonthly * 12);
           $("fTotalSaving").textContent = fmt(totalSaving);
           $("fYearsLabel1").textContent = years;
           $("fCumulativeSaving").textContent = fmt(totalSaving * years);
@@ -1827,6 +1833,8 @@
           $("fPrincipalTotal").textContent = fmt(principalTotal);
           $("fIdecoPrincipal").textContent = fmt(idecoPrincipal);
           $("fSmallPrincipal").textContent = fmt(smallPrincipal);
+          $("fKikinPrincipal").textContent = fmt(kikinPrincipal);
+          $("fKikinRow").hidden = kikinMonthly <= 0;
           $("fv0").textContent = fmt(fv0) + "円";
           $("fv0gain").textContent = "0円";
           $("fv1").textContent = fmt(fv1) + "円";
