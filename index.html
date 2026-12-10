@@ -985,6 +985,10 @@
                 <span class="name">年金と合わせた合計見込額<small>年金でまかなえる額＋枠内の積立見込額</small></span>
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
               </div>
+              <div class="row" id="rSavingsRow" hidden>
+                <span class="name">65歳までに必要な貯蓄<small>控除枠を満額使っても不足する分。枠外の積立で用意する場合の到達額です</small></span>
+                <span class="val">約<span id="rSavingsNeeded">0</span>円</span>
+              </div>
               <div class="row gap-row">
                 <span class="name">目標額との差</span>
                 <p class="gap-num" id="rGapText">目標額に届く計算です</p>
@@ -1855,6 +1859,8 @@
           $("rProjectedDetail").textContent =
             "月" + fmt(allocIdeco + allocSmall + allocOut) + "円（枠内＋枠外）を毎月積立で" + months + "か月積み立てた額（iDeCo・枠外は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）に、基金・付加の既払い分（元本のみ）を加えた場合";
           $("rOutlookTotal").innerHTML = fmtHTML(outlook);
+          $("rSavingsRow").hidden = allocOut <= 0;
+          if (allocOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(allocOut * factor);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
@@ -1872,7 +1878,7 @@
               adv.hidden = false;
               adv.innerHTML = "<b>制度の枠では埋めきれない分があります。負担を軽くするには、大きく3つの方法があります。</b><ul>"
                 + "<li>老後の支出を下げる：支出を月約" + fmt(cutMonthly) + "円減らすと、枠外の積立は不要になります（住居費や固定費の見直しが効きます）。</li>"
-                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます。収入を増やして原資を作るのも同じ効果です。</li>"
+                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（65歳までに必要な貯蓄は約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
                 + "<li>年金を増やす：受給開始を繰り下げると年金は1か月あたり0.7%増えます。ねんきんネットの見込額で試算し直すと、不足が縮む場合もあります。</li>"
                 + "</ul>どれか1つで埋める必要はなく、組み合わせで近づけるのが現実的です。";
             } else {
