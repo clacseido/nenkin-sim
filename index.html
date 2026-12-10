@@ -1145,13 +1145,14 @@
         var $ = function (id) { return document.getElementById(id); };
         var fmt = function (n) {
           var v = Math.round(n);
-          if (Math.abs(v) >= 100000000) {
+          if (Math.abs(v) >= 1000000) {
             var sign = v < 0 ? "-" : "";
             var a = Math.abs(v);
             var oku = Math.floor(a / 100000000);
             var man = Math.floor((a % 100000000) / 10000);
             var rest = a % 10000;
-            var s = sign + oku.toLocaleString("ja-JP") + "億";
+            var s = sign;
+            if (oku > 0) s += oku.toLocaleString("ja-JP") + "億";
             if (man > 0) s += man.toLocaleString("ja-JP") + "万";
             if (rest > 0) s += rest.toLocaleString("ja-JP");
             return s;
@@ -2068,12 +2069,13 @@
         })();
         function fmtAmt(v) {
           v = Math.round(v);
-          if (Math.abs(v) >= 100000000) {
+          if (Math.abs(v) >= 1000000) {
             var a = Math.abs(v);
             var oku = Math.floor(a / 100000000);
             var man = Math.floor((a % 100000000) / 10000);
             var rest = a % 10000;
-            var s = oku.toLocaleString('ja-JP') + '億';
+            var s = '';
+            if (oku > 0) s += oku.toLocaleString('ja-JP') + '億';
             if (man > 0) s += man.toLocaleString('ja-JP') + '万';
             if (rest > 0) s += rest.toLocaleString('ja-JP');
             return s;
@@ -2143,7 +2145,7 @@
             var ageEl = document.getElementById('rAge');
             if (m && mm) animate(mm, 'monthly', parseAmt(m.textContent), function (v) { return '月' + fmtAmt(v) + '円'; });
             if (tax && mx) {
-              var annual = parseFloat(tax.textContent.replace(/[^0-9.]/g, '')) || 0;
+              var annual = parseAmt(tax.textContent) || 0;
               var ageRaw = ageEl ? parseFloat(ageEl.value) : NaN;
               var age = isNaN(ageRaw) ? 20 : Math.min(64, Math.max(20, Math.round(ageRaw)));
               animate(mx, 'tax', annual * (65 - age), function (v) { return '約' + fmtAmt(v) + '円'; });
