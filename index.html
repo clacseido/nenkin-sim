@@ -535,6 +535,9 @@
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
         .ms-val { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .range-row { margin-top: 10px; }
+        .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
+        .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
         .ms-item:last-child .ms-val { color: var(--accent-strong, var(--accent)); }
       }
     </style>
@@ -691,6 +694,10 @@
               <div class="input-row">
                 <input type="number" id="estPeriod" inputmode="numeric" min="1" max="50" step="1" value="30" />
                 <span class="unit">年</span>
+              </div>
+              <div class="range-row">
+                <input type="range" id="estPeriodRange" min="5" max="50" step="1" value="30" aria-label="受給期間（年）" />
+                <div class="range-scale"><span>5年</span><span>30年</span><span>50年</span></div>
               </div>
             </div>
 
@@ -2041,6 +2048,20 @@
 
     <script>
       (function () {
+        // 受給期間スライダーと数値入力の同期
+        (function () {
+          var num = document.getElementById('estPeriod');
+          var rng = document.getElementById('estPeriodRange');
+          if (!num || !rng) return;
+          rng.addEventListener('input', function () {
+            num.value = rng.value;
+            num.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+          num.addEventListener('input', function () {
+            var v = parseFloat(num.value);
+            if (!isNaN(v)) rng.value = Math.min(50, Math.max(5, v));
+          });
+        })();
         function fmtAmt(v) {
           v = Math.round(v);
           if (Math.abs(v) >= 100000000) {
@@ -2124,8 +2145,26 @@
           window.visualViewport.addEventListener('resize', lift);
           window.visualViewport.addEventListener('scroll', lift);
         }
-        document.addEventListener('focusin', function () { setTimeout(lift, 50); });
-        document.addEventListener('focusout', function () { setTimeout(lift, 50); });
+        window.addEventListener('resize', lift);
+        window.addEventListener('scroll', lift, { passive: true });
+        // 入力中は毎フレーム位置を追従させる（キーボード表示・画面スクロールに確実に付いていく）
+        var liftRaf = null;
+        function liftLoop() { lift(); liftRaf = requestAnimationFrame(liftLoop); }
+        document.addEventListener('focusin', function (ev) {
+          if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) {
+            if (!liftRaf) liftLoop();
+          }
+          setTimeout(lift, 50);
+        });
+        document.addEventListener('focusout', function () {
+          setTimeout(function () {
+            var a = document.activeElement;
+            if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+              if (liftRaf) { cancelAnimationFrame(liftRaf); liftRaf = null; }
+              lift();
+            }
+          }, 50);
+        });
         document.addEventListener('input', function () { setTimeout(sync, 0); });
         document.addEventListener('change', function () { setTimeout(sync, 0); });
         document.addEventListener('click', function () { setTimeout(sync, 0); });
