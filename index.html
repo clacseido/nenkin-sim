@@ -606,7 +606,7 @@
               <span class="val"><span id="estTarget">106,858,440</span>円</span>
             </div>
           </div>
-          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる分 − 貯蓄・退職金。年金は現在水準のまま固定して計算します（年金はマクロ経済スライドで物価ほど伸びないため、物価上昇率を入れると不足は大きめに出る方向です）。</p>
+          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる分 − 貯蓄・退職金。年金は現在水準のまま固定して計算します（年金はマクロ経済スライドで物価ほど伸びないため、物価上昇率を入れると不足は大きめに出る方向です）。なお、初期設定の物価上昇率0%ではインフレを考慮していません。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
           <p class="premise" id="estPremise"></p>
           <button type="button" class="apply-btn" id="estApply">この目安を目標額に反映する</button>
           <p class="note" id="estApplied" hidden>下の逆算モードの「65歳時点の目標額」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
@@ -734,7 +734,7 @@
 
             <div class="field">
               <span class="flabel" id="estInflLabel">物価上昇率の前提</span>
-              <p class="hint">総支出を年ごとの物価上昇で積み上げます。年金は現在水準のまま固定します。</p>
+              <p class="hint">総支出を年ごとの物価上昇で積み上げます。年金は現在水準のまま固定します。初期値は0%で、インフレを考慮しない計算です。現金のままでは、物価が上がる分だけ価値が目減りします。</p>
               <div class="seg" role="group" aria-labelledby="estInflLabel" id="estInflSeg">
                 <button type="button" class="seg-btn active" data-infl="0">年0%</button>
                 <button type="button" class="seg-btn" data-infl="0.01">年1%</button>
