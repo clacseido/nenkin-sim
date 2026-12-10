@@ -398,13 +398,12 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "f3 out" "det out";
+          grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "det out";
         }
         .est-title { grid-area: title; }
         .est-mode-toggle { grid-area: toggle; }
         .est-f1 { grid-area: f1; }
         .est-f2 { grid-area: f2; }
-        .est-f3 { grid-area: f3; }
         .est-details { grid-area: det; }
         .est-num { font-size: clamp(34px, 4.4vw, 56px); white-space: nowrap; }
         .est-result {
@@ -508,7 +507,7 @@
       .est-mode-toggle button.active { background: var(--accent); color: #fbf7ec; }
       .est-mode-toggle button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       @media (min-width: 880px) {
-        .est-panel { grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "f3 out" "det out"; }
+        .est-panel { grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "det out"; }
         .est-mode-toggle { grid-area: toggle; }
       }
     
@@ -599,16 +598,6 @@
             <label class="radio-row"><input type="radio" name="attrSel" value="employee" /> 会社員（厚生年金・第2号）</label>
             <label class="radio-row"><input type="radio" name="attrSel" value="cat3" /> 専業主婦・主夫（第3号）</label>
           </div>
-        </div>
-
-        <div class="field est-f3">
-          <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
-          <p class="hint">65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
-          <div class="input-row">
-            <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
-            <span class="unit">円</span>
-          </div>
-          <div class="man-yen" id="estSavingsMan"></div>
         </div>
 
         <div class="est-result">
@@ -727,6 +716,16 @@
                 <input type="range" id="estPeriodRange" min="5" max="50" step="1" value="30" aria-label="受給期間（年）" />
                 <div class="range-scale"><span>5年</span><span>30年</span><span>50年</span></div>
               </div>
+            </div>
+
+            <div class="field">
+              <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
+              <p class="hint">65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
+              <div class="input-row">
+                <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
+                <span class="unit">円</span>
+              </div>
+              <div class="man-yen" id="estSavingsMan"></div>
             </div>
 
             <div class="field">
