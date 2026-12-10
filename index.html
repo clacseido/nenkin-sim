@@ -540,12 +540,12 @@
           position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
           background: var(--surface); border-top: 1.5px solid var(--line-strong);
           box-shadow: 0 -3px 0 rgba(90, 70, 40, .12);
-          padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+          padding: 9px 14px calc(14px + env(safe-area-inset-bottom));
           will-change: transform;
         }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
-        .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .range-row { margin-top: 10px; }
         .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
         .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
@@ -598,6 +598,15 @@
         #printSheet .ps-note { font-size: 10.5px; color: #555; margin-top: 10px; line-height: 1.6; }
         #printSheet .amt-sub { font-size: .75em; }
       }
+    
+      /* 目標額との差（不足額と同等の大きさ・色） */
+      .gap-row { display: block; padding: 8px 0 4px; }
+      .gap-num {
+        font-size: clamp(34px, 4.4vw, 56px); font-weight: 800; line-height: 1.15;
+        color: var(--gold); font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+        margin: 2px 0 0;
+      }
+      .gap-num .amt-sub { font-size: .62em; }
     </style>
   </head>
   <body>
@@ -629,10 +638,10 @@
           <p class="hint">いまの世帯の形に一番近いものを選んでください。年金額と生活費の初期値と、ステップ2の属性が切り替わります。</p>
           <div class="radio-group" role="radiogroup" aria-labelledby="estHouseholdLabel">
             <label class="radio-row"><input type="radio" name="estHousehold" value="single_kokumin" /> 単身（国民年金）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="single_emp" /> 単身（会社員）</label>
+            <label class="radio-row"><input type="radio" name="estHousehold" value="single_emp" /> 単身（会社員・厚生年金）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="couple_kokumin" checked /> 夫婦（2人とも国民年金）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_one_emp" /> 夫婦（片方は会社員）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_both_emp" /> 夫婦（2人とも会社員）</label>
+            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_one_emp" /> 夫婦（片方は会社員・厚生年金、配偶者は専業主婦）</label>
+            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_both_emp" /> 夫婦（2人とも会社員・厚生年金）</label>
           </div>
         </div>
 
@@ -732,6 +741,7 @@
                 <span class="unit">円／月</span>
               </div>
               <p class="hint">減額の目安は、老齢基礎年金の計算式（満額 × 算入月数 ÷ 480か月）で算入期間が360か月相当になるケースです。厚生年金の上乗せ分はそのままにして、基礎年金分だけを置き換えています。</p>
+              <p class="hint">厚生年金の受給額は、加入期間や給与（標準報酬月額の等級）で大きく変わります。初期値は平均・標準モデルですが、<strong>ねんきんネット</strong>（日本年金機構）の「将来の年金見込額」や、毎年届く「ねんきん定期便」の見込額が分かる場合は、「直接入力」に切り替えて世帯分の月額を入れてください。夫婦の場合は2人分を合計した額です。</p>
             </div>
 
             <div class="field">
@@ -968,9 +978,9 @@
                 <span class="name">年金と合わせた合計見込額<small>年金でまかなえる額＋枠内の積立見込額</small></span>
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
               </div>
-              <div class="row">
+              <div class="row gap-row">
                 <span class="name">目標額との差</span>
-                <span class="val" id="rGapText">目標額に届く計算です</span>
+                <p class="gap-num" id="rGapText">目標額に届く計算です</p>
               </div>
             </div>
             <p class="note">小規模企業共済の実際の共済金は、予定利率1.0%を前提にした基本共済金に付加共済金が上乗せされる仕組みで、この見込額とは一致しません（加入期間や解約の時期によっては元本割れする場合があります）。ここでは両制度を同じ運用前提で並べるための概算です。</p>
@@ -1144,7 +1154,7 @@
         <h2>計算の前提</h2>
         <ul>
           <li>目安ブロックと逆算モードの「年金でまかなえる額」は、年金の見込み月額 × 12か月 × 受給期間（年）で資産換算した概算です。年金の受給額そのものを保証するものではありません。年金額は受給開始年齢の増減率で補正した額を使います。</li>
-          <li>目安の初期値：生活費は総務省「家計調査」2025年平均（65歳以上の無職世帯。単身 月161,435円／夫婦 月296,829円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額です。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
+          <li>目安の初期値：生活費は総務省「家計調査」2025年平均（65歳以上の無職世帯。単身 月161,435円／夫婦 月296,829円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額です。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員・厚生年金、配偶者は専業主婦）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、ご本人の属性で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>生命保険の年金（個人年金保険）は年金控除の対象外のため、配分の選択肢に採用していません。</li>
@@ -1805,7 +1815,7 @@
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
-            $("rGapText").textContent = "あと約" + fmt(gap) + "円 不足します";
+            $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
@@ -2418,7 +2428,7 @@
           if (!bar || !window.visualViewport) return;
           var vv = window.visualViewport;
           var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-          bar.style.transform = kb > 0 ? 'translateY(' + (-kb) + 'px)' : '';
+          bar.style.transform = kb > 0 ? 'translateY(' + (-(kb + 28)) + 'px)' : '';
         }
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', lift);
