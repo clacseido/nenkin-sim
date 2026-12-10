@@ -1359,7 +1359,8 @@
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
           idecoUse: true,      // iDeCoを使うか
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
-          smallUse: true,      // 小規模企業共済を使うか（自営業のみ）
+          smallUse: true,
+          spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
           smallLimit: null,    // 逆算で小規模企業共済に充てる月額の上限（null=制度上限まで自動）
           inflation: 0.02      // 物価上昇率（年率）
         };
@@ -1505,12 +1506,23 @@
         }
 
         /* ================= 後半の属性モジュール ================= */
+        function spouseIdecoCap() {
+          if (!state.spouseIdeco) return 0;
+          if (state.household === "couple_kokumin") return IDECO_MAX_K1;
+          if (state.household === "couple_one_emp") return IDECO_MAX_K3;
+          if (state.household === "couple_both_emp") return IDECO_MAX_K2;
+          return 0;
+        }
         function idecoCap() {
           if (!state.idecoUse) return 0;
-          if (state.attribute === "employee") return Math.max(0, IDECO_MAX_K2 - (state.corpPension ? state.corpContrib : 0));
-          if (state.attribute === "cat3") return IDECO_MAX_K3;
-          var rest = IDECO_MAX_K1 - state.kikin - (state.fuka ? FUKA_PREMIUM : 0);
-          return Math.max(0, Math.floor(rest / 1000) * 1000);
+          var own;
+          if (state.attribute === "employee") own = Math.max(0, IDECO_MAX_K2 - (state.corpPension ? state.corpContrib : 0));
+          else if (state.attribute === "cat3") own = IDECO_MAX_K3;
+          else {
+            var rest = IDECO_MAX_K1 - state.kikin - (state.fuka ? FUKA_PREMIUM : 0);
+            own = Math.max(0, Math.floor(rest / 1000) * 1000);
+          }
+          return own + spouseIdecoCap();
         }
 
         function capHintText() {
@@ -1522,6 +1534,10 @@
         }
         function idecoCommonHTML(prefix) {
           var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> iDeCoを使う</label>';
+          if (state.household.indexOf("couple") === 0) {
+            h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（iDeCo・小規模企業共済の上限を2人分に）</label>' +
+              '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は世帯の年収でまとめて計算する概算です。</p>';
+          }
           if (prefix === "r") {
             h += '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint">空欄なら制度の上限まで自動で充てます。金額を入れると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
@@ -1587,6 +1603,12 @@
           if (cp) cp.addEventListener("change", function () {
             state.corpPension = cp.checked;
             renderCapAdj();
+            calcReverse(); calcForward();
+          });
+          var sp = $(prefix + "SpouseIdeco");
+          if (sp) sp.addEventListener("change", function () {
+            state.spouseIdeco = sp.checked;
+            syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
           var iu = $(prefix + "IdecoUse");
@@ -1746,8 +1768,9 @@
           var cap = idecoCap();
           var idecoCeil = state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
           if (idecoCeil < 5000) idecoCeil = 0;
+          var smallMax = SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1);
           var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
-            : state.smallLimit != null ? Math.min(SMALL_MAX, state.smallLimit) : SMALL_MAX;
+            : state.smallLimit != null ? Math.min(smallMax, state.smallLimit) : smallMax;
           var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
           var allocKikin = Math.min(kikinMonthly, factor > 0 ? shortfall / factor : 0);
           var needFV = Math.max(0, shortfall - allocKikin * months);
