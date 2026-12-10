@@ -2055,6 +2055,38 @@
           }
           return v.toLocaleString('ja-JP');
         }
+        function parseAmt(s) {
+          s = String(s).replace(/[,円約月\s]/g, '');
+          var total = 0, rest = s;
+          var oku = rest.match(/^(\d+)億/);
+          if (oku) { total += parseInt(oku[1], 10) * 100000000; rest = rest.slice(oku[0].length); }
+          var man = rest.match(/^(\d+)万/);
+          if (man) { total += parseInt(man[1], 10) * 10000; rest = rest.slice(man[0].length); }
+          if (rest) total += parseInt(rest, 10) || 0;
+          return total;
+        }
+        // 数値が変わったらカウントアニメーションで動かす
+        var animState = {};
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function animate(el, key, value, format) {
+          if (!el) return;
+          var st = animState[key] || (animState[key] = { cur: null, raf: null });
+          if (st.cur === null || reduceMotion || !window.requestAnimationFrame) {
+            st.cur = value; el.textContent = format(value); return;
+          }
+          if (st.raf) cancelAnimationFrame(st.raf);
+          var from = st.cur, start = null, dur = 450;
+          function frame(ts) {
+            if (!start) start = ts;
+            var p = Math.min(1, (ts - start) / dur);
+            var e = 1 - Math.pow(1 - p, 3);
+            st.cur = from + (value - from) * e;
+            el.textContent = format(st.cur);
+            if (p < 1) st.raf = requestAnimationFrame(frame);
+            else { st.cur = value; el.textContent = format(value); st.raf = null; }
+          }
+          st.raf = requestAnimationFrame(frame);
+        }
         function sync() {
           var t = document.getElementById('estTarget');
           var m = document.getElementById('rMonthlyTotal');
@@ -2063,13 +2095,13 @@
           var mt = document.getElementById('msTarget');
           var mx = document.getElementById('msTax');
           var mm = document.getElementById('msMonthly');
-          if (t && mt) mt.textContent = t.textContent + '円';
-          if (m && mm) mm.textContent = '月' + m.textContent + '円';
+          if (t && mt) animate(mt, 'target', parseAmt(t.textContent), function (v) { return fmtAmt(v) + '円'; });
+          if (m && mm) animate(mm, 'monthly', parseAmt(m.textContent), function (v) { return '月' + fmtAmt(v) + '円'; });
           if (tax && mx) {
             var annual = parseFloat(tax.textContent.replace(/[^0-9.]/g, '')) || 0;
             var age = ageEl ? parseFloat(ageEl.value) || 40 : 40;
             var years = Math.max(0, 65 - Math.min(64, Math.max(20, Math.round(age))));
-            mx.textContent = '約' + fmtAmt(annual * years) + '円';
+            animate(mx, 'tax', annual * years, function (v) { return '約' + fmtAmt(v) + '円'; });
           }
         }
         sync();
