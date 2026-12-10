@@ -610,6 +610,10 @@
         margin: 2px 0 0;
       }
       .gap-num .amt-sub { font-size: .62em; }
+    
+      .gap-advice { margin-top: 10px; font-size: 13.5px; line-height: 1.8; }
+      .gap-advice b { color: var(--accent-strong); }
+      .gap-advice ul { margin: 4px 0 0; padding-left: 1.2em; }
     </style>
   </head>
   <body>
@@ -984,6 +988,7 @@
               <div class="row gap-row">
                 <span class="name">目標額との差</span>
                 <p class="gap-num" id="rGapText">目標額に届く計算です</p>
+                <div id="rGapAdvice" class="gap-advice" hidden></div>
               </div>
             </div>
             <p class="note">小規模企業共済の実際の共済金は、予定利率1.0%を前提にした基本共済金に付加共済金が上乗せされる仕組みで、この見込額とは一致しません（加入期間や解約の時期によっては元本割れする場合があります）。ここでは両制度を同じ運用前提で並べるための概算です。</p>
@@ -1821,6 +1826,23 @@
             $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
+          }
+          // 不足が出た場合の埋め方の目安（金額で示す）
+          var adv = $("rGapAdvice");
+          if (adv) {
+            if (gap > 0 && shortfall > 0) {
+              var cutMonthly = periodYears > 0 ? gap / 12 / periodYears : 0;
+              var addMonthly = factor > 0 ? gap / factor : 0;
+              adv.hidden = false;
+              adv.innerHTML = "<b>不足を埋めるには、大きく3つの方法があります。</b><ul>"
+                + "<li>老後の支出を下げる：支出を月約" + fmt(cutMonthly) + "円減らすと、不足はなくなります（住居費や固定費の見直しが効きます）。</li>"
+                + "<li>積立を増やす：いまから月約" + fmt(addMonthly) + "円を上乗せして積み立てると、65歳時点で不足分に届きます（制度の枠外でも構いません）。</li>"
+                + "<li>年金を増やす：受給開始を繰り下げると年金は1か月あたり0.7%増えます。ねんきんネットの見込額で試算し直すと、不足が縮む場合もあります。</li>"
+                + "</ul>どれか1つで埋める必要はなく、組み合わせで近づけるのが現実的です。";
+            } else {
+              adv.hidden = true;
+              adv.innerHTML = "";
+            }
           }
 
           if (currentMode === "reverse") renderDetail(tm);
