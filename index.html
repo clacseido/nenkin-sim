@@ -567,7 +567,7 @@
       }
       .print-btn:hover { background: #255737; }
       @media print {
-        @page { size: A4; margin: 12mm; }
+        @page { size: A4; margin: 10mm; }
         body { background: #fff; background-image: none; padding-bottom: 0; font-size: 12px;
                -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         header { padding: 0 0 6px; }
@@ -585,17 +585,17 @@
       @media print {
         body > .wrap > *:not(#printSheet) { display: none !important; }
         #printSheet { display: block; color: #222; }
-        #printSheet .ps-head { border-bottom: 2.5px solid #2e6942; padding-bottom: 8px; margin-bottom: 14px; }
+        #printSheet .ps-head { border-bottom: 2.5px solid #2e6942; padding-bottom: 6px; margin-bottom: 10px; }
         #printSheet .ps-brand { font-size: 11px; letter-spacing: .18em; color: #2e6942; font-weight: 700; }
-        #printSheet h2 { font-size: 22px; margin: 4px 0 2px; }
+        #printSheet h2 { font-size: 19px; margin: 3px 0 2px; }
         #printSheet .ps-date { font-size: 11.5px; color: #666; }
-        #printSheet h3 { font-size: 14px; margin: 16px 0 6px; color: #2e6942;
+        #printSheet h3 { font-size: 13px; margin: 11px 0 4px; color: #2e6942;
                          border-left: 4px solid #2e6942; padding-left: 8px; }
-        #printSheet table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-        #printSheet th, #printSheet td { border-bottom: 1px dotted #b8a888; padding: 6px 8px; text-align: left; }
+        #printSheet table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+        #printSheet th, #printSheet td { border-bottom: 1px dotted #b8a888; padding: 3.5px 8px; text-align: left; }
         #printSheet td.v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-        #printSheet tr.hero td { background: #eef4ea; font-weight: 700; font-size: 14px; }
-        #printSheet .ps-note { font-size: 11px; color: #555; margin-top: 14px; line-height: 1.7; }
+        #printSheet tr.hero td { background: #eef4ea; font-weight: 700; font-size: 13px; }
+        #printSheet .ps-note { font-size: 10.5px; color: #555; margin-top: 10px; line-height: 1.6; }
         #printSheet .amt-sub { font-size: .75em; }
       }
     </style>
@@ -861,13 +861,10 @@
             </div>
 
             <div class="field">
-              <span class="flabel" id="rRateLabel">運用益の前提</span>
-              <p class="hint">積立の運用利回り（年率）の<strong>切替式の前提</strong>です。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。運用成果を保証するものではありません。</p>
-              <div class="seg" role="group" aria-labelledby="rRateLabel">
-                <button type="button" class="seg-btn active" data-rate="0">年0%</button>
-                <button type="button" class="seg-btn" data-rate="0.01">年1%</button>
-                <button type="button" class="seg-btn" data-rate="0.03">年3%</button>
-              </div>
+              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）</span>
+              <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜20%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。運用成果を保証するものではありません。</p>
+              <input type="range" id="rRateRange" min="0" max="20" step="0.5" value="0" aria-label="運用益の前提（年率パーセント）" />
+              <div class="range-scale"><span>年0%</span><span>年10%</span><span>年20%</span></div>
             </div>
 
             <div class="field">
@@ -1344,6 +1341,8 @@
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
           idecoUse: true,      // iDeCoを使うか
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
+          smallUse: true,      // 小規模企業共済を使うか（自営業のみ）
+          smallLimit: null,    // 逆算で小規模企業共済に充てる月額の上限（null=制度上限まで自動）
           inflation: 0.02      // 物価上昇率（年率）
         };
         var currentMode = "reverse";
@@ -1536,7 +1535,14 @@
             '<div class="input-row"><input type="text" class="money" id="' + prefix + 'Kikin" inputmode="numeric" value="' + fmt(state.kikin) + '" /><span class="unit">円／月</span></div>' +
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）を払っている</label>' +
             idecoCommonHTML(prefix) +
-            '<p class="hint">' + capHintText() + '</p></div>';
+            '<p class="hint">' + capHintText() + '</p>' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> 小規模企業共済を使う</label>' +
+            (prefix === "r"
+              ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
+                '<p class="hint">空欄なら制度の上限（月70,000円）まで自動で充てます。金額を入れると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
+                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SmallLimit" inputmode="numeric" placeholder="自動" value="' + (state.smallLimit == null ? "" : fmt(state.smallLimit)) + '" /><span class="unit">円／月</span></div>'
+              : '') +
+            '</div>';
         }
 
         function bindCapAdj(prefix, container) {
@@ -1574,6 +1580,17 @@
           var il = $(prefix + "IdecoLimit");
           if (il) il.addEventListener("input", function () {
             state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(il));
+            calcReverse();
+          });
+          var su = $(prefix + "SmallUse");
+          if (su) su.addEventListener("change", function () {
+            state.smallUse = su.checked;
+            syncCapAdjValues(prefix);
+            calcReverse(); calcForward();
+          });
+          var sl = $(prefix + "SmallLimit");
+          if (sl) sl.addEventListener("input", function () {
+            state.smallLimit = sl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(sl));
             calcReverse();
           });
         }
@@ -1714,8 +1731,10 @@
           var cap = idecoCap();
           var idecoCeil = state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
           var allocIdeco = idecoCeil >= 5000 ? Math.min(restMonthly, idecoCeil) : 0;
+          var smallCeil = !state.smallUse ? 0
+            : state.smallLimit != null ? Math.min(SMALL_MAX, state.smallLimit) : SMALL_MAX;
           var allocSmall = state.attribute === "self"
-            ? Math.min(Math.max(restMonthly - allocIdeco, 0), SMALL_MAX) : 0;
+            ? Math.min(Math.max(restMonthly - allocIdeco, 0), smallCeil) : 0;
           var allocOut = Math.max(restMonthly - allocIdeco - allocSmall, 0);
 
           // --- 税額（枠内の掛金のみ所得控除） ---
@@ -1970,6 +1989,14 @@
         });
 
         // 逆算モード
+        var rRateRange = $("rRateRange");
+        if (rRateRange) rRateRange.addEventListener("input", function () {
+          rRate = parseFloat(rRateRange.value) / 100;
+          var rv = $("rRateVal");
+          if (rv) rv.textContent = (parseFloat(rRateRange.value) % 1 === 0
+            ? String(parseInt(rRateRange.value, 10)) : rRateRange.value) + "%";
+          calcReverse();
+        });
         rAgeRange.addEventListener("input", function () { rAgeEl.value = rAgeRange.value; calcReverse(); });
         [rAgeEl, rTargetEl, rIncomeEl].forEach(function (el) {
           el.addEventListener("input", calcReverse);
