@@ -674,25 +674,6 @@
                   <span class="unit">円／月</span>
                 </div>
               </div>
-              <div id="estFtField">
-                <p class="flabel" style="margin-top:18px">固定資産税の概算（持ち家・建物分のみ）</p>
-                <p class="hint">今の家に住み続ける場合の住居費の目安です。再建築費単価の目安（木造15万円/㎡・非木造20万円/㎡）×延床面積×経年減点補正率（簡易早見・下限0.2）×1.4%で計算します。土地分は含みません。新築住宅の減額特例・住宅用地の特例・都市計画税は目安の範囲外です。</p>
-                <div class="input-row">
-                  <input type="number" id="estFtYears" inputmode="numeric" min="0" max="100" step="1" value="20" aria-label="築年数" />
-                  <span class="unit">築年数（年）</span>
-                </div>
-                <div class="input-row" style="margin-top:10px">
-                  <select id="estFtStruct" class="input-select" aria-label="構造">
-                    <option value="wood" selected>木造</option>
-                    <option value="nonwood">非木造（鉄骨・RCなど）</option>
-                  </select>
-                </div>
-                <div class="input-row" style="margin-top:10px">
-                  <input type="number" id="estFtArea" inputmode="numeric" min="0" step="5" value="100" aria-label="延床面積" />
-                  <span class="unit">延床面積（㎡）</span>
-                </div>
-                <p class="hint" id="estFtResult" style="margin-top:10px"></p>
-              </div>
             </div>
 
             <div class="field">
@@ -1122,7 +1103,6 @@
         <ul>
           <li>目安ブロックと逆算モードの「年金でまかなえる額」は、年金の見込み月額 × 12か月 × 受給期間（年）で資産換算した概算です。年金の受給額そのものを保証するものではありません。年金額は受給開始年齢の増減率で補正した額を使います。</li>
           <li>目安の初期値：生活費は総務省「家計調査」2025年平均（65歳以上の無職世帯。単身 月161,435円／夫婦 月296,829円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額です。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
-          <li>固定資産税の概算は建物分のみの目安です。再建築費単価の目安（木造15万円/㎡・非木造20万円/㎡）×延床面積×経年減点補正率（簡易早見・下限0.2）×1.4%で計算し、土地分・新築住宅の減額特例・住宅用地の特例・都市計画税は含みません。</li>
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、ご本人の属性で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>生命保険の年金（個人年金保険）は年金控除の対象外のため、配分の選択肢に採用していません。</li>
@@ -1306,25 +1286,6 @@
           return k === "single_emp" || k === "couple_one_emp" || k === "couple_both_emp";
         }
 
-        /* ================= 固定資産税の概算 ================= */
-        // 経年減点補正率の簡易早見（固定資産評価基準の考え方を簡略化した目安。下限0.2）
-        var FT_TABLE = {
-          wood:    [[0, 1.00], [1, 0.80], [2, 0.75], [3, 0.70], [5, 0.59], [7, 0.51], [10, 0.43], [13, 0.37], [15, 0.34], [18, 0.29], [20, 0.26], [23, 0.23], [25, 0.21], [27, 0.20]],
-          nonwood: [[0, 1.00], [1, 0.93], [2, 0.88], [3, 0.84], [5, 0.76], [7, 0.70], [10, 0.61], [13, 0.55], [15, 0.51], [20, 0.43], [25, 0.37], [30, 0.32], [35, 0.28], [40, 0.24], [45, 0.21], [47, 0.20]]
-        };
-        var FT_UNIT = { wood: 150000, nonwood: 200000 }; // 再建築費単価の目安（円/㎡）
-        function ftRate(struct, years) {
-          var t = FT_TABLE[struct] || FT_TABLE.wood;
-          if (years <= 0) return 1;
-          for (var i = 1; i < t.length; i++) {
-            if (years <= t[i][0]) {
-              var y0 = t[i - 1][0], r0 = t[i - 1][1], y1 = t[i][0], r1 = t[i][1];
-              return Math.max(0.2, r0 + (r1 - r0) * (years - y0) / (y1 - y0));
-            }
-          }
-          return 0.2;
-        }
-
         /* ================= 状態 ================= */
         var state = {
           household: "couple_kokumin",
@@ -1346,8 +1307,7 @@
             estStartAge = $("estStartAge"), estPeriod = $("estPeriod"),
             estSavings = $("estSavings"), estCorp = $("estCorp"),
             estLoanMonthly = $("estLoanMonthly"), estLoanEndAge = $("estLoanEndAge"),
-            estCare = $("estCare"),
-            estFtYears = $("estFtYears"), estFtStruct = $("estFtStruct"), estFtArea = $("estFtArea");
+            estCare = $("estCare");
 
         function calcEst() {
           var h = HOUSEHOLDS[state.household];
@@ -1442,7 +1402,6 @@
             "参考（家計調査2025年平均・65歳以上の無職世帯）：持ち家ベース 月" + fmt(refOwned) + "円／賃貸に置き換えた目安 月" + fmt(refRented) +
             "円。これは65歳以上の無職世帯（平均年齢77.6歳）の実績で、いまの現役世代の生活費とはずれる場合があります。";
           $("estRentField").hidden = !rented;
-          $("estFtField").hidden = rented;
 
           // 企業年金の欄（会社員のいる世帯だけ）
           $("estCorpField").hidden = !isEmpHousehold();
@@ -1458,21 +1417,7 @@
           }
           $("estPensionNote").textContent = pNote;
 
-          renderFT();
           return e;
-        }
-
-        // 固定資産税の概算（建物分のみ）
-        function renderFT() {
-          var struct = estFtStruct ? estFtStruct.value : "wood";
-          var years = Math.max(0, Math.round(parseNum(estFtYears)));
-          var area = Math.max(0, parseNum(estFtArea));
-          var rate = ftRate(struct, years);
-          var value = FT_UNIT[struct] * area * rate;
-          var tax = value * 0.014;
-          $("estFtResult").textContent =
-            "評価額の目安 約" + fmt(value) + "円（単価 " + fmt(FT_UNIT[struct]) + "円/㎡ × " + fmt(area) + "㎡ × 経年減点補正率 " + rate.toFixed(2) +
-            "）→ 固定資産税 約" + fmt(tax) + "円／年 ＝ 月約" + fmt(tax / 12) + "円。今の家に住み続ける場合の住居費の目安として、生活費の入力の参考にしてください（自動では加算しません）。";
         }
 
         // 世帯タイプ変更時：生活費・年金額・属性を初期値に戻す
@@ -1913,8 +1858,6 @@
           });
         }
         estRent.addEventListener("input", refreshAll);
-        [estFtYears, estFtArea].forEach(function (el) { el.addEventListener("input", renderFT); });
-        estFtStruct.addEventListener("change", renderFT);
         estPreset.addEventListener("change", function () {
           var h = HOUSEHOLDS[state.household];
           var unit = PENSION_FULL_MONTH;
