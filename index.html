@@ -446,7 +446,11 @@
         --shadow: 5px 5px 0 rgba(84, 64, 44, .18);
         --shadow-sm: 3px 3px 0 rgba(84, 64, 44, .15);
       }
-      body { background-image: none; }
+      body {
+        background-image: radial-gradient(rgba(122, 106, 79, .16) 1px, transparent 1.4px);
+        background-size: 22px 22px;
+        background-repeat: repeat;
+      }
       .panel {
         border: 1.5px solid var(--line-strong); border-radius: 8px;
         box-shadow: var(--shadow);
@@ -858,7 +862,7 @@
           <!-- ===== results ===== -->
           <section class="panel" aria-label="逆算モードの試算結果">
             <div class="hero-result">
-              <p class="hero-label">不足分（目標額 − 年金でまかなえる額）</p>
+              <p class="hero-label">老後の不足額（目標額 − 年金でまかなえる額）</p>
               <p class="hero-num">約<span id="rShortfall">5,765,600</span><span class="yen">円</span></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
               <div class="covered" id="rCovered" hidden>年金でまかなえる額だけで目標額に届く計算です。この条件では、追加の積立は不要です。</div>
