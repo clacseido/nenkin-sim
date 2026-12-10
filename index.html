@@ -398,12 +398,13 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "det out";
+          grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "f3 out" "det out";
         }
         .est-title { grid-area: title; }
         .est-mode-toggle { grid-area: toggle; }
         .est-f1 { grid-area: f1; }
         .est-f2 { grid-area: f2; }
+        .est-f3 { grid-area: f3; }
         .est-details { grid-area: det; }
         .est-num { font-size: clamp(34px, 4.4vw, 56px); white-space: nowrap; }
         .est-result {
@@ -506,10 +507,6 @@
       .est-mode-toggle button:last-child { border-radius: 0 4px 4px 0; }
       .est-mode-toggle button.active { background: var(--accent); color: #fbf7ec; }
       .est-mode-toggle button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-      @media (min-width: 880px) {
-        .est-panel { grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "det out"; }
-        .est-mode-toggle { grid-area: toggle; }
-      }
     
       /* ---------- STEP2見出し ---------- */
       .step2-title {
@@ -600,6 +597,16 @@
           </div>
         </div>
 
+        <div class="field est-f3">
+          <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
+          <p class="hint">65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
+          <div class="input-row">
+            <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
+            <span class="unit">円</span>
+          </div>
+          <div class="man-yen" id="estSavingsMan"></div>
+        </div>
+
         <div class="est-result">
           <p class="hero-label">自分で用意する分の目安（総支出 − 年金 − 貯蓄・退職金）</p>
           <p class="est-num">約<span id="estOwn">56,020,680</span><span class="yen">円</span></p>
@@ -632,13 +639,13 @@
           <summary>自分の数字で計算する（詳細設定）</summary>
           <div>
             <div class="field">
-              <label for="estLiving">いまの生活費（月額）</label>
+              <label for="estLiving">老後の支出の目安（月額）</label>
               <p class="hint">家賃・住居費込みの実額を入れてください。老後の支出の目安として、この金額が続く前提で計算します。</p>
               <div class="input-row">
                 <input type="text" class="money" id="estLiving" inputmode="numeric" min="0" step="1000" value="296829" />
                 <span class="unit">円／月</span>
               </div>
-              <input type="range" id="estLivingRange" min="50000" max="600000" step="1000" value="297000" aria-label="いまの生活費（月額）" />
+              <input type="range" id="estLivingRange" min="50000" max="600000" step="1000" value="297000" aria-label="老後の支出の目安（月額）" />
               <div class="range-scale"><span>5万円</span><span>30万円</span><span>60万円</span></div>
               <p class="hint" id="estLivingRef" style="margin-top:10px"></p>
             </div>
@@ -716,16 +723,6 @@
                 <input type="range" id="estPeriodRange" min="5" max="50" step="1" value="30" aria-label="受給期間（年）" />
                 <div class="range-scale"><span>5年</span><span>30年</span><span>50年</span></div>
               </div>
-            </div>
-
-            <div class="field">
-              <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
-              <p class="hint">65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
-              <div class="input-row">
-                <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
-                <span class="unit">円</span>
-              </div>
-              <div class="man-yen" id="estSavingsMan"></div>
             </div>
 
             <div class="field">
