@@ -878,7 +878,7 @@
             </div>
 
             <div class="field">
-              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）</span>
+              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCoと枠外の積立に適用。小規模企業共済は予定利率 年1.0%で固定</small></span>
               <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜20%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。運用成果を保証するものではありません。</p>
               <input type="range" id="rRateRange" min="0" max="20" step="0.5" value="0" aria-label="運用益の前提（年率パーセント）" />
               <div class="range-scale"><span>年0%</span><span>年10%</span><span>年20%</span></div>
@@ -1740,27 +1740,38 @@
           var shortfall = Math.max(0, target - base);
           var months = (65 - age) * 12;
           var factor = fvFactor(months, rRate);
-          var rawMonthly = factor > 0 ? shortfall / factor : 0;
+          var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
 
           // 配分：基金・付加（既払い分）→ iDeCo（属性別の上限）→ 小規模企業共済（自営業のみ）→ 枠外
-          var allocKikin = state.attribute === "self"
-            ? Math.min(state.kikin + (state.fuka ? FUKA_PREMIUM : 0), rawMonthly) : 0;
-          var restMonthly = Math.max(rawMonthly - allocKikin, 0);
           var cap = idecoCap();
           var idecoCeil = state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
-          var allocIdeco = idecoCeil >= 5000 ? Math.min(restMonthly, idecoCeil) : 0;
-          var smallCeil = !state.smallUse ? 0
+          if (idecoCeil < 5000) idecoCeil = 0;
+          var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
             : state.smallLimit != null ? Math.min(SMALL_MAX, state.smallLimit) : SMALL_MAX;
-          var allocSmall = state.attribute === "self"
-            ? Math.min(Math.max(restMonthly - allocIdeco, 0), smallCeil) : 0;
-          var allocOut = Math.max(restMonthly - allocIdeco - allocSmall, 0);
+          var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
+          var allocKikin = Math.min(kikinMonthly, factor > 0 ? shortfall / factor : 0);
+          var needFV = Math.max(0, shortfall - allocKikin * months);
+          var allocIdeco, allocSmall, allocOut;
+          if (needFV <= idecoCeil * factor) {
+            allocIdeco = factor > 0 ? needFV / factor : 0;
+            allocSmall = 0; allocOut = 0;
+          } else if (needFV <= idecoCeil * factor + smallCeil * factorSmall) {
+            allocIdeco = idecoCeil;
+            allocSmall = factorSmall > 0 ? (needFV - idecoCeil * factor) / factorSmall : 0;
+            allocOut = 0;
+          } else {
+            allocIdeco = idecoCeil;
+            allocSmall = smallCeil;
+            allocOut = factor > 0 ? (needFV - idecoCeil * factor - smallCeil * factorSmall) / factor : 0;
+          }
+          var rawMonthly = allocKikin + allocIdeco + allocSmall + allocOut;
 
           // --- 税額（枠内の掛金のみ所得控除） ---
           var contribution = Math.round((allocIdeco + allocSmall) * 12);
           var tm = taxModel(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0);
 
           // --- 65歳時点の見込み ---
-          var projected = (allocIdeco + allocSmall + allocOut) * factor + allocKikin * months;
+          var projected = (allocIdeco + allocOut) * factor + allocSmall * factorSmall + allocKikin * months;
           var outlook = base + projected;
           var gap = Math.max(0, target - outlook);
 
@@ -1819,7 +1830,7 @@
 
           $("rProjected").innerHTML = fmtHTML(projected);
           $("rProjectedDetail").textContent =
-            "月" + fmt(allocIdeco + allocSmall + allocOut) + "円（枠内＋枠外）を運用の前提 年" + (rRate * 100) + "%・毎月積立で" + months + "か月積み立てた額に、基金・付加の既払い分（元本のみ）を加えた場合";
+            "月" + fmt(allocIdeco + allocSmall + allocOut) + "円（枠内＋枠外）を毎月積立で" + months + "か月積み立てた額（iDeCo・枠外は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）に、基金・付加の既払い分（元本のみ）を加えた場合";
           $("rOutlookTotal").innerHTML = fmtHTML(outlook);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
