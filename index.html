@@ -398,11 +398,12 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "f1 out" "f2 out" "det out";
+          grid-template-areas: "title title" "f1 out" "f2 out" "f3 out" "det out";
         }
         .est-title { grid-area: title; }
         .est-f1 { grid-area: f1; }
         .est-f2 { grid-area: f2; }
+        .est-f3 { grid-area: f3; }
         .est-details { grid-area: det; }
         .est-result {
           grid-area: out; position: sticky; top: 128px;
@@ -549,6 +550,7 @@
         .ms-item:last-child .ms-val { color: var(--accent-strong, var(--accent)); }
         .ms-val.ms-anim { color: #c96a1e; }
       }
+          .amt-sub { font-size: .62em; }
     </style>
   </head>
   <body>
@@ -597,6 +599,16 @@
           </div>
         </div>
 
+        <div class="field est-f3">
+          <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
+          <p class="hint">65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
+          <div class="input-row">
+            <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
+            <span class="unit">円</span>
+          </div>
+          <div class="man-yen" id="estSavingsMan"></div>
+        </div>
+
         <div class="est-result">
           <p class="hero-label">自分で用意する分の目安（総支出 − 年金 − 貯蓄・退職金）</p>
           <p class="est-num">約<span id="estOwn">56,020,680</span><span class="yen">円</span></p>
@@ -606,11 +618,11 @@
               <span class="val"><span id="estGross">106,858,440</span>円</span>
             </div>
             <div class="row">
-              <span class="name">年金でまかなえる分<small id="estPensionDetail">年金 月141,216円 × 12か月 × 30年</small></span>
+              <span class="name">年金でまかなえる額<small id="estPensionDetail">年金 月141,216円 × 12か月 × 30年</small></span>
               <span class="val"><span id="estPensionCover">50,837,760</span>円</span>
             </div>
             <div class="row">
-              <span class="name">貯蓄・退職金でまかなえる分<small>65歳時点で用意できている見込みの分</small></span>
+              <span class="name">貯蓄・退職金でまかなえる額<small>65歳時点で用意できている見込みの分</small></span>
               <span class="val"><span id="estSavingsCover">0</span>円</span>
             </div>
             <div class="row total-row">
@@ -618,7 +630,7 @@
               <span class="val"><span id="estTarget">106,858,440</span>円</span>
             </div>
           </div>
-          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる分 − 貯蓄・退職金。年金は現在水準のまま固定して計算します（年金はマクロ経済スライドで物価ほど伸びないため、物価上昇率を入れると不足は大きめに出る方向です）。なお、初期設定の物価上昇率0%ではインフレを考慮していません。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
+          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は現在水準のまま固定して計算します（年金はマクロ経済スライドで物価ほど伸びないため、物価上昇率を入れると不足は大きめに出る方向です）。なお、初期設定の物価上昇率0%ではインフレを考慮していません。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
           <p class="premise" id="estPremise"></p>
           <button type="button" class="apply-btn" id="estApply">この目安を目標額に反映する</button>
           <p class="note" id="estApplied" hidden>下の逆算モードの「65歳時点の目標額」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
@@ -635,6 +647,8 @@
                 <input type="text" class="money" id="estLiving" inputmode="numeric" min="0" step="1000" value="296829" />
                 <span class="unit">円／月</span>
               </div>
+              <input type="range" id="estLivingRange" min="50000" max="600000" step="1000" value="297000" aria-label="いまの生活費（月額）" />
+              <div class="range-scale"><span>5万円</span><span>30万円</span><span>60万円</span></div>
               <p class="hint" id="estLivingRef" style="margin-top:10px"></p>
             </div>
 
@@ -711,16 +725,6 @@
                 <input type="range" id="estPeriodRange" min="5" max="50" step="1" value="30" aria-label="受給期間（年）" />
                 <div class="range-scale"><span>5年</span><span>30年</span><span>50年</span></div>
               </div>
-            </div>
-
-            <div class="field">
-              <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
-              <p class="hint">65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
-              <div class="input-row">
-                <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
-                <span class="unit">円</span>
-              </div>
-              <div class="man-yen" id="estSavingsMan"></div>
             </div>
 
             <div class="field">
@@ -1113,6 +1117,7 @@
           <li>固定資産税の概算は建物分のみの目安です。再建築費単価の目安（木造15万円/㎡・非木造20万円/㎡）×延床面積×経年減点補正率（簡易早見・下限0.2）×1.4%で計算し、土地分・新築住宅の減額特例・住宅用地の特例・都市計画税は含みません。</li>
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、ご本人の属性で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
+          <li>生命保険の年金（個人年金保険）は年金控除の対象外のため、配分の選択肢に採用していません。</li>
           <li>自営業の節税計算：青色申告特別控除は65万円（e-Tax等による申告の場合）として事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料を入力した場合は、既に払っている分の所得控除として節税計算の土台に含めます。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
           <li>会社員の節税計算：給与所得控除は令和8年分の速算表（220万円以下は74万円、220万円超360万円以下は収入金額×30%＋8万円、360万円超660万円以下は×20%＋44万円、660万円超850万円以下は×10%＋110万円、850万円超は195万円）で計算する概算です。社会保険料控除は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
           <li>所得税の基礎控除は2026年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税の基礎控除は43万円、所得割は一律10%とし、均等割は含みません。</li>
@@ -1172,7 +1177,28 @@
             var s = sign;
             if (oku > 0) s += oku.toLocaleString("ja-JP") + "億";
             if (man > 0) s += man.toLocaleString("ja-JP") + "万";
-            if (rest > 0) s += rest.toLocaleString("ja-JP");
+            if (rest > 0 || man > 0 || oku > 0) {
+              var rs = String(rest).padStart(4, "0");
+              s += rest >= 1000 ? rs[0] + "," + rs.slice(1) : rs;
+            }
+            return s;
+          }
+          return v.toLocaleString("ja-JP");
+        };
+        // 万以下（下4桁）だけ小さく表示する版
+        var fmtHTML = function (n) {
+          var v = Math.round(n);
+          if (Math.abs(v) >= 1000000) {
+            var sign = v < 0 ? "-" : "";
+            var a = Math.abs(v);
+            var oku = Math.floor(a / 100000000);
+            var man = Math.floor((a % 100000000) / 10000);
+            var rest = a % 10000;
+            var s = sign;
+            if (oku > 0) s += oku.toLocaleString("ja-JP") + "億";
+            if (man > 0) s += man.toLocaleString("ja-JP") + "万";
+            var rs = String(rest).padStart(4, "0");
+            s += '<span class="amt-sub">' + (rest >= 1000 ? rs[0] + "," + rs.slice(1) : rs) + "</span>";
             return s;
           }
           return v.toLocaleString("ja-JP");
@@ -1362,17 +1388,17 @@
           var e = calcEst();
           var h = HOUSEHOLDS[state.household];
 
-          $("estOwn").textContent = fmt(e.own);
-          $("estGross").textContent = fmt(e.gross);
+          $("estOwn").innerHTML = fmtHTML(e.own);
+          $("estGross").innerHTML = fmtHTML(e.gross);
           var gDetail = "生活費 月" + fmt(e.living) + "円 × 12か月 × " + e.period + "年";
           if (state.inflation > 0) gDetail += "（物価上昇 年" + (state.inflation * 100) + "%で積み上げ）";
           if (e.loanAdd > 0) gDetail += " ＋ ローン " + fmt(e.loanAdd) + "円";
           if (e.careAdd > 0) gDetail += " ＋ 介護 " + fmt(e.careAdd) + "円";
           $("estGrossDetail").textContent = gDetail;
-          $("estPensionCover").textContent = fmt(e.pensionCover);
+          $("estPensionCover").innerHTML = fmtHTML(e.pensionCover);
           $("estPensionDetail").textContent = "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年";
-          $("estSavingsCover").textContent = fmt(e.savings);
-          $("estTarget").textContent = fmt(e.target);
+          $("estSavingsCover").innerHTML = fmtHTML(e.savings);
+          $("estTarget").innerHTML = fmtHTML(e.target);
           manYen($("estSavingsMan"), e.savings);
 
           // 前提の注記（デフォルトのままの項目を列挙）
@@ -1698,20 +1724,20 @@
           $("rPensionSyncDetail").textContent =
             "目安ブロックの設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。年金額は上の目安ブロックで変更できます。";
           $("rPeriodSync").textContent = periodYears + "年分";
-          $("rShortfall").textContent = fmt(shortfall);
+          $("rShortfall").innerHTML = fmtHTML(shortfall);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
           $("rCovered").hidden = shortfall > 0;
-          $("rBaseAmount").textContent = fmt(base);
+          $("rBaseAmount").innerHTML = fmtHTML(base);
           $("rBaseDetail").textContent = "年金 月" + fmt(monthly) + "円 × 12か月 × " + periodYears + "年分";
           $("rPeriodLabel").textContent = "あと" + (65 - age) + "年（" + months + "か月）";
 
-          $("rMonthlyTotal").textContent = fmt(rawMonthly);
-          $("rAllocKikin").textContent = fmt(allocKikin);
+          $("rMonthlyTotal").innerHTML = fmtHTML(rawMonthly);
+          $("rAllocKikin").innerHTML = fmtHTML(allocKikin);
           $("rKikinRow").hidden = allocKikin <= 0;
           $("rLegendKikin").hidden = allocKikin <= 0;
-          $("rAllocIdeco").textContent = fmt(allocIdeco);
-          $("rAllocSmall").textContent = fmt(allocSmall);
-          $("rAllocOut").textContent = fmt(allocOut);
+          $("rAllocIdeco").innerHTML = fmtHTML(allocIdeco);
+          $("rAllocSmall").innerHTML = fmtHTML(allocSmall);
+          $("rAllocOut").innerHTML = fmtHTML(allocOut);
           $("rSmallRow").hidden = state.attribute !== "self";
           $("rIdecoCapNote").textContent = !state.idecoUse
             ? "使わない設定です"
@@ -1734,10 +1760,10 @@
           $("rBarSmall").style.width = (allocSmall / barDenom * 100) + "%";
           $("rBarOut").style.width = (allocOut / barDenom * 100) + "%";
 
-          $("rTaxTotal").textContent = fmt(tm.itSaving + tm.rtSaving);
-          $("rTaxIncome").textContent = fmt(tm.itSaving);
-          $("rTaxResident").textContent = fmt(tm.rtSaving);
-          $("rDeduction").textContent = fmt(contribution);
+          $("rTaxTotal").innerHTML = fmtHTML(tm.itSaving + tm.rtSaving);
+          $("rTaxIncome").innerHTML = fmtHTML(tm.itSaving);
+          $("rTaxResident").innerHTML = fmtHTML(tm.rtSaving);
+          $("rDeduction").innerHTML = fmtHTML(contribution);
           $("rDeductionNote").textContent = state.attribute === "self"
             ? "枠内の掛金（iDeCo＋小規模企業共済）の年額"
             : "枠内の掛金（iDeCo）の年額";
@@ -1745,10 +1771,10 @@
             ? "節税の計算には、制度の枠内（iDeCo＋小規模企業共済）の掛金だけを含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。"
             : "節税の計算には、制度の枠内（iDeCo）の掛金だけを含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。社会保険料は本人負担分の概算で計算しています。";
 
-          $("rProjected").textContent = fmt(projected);
+          $("rProjected").innerHTML = fmtHTML(projected);
           $("rProjectedDetail").textContent =
             "枠内の月" + fmt(allocIdeco + allocSmall) + "円を運用の前提 年" + (rRate * 100) + "%・毎月積立で" + months + "か月積み立てた額に、基金・付加の既払い分（元本のみ）を加えた場合";
-          $("rOutlookTotal").textContent = fmt(outlook);
+          $("rOutlookTotal").innerHTML = fmtHTML(outlook);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
@@ -1820,26 +1846,26 @@
           var fv3 = ideco * fvFactor(months, 0.03);
 
           $("fMonthlyTotal").textContent = "月" + fmt(ideco + small + kikinMonthly) + "円";
-          $("fYearlyTotal").textContent = fmt(contribution + kikinMonthly * 12);
-          $("fTotalSaving").textContent = fmt(totalSaving);
+          $("fYearlyTotal").innerHTML = fmtHTML(contribution + kikinMonthly * 12);
+          $("fTotalSaving").innerHTML = fmtHTML(totalSaving);
           $("fYearsLabel1").textContent = years;
-          $("fCumulativeSaving").textContent = fmt(totalSaving * years);
-          $("fIncomeTaxSaving").textContent = fmt(tm.itSaving);
-          $("fResidentTaxSaving").textContent = fmt(tm.rtSaving);
-          $("fDeductionTotal").textContent = fmt(contribution);
+          $("fCumulativeSaving").innerHTML = fmtHTML(totalSaving * years);
+          $("fIncomeTaxSaving").innerHTML = fmtHTML(tm.itSaving);
+          $("fResidentTaxSaving").innerHTML = fmtHTML(tm.rtSaving);
+          $("fDeductionTotal").innerHTML = fmtHTML(contribution);
           $("fDeductionLabel").textContent = state.attribute === "self"
             ? "iDeCo年額＋小規模企業共済年額" : "iDeCo年額";
           $("fPeriodLabel").textContent = age + "歳から" + years + "年間（65歳まで）";
-          $("fPrincipalTotal").textContent = fmt(principalTotal);
-          $("fIdecoPrincipal").textContent = fmt(idecoPrincipal);
-          $("fSmallPrincipal").textContent = fmt(smallPrincipal);
-          $("fKikinPrincipal").textContent = fmt(kikinPrincipal);
+          $("fPrincipalTotal").innerHTML = fmtHTML(principalTotal);
+          $("fIdecoPrincipal").innerHTML = fmtHTML(idecoPrincipal);
+          $("fSmallPrincipal").innerHTML = fmtHTML(smallPrincipal);
+          $("fKikinPrincipal").innerHTML = fmtHTML(kikinPrincipal);
           $("fKikinRow").hidden = kikinMonthly <= 0;
-          $("fv0").textContent = fmt(fv0) + "円";
+          $("fv0").innerHTML = fmtHTML(fv0) + "円";
           $("fv0gain").textContent = "0円";
-          $("fv1").textContent = fmt(fv1) + "円";
+          $("fv1").innerHTML = fmtHTML(fv1) + "円";
           $("fv1gain").textContent = "+" + fmt(fv1 - idecoPrincipal) + "円";
-          $("fv3").textContent = fmt(fv3) + "円";
+          $("fv3").innerHTML = fmtHTML(fv3) + "円";
           $("fv3gain").textContent = "+" + fmt(fv3 - idecoPrincipal) + "円";
           $("fPensionYears").textContent = principalTotal > 0 ? (principalTotal / PENSION_FULL_YEAR).toFixed(1) : "0.0";
 
@@ -2082,6 +2108,27 @@
 
     <script>
       (function () {
+        // 生活費スライダーと金額入力の同期
+        (function () {
+          var num = document.getElementById('estLiving');
+          var rng = document.getElementById('estLivingRange');
+          if (!num || !rng) return;
+          function clamp(v) { return Math.min(600000, Math.max(50000, v)); }
+          rng.addEventListener('input', function () {
+            num.value = rng.value;
+            num.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+          num.addEventListener('input', function () {
+            var v = parseFloat(String(num.value).replace(/,/g, ''));
+            if (!isNaN(v)) rng.value = clamp(v);
+          });
+          // 世帯タイプ切替など、プログラム側で値が変わった場合にも追随する
+          setInterval(function () {
+            if (document.activeElement === rng) return;
+            var v = parseFloat(String(num.value).replace(/,/g, ''));
+            if (!isNaN(v) && Math.abs(clamp(v) - parseFloat(rng.value)) >= 1000) rng.value = clamp(v);
+          }, 500);
+        })();
         // 受給期間スライダーと数値入力の同期
         (function () {
           var num = document.getElementById('estPeriod');
@@ -2106,7 +2153,26 @@
             var s = '';
             if (oku > 0) s += oku.toLocaleString('ja-JP') + '億';
             if (man > 0) s += man.toLocaleString('ja-JP') + '万';
-            if (rest > 0) s += rest.toLocaleString('ja-JP');
+            if (rest > 0 || man > 0 || oku > 0) {
+              var rs = String(rest).padStart(4, '0');
+              s += rest >= 1000 ? rs[0] + ',' + rs.slice(1) : rs;
+            }
+            return s;
+          }
+          return v.toLocaleString('ja-JP');
+        }
+        function fmtAmtHTML(v) {
+          v = Math.round(v);
+          if (Math.abs(v) >= 1000000) {
+            var a = Math.abs(v);
+            var oku = Math.floor(a / 100000000);
+            var man = Math.floor((a % 100000000) / 10000);
+            var rest = a % 10000;
+            var s = '';
+            if (oku > 0) s += oku.toLocaleString('ja-JP') + '億';
+            if (man > 0) s += man.toLocaleString('ja-JP') + '万';
+            var rs = String(rest).padStart(4, '0');
+            s += '<span class="amt-sub">' + (rest >= 1000 ? rs[0] + ',' + rs.slice(1) : rs) + '</span>';
             return s;
           }
           return v.toLocaleString('ja-JP');
@@ -2128,7 +2194,7 @@
           if (!el) return;
           var st = animState[key] || (animState[key] = { cur: null, raf: null });
           if (st.cur === null || reduceMotion || !window.requestAnimationFrame) {
-            st.cur = value; el.textContent = format(value); return;
+            st.cur = value; el.innerHTML = format(value); return;
           }
           if (st.raf) cancelAnimationFrame(st.raf);
           var from = st.cur, start = null, dur = 600;
@@ -2138,13 +2204,13 @@
             var p = Math.min(1, (ts - start) / dur);
             var e = 1 - Math.pow(1 - p, 3);
             st.cur = from + (value - from) * e;
-            el.textContent = format(st.cur);
+            el.innerHTML = format(st.cur);
             // 動いている間は大きく膨らんで、最後に元の大きさへ戻る
             var scale = 1 + 0.28 * Math.sin(Math.PI * p);
             el.style.transform = 'scale(' + scale.toFixed(3) + ')';
             if (p < 1) st.raf = requestAnimationFrame(frame);
             else {
-              st.cur = value; el.textContent = format(value); st.raf = null;
+              st.cur = value; el.innerHTML = format(value); st.raf = null;
               el.style.transform = '';
               el.classList.remove('ms-anim');
             }
@@ -2157,7 +2223,7 @@
           var mx = document.getElementById('msTax');
           var mm = document.getElementById('msMonthly');
           var ml = document.getElementById('msMonthlyLabel');
-          if (t && mt) animate(mt, 'target', parseAmt(t.textContent), function (v) { return fmtAmt(v) + '円'; });
+          if (t && mt) animate(mt, 'target', parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
           var fwd = document.getElementById('modeForward');
           var isForward = fwd && !fwd.hidden;
           if (isForward) {
@@ -2165,19 +2231,19 @@
             if (ml) ml.textContent = '設定月額';
             var fm = document.getElementById('fMonthlyTotal');
             var fc = document.getElementById('fCumulativeSaving');
-            if (fm && mm) animate(mm, 'monthly', parseAmt(fm.textContent), function (v) { return '月' + fmtAmt(v) + '円'; });
-            if (fc && mx) animate(mx, 'tax', parseAmt(fc.textContent), function (v) { return '約' + fmtAmt(v) + '円'; });
+            if (fm && mm) animate(mm, 'monthly', parseAmt(fm.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
+            if (fc && mx) animate(mx, 'tax', parseAmt(fc.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           } else {
             if (ml) ml.textContent = '必要月額';
             var m = document.getElementById('rMonthlyTotal');
             var tax = document.getElementById('rTaxTotal');
             var ageEl = document.getElementById('rAge');
-            if (m && mm) animate(mm, 'monthly', parseAmt(m.textContent), function (v) { return '月' + fmtAmt(v) + '円'; });
+            if (m && mm) animate(mm, 'monthly', parseAmt(m.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
             if (tax && mx) {
               var annual = parseAmt(tax.textContent) || 0;
               var ageRaw = ageEl ? parseFloat(ageEl.value) : NaN;
               var age = isNaN(ageRaw) ? 20 : Math.min(64, Math.max(20, Math.round(ageRaw)));
-              animate(mx, 'tax', annual * (65 - age), function (v) { return '約' + fmtAmt(v) + '円'; });
+              animate(mx, 'tax', annual * (65 - age), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
             }
           }
         }
