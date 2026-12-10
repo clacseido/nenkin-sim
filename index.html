@@ -538,19 +538,22 @@
         .mobile-summary {
           display: flex; gap: 8px; justify-content: space-between;
           position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-          background: var(--surface); border-top: 1.5px solid var(--line-strong);
+          background: rgba(251, 247, 236, .72);
+          -webkit-backdrop-filter: blur(14px) saturate(1.4);
+          backdrop-filter: blur(14px) saturate(1.4);
+          border-top: 1.5px solid rgba(122, 106, 79, .35);
           box-shadow: 0 -3px 0 rgba(90, 70, 40, .12);
           padding: 9px 14px calc(14px + env(safe-area-inset-bottom));
           will-change: transform;
         }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
-        .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: #c96a1e; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .range-row { margin-top: 10px; }
         .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
         .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
-        .ms-item:last-child .ms-val { color: var(--accent-strong, var(--accent)); }
-        .ms-val.ms-anim { color: #c96a1e; }
+        .ms-item:last-child .ms-val { color: #c96a1e; }
+        .ms-val.ms-anim { color: #a8540f; background: rgba(217, 123, 43, .22); border-radius: 6px; padding-left: 4px; padding-right: 4px; }
       }
           .amt-sub { font-size: .62em; }
       .est-num { transform-origin: left center; }
@@ -2364,7 +2367,7 @@
             st.cur = value; el.innerHTML = format(value); return;
           }
           if (st.raf) cancelAnimationFrame(st.raf);
-          var from = st.cur, start = null, dur = 600;
+          var from = st.cur, start = null, dur = 900;
           el.classList.add('ms-anim');
           function frame(ts) {
             if (!start) start = ts;
@@ -2373,7 +2376,7 @@
             st.cur = from + (value - from) * e;
             el.innerHTML = format(st.cur);
             // 動いている間は大きく膨らんで、最後に元の大きさへ戻る
-            var scale = 1 + 0.28 * Math.sin(Math.PI * p);
+            var scale = 1 + 0.45 * Math.sin(Math.PI * p);
             el.style.transform = 'scale(' + scale.toFixed(3) + ')';
             if (p < 1) st.raf = requestAnimationFrame(frame);
             else {
