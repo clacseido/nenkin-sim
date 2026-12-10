@@ -563,7 +563,7 @@
     <div class="wrap">
       <header>
         <span class="kicker">くらしの制度メモ</span>
-        <h1>年金シミュレーション<br /><span class="h1-sub">必要額から、毎月の掛金を逆算する</span></h1>
+        <h1>年金シミュレーション<br /><span class="h1-sub">必要額から、毎月の掛金を逆算する（年2パーセントのインフレ想定版）</span></h1>
         <p class="lead">
           まず世帯の形を選ぶだけで、<strong>老後に必要な金額の目安</strong>が平均値から自動で出ます。
           その目安と<strong>年金でまかなえる額</strong>から、不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。
@@ -612,8 +612,8 @@
             <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
             <span class="unit">円</span>
           </div>
-          <input type="range" id="estSavingsRange" min="0" max="50000000" step="100000" value="0" aria-label="貯蓄・退職金の見込み（65歳時点）" />
-          <div class="range-scale"><span>0円</span><span>2,500万円</span><span>5,000万円</span></div>
+          <input type="range" id="estSavingsRange" min="0" max="500000000" step="1000000" value="0" aria-label="貯蓄・退職金の見込み（65歳時点）" />
+          <div class="range-scale"><span>0円</span><span>2億5,000万円</span><span>5億円</span></div>
           <div class="man-yen" id="estSavingsMan"></div>
         </div>
 
@@ -638,7 +638,7 @@
               <span class="val"><span id="estTarget">106,858,440</span>円</span>
             </div>
           </div>
-          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は物価上昇率からマクロ経済スライド分0.3%を引いた伸び（物価年2%なら年1.7%程度）で積み上げます。なお、初期設定の物価上昇率0%ではインフレを考慮していません。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
+          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は物価上昇率からマクロ経済スライド分0.3%を引いた伸び（物価年2%なら年1.7%程度）で積み上げます。なお、初期設定は物価上昇率年2%のインフレ想定です。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
           <p class="premise" id="estPremise"></p>
           <button type="button" class="apply-btn" id="estApply">この目安を目標額に反映する</button>
           <p class="note" id="estApplied" hidden>下の逆算モードの「65歳時点の目標額」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
@@ -739,11 +739,11 @@
 
             <div class="field">
               <span class="flabel" id="estInflLabel">物価上昇率の前提</span>
-              <p class="hint">総支出を年ごとの物価上昇で積み上げます。年金も改定で伸びますが、マクロ経済スライドで物価ほどは伸びません。令和8年度改定では物価+3.2%に対し基礎年金+1.9%・厚生年金+2.0%でした。ここでは物価上昇率から0.3%分を引いた伸び（物価年2%なら年金は年1.7%程度）で年金を積み上げます。初期値は0%で、インフレを考慮しない計算です。現金のままでは、物価が上がる分だけ価値が目減りします。</p>
+              <p class="hint">総支出を年ごとの物価上昇で積み上げます。年金も改定で伸びますが、マクロ経済スライドで物価ほどは伸びません。令和8年度改定では物価+3.2%に対し基礎年金+1.9%・厚生年金+2.0%でした。ここでは物価上昇率から0.3%分を引いた伸び（物価年2%なら年金は年1.7%程度）で年金を積み上げます。初期値は年2%です。年0%にするとインフレを考慮しない計算になります。現金のままでは、物価が上がる分だけ価値が目減りします。</p>
               <div class="seg" role="group" aria-labelledby="estInflLabel" id="estInflSeg">
-                <button type="button" class="seg-btn active" data-infl="0">年0%</button>
+                <button type="button" class="seg-btn" data-infl="0">年0%</button>
                 <button type="button" class="seg-btn" data-infl="0.01">年1%</button>
-                <button type="button" class="seg-btn" data-infl="0.02">年2%</button>
+                <button type="button" class="seg-btn active" data-infl="0.02">年2%</button>
               </div>
               <label class="check-row">
                 <input type="checkbox" id="estCare" /> 介護費用を含める（1人 約542万円 × 人数分を上乗せ）
@@ -1296,7 +1296,7 @@
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
           idecoUse: true,      // iDeCoを使うか
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
-          inflation: 0         // 物価上昇率（年率）
+          inflation: 0.02      // 物価上昇率（年率）
         };
         var currentMode = "reverse";
         var touched = { living: false, pension: false, period: false, startAge: false, savings: false, loan: false, care: false, housing: false, inflation: false, corp: false };
@@ -1382,7 +1382,7 @@
           if (!touched.pension) defs.push("年金額は世帯タイプの標準");
           if (e.startAge === 65) defs.push("受給開始は65歳");
           if (e.period === 30) defs.push("受給期間は30年");
-          if (state.inflation === 0) defs.push("物価上昇率は0%");
+          if (state.inflation === 0.02) defs.push("物価上昇率は年2%");
           if (e.savings === 0) defs.push("貯蓄・退職金は0円");
           if (e.loanAdd === 0) defs.push("ローンの上乗せはなし");
           if (e.careAdd === 0) defs.push("介護費用は含めない");
@@ -2071,7 +2071,7 @@
           var num = document.getElementById('estSavings');
           var rng = document.getElementById('estSavingsRange');
           if (!num || !rng) return;
-          function clamp(v) { return Math.min(50000000, Math.max(0, v)); }
+          function clamp(v) { return Math.min(500000000, Math.max(0, v)); }
           rng.addEventListener('input', function () {
             num.value = rng.value;
             num.dispatchEvent(new Event('input', { bubbles: true }));
