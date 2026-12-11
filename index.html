@@ -990,7 +990,7 @@
                 <span class="val"><span id="rProjected">5,765,600</span>円</span>
               </div>
               <div class="row">
-                <span class="name">年金と合わせた合計見込額<small>年金でまかなえる額＋枠内の積立見込額</small></span>
+                <span class="name">年金と合わせた合計見込額<small>年金でまかなえる額＋積立見込額（枠内＋枠外）</small></span>
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
               </div>
               <div class="row" id="rSavingsRow" hidden>
@@ -1873,6 +1873,8 @@
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
             $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
+          } else if (allocOut > 0) {
+            $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(allocOut * factor) + "円 不足";
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
