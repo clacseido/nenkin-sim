@@ -1579,7 +1579,7 @@
             (prefix === "r"
               ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
                 '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
-                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SmallLimit" inputmode="numeric" placeholder="自動" value="' + (state.smallLimit == null ? fmt(SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1)) : fmt(state.smallLimit)) + '" /><span class="unit">円／月</span></div>'
+                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SmallLimit" inputmode="numeric" placeholder="自動" value="' + (state.smallLimit == null ? fmt(state.smallUse ? SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1) : 0) : fmt(state.smallLimit)) + '" /><span class="unit">円／月</span></div>'
               : '') +
             '</div>';
         }
@@ -1619,7 +1619,7 @@
           var iu = $(prefix + "IdecoUse");
           if (iu) iu.addEventListener("change", function () {
             state.idecoUse = iu.checked;
-            syncCapAdjValues(prefix);
+            renderCapAdj();
             calcReverse(); calcForward();
           });
           var il = $(prefix + "IdecoLimit");
@@ -1630,7 +1630,7 @@
           var su = $(prefix + "SmallUse");
           if (su) su.addEventListener("change", function () {
             state.smallUse = su.checked;
-            syncCapAdjValues(prefix);
+            renderCapAdj();
             calcReverse(); calcForward();
           });
           var sl = $(prefix + "SmallLimit");
