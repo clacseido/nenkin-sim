@@ -818,6 +818,7 @@
                 <button type="button" class="seg-btn" data-infl="0">年0%</button>
                 <button type="button" class="seg-btn" data-infl="0.01">年1%</button>
                 <button type="button" class="seg-btn active" data-infl="0.02">年2%</button>
+                <button type="button" class="seg-btn" data-infl="0.03">年3%</button>
               </div>
               <label class="check-row">
                 <input type="checkbox" id="estCare" /> 介護費用を含める（1人 約542万円の概算 × 人数分を上乗せ。人数は世帯タイプで自動で決まります）
@@ -2282,6 +2283,7 @@
           };
           estPanel.addEventListener('change', function () { setTimeout(reapply, 0); });
           estPanel.addEventListener('input', function () { setTimeout(reapply, 0); });
+          estPanel.addEventListener('click', function () { setTimeout(reapply, 0); });
         }
         if (!title || !('IntersectionObserver' in window)) return;
         var observer = new IntersectionObserver(function (entries) {
