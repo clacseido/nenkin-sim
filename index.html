@@ -986,6 +986,10 @@
                 <span class="name">年間の所得控除額<small id="rDeductionNote">枠内の掛金（iDeCo＋小規模企業共済）の年額</small></span>
                 <span class="val"><span id="rDeduction">230,624</span>円</span>
               </div>
+              <div class="row total-row">
+                <span class="name">節税を差し引いた実質負担<small>必要月額 − 節税額の月額換算。申告の種類や所得で変わります</small></span>
+                <span class="val">月約<span id="rNetMonthly">0</span>円</span>
+              </div>
             </div>
             <p class="note" id="rTaxNote">節税の計算には、制度の枠内（iDeCo＋小規模企業共済）の掛金だけを含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。</p>
 
@@ -1917,6 +1921,7 @@
           $("rTaxIncome").innerHTML = fmtHTML(tm.itSaving);
           $("rTaxResident").innerHTML = fmtHTML(tm.rtSaving);
           $("rDeduction").innerHTML = fmtHTML(contribution);
+          $("rNetMonthly").innerHTML = fmtHTML(Math.max(0, rawMonthly - (tm.itSaving + tm.rtSaving) / 12));
           $("rDeductionNote").textContent = state.attribute === "self"
             ? "枠内の掛金（iDeCo＋小規模企業共済）の年額"
             : "枠内の掛金（iDeCo）の年額";
