@@ -636,13 +636,13 @@
           掛金を入れて節税額と積立額を出す計算は、下の「順算モード」に切り替えて使えます。
         </p>
         <p class="lead-note">
-          金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提で、支出と年金の両方を年ごとに積み上げて計算しています。「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。まずは世帯の形を選んでみてください。
+          金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提で、支出と年金の両方を年ごとに積み上げて計算しています。「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。まずは世帯の形を選んでみてください。なお、開いた直後の数字は仮の条件（夫婦・2人とも国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。
         </p>
       </header>
 
       <!-- ================= ステップ1（v3） ================= -->
       <section class="panel est-panel" aria-label="必要額の目安">
-        <h2 class="est-title">ステップ1：必要額の目安を作る <span class="sub">世帯の形を選ぶだけ。あとは平均値で自動計算します</span></h2>
+        <h2 class="est-title">ステップ1：必要額の目安を作る <span class="sub">まず世帯の形を選んでください。あとは平均値で自動計算します</span></h2>
         <div class="est-mode-toggle" role="group" aria-label="表示モードの切替">
           <button type="button" id="estModeSimple" aria-pressed="false">簡単モード</button>
           <button type="button" id="estModeDetail" class="active" aria-pressed="true">詳細設定</button>
@@ -662,17 +662,18 @@
 
         <div class="field est-f2">
           <span class="flabel" id="attrLabel">ご本人の属性</span>
-          <p class="hint">下の逆算・順算モードの「配分」と「節税」は、このご本人の属性で計算します。配偶者の属性は、上の年金額の目安にだけ反映します（この割り切りで計算しています）。</p>
+          <p class="hint">下の逆算・順算モードの「振り分け」と「節税」は、このご本人の属性で計算します。配偶者の分は、上の年金額の目安にだけ入っています。世帯タイプと合わない属性を選ぶと、数字の意味がずれるのでご注意ください。</p>
           <div class="radio-group" role="radiogroup" aria-labelledby="attrLabel">
             <label class="radio-row"><input type="radio" name="attrSel" value="self" checked /> 自営業・フリーランス（国民年金・第1号）</label>
             <label class="radio-row"><input type="radio" name="attrSel" value="employee" /> 会社員（厚生年金・第2号）</label>
             <label class="radio-row"><input type="radio" name="attrSel" value="cat3" /> 専業主婦・主夫（第3号）</label>
           </div>
+          <div class="warn" id="attrWarn">世帯タイプとご本人の属性が合っていません。年金額の目安と、掛金の振り分け・節税の前提がずれている可能性があります。</div>
         </div>
 
         <div class="field est-f3">
           <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
-          <p class="hint">65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
+          <p class="hint">いまの貯蓄だけではなく、今後の積立と退職金を合わせて、65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
           <div class="input-row">
             <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
             <span class="unit">円</span>
@@ -699,14 +700,14 @@
               <span class="val"><span id="estSavingsCover">0</span>円</span>
             </div>
             <div class="row total-row">
-              <span class="name">目標額に反映する金額<small>総支出 − 貯蓄・退職金。年金は逆算モード側で差し引くため、ここでは引きません</small></span>
+              <span class="name">目標額に反映する金額<small>総支出 − 貯蓄・退職金（年金はステップ2で差し引きます）</small></span>
               <span class="val"><span id="estTarget">106,858,440</span>円</span>
             </div>
           </div>
           <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は物価上昇率からマクロ経済スライド分0.3%を引いた伸び（物価年2%なら年1.7%程度）で積み上げます。なお、初期設定は物価上昇率年2%のインフレ想定です。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
           <p class="premise" id="estPremise"></p>
           <button type="button" class="apply-btn" id="estApply">この目安を目標額に反映する</button>
-          <p class="note" id="estApplied" hidden>下の逆算モードの「65歳時点の目標額」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
+          <p class="note" id="estApplied" hidden>下の逆算モードの「老後の支出総額（目標額）」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
           <p class="note">受給期間の初期値30年（95歳まで）は、平均寿命・平均余命から逆算した期間ではありません。65歳時点の平均余命は男性19.5年・女性24.4年（平均寿命は男性81歳・女性87歳）ですが、長生きした場合に資金が尽きないよう、余裕を持たせた期間で計算しています。65歳から95歳まで生きる人は、男性で約1割・女性で約2.5割です。</p>
         </div>
 
@@ -767,6 +768,7 @@
                 <span class="unit">歳</span>
               </div>
               <p class="hint" id="estStartNote" style="margin-top:10px"></p>
+              <div class="warn" id="bridgeWarn"></div>
             </div>
 
             <div class="field">
@@ -812,13 +814,13 @@
                 <button type="button" class="seg-btn active" data-infl="0.02">年2%</button>
               </div>
               <label class="check-row">
-                <input type="checkbox" id="estCare" /> 介護費用を含める（1人 約542万円 × 人数分を上乗せ）
+                <input type="checkbox" id="estCare" /> 介護費用を含める（1人 約542万円の概算 × 人数分を上乗せ。人数は世帯タイプで自動で決まります）
               </label>
             </div>
 
             <div class="field" id="estCorpField" hidden>
-              <label for="estCorp">企業年金（受給見込み・月額）</label>
-              <p class="hint">企業型DC・DBなどから受け取る見込みの月額です。公的年金に加算します（初期値0円）。</p>
+              <label for="estCorp">受け取る企業年金（受給見込み・月額）</label>
+              <p class="hint">企業型DC・DBなどから将来受け取る見込みの月額です。公的年金に加算します（初期値0円）。ステップ2の「勤務先に企業年金がある」（掛金相当額）とは別の入力です。</p>
               <div class="input-row">
                 <input type="text" class="money" id="estCorp" inputmode="numeric" min="0" step="1000" value="0" />
                 <span class="unit">円／月</span>
@@ -859,8 +861,8 @@
             </div>
 
             <div class="field">
-              <label for="rTarget">65歳時点の目標額</label>
-              <p class="hint">老後資金として65歳時点で用意したい金額です。ステップ1の目安が自動で入ります。金額を手で変えると、その金額で計算します。</p>
+              <label for="rTarget">老後の支出総額（目標額）</label>
+              <p class="hint">65歳以降の支出を受給期間分、物価上昇を入れて積み上げた総額です。65歳時点で現金で持つべき額ではありません。ステップ1の目安が自動で入ります。金額を手で変えると、その金額で計算します。</p>
               <div class="input-row">
                 <input type="text" class="money" id="rTarget" inputmode="numeric" min="0" step="100000" value="20000000" />
                 <span class="unit">円</span>
@@ -881,20 +883,21 @@
             </div>
 
             <div class="field">
-              <span class="flabel">配分の条件（制度の上限の調整）</span>
+              <span class="flabel">掛金の振り分けの条件（制度の上限の調整）</span>
               <div id="rCapAdj"></div>
             </div>
 
             <div class="field">
-              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCoと枠外の積立に適用。小規模企業共済は予定利率 年1.0%で固定</small></span>
-              <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜20%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。運用成果を保証するものではありません。</p>
+              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCoと枠外の積立（貯蓄）に適用。小規模企業共済は年1.0%で固定</small></span>
+              <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜20%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。逆算方式のため、運用益を上げると積立見込額ではなく必要月額が下がります。運用成果を保証するものではありません。</p>
               <input type="range" id="rRateRange" min="0" max="20" step="0.5" value="0" aria-label="運用益の前提（年率パーセント）" />
               <div class="range-scale"><span>年0%</span><span>年10%</span><span>年20%</span></div>
+              <div class="warn" id="rRateWarn">年10%以上の前提は、長期間続く想定としてはかなり高い水準です。必要月額が小さく見えても、その運用成果が続く保証はありません。</div>
             </div>
 
             <div class="field">
               <label for="rIncome" id="rIncomeLabel">事業所得（年額）</label>
-              <p class="hint" id="rIncomeHint">節税目安の計算に使います。青色申告特別控除を差し引く<strong>前</strong>の事業の利益です。青色申告特別控除65万円は計算の中で差し引きます。</p>
+              <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="rFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="rFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue10" /> 青色申告（特別控除10万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="white" /> 白色申告（特別控除なし）</label></div>
               <div class="input-row">
                 <input type="text" class="money" id="rIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
                 <span class="unit">円</span>
@@ -960,7 +963,8 @@
                 <span class="val">月<span id="rAllocOut">0</span>円</span>
               </div>
             </div>
-            <p class="note" id="rAllocNote">配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。</p>
+            <div class="warn" id="rAffordWarn"></div>
+            <p class="note" id="rAllocNote">配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を運用益を入れた積立計算で割り戻して求めています。</p>
 
             <h3 class="section-title">その掛金での節税目安 <span class="sub">年額・所得税＋住民税</span></h3>
             <div class="rows">
@@ -994,7 +998,7 @@
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
               </div>
               <div class="row" id="rSavingsRow" hidden>
-                <span class="name">65歳までに必要な貯蓄<small>控除枠を満額使っても不足する分。枠外の積立で用意する場合の到達額です</small></span>
+                <span class="name">枠外積立の到達額（65歳時点）<small>制度の上限を使っても不足する分を、枠外の積立（貯蓄）で用意する場合の到達額です</small></span>
                 <span class="val">約<span id="rSavingsNeeded">0</span>円</span>
               </div>
               <div class="row gap-row">
@@ -1036,7 +1040,7 @@
 
             <div class="field">
               <label for="fIncome" id="fIncomeLabel">事業所得（年額）</label>
-              <p class="hint" id="fIncomeHint">青色申告特別控除を差し引く<strong>前</strong>の事業の利益です。青色申告特別控除65万円は計算の中で差し引きます。</p>
+              <p class="hint" id="fIncomeHint">申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="fFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="fFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label><label class="radio-row"><input type="radio" name="fFiling" value="blue10" /> 青色申告（特別控除10万円）</label><label class="radio-row"><input type="radio" name="fFiling" value="white" /> 白色申告（特別控除なし）</label></div>
               <div class="input-row">
                 <input type="text" class="money" id="fIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
                 <span class="unit">円</span>
@@ -1178,7 +1182,7 @@
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、ご本人の属性で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
-          <li>自営業の節税計算：青色申告特別控除は65万円（e-Tax等による申告の場合）として事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料を入力した場合は、既に払っている分の所得控除として節税計算の前提に含めます。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
+          <li>自営業の節税計算：申告の種類は青色申告（特別控除65万円／10万円）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料を入力した場合は、既に払っている分の所得控除として節税計算の前提に含めます。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
           <li>会社員の節税計算：給与所得控除は令和8年分の速算表（220万円以下は74万円、220万円超360万円以下は収入金額×30%＋8万円、360万円超660万円以下は×20%＋44万円、660万円超850万円以下は×10%＋110万円、850万円超は195万円）で計算する概算です。社会保険料控除は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
           <li>所得税の基礎控除は2026年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税の基礎控除は43万円、所得割は一律10%とし、均等割は含みません。</li>
           <li>所得税は速算表で計算し、復興特別所得税2.1%を加えています。課税所得は千円未満を切り捨てます。</li>
@@ -1374,6 +1378,7 @@
           smallUse: true,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
           smallLimit: null,    // 逆算で小規模企業共済に充てる月額の上限（null=制度上限まで自動）
+          filing: "blue65",    // 申告の種類（blue65/blue10/white）
           inflation: 0.02      // 物価上昇率（年率）
         };
         var currentMode = "reverse";
@@ -1502,6 +1507,15 @@
           }
           $("estPensionNote").textContent = pNote;
 
+          updateAttrWarn();
+          var bw = $("bridgeWarn");
+          if (e.startAge > 65) {
+            bw.textContent = "受給開始を" + e.startAge + "歳に繰り下げていますが、65歳から" + e.startAge + "歳までの生活費（橋渡し）は不足額に入っていません。その期間の支出は別に用意する必要があります。";
+            bw.classList.add("show");
+          } else {
+            bw.classList.remove("show");
+          }
+
           return e;
         }
 
@@ -1513,6 +1527,7 @@
           estPreset.value = "standard";
           touched.living = false; touched.pension = false;
           state.attribute = h.attr;
+          state.spouseIdeco = false;
           setRadio("attrSel", h.attr);
           onAttributeChange();
         }
@@ -1547,11 +1562,12 @@
         function idecoCommonHTML(prefix) {
           var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> iDeCoを上限（満額）まで使う</label>';
           if (state.household.indexOf("couple") === 0) {
-            h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（iDeCo・小規模企業共済の上限を2人分に）</label>' +
+            h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（' + (state.household === "couple_kokumin" ? "iDeCo・小規模企業共済の上限を2人分に" : "iDeCoの上限を2人分に") + '）</label>' +
               '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は世帯の年収でまとめて計算する概算です。</p>';
           }
           if (prefix === "r") {
-            h += '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
+            h += '<p class="hint">チェックすると、必要額に応じて上限（満額）まで振り分けます。必要額が小さい場合は上限未満の配分になります。</p>' +
+              '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCap()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>';
           }
@@ -1672,7 +1688,14 @@
           bindCapAdj("f", $("fCapAdj"));
         }
 
+        function updateAttrWarn() {
+          var expectedAttr = { single_kokumin: ["self"], couple_kokumin: ["self"],
+            single_emp: ["employee"], couple_both_emp: ["employee"],
+            couple_one_emp: ["employee", "cat3"] }[state.household] || [];
+          $("attrWarn").classList.toggle("show", expectedAttr.indexOf(state.attribute) < 0);
+        }
         function onAttributeChange() {
+          updateAttrWarn();
           var emp = state.attribute !== "self";
           var cat3 = state.attribute === "cat3";
           // 収入ラベルの切替
@@ -1683,12 +1706,14 @@
             ? "節税目安の計算に使います。第3号被保険者は社会保険料の本人負担がないため、社会保険料控除は0円として計算します。節税額は本人の所得が前提です。"
             : emp
             ? "節税目安の計算に使います。額面の年収（賞与を含む）です。給与所得控除と社会保険料（本人負担の概算）を差し引いて計算します。"
-            : "節税目安の計算に使います。青色申告特別控除を差し引く<strong>前</strong>の事業の利益です。青色申告特別控除65万円は計算の中で差し引きます。";
+            : "節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。";
           $("fIncomeHint").innerHTML = cat3
             ? "第3号被保険者は社会保険料の本人負担がないため、社会保険料控除は0円として計算します。節税額は本人の所得が前提です。"
             : emp
             ? "額面の年収（賞与を含む）です。給与所得控除と社会保険料（本人負担の概算）を差し引いて計算します。"
-            : "青色申告特別控除を差し引く<strong>前</strong>の事業の利益です。青色申告特別控除65万円は計算の中で差し引きます。";
+            : "申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。";
+          $("rFilingGroup").hidden = state.attribute !== "self";
+          $("fFilingGroup").hidden = state.attribute !== "self";
           // 順算：小規模企業共済の欄と行
           $("fSmallField").hidden = emp;
           $("fSmallRow").hidden = emp;
@@ -1704,7 +1729,7 @@
           function row3(label, a, b) { return '<tr><td>' + label + '</td><td>' + a + '</td><td>' + b + '</td></tr>'; }
           var html = "";
           if (m.attr === "self") {
-            html += row2("合計所得金額（事業所得−青色申告特別控除65万円）", fmt(m.total) + "円");
+            html += row2("合計所得金額（事業所得−" + filingLabel() + "）", fmt(m.total) + "円");
             html += row2("社会保険料控除（国民年金保険料）", fmt(m.social) + "円");
           } else {
             html += row2("給与収入", fmt(m.incomeRaw) + "円");
@@ -1723,11 +1748,18 @@
             ? "いま表示中のモードの入力条件（事業所得と掛金控除額）で計算した、税額の内訳です。"
             : "いま表示中のモードの入力条件（給与収入と掛金控除額）で計算した、税額の内訳です。社会保険料は本人負担分の概算（給与収入の約15.4%）で、実際の額は標準報酬月額と加入する健康保険で決まります。";
         }
+        function filingDeduction() {
+          return state.filing === "blue65" ? 650000 : state.filing === "blue10" ? 100000 : 0;
+        }
+        function filingLabel() {
+          return state.filing === "blue65" ? "青色申告特別控除65万円"
+            : state.filing === "blue10" ? "青色申告特別控除10万円" : "特別控除なし（白色申告）";
+        }
         // 属性ごとの税額モデル（total=合計所得金額, social=社会保険料控除）
         function taxModel(attr, incomeRaw, contribution, baseDeduction) {
           var total, social, salaryDed = 0;
           if (attr === "self") {
-            total = Math.max(0, incomeRaw - BLUE_DEDUCTION);
+            total = Math.max(0, incomeRaw - filingDeduction());
             social = NP_PREMIUM;
           } else if (attr === "cat3") {
             salaryDed = salaryDeduction(incomeRaw);
@@ -1818,6 +1850,17 @@
           $("rShortfall").innerHTML = fmtHTML(shortfall);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
           $("rCovered").hidden = shortfall > 0;
+          $("rRateWarn").classList.toggle("show", rRate >= 0.10);
+          var aw = $("rAffordWarn");
+          if (shortfall > 0 && income <= 0) {
+            aw.textContent = "所得が0円のため、必要月額を払う原資が計算上ありません。所得を入れると、払えるかどうかも含めて読めます。";
+            aw.classList.add("show");
+          } else if (shortfall > 0 && rawMonthly > income / 12) {
+            aw.textContent = "必要月額（月" + fmt(rawMonthly) + "円）が、入力した所得の月額換算（月" + fmt(income / 12) + "円）を超えています。この条件のままでは払えない計算です。支出・受給期間・目標額の前提を見直してください。";
+            aw.classList.add("show");
+          } else {
+            aw.classList.remove("show");
+          }
           $("rBaseAmount").innerHTML = fmtHTML(base);
           $("rBaseDetail").textContent = "年金 月" + fmt(monthly) + "円 × 12か月 × " + periodYears + "年分" +
             (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ）" : "");
@@ -1865,7 +1908,7 @@
 
           $("rProjected").innerHTML = fmtHTML(projected);
           $("rProjectedDetail").textContent =
-            "月" + fmt(allocIdeco + allocSmall + allocOut) + "円（枠内＋枠外）を毎月積立で" + months + "か月積み立てた額（iDeCo・枠外は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）に、基金・付加の既払い分（元本のみ）を加えた場合";
+            "月" + fmt(allocIdeco + allocSmall + allocOut) + "円（枠内＋枠外）を毎月積立で" + months + "か月積み立てた額（iDeCo・枠外は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）に、基金・付加の既払い分（元本のみ）を加えた場合。運用益の前提を変えると必要月額が変わるため、積立見込額は不足額と同額になります。";
           $("rOutlookTotal").innerHTML = fmtHTML(outlook);
           $("rSavingsRow").hidden = allocOut <= 0;
           if (allocOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(allocOut * factor);
@@ -1888,7 +1931,7 @@
               adv.hidden = false;
               adv.innerHTML = "<b>制度の枠では埋めきれない分があります。負担を軽くするには、大きく3つの方法があります。</b><ul>"
                 + "<li>老後の支出を下げる：支出を月約" + fmt(cutMonthly) + "円減らすと、枠外の積立は不要になります（住居費や固定費の見直しが効きます）。</li>"
-                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（65歳までに必要な貯蓄は約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
+                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（枠外積立の到達額は約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
                 + "<li>年金を増やす：受給開始を繰り下げると年金は1か月あたり0.7%増えます。ねんきんネットの見込額で試算し直すと、不足が縮む場合もあります。</li>"
                 + "</ul>どれか1つで埋める必要はなく、組み合わせで近づけるのが現実的です。";
             } else {
@@ -2009,6 +2052,17 @@
             onAttributeChange();
           });
         }
+        ["rFiling", "fFiling"].forEach(function (name) {
+          var radios = document.querySelectorAll('input[name="' + name + '"]');
+          for (var fi = 0; fi < radios.length; fi++) {
+            radios[fi].addEventListener("change", function () {
+              state.filing = this.value;
+              setRadio("rFiling", state.filing);
+              setRadio("fFiling", state.filing);
+              calcReverse(); calcForward();
+            });
+          }
+        });
         estLiving.addEventListener("input", function () { touched.living = true; refreshAll(); });
         var housingRadios = document.querySelectorAll('input[name="estHousing"]');
         for (var k = 0; k < housingRadios.length; k++) {
@@ -2085,6 +2139,10 @@
           calcReverse();
         });
         rAgeRange.addEventListener("input", function () { rAgeEl.value = rAgeRange.value; calcReverse(); });
+        rAgeEl.addEventListener("change", function () {
+          var v = Math.min(64, Math.max(20, Math.round(parseNum(rAgeEl) || 40)));
+          rAgeEl.value = v; calcReverse();
+        });
         [rAgeEl, rTargetEl, rIncomeEl].forEach(function (el) {
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
