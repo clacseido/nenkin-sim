@@ -1545,7 +1545,7 @@
             : "→ iDeCoの上限は 月" + fmt(idecoCap()) + "円 です（合算枠から差し引いた残りを、掛金の単位に合わせて1,000円単位に切り捨てます）。";
         }
         function idecoCommonHTML(prefix) {
-          var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> iDeCoを使う</label>';
+          var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> iDeCoを上限（満額）まで使う</label>';
           if (state.household.indexOf("couple") === 0) {
             h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（iDeCo・小規模企業共済の上限を2人分に）</label>' +
               '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は世帯の年収でまとめて計算する概算です。</p>';
@@ -1582,7 +1582,7 @@
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）を払っている</label>' +
             idecoCommonHTML(prefix) +
             '<p class="hint">' + capHintText() + '</p>' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> 小規模企業共済を使う</label>' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> 小規模企業共済を上限（満額）まで使う</label>' +
             (prefix === "r"
               ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
                 '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
