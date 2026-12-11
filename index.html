@@ -607,6 +607,8 @@
         #printSheet td.v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
         #printSheet tr.hero td { background: #eef4ea; font-weight: 700; font-size: 13px; }
         #printSheet .ps-note { font-size: 10.5px; color: #555; margin-top: 10px; line-height: 1.6; }
+        #printSheet .ps-advice { font-size: 11.5px; line-height: 1.7; margin-top: 8px; }
+        #printSheet .ps-advice ul { margin: 4px 0 4px 18px; padding: 0; }
         #printSheet .amt-sub { font-size: 1em; }
       }
     
@@ -2385,6 +2387,26 @@
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
               + '</table>';
+            var adv = document.getElementById('rGapAdvice');
+            var warns = ['rAffordWarn', 'rRateWarn', 'bridgeWarn'].map(function (id) {
+              var e = document.getElementById(id);
+              return e && e.classList.contains('show') ? e.textContent.trim() : '';
+            }).filter(Boolean);
+            html += '<h3>65歳時点の見込みと解説</h3><table>'
+              + row('積立見込額', txt('rProjected') ? txt('rProjected') + '円' : '')
+              + row('年金と合わせた合計見込額', txt('rOutlookTotal') ? txt('rOutlookTotal') + '円' : '')
+              + row('枠外積立の到達額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
+              + row('目標額との差', txt('rGapText'))
+              + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCoと枠外の積立に適用。小規模企業共済は年1.0%で固定）' : '')
+              + row('申告の種類', checkedLabel('rFiling'))
+              + '</table>';
+            if (adv && !adv.hidden && adv.innerHTML.trim()) {
+              html += '<div class="ps-advice">' + adv.innerHTML + '</div>';
+            }
+            if (warns.length) {
+              html += '<div class="ps-advice"><b>注意</b><ul>'
+                + warns.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul></div>';
+            }
             html += '<p class="ps-note">※ このシートは平均値をもとにした目安です。実際の年金額・支出・税額は、加入歴や収入、制度改正により変わります。'
               + '物価上昇率を想定した場合、支出はその率で、年金はマクロ経済スライドを考慮して物価上昇率から0.3ポイント差し引いた率で積み上げています。'
               + '計算の前提の詳細はシミュレーションのページをご覧ください。</p>';
