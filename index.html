@@ -1545,8 +1545,8 @@
           }
           if (prefix === "r") {
             h += '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
-              '<p class="hint">空欄なら制度の上限まで自動で充てます。金額を入れると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? "" : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>';
+              '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCap()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>';
           }
           return h;
         }
@@ -1578,8 +1578,8 @@
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> 小規模企業共済を使う</label>' +
             (prefix === "r"
               ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
-                '<p class="hint">空欄なら制度の上限（月70,000円）まで自動で充てます。金額を入れると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
-                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SmallLimit" inputmode="numeric" placeholder="自動" value="' + (state.smallLimit == null ? "" : fmt(state.smallLimit)) + '" /><span class="unit">円／月</span></div>'
+                '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
+                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SmallLimit" inputmode="numeric" placeholder="自動" value="' + (state.smallLimit == null ? fmt(SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1)) : fmt(state.smallLimit)) + '" /><span class="unit">円／月</span></div>'
               : '') +
             '</div>';
         }
