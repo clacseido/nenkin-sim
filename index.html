@@ -1613,7 +1613,7 @@
           var sp = $(prefix + "SpouseIdeco");
           if (sp) sp.addEventListener("change", function () {
             state.spouseIdeco = sp.checked;
-            syncCapAdjValues(prefix);
+            renderCapAdj();
             calcReverse(); calcForward();
           });
           var iu = $(prefix + "IdecoUse");
