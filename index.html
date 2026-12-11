@@ -688,6 +688,7 @@
         <div class="est-result">
           <p class="hero-label">自分で用意する分の目安（総支出 − 年金 − 貯蓄・退職金）</p>
           <p class="est-num">約<span id="estOwn">56,020,680</span><span class="yen">円</span></p>
+          <p class="note" id="estOwnReal"></p>
           <div class="rows">
             <div class="row">
               <span class="name">総支出の目安<small id="estGrossDetail">生活費 月296,829円 × 12か月 × 30年</small></span>
@@ -1440,13 +1441,17 @@
           var pensionCover = pensionMonthly * 12 * sumP;
           var target = Math.max(0, gross - savings);
           var own = Math.max(0, gross - pensionCover - savings);
+          // 実質換算（65歳時点の価値）：生活費と年金を物価上昇率で割り戻す
+          var sumRealP = 0;
+          for (var t3 = 0; t3 < period; t3++) sumRealP += Math.pow(1 + pensionGrowth, t3) / Math.pow(1 + infl, t3);
+          var ownReal = Math.max(0, living * 12 * period + loanAdd + careAdd - pensionMonthly * 12 * sumRealP - savings);
 
           return {
             living: living, pensionBase: pensionBase, pensionAdj: pensionAdj,
             pensionMonthly: pensionMonthly, corp: corp, startAge: startAge,
             adjRate: adjRate, period: period, savings: savings,
             totalSpend: totalSpend, loanAdd: loanAdd, careAdd: careAdd, pensionGrowth: pensionGrowth,
-            gross: gross, pensionCover: pensionCover, target: target, own: own
+            gross: gross, pensionCover: pensionCover, target: target, own: own, ownReal: ownReal
           };
         }
 
@@ -1455,6 +1460,9 @@
           var h = HOUSEHOLDS[state.household];
 
           if (window.__animateOwn) window.__animateOwn(e.own); else $("estOwn").innerHTML = fmtHTML(e.own);
+          $("estOwnReal").textContent = state.inflation > 0
+            ? "上の金額は名目額（将来その年に払う額）の合計です。65歳時点の価値に割り戻した実質換算では約" + fmt(e.ownReal) + "円で、物価上昇率を変えても実質はほぼ変わりません（年金改定が物価より年0.3ポイント遅れる分だけ差が出ます）。"
+            : "物価上昇率0%のため、名目額と実質換算は同じです。";
           $("estGross").innerHTML = fmtHTML(e.gross);
           var gDetail = "生活費 月" + fmt(e.living) + "円 × 12か月 × " + e.period + "年";
           if (state.inflation > 0) gDetail += "（物価上昇 年" + (state.inflation * 100) + "%で積み上げ。" + e.period + "年目は月約" +
