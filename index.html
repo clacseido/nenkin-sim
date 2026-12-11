@@ -405,7 +405,7 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "f3 out" "det out";
+          grid-template-areas: "title title" "toggle toggle" "f1 out" "f3 out" "det out";
         }
         .est-title { grid-area: title; }
         .est-mode-toggle { grid-area: toggle; }
@@ -662,7 +662,7 @@
           </div>
         </div>
 
-        <div class="field est-f2">
+        <div class="field est-f2" hidden>
           <span class="flabel" id="attrLabel">ご本人の属性</span>
           <p class="hint">下の逆算・順算モードの「振り分け」と「節税」は、このご本人の属性で計算します。配偶者の分は、上の年金額の目安にだけ入っています。</p>
           <div class="radio-group" role="radiogroup" aria-labelledby="attrLabel">
@@ -2363,7 +2363,7 @@
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
             html += '<h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
-              + row('ご本人の属性', checkedLabel('attrSel'))
+              + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
               + row('老後の支出の目安（月額）', val('estLiving') ? val('estLiving') + '円' : '')
               + row('受給期間', val('estPeriod') ? val('estPeriod') + '年' : '')
               + row('年金受給開始年齢', val('estStartAge') ? val('estStartAge') + '歳' : '')
