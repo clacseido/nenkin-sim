@@ -769,6 +769,10 @@
                 <input type="number" id="estStartAge" inputmode="numeric" min="60" max="75" step="1" value="65" />
                 <span class="unit">歳</span>
               </div>
+              <div class="range-row">
+                <input type="range" id="estStartAgeRange" min="60" max="75" step="1" value="65" aria-label="受給開始年齢（歳）" />
+                <div class="range-scale"><span>60歳</span><span>65歳</span><span>75歳</span></div>
+              </div>
               <p class="hint" id="estStartNote" style="margin-top:10px"></p>
               <div class="warn" id="bridgeWarn"></div>
             </div>
@@ -2110,7 +2114,17 @@
           estPreset.value = "custom";
           refreshAll();
         });
-        estStartAge.addEventListener("input", function () { touched.startAge = true; refreshAll(); });
+        var estStartAgeRange = $("estStartAgeRange");
+        estStartAge.addEventListener("input", function () {
+          touched.startAge = true;
+          if (estStartAgeRange) estStartAgeRange.value = estStartAge.value;
+          refreshAll();
+        });
+        if (estStartAgeRange) estStartAgeRange.addEventListener("input", function () {
+          touched.startAge = true;
+          estStartAge.value = estStartAgeRange.value;
+          refreshAll();
+        });
         estPeriod.addEventListener("input", function () { touched.period = true; refreshAll(); });
         estSavings.addEventListener("input", function () { touched.savings = true; refreshAll(); });
         estCorp.addEventListener("input", function () { touched.corp = true; refreshAll(); });
