@@ -612,7 +612,7 @@
       }
       .print-btn:hover { background: #255737; }
       @media print {
-        @page { size: A4; margin: 10mm; }
+        @page { size: A4; margin: 8mm; }
         body { background: #fff; background-image: none; padding-bottom: 0; font-size: 12px;
                -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         header { padding: 0 0 6px; }
@@ -631,7 +631,8 @@
         body > .wrap > *:not(#printSheet) { display: none !important; }
         #printSheet { display: block; color: #222; }
         #printSheet .ps-head { background:#e8dcc2; border-bottom:3px solid #2e6942; padding:14px 16px 10px; margin-bottom:14px; border-radius:6px; }
-        #printSheet .ps-sec { break-inside:avoid; margin-bottom:14px; }
+        #printSheet .ps-sec { break-inside:auto; margin-bottom:14px; }
+        #printSheet tr { break-inside:avoid; }
         #printSheet .ps-kpi { display:flex; gap:10px; margin:10px 0 14px; }
         #printSheet .ps-kpi div { flex:1; background:#eef4ea; border:1px solid #b8c9ae; border-radius:8px; padding:10px; text-align:center; }
         #printSheet .ps-kpi b { display:block; font-size:16px; color:#2e6942; margin-top:4px; }
@@ -642,12 +643,13 @@
         #printSheet .ps-date { font-size: 11.5px; color: #666; }
         #printSheet h3 { font-size: 13px; margin: 11px 0 4px; color: #2e6942;
                          border-left: 4px solid #2e6942; padding-left: 8px; }
-        #printSheet table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-        #printSheet th, #printSheet td { border-bottom: 1px dotted #b8a888; padding: 3.5px 8px; text-align: left; }
-        #printSheet td.v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        #printSheet table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+        #printSheet th, #printSheet td { border-bottom: 1px dotted #b8a888; padding: 2.8px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+        #printSheet th { width: 30%; font-weight: 600; }
+        #printSheet td.v { text-align: right; font-variant-numeric: tabular-nums; }
         #printSheet tr.hero td { background: #eef4ea; font-weight: 700; font-size: 13px; }
         #printSheet .ps-note { font-size: 10.5px; color: #555; margin-top: 10px; line-height: 1.6; }
-        #printSheet .ps-advice { font-size: 11.5px; line-height: 1.7; margin-top: 8px; }
+        #printSheet .ps-advice { font-size: 11px; line-height: 1.6; margin-top: 8px; }
         #printSheet .ps-advice ul { margin: 4px 0 4px 18px; padding: 0; }
         #printSheet .amt-sub { font-size: 1em; }
       }
@@ -3146,6 +3148,8 @@
               + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
               + row('老後の支出の目安（月額）', val('estLiving') ? val('estLiving') + '円' : '')
               + row('生活費の根拠', txt('estLivingBasis'))
+              + row('年金の見込み月額', val('estPension') ? val('estPension') + '円' : '')
+              + row('企業年金の見込み月額', val('estCorp') && val('estCorp') !== '0' ? val('estCorp') + '円' : '')
               + row('受給期間', val('estPeriod') ? val('estPeriod') + '年' : '')
               + row('年金受給開始年齢', val('estStartAge') ? val('estStartAge') + '歳' : '')
               + row('物価上昇率の想定', infl ? infl.textContent.trim() : '')
@@ -3165,6 +3169,8 @@
             html += '<h3>毎月の掛金（ステップ2・逆算）</h3><table>'
               + row('目標額', val('rTarget') ? val('rTarget') + '円' : '')
               + row('現在の年齢', val('rAge') ? val('rAge') + '歳' : '')
+              + row('積立期間（65歳まで）', txt('rPeriodLabel'))
+              + row('配分の条件', [txt('rIdecoUseLabel'), txt('rNisaUseLabel'), txt('rSmallUseLabel')].filter(Boolean).join('／'))
               + row('必要月額（合計）', txt('rMonthlyTotal') ? txt('rMonthlyTotal') + '円' : '', true)
               + row('うち 国民年金基金・付加保険料（既に払っている分）', txt('rAllocKikin') && txt('rAllocKikin') !== '0' ? txt('rAllocKikin') + '円' : '')
               + row('実際に積み立てる額（入力）', txt('rActualTotal') ? '月' + txt('rActualTotal') + '円（' + txt('rActualDiff') + '）' : '')
@@ -3177,6 +3183,8 @@
               + row('うち 掛金の所得控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxContrib') + '円' : '')
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
+              + row('所得控除の対象になる掛金（年額）', txt('rDeduction') && txt('rDeduction') !== '0' ? txt('rDeduction') + '円' : '')
+              + row('節税を引いた実質負担（月額）', txt('rNetMonthly') ? '月' + txt('rNetMonthly') + '円' : '')
               + '</table>';
             var adv = document.getElementById('rGapAdvice');
             var warns = ['rAffordWarn', 'rRateWarn', 'bridgeWarn'].map(function (id) {
@@ -3191,6 +3199,11 @@
               + row('税制メリットの差し引き目安', txt('rTaxBenefit') ? '約' + txt('rTaxBenefit') + '円（' + txt('rTaxBenefitDetail') + '）' : '')
               + row('税引き後の積立見込額', txt('rProjectedNet') ? txt('rProjectedNet') + '円' : '')
               + row('目標額との差', txt('rGapText'))
+              + row('生活費の余裕', txt('rGapSurplus'))
+              + row('受取方法の前提', checkedLabel('rExitMethod'))
+              + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
+              + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
+              + row('その他の所得（雑所得・不動産所得など）', val('rMisc') ? val('rMisc') + '円' : '')
               + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCoと枠外の積立に適用。小規模企業共済は年1.0%で固定）' : '')
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
@@ -3208,6 +3221,12 @@
               + '<p>' + txt('rIncomeExplain') + '</p>'
               + '<p>' + txt('rExitDetail') + '</p>'
               + '<p>' + txt('rAllocNote') + '</p></div></div>';
+            html += '<div class="ps-sec"><h3>解説（計算の根拠）</h3><div class="ps-advice">'
+              + '<p>①老後の不足額は、受給期間の支出（生活費を物価上昇率で年ごとに積み上げ、家賃も同じ率で上がる前提。住宅ローン返済は固定額）から、年金でまかなえる額（年金月額を物価上昇率−0.3ポイントの改定率で積み上げ）と貯蓄・退職金の見込みを引いた額です。生活費と年金額の初期値は、総務省「家計調査報告」2025年平均、総務省「令和5年住宅・土地統計調査」（民営借家平均家賃65,496円）、老齢基礎年金の満額（月70,608円、2026年度）、厚生労働省の標準モデルと厚生年金の平均受給額をもとにしています。</p>'
+              + '<p>②必要月額は、不足額を終価係数で割り戻した額です。終価係数＝((1＋年率/12)^積立月数−1)÷(年率/12)で、毎月積立・月複利です（年率0%のときは係数＝積立月数）。小規模企業共済は予定利率年1.0%で別に計算します。</p>'
+              + '<p>③節税目安は、白色申告で掛金なしの場合の税額との差額です。所得税は令和8・9年分の基礎控除と給与所得控除、付加税2.1%（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）、住民税は基礎控除43万円・所得割10%で計算します。青色申告特別控除は令和9年分以降の体系（75万円／65万円／10万円）です。国民健康保険料と配偶者控除・扶養控除は含みません。</p>'
+              + '<p>④受取時の税金は、一時金は退職所得（加入年数に応じた退職所得控除を引いて2分の1に課税、退職金と枠を共有）、年金は20年受取として公的年金等控除を引いた増分に課税する概算です。</p>'
+              + '</div></div>';
             html += '<p class="ps-note">※ このシートは平均値をもとにした目安です。実際の年金額・支出・税額は、加入歴や収入、制度改正により変わります。'
               + '物価上昇率を想定した場合、支出はその率で、年金はマクロ経済スライドを考慮して物価上昇率から0.3ポイント差し引いた率で積み上げています。'
               + '計算の前提の詳細はシミュレーションのページをご覧ください。</p><div class="ps-foot">くらしの制度メモ／制度情報同盟　老後資金シミュレーター（逆算式）　https://clacseido.github.io/nenkin-sim/</div>';
