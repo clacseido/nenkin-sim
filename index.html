@@ -965,6 +965,18 @@
                 <div class="range-scale"><span>0円</span><span>2,500万円</span><span>5,000万円</span></div>
               </div>
             </div>
+
+            <div class="field">
+              <label>繰上げ・繰下げ受給を試す</label>
+              <p class="hint">ワンボタンで受給開始年齢を切り替えます。繰上げは1か月あたり0.4%減額、繰下げは1か月あたり0.7%増額です。ステップ1の受給開始年齢にも反映します。</p>
+              <div class="seg" role="group" aria-label="受給開始年齢の切り替え">
+                <button type="button" data-start-age="60">60歳 繰上げ<br />−24.0%</button>
+                <button type="button" data-start-age="65">65歳 標準</button>
+                <button type="button" data-start-age="70">70歳 繰下げ<br />+42.0%</button>
+                <button type="button" data-start-age="75">75歳 繰下げ<br />+84.0%</button>
+              </div>
+              <p class="hint" id="rStartAgeNote"></p>
+            </div>
           </section>
 
           <!-- ===== results ===== -->
@@ -2065,6 +2077,15 @@
           $("rShortfall").innerHTML = fmtHTML(shortfall);
           var sn = $("rShortfallNote"); if (sn) sn.style.display = shortfall <= 0 ? "" : "none";
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
+          var san = $("rStartAgeNote");
+          if (san) {
+            var be = e.startAge === 60 ? "65歳受給に累計で追いつかれるのは概ね81歳です。繰上げは原則取り消せません。"
+              : e.startAge === 70 ? "65歳受給の累計に追いつくのは概ね82歳です。"
+              : e.startAge === 75 ? "65歳受給の累計に追いつくのは概ね87歳です。"
+              : "";
+            san.textContent = "いまは" + e.startAge + "歳受給（" + (e.adjRate === 0 ? "増減なし" : (e.adjRate > 0 ? "+" : "") + (e.adjRate * 100).toFixed(1) + "%") + "）で計算しています。年金 月" + fmt(e.pensionMonthly) + "円です。" + be;
+          }
+          document.querySelectorAll("[data-start-age]").forEach(function (btn) { btn.classList.toggle("active", Number(btn.getAttribute("data-start-age")) === e.startAge); });
           $("rPremiseSummary").textContent = "前提：物価上昇 年" + (state.inflation * 100) + "%・運用利回り 年" + (rRate * 100) + "%・年金受給開始 " + e.startAge + "歳・受給期間 " + periodYears + "年";
           $("rCovered").hidden = shortfall > 0;
           $("rRateWarn").classList.toggle("show", rRate >= 0.10);
@@ -2434,6 +2455,15 @@
           else this.dataset.touched = "1";
         });
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
+        document.querySelectorAll("[data-start-age]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var age = btn.getAttribute("data-start-age");
+            estStartAge.value = age;
+            var r = $("estStartAgeRange"); if (r) r.value = age;
+            touched.startAge = true;
+            refreshAll();
+          });
+        });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
         var rRetirementRange = $("rRetirementRange");
         if (rRetirementRange) rRetirementRange.addEventListener("input", function () { var a = $("rRetirement"); a.dataset.touched = "1"; a.value = Number(rRetirementRange.value).toLocaleString("ja-JP"); calcReverse(); });
