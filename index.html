@@ -577,6 +577,14 @@
       .hero-num, .gap-num { transform-origin: left center; }
       .num-anim { transform: scale(1.07); color: #c96a1e; }
       .val[data-arrow]::before, .hero-num[data-arrow]::before, .gap-num[data-arrow]::before { content: attr(data-arrow); font-size: .55em; margin-right: .3em; vertical-align: .35em; color: #c96a1e; }
+      /* 詳細設定への誘導：入力してほしい欄なので橙色の枠で目立たせる */
+      .est-details { border-top: none; }
+      .est-details summary {
+        background: #fbeedd; border: 2px solid #c96a1e; border-radius: 8px;
+        padding: 14px 16px; color: var(--ink);
+      }
+      .est-details summary::after { color: #c96a1e; }
+      .est-details summary small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.6; margin-top: 4px; }
       .panel { --flash-pad: 28px; }
       .est-result { --flash-pad: 24px; }
       @media (max-width: 480px) { .panel { --flash-pad: 18px; } }
@@ -689,7 +697,7 @@
           </div>
           <div class="usage-panel" id="usage-step1" hidden>
             <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
-            <p class="lead-note">「簡単モード」と「詳細設定」を切り替えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜50万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。</p>
+            <p class="lead-note">初期表示は「簡単モード」で、「詳細設定」は閉じた状態です。橙色の見出しを押すと開き、自分の金額に変えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜50万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。</p>
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
@@ -810,9 +818,10 @@
           <p class="note">受給期間の初期値30年（95歳まで）は、平均寿命・平均余命から逆算した期間ではありません。65歳時点の平均余命は男性19.5年・女性24.4年（平均寿命は男性81歳・女性87歳）ですが、長生きした場合に資金が尽きないよう、余裕を持たせた期間で計算しています。65歳から95歳まで生きる人は、男性で約1割・女性で約2.5割です。</p>
         </div>
 
-        <details class="est-details" id="estDetails" open>
-          <summary>自分の数字で計算する（詳細設定）</summary>
+        <details class="est-details" id="estDetails">
+          <summary>自分の数字で計算する（詳細設定）<small id="estDetailSummarySub"></small></summary>
           <div>
+            <p class="hint" id="estDetailGuide" style="margin:12px 0 4px"></p>
             <div class="field">
               <label for="estLiving">老後の支出の目安（月額）</label>
               <p class="hint">家賃・住居費込みの実額を入れてください。老後の支出の目安として、この金額が続く前提で計算します。</p>
@@ -1693,6 +1702,12 @@
           if (e.savings === 0) defs.push("貯蓄・退職金は0円");
           if (e.loanAdd === 0) defs.push("ローンの上乗せはなし");
           if (e.careAdd === 0) defs.push("介護費用は含めない");
+          $("estDetailSummarySub").textContent = !touched.living
+            ? "いまの不足額は平均支出を使った目安です。生活費や年金額を自分の金額に変えられます。"
+            : "生活費は入力した金額で計算しています。年金額なども自分の見込みに変えられます。";
+          $("estDetailGuide").textContent = !touched.living
+            ? "いま表示されている不足額は、生活費に総務省「家計調査報告」の65歳以上・無職世帯の平均支出を使った目安です。ここで、ご自身の暮らしに合った金額に変えることをおすすめします。"
+            : "生活費は、入力した金額で計算しています。年金の見込みや受給期間なども、ご自身の見込みに合わせて変えられます。";
           $("estPremise").textContent = defs.length >= 6
             ? "いまの目安は平均・標準の前提で計算しています（" + defs.join("／") + "）。詳細設定で自分の数字に変えられます。"
             : defs.length
