@@ -573,6 +573,7 @@
       .rows .row { transition: background-color .9s ease; }
       .val, .hero-num, .gap-num { display: inline-block; transform-origin: left center; transition: transform .45s ease, color .45s ease; }
       .num-anim { transform: scale(1.07); color: #c96a1e; }
+      .val[data-arrow]::after, .hero-num[data-arrow]::after, .gap-num[data-arrow]::after { content: attr(data-arrow); font-size: .55em; margin-left: .3em; vertical-align: .35em; color: #c96a1e; }
       .rows .row.flash { background-color: rgba(217, 123, 43, .20); transition: none; }
     
       /* ---------- 印刷・PDF保存 ---------- */
@@ -954,6 +955,7 @@
             <div class="hero-result">
               <p class="hero-label">老後の不足額（目標額 − 年金でまかなえる額）</p>
               <p class="hero-num">約<span id="rShortfall">5,765,600</span><span class="yen">円</span></p>
+              <p class="hero-sub" id="rPremiseSummary"></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
               <div class="covered" id="rCovered" hidden>年金でまかなえる額だけで目標額に届く計算です。この条件では、追加の積立は不要です。</div>
             </div>
@@ -1051,6 +1053,10 @@
               <div class="row">
                 <span class="name">受取時の税金の目安<small id="rExitDetail">一時金受取（退職所得）の概算です</small></span>
                 <span class="val">約<span id="rExitTax">0</span>円</span>
+              </div>
+              <div class="row total-row">
+                <span class="name">税制メリットの差し引き目安<small id="rTaxBenefitDetail">積立期間の節税総額 − 受取時の税金</small></span>
+                <span class="val">約<span id="rTaxBenefit">0</span>円</span>
               </div>
               <div class="row">
                 <span class="name">税引き後の積立見込額<small>積立見込額 − 受取時の税金の目安</small></span>
@@ -2002,6 +2008,7 @@
           $("rPeriodSync").textContent = periodYears + "年分";
           $("rShortfall").innerHTML = fmtHTML(shortfall);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
+          $("rPremiseSummary").textContent = "前提：物価上昇 年" + (state.inflation * 100) + "%・運用利回り 年" + (rRate * 100) + "%・年金受給開始 " + e.startAge + "歳・受給期間 " + periodYears + "年";
           $("rCovered").hidden = shortfall > 0;
           $("rRateWarn").classList.toggle("show", rRate >= 0.10);
           var aw = $("rAffordWarn");
@@ -2077,6 +2084,9 @@
           $("rExitTax").innerHTML = fmtHTML(exitTax);
           $("rExitDetail").textContent = exitDetail;
           $("rProjectedNet").innerHTML = fmtHTML(projectedNet);
+          var savingTotal = (tm.itSaving + tm.rtSaving) * (months / 12);
+          $("rTaxBenefit").innerHTML = fmtHTML(savingTotal - exitTax);
+          $("rTaxBenefitDetail").textContent = "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tm.itSaving + tm.rtSaving) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
           var rw = $("rRetirementWrap"); if (rw) rw.hidden = state.attribute !== "employee";
           $("rSavingsRow").hidden = actOut <= 0;
           if (actOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(actOut * factor);
@@ -2868,7 +2878,13 @@
             seen.add(el);
             var now = el.textContent;
             if (prev.get(el) === now) return;
+            var parse = function (t) { var m = String(t).replace(/,/g, '').match(/([0-9]+(?:\.[0-9]+)?)(億)?([0-9]*)?(万)?/); if (!m) return null; var v = parseFloat(m[1]); if (m[2]) v = v * 100000000 + (parseFloat(m[3]) || 0) * 10000; else if (m[4]) v = v * 10000 + (parseFloat(m[3]) || 0); return v; };
+            var before = parse(prev.get(el)), after = parse(now);
             prev.set(el, now);
+            if (before !== null && after !== null && before !== after) {
+              el.setAttribute('data-arrow', after > before ? '▲' : '▼');
+              setTimeout(function () { el.removeAttribute('data-arrow'); }, 1600);
+            }
             el.classList.remove('num-anim');
             void el.offsetWidth;
             el.classList.add('num-anim');
@@ -2885,10 +2901,12 @@
           estAge: 'estOwn', estSavings: 'estOwn', estPension: 'rBaseAmount', estPeriod: 'rBaseAmount',
           rTarget: 'rShortfall', rActualMonthly: 'rProjected', rIncome: 'rTaxTotal', rRetirement: 'rExitTax'
         };
-        document.addEventListener('focusin', function (ev) {
+        function align(ev) {
           if (window.innerWidth < 880) return;
           var id = ev.target && ev.target.id;
           var targetId = map[id];
+          if (!targetId && ev.target && ev.target.name === 'rExitMethod') targetId = 'rExitTax';
+          if (!targetId && ev.target && ev.target.name === 'rFiling') targetId = 'rTaxTotal';
           if (!targetId) return;
           var input = ev.target;
           var result = document.getElementById(targetId);
@@ -2905,7 +2923,8 @@
             row.classList.add('flash');
             setTimeout(function () { row.classList.remove('flash'); }, 900);
           }, 50);
-        });
+        }
+        document.addEventListener('change', align);
       })();
     </script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
