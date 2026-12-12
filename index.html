@@ -911,6 +911,8 @@
                 <input type="text" class="money" id="rActualMonthly" inputmode="numeric" min="0" step="1000" value="" placeholder="空欄＝必要月額と同額" />
                 <span class="unit">円</span>
               </div>
+              <input type="range" id="rActualRange" min="0" max="3000000" step="10000" value="0" aria-label="実際に毎月積み立てられる額（スライダー）" />
+              <div class="range-scale"><span>0円</span><span>150万円</span><span>300万円</span></div>
               <div class="man-yen" id="rActualMan"></div>
             </div>
 
@@ -1891,6 +1893,8 @@
           var actualRaw = actualEl ? String(actualEl.value).replace(/[^0-9]/g, "") : "";
           var hasActual = actualRaw !== "";
           var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
+          var actualRange = $("rActualRange");
+          if (actualRange && document.activeElement !== actualRange) actualRange.value = Math.min(3000000, Math.round(actualMonthly / 10000) * 10000);
           $("rActualMan").textContent = hasActual
             ? "必要月額 " + fmt(rawMonthly) + "円に対して、実際額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
             : "空欄のため、必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
@@ -2233,6 +2237,8 @@
           var v = Math.min(64, Math.max(20, Math.round(parseNum(rAgeEl) || 40)));
           rAgeEl.value = v; calcReverse();
         });
+        var rActualRange = $("rActualRange");
+        if (rActualRange) rActualRange.addEventListener("input", function () { $("rActualMonthly").value = fmt(Number(rActualRange.value)); calcReverse(); });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly")].forEach(function (el) {
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
