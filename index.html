@@ -684,9 +684,9 @@
       .usage-panel { margin-top: 6px; }
 
 
-      .help-fab { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border: 2px solid #c96a1e; border-radius: 999px; background: #fff; color: #7a3d08; font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
+      .help-fab { box-sizing: border-box; max-width: calc(100vw - 24px); position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border: 2px solid #c96a1e; border-radius: 999px; background: #fff; color: #7a3d08; font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
       .help-fab img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-      .help-panel { position: fixed; right: 16px; bottom: 76px; z-index: 60; width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow: auto; margin: 0; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+      .help-panel { box-sizing: border-box; position: fixed; right: 16px; bottom: 76px; z-index: 60; width: min(380px, calc(100vw - 32px)); max-width: calc(100vw - 24px); max-height: min(70vh, 560px); overflow: auto; margin: 0; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
       .help-panel[hidden] { display: none; }
 
       @media (max-width: 879px) {
@@ -702,7 +702,7 @@
       .help-msg.user { background: #fbeedd; align-self: flex-end; }
       .help-msg.bot { background: var(--surface); border: 1px solid var(--line); align-self: flex-start; }
       .help-row { display: flex; gap: 8px; }
-      .help-row input { flex: 1; padding: 10px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; }
+      .help-row input { box-sizing: border-box; min-width: 0; flex: 1; padding: 10px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; }
       .help-row button { padding: 10px 16px; border: 0; border-radius: 8px; background: #c96a1e; color: #fff; font-weight: 700; cursor: pointer; }
       .help-row button:disabled { opacity: .5; cursor: wait; }
       .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: left; }
