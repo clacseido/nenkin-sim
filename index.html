@@ -705,7 +705,7 @@
           </nav>
           <div class="usage-panel" id="usage-overview">
             <p class="lead">まず世帯の形を選ぶだけで、<strong>老後に必要な金額の目安</strong>が平均値から自動で出ます。その目安と<strong>年金でまかなえる額</strong>から、不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。自営業・会社員のどちらにも対応し、iDeCoなどへの配分と節税の目安までその場で計算します。掛金を入れて節税額と積立額を出す計算は、下の「順算モード」に切り替えて使えます。</p>
-            <p class="lead-note">上の項目を押すと、そのセクションの説明だけが表示されます。スライダーを動かすと、影響する結果が画面外にある場合は該当部分へ自動でスクロールします。金額は全角数字でも入力できます。開いた直後の数字は仮の条件（単身・国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。</p>
+            <p class="lead-note">上の項目を押すと、そのセクションの説明だけが表示されます。パソコンでは、スライダーを動かすと影響する結果が画面外にある場合に該当部分へ自動でスクロールします（モバイルではスクロールしません）。金額は全角数字でも入力できます。開いた直後の数字は仮の条件（単身・国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。</p>
           </div>
           <div class="usage-panel" id="usage-step1" hidden>
             <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
@@ -1748,6 +1748,7 @@
 
         function renderEst() {
           var e = calcEst();
+          window.__estLast = e;
           var h = HOUSEHOLDS[state.household];
 
           if (window.__animateOwn) window.__animateOwn(e.own); else $("estOwn").innerHTML = fmtHTML(e.own);
@@ -2870,6 +2871,7 @@
         document.addEventListener("input", function (ev) {
           var t = ev.target;
           if (!t || t.type !== "range") return;
+          if (window.innerWidth <= 879) return; // モバイルでは自動スクロールしない
           var targetId = sliderTargets[t.id];
           if (!targetId) return;
           var el = $(targetId);
@@ -3208,6 +3210,29 @@
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
               + '</table>';
+            var est = window.__estLast;
+            if (est && est.pensionMonthly > 0) {
+              var sumP = est.pensionCover / (est.pensionMonthly * 12);
+              var scen = [60, 65, 70, 75].map(function (age) {
+                var dm = (age - 65) * 12;
+                var adj = dm < 0 ? dm * 0.004 : dm * 0.007;
+                var pm = Math.round(est.pensionBase * (1 + adj)) + est.corp;
+                var cover = pm * 12 * sumP;
+                var own = Math.max(0, est.gross - cover - est.savings);
+                return { age: age, adj: adj, pm: pm, cover: cover, own: own };
+              });
+              var own65 = scen[1].own;
+              var fmtN = function (n) { return Math.round(n).toLocaleString('ja-JP'); };
+              html += '<h3>繰上げ・繰下げ受給でどれだけ変わるか</h3><table>'
+                + scen.map(function (sc) {
+                    var diff = own65 - sc.own;
+                    var diffTxt = sc.age === 65 ? '基準' : (diff > 0 ? '不足額が約' + fmtN(diff) + '円改善' : '不足額が約' + fmtN(-diff) + '円増加');
+                    return row(sc.age + '歳受給（' + (sc.adj === 0 ? '増減なし' : (sc.adj > 0 ? '+' : '') + (sc.adj * 100).toFixed(1) + '%') + '）',
+                      '年金 月' + fmtN(sc.pm) + '円／年金でまかなえる額 約' + fmtN(sc.cover) + '円／老後の不足額 約' + fmtN(sc.own) + '円（65歳受給と比べて' + diffTxt + '）');
+                  }).join('')
+                + '</table>'
+                + '<div class="ps-advice"><p>繰上げは1か月あたり0.4%減額、繰下げは1か月あたり0.7%増額です。累計受給額で65歳受給に追いつく目安は、60歳繰上げで概ね81歳（繰上げは原則取り消せません）、70歳繰下げで概ね82歳、75歳繰下げで概ね87歳です。繰下げ期間中の生活費（橋渡し）は不足額に入っていないため、その期間の支出は別に用意する必要があります。受給期間と物価上昇率の前提は現在の設定のままです。</p></div>';
+            }
             if (adv && !adv.hidden && adv.innerHTML.trim()) {
               html += '<div class="ps-advice">' + adv.innerHTML + '</div>';
             }
