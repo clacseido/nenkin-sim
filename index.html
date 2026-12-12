@@ -2659,7 +2659,7 @@
           var st = animState[key] || (animState[key] = { cur: null, raf: null, target: null });
           if (st.target === value && st.raf) return;
           st.target = value;
-          if (st.cur === null || reduceMotion || !window.requestAnimationFrame) {
+          if (st.cur === null || !window.requestAnimationFrame) {
             st.cur = value; el.innerHTML = format(value); return;
           }
           if (st.raf) cancelAnimationFrame(st.raf);
