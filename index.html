@@ -1030,19 +1030,19 @@
                 <span class="val">月<span id="rAllocKikin">0</span>円</span>
               </div>
               <div class="row">
-                <span class="name">iDeCo<small id="rIdecoCapNote">上限 月75,000円。まずこちらに充てます</small></span>
+                <span class="name">iDeCo<small id="rIdecoAsset"></small><small id="rIdecoCapNote">上限 月75,000円。まずこちらに充てます</small></span>
                 <span class="val">月<span id="rAllocIdeco">19,219</span>円</span>
               </div>
               <div class="row" id="rSmallRow">
-                <span class="name">小規模企業共済<small>上限 月70,000円。iDeCoで余った分を充てます</small></span>
+                <span class="name">小規模企業共済<small id="rSmallAsset"></small><small>上限 月70,000円。iDeCoで余った分を充てます</small></span>
                 <span class="val">月<span id="rAllocSmall">0</span>円</span>
               </div>
               <div class="row" id="rNisaRow">
-                <span class="name">NISA<small>年360万円・生涯1,800万円まで。掛金控除なし・運用益非課税</small></span>
+                <span class="name">NISA<small id="rNisaAsset"></small><small>年360万円・生涯1,800万円まで。掛金控除なし・運用益非課税</small></span>
                 <span class="val">月<span id="rAllocNisa">0</span>円</span>
               </div>
               <div class="row" id="rOutRow">
-                <span class="name">制度の枠では埋めきれない分<small>両制度の上限を使っても届かない分。税引後のお金で別途の備えが必要です</small></span>
+                <span class="name">制度の枠では埋めきれない分<small id="rOutAsset"></small><small>両制度の上限を使っても届かない分。税引後のお金で別途の備えが必要です</small></span>
                 <span class="val">月<span id="rAllocOut">0</span>円</span>
               </div>
             </div>
@@ -2119,6 +2119,11 @@
           $("rAllocNisa").innerHTML = fmtHTML(allocNisa);
           $("rNisaRow").hidden = !state.nisaUse;
           $("rAllocOut").innerHTML = fmtHTML(allocOut);
+          var assetNote = function (monthlyAmt, f, label) { return monthlyAmt > 0 ? "65歳時点で約" + fmt(monthlyAmt * f) + "円（" + label + "）" : ""; };
+          $("rIdecoAsset").textContent = assetNote(allocIdeco, factor, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rSmallAsset").textContent = assetNote(allocSmall, factorSmall, "予定利率 年1.0%前提");
+          $("rNisaAsset").textContent = assetNote(allocNisa, factor, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rOutAsset").textContent = assetNote(allocOut, factor, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rSmallRow").hidden = state.attribute !== "self";
           $("rIdecoCapNote").textContent = !state.idecoUse
             ? "使わない設定です"
