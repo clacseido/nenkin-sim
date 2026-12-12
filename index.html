@@ -2062,7 +2062,7 @@
           if (frameAmount <= 0) {
             exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
           } else {
-            exitDetail = "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（復興特別所得税込み）＋住民税10%で約" + fmt(lumpTax) + "円です。控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "から退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "。受取年をずらすと控除枠が回復します。"
+            exitDetail = "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（復興特別所得税込み）＋住民税10%で約" + fmt(lumpTax) + "円です。控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "から退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "。受取年をずらすと控除枠が回復します。順番で年数が違い、退職金を先に受け取って後でiDeCo一時金を受け取る場合は前年以前19年内（20年ルール）、iDeCo一時金を先に受け取って後で退職金を受け取る場合は2026年以降前年以前9年内（10年ルール）が重複調整の対象です。"
               + "【年金】年額 " + fmt(annualFrame) + "円（" + fmt(frameAmount) + "円 ÷ 20年）を公的年金 年" + fmt(pensionAnnual) + "円に合算し、公的年金等控除 " + fmt(pensionDed(pensionAnnual + annualFrame)) + "円を引いた増分に課税します。年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal) + "円です。社会保険料への影響は含みません。"
               + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
