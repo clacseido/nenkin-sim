@@ -2656,12 +2656,14 @@
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         function animate(el, key, value, format) {
           if (!el) return;
-          var st = animState[key] || (animState[key] = { cur: null, raf: null });
+          var st = animState[key] || (animState[key] = { cur: null, raf: null, target: null });
+          if (st.target === value && st.raf) return;
+          st.target = value;
           if (st.cur === null || reduceMotion || !window.requestAnimationFrame) {
             st.cur = value; el.innerHTML = format(value); return;
           }
           if (st.raf) cancelAnimationFrame(st.raf);
-          var from = st.cur, start = null, dur = 900;
+          var from = st.cur, start = null, dur = 1800;
           el.classList.add('ms-anim');
           function frame(ts) {
             if (!start) start = ts;
