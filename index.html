@@ -1462,6 +1462,7 @@
           kikin: 0,            // 国民年金基金の掛金（月額）
           fuka: false,         // 付加保険料を払っているか
           corpContrib: 0,      // 企業年金の掛金相当額（月額）
+          corpOwn: 0,          // 企業年金の本人負担分（月額、所得控除対象）
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
           idecoUse: false,     // iDeCoを使うか（デフォルトは未チェック）
           nisaUse: false,      // NISA枠を使うか
@@ -1687,7 +1688,10 @@
               (state.corpPension
                 ? '<label for="' + prefix + 'CorpContrib">企業年金の掛金相当額（月額）</label>' +
                   '<p class="hint">企業型DCの事業主掛金・マッチング拠出、DBの掛金相当額など。iDeCoと合わせて月' + fmt(IDECO_MAX_K2) + '円が上限の枠です（令和8年12月1日施行）。</p>' +
-                  '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpContrib" inputmode="numeric" value="' + fmt(state.corpContrib) + '" /><span class="unit">円／月</span></div>'
+                  '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpContrib" inputmode="numeric" value="' + fmt(state.corpContrib) + '" /><span class="unit">円／月</span></div>' +
+                  '<label for="' + prefix + 'CorpOwn">企業年金の本人負担分（月額）</label>' +
+                  '<p class="hint">マッチング拠出など本人が払っている分です。所得控除の対象として節税額に反映します。事業主掛金は給与課税されない形で積み立てられますが、ここには入れないでください。</p>' +
+                  '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpOwn" inputmode="numeric" value="' + fmt(state.corpOwn) + '" /><span class="unit">円／月</span></div>'
                 : '<p class="hint">企業年金がない勤務先では、iDeCoの上限 月' + fmt(IDECO_MAX_K2) + '円をそのまま使えます（令和8年12月1日施行）。</p>') +
               idecoCommonHTML(prefix) +
               '<p class="hint">' + capHintText() + '</p></div>';
@@ -1720,6 +1724,11 @@
           if (cc) cc.addEventListener("input", function () {
             state.corpContrib = Math.max(0, parseNum(cc));
             syncCapAdjValues(prefix);
+            calcReverse(); calcForward();
+          });
+          var co = $(prefix + "CorpOwn");
+          if (co) co.addEventListener("input", function () {
+            state.corpOwn = Math.max(0, parseNum(co));
             calcReverse(); calcForward();
           });
           var kk = $(prefix + "Kikin");
@@ -1990,7 +1999,7 @@
           var actOut = actRest;
 
           // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
-          var contribution = Math.round(((hasActual ? actIdeco : allocIdeco) + (hasActual ? actSmall : allocSmall)) * 12);
+          var contribution = Math.round(((hasActual ? actIdeco : allocIdeco) + (hasActual ? actSmall : allocSmall) + (state.attribute === "employee" && state.corpPension ? state.corpOwn : 0)) * 12);
           var tm = taxModel(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0);
 
           // --- 65歳時点の見込み ---
@@ -2096,6 +2105,8 @@
             ? "合算枠の残りが最低額（月5,000円）に届かず、充てられません"
             : state.idecoLimit != null && state.idecoLimit > 0 && state.idecoLimit < 5000
             ? "指定した上限が最低額（月5,000円）未満のため、充てられません"
+            : state.attribute === "employee" && state.household === "couple_one_emp" && state.cat3Selected
+            ? "上限 月" + fmt(cap) + "円（本人62,000円＋配偶者・第3号23,000円の2人分合計。企業年金がある場合は本人の枠が減ります）。まずこちらに充てます"
             : state.attribute === "employee"
             ? "上限 月" + fmt(cap) + "円（企業年金との合算枠）。まずこちらに充てます"
             : "上限 月" + fmt(cap) + "円。まずこちらに充てます";
