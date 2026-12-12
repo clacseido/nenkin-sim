@@ -1980,8 +1980,8 @@
             var c = $(prefix + "SmallUseLabel"); if (c) c.textContent = t.small;
             var d = $(prefix + "KikinMaxLabel");
             if (d) {
-              var kRemain = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0));
-              d.textContent = state.idecoLimit != null && state.idecoLimit > 0
+              var kRemain = Math.max(0, 75000 - (state.idecoUse && state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0));
+              d.textContent = state.idecoUse && state.idecoLimit != null && state.idecoLimit > 0
                 ? "国民年金基金を使う（月" + fmt(kRemain) + "円まで）"
                 : state.kikin > 0
                 ? "国民年金基金を使う（月" + fmt(state.kikin) + "円）"
@@ -1997,7 +1997,7 @@
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint" id="' + prefix + 'IdecoHint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? (state.idecoUse ? fmt(idecoCapMax()) : "0") : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
-              '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" step="1000" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
+              '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" max="75000" step="1000" value="' + (state.idecoUse ? idecoCapMax() : 0) + '" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>';
           }
           h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> <span id="' + prefix + 'NisaUseLabel">' + labels.nisa + '</span></label>';
@@ -2005,7 +2005,7 @@
             h += '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。満額でなくても使えます。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
-              '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" step="1000" aria-label="NISAに充てる月額の上限（スライダー）" />' +
+              '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" max="300000" step="1000" value="' + (state.nisaUse ? nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12) : 0) + '" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
           }
           if (state.household.indexOf("couple") === 0) {
@@ -2054,7 +2054,7 @@
               ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
                 '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
                 '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SmallLimit" inputmode="numeric" placeholder="自動" value="' + (state.smallLimit == null ? fmt(state.smallUse ? SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1) : 0) : fmt(state.smallLimit)) + '" /><span class="unit">円／月</span></div>' +
-                '<input type="range" id="' + prefix + 'SmallLimitRange" min="0" step="500" aria-label="小規模企業共済に充てる月額の上限（スライダー）" />' +
+                '<input type="range" id="' + prefix + 'SmallLimitRange" min="0" max="140000" step="500" value="' + (state.smallUse ? SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1) : 0) + '" aria-label="小規模企業共済に充てる月額の上限（スライダー）" />' +
                 '<div class="range-scale"><span>0円</span><span id="' + prefix + 'SmallLimitRangeMax"></span></div>'
               : '') +
             '</div>';
@@ -2123,7 +2123,7 @@
             state.kikinMax = km.checked;
             if (!km.checked) { state.kikin = 0; var kk0 = $(prefix + "Kikin"); if (kk0) kk0.value = "0"; var kr0 = $(prefix + "KikinRange"); if (kr0) kr0.value = 0; }
             if (km.checked) {
-              state.kikin = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+              state.kikin = Math.max(0, 75000 - (state.idecoUse && state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
               var kk1 = $(prefix + "Kikin"); if (kk1) kk1.value = fmt(state.kikin);
               var kr1 = $(prefix + "KikinRange"); if (kr1) kr1.value = Math.round(state.kikin / 1000) * 1000;
             }
