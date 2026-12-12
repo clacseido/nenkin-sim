@@ -381,6 +381,7 @@
         font-size: 15px; font-weight: 700; padding: 13px 16px; margin: 10px 0;
       }
       .check-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
+      .field-inner label.check-row, .field-inner label.radio-row { display: grid; }
       .field-inner label { display: block; font-weight: 700; font-size: 15.5px; margin-bottom: 3px; letter-spacing: -.01em; }
       .field-inner .hint { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.65; }
       .seg-wrap-label { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
@@ -714,7 +715,7 @@
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
-            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCoと枠外の積立に適用、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
+            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCo・NISAに適用。枠外の積立は運用益なし、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
             <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
@@ -1032,10 +1033,11 @@
             </div>
 
             <div class="field">
-              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCoと枠外の積立（貯蓄）に適用。小規模企業共済は年1.0%で固定。参考：TOPIX（配当込み）の過去10年リターンは年間平均13.67%です（2026年10月末基準）。</small></span>
+              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCo・NISAに適用。枠外の積立は運用益なし（下のチェックで投資前提にできます）。小規模企業共済は年1.0%で固定。参考：TOPIX（配当込み）の過去10年リターンは年間平均13.67%です（2026年10月末基準）。</small></span>
               <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜20%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。逆算方式のため、運用益を上げると積立見込額ではなく必要月額が下がります。運用成果を保証するものではありません。</p>
               <input type="range" id="rRateRange" min="0" max="14" step="0.5" value="0" aria-label="運用益の前提（年率パーセント）" />
               <div class="range-scale"><span>年0%</span><span>年7%</span><span>年14%</span></div>
+              <label class="check-row"><input type="checkbox" id="rOutInvest" /> 枠外の積立も投資する（運用益の前提を適用）</label>
               <div class="warn" id="rRateWarn">年10%以上の前提は、長期間続く想定としてはかなり高い水準です。必要月額が小さく見えても、その運用成果が続く保証はありません。</div>
             </div>
 
@@ -1679,7 +1681,8 @@
           attribute: "self",   // self | employee | cat3（計算の主たる種類）
           cat3Selected: false, // 第3号にもチェックが入っているか（夫婦・片方会社員）
           kikin: 0,            // 国民年金基金の掛金（月額）
-          kikinMax: false,     // 国民年金基金を上限まで使う
+          kikinMax: false,
+          outInvest: false,    // 枠外の積立も投資する     // 国民年金基金を上限まで使う
           fuka: false,         // 付加保険料を払っているか
           corpContrib: 0,      // 企業年金の掛金相当額（月額）
           corpOwn: 0,          // 企業年金の本人負担分（月額、所得控除対象）
@@ -1947,7 +1950,7 @@
           if (prefix === "r") {
             h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。それぞれの任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
-              '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
+              '<p class="hint" id="' + prefix + 'IdecoHint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCapMax()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" step="1000" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>';
@@ -2390,6 +2393,7 @@
           var months = (65 - age) * 12;
           var factor = fvFactor(months, rRate);
           var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
+          var factorOut = state.outInvest ? factor : months; // 枠外は投資チェック時のみ運用益を適用
 
           // 配分：基金・付加（既払い分）→ iDeCo（属性別の上限）→ 小規模企業共済（自営業のみ）→ 枠外
           var cap = idecoCap();
@@ -2420,7 +2424,7 @@
             allocIdeco = idecoCeil;
             allocSmall = smallCeil;
             allocNisa = nisaCeil;
-            allocOut = factor > 0 ? (needFV - idecoCeil * factor - smallCeil * factorSmall - nisaCeil * factor) / factor : 0;
+            allocOut = factorOut > 0 ? (needFV - idecoCeil * factor - smallCeil * factorSmall - nisaCeil * factor) / factorOut : 0;
           }
           var nisaRangeEl = $("rNisaLimitRange");
           if (nisaRangeEl && document.activeElement !== nisaRangeEl) {
@@ -2470,7 +2474,7 @@
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
-          var projected = (actIdeco + actNisa + actOut) * factor + actSmall * factorSmall + actKikin * months;
+          var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
           var frameAmount = actIdeco * factor + actSmall * factorSmall;
@@ -2588,7 +2592,7 @@
           $("rIdecoAsset").textContent = assetNote(allocIdeco, factor, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rSmallAsset").textContent = assetNote(allocSmall, factorSmall, "予定利率 年1.0%前提");
           $("rNisaAsset").textContent = assetNote(allocNisa, factor, "運用利回り 年" + (rRate * 100) + "%前提");
-          $("rOutAsset").textContent = assetNote(allocOut, factor, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rOutAsset").textContent = assetNote(allocOut, factorOut, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
           $("rSmallRow").hidden = state.attribute !== "self";
           $("rIdecoCapNote").textContent = !state.idecoUse
             ? "使わない設定です"
@@ -2608,6 +2612,14 @@
             if (kr2) kr2.max = Math.floor(Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0)) / 1000) * 1000;
             var ilr2 = $(pfx + "IdecoLimitRange");
             if (ilr2) ilr2.max = Math.floor(idecoCapMax() / 1000) * 1000;
+            var ih = $(pfx + "IdecoHint");
+            if (ih) {
+              ih.textContent = state.attribute === "self" && (state.kikin > 0 || state.fuka)
+                ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
+                : state.attribute === "employee" && state.corpContrib > 0
+                ? "合算枠 月62,000円から企業年金の掛金相当額 月" + fmt(state.corpContrib) + "円を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
+                : "制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。";
+            }
             var kh = $(pfx + "KikinHint");
             if (!kh) return;
             kh.textContent = state.idecoLimit != null && state.idecoLimit > 0
@@ -2678,13 +2690,13 @@
             }
           }
           $("rSavingsRow").hidden = actOut <= 0;
-          if (actOut > 0) animateNum($("rSavingsNeeded"), actOut * factor);
+          if (actOut > 0) animateNum($("rSavingsNeeded"), actOut * factorOut);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
             $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
           } else if (!hasActual && allocOut > 0) {
-            $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(allocOut * factor) + "円 不足";
+            $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(allocOut * factorOut) + "円 不足";
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
@@ -2705,7 +2717,7 @@
           var adv = $("rGapAdvice");
           if (adv) {
             if (allocOut > 0 && shortfall > 0) {
-              var outTotal = allocOut * factor;
+              var outTotal = allocOut * factorOut;
               var sumF2 = 0; for (var ti = 0; ti < periodYears; ti++) sumF2 += Math.pow(1 + state.inflation, ti);
               var cutMonthly = sumF2 > 0 ? outTotal / 12 / sumF2 : 0;
               adv.hidden = false;
@@ -2953,6 +2965,11 @@
         });
 
         // 逆算モード
+        var rOutInvest = $("rOutInvest");
+        if (rOutInvest) rOutInvest.addEventListener("change", function () {
+          state.outInvest = rOutInvest.checked;
+          calcReverse();
+        });
         var rRateRange = $("rRateRange");
         if (rRateRange) rRateRange.addEventListener("input", function () {
           rRate = parseFloat(rRateRange.value) / 100;
@@ -3333,7 +3350,7 @@
               + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
               + row('その他の所得（雑所得・不動産所得など）', val('rMisc') ? val('rMisc') + '円' : '')
-              + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCoと枠外の積立に適用。小規模企業共済は年1.0%で固定）' : '')
+              + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCo・NISAに適用。枠外の積立は運用益なし。小規模企業共済は年1.0%で固定）' : '')
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
               + '</table>';
