@@ -1959,8 +1959,10 @@
           var ceil = nisaMonthlyCeil(months || 300);
           var smallMax = SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1);
           return {
-            ideco: state.idecoLimit != null && (cap === 0 || state.idecoLimit < cap)
+            ideco: state.idecoLimit != null
               ? "iDeCoを使う（月" + fmt(state.idecoLimit) + "円まで）"
+              : state.kikin > 0 || state.fuka
+              ? "iDeCoを使う（月" + fmt(Math.max(0, 75000 - state.kikin - (state.fuka ? 400 : 0))) + "円まで）"
               : "iDeCoを上限（満額）まで使う",
             nisa: state.nisaLimit != null && state.nisaLimit < ceil
               ? "NISA枠を使う（月" + fmt(state.nisaLimit) + "円まで／年360万円・生涯1,800万円、掛金控除なし・運用益非課税）"
@@ -1976,6 +1978,15 @@
             var a = $(prefix + "IdecoUseLabel"); if (a) a.textContent = t.ideco;
             var b = $(prefix + "NisaUseLabel"); if (b) b.textContent = t.nisa;
             var c = $(prefix + "SmallUseLabel"); if (c) c.textContent = t.small;
+            var d = $(prefix + "KikinMaxLabel");
+            if (d) {
+              var kRemain = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0));
+              d.textContent = state.idecoLimit != null && state.idecoLimit > 0
+                ? "国民年金基金を使う（月" + fmt(kRemain) + "円まで）"
+                : state.kikin > 0
+                ? "国民年金基金を使う（月" + fmt(state.kikin) + "円）"
+                : "国民年金基金を上限（満額）まで使う";
+            }
           });
         }
         function idecoCommonHTML(prefix) {
@@ -2029,7 +2040,7 @@
               '<p class="hint">' + capHintText() + '</p></div>';
           }
           return '<div class="field-inner">' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'KikinMax"' + (state.kikinMax ? " checked" : "") + ' /> 国民年金基金を上限（満額）まで使う</label>' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'KikinMax"' + (state.kikinMax ? " checked" : "") + ' /> <span id="' + prefix + 'KikinMaxLabel">国民年金基金を上限（満額）まで使う</span></label>' +
             '<label for="' + prefix + 'Kikin">国民年金基金の掛金（月額）</label>' +
             '<p class="hint" id="' + prefix + 'KikinHint">国民年金基金とiDeCoは合算で月' + fmt(IDECO_MAX_K1) + '円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。</p>' +
             '<div class="input-row"><input type="text" class="money" id="' + prefix + 'Kikin" inputmode="numeric" value="' + fmt(state.kikin) + '" /><span class="unit">円／月</span></div>' +
