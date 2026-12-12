@@ -187,16 +187,16 @@
       /* radio group (pension base) */
       .radio-group { display: grid; gap: 10px; margin-bottom: 4px; }
       .radio-row {
-        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; flex-wrap: wrap;
         border: 1.5px solid var(--line); border-radius: 16px;
         padding: 13px 16px; cursor: pointer; font-size: 15px; font-weight: 700;
         background: var(--surface);
         transition: border-color .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease);
       }
       .radio-row:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
-      .radio-row input[type="radio"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
+      .radio-row input[type="radio"], .radio-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
       .radio-row .amt { font-variant-numeric: tabular-nums; }
-      .radio-row small { font-weight: 500; color: var(--muted); font-size: 12px; flex-basis: 100%; margin-left: 30px; line-height: 1.5; }
+      .radio-row small { font-weight: 500; color: var(--muted); font-size: 12px; flex-basis: 100%; margin-left: 0; text-align: center; line-height: 1.5; }
       .radio-row .custom-amt { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
       .radio-row .custom-amt input[type="number"] {
         width: 118px; min-height: 44px; font: inherit; font-size: 16px; font-weight: 700;
@@ -228,11 +228,11 @@
       .hero-result { text-align: left; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
       .hero-label { font-size: 13.5px; font-weight: 700; color: var(--muted); margin: 0; letter-spacing: .02em; }
       .hero-num {
-        font-size: clamp(46px, 8.4vw, 72px); font-weight: 800; line-height: 1.12;
+        font-size: clamp(34px, 6.4vw, 62px); white-space: nowrap; overflow: hidden; font-weight: 800; line-height: 1.12;
         color: var(--accent-strong); margin: 4px 0 0; font-variant-numeric: tabular-nums;
         font-feature-settings: "tnum"; letter-spacing: -.03em;
       }
-      .hero-num .yen { font-size: .42em; font-weight: 700; letter-spacing: 0; }
+      .hero-num .yen { font-size: 1em; font-weight: 700; letter-spacing: 0; }
       .hero-sub { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
       .hero-sub b { color: var(--ink); font-variant-numeric: tabular-nums; }
       .covered {
@@ -333,7 +333,7 @@
         color: var(--accent-strong); margin: 4px 0 0; font-variant-numeric: tabular-nums;
         font-feature-settings: "tnum"; letter-spacing: -.03em;
       }
-      .est-num .yen { font-size: .42em; font-weight: 700; letter-spacing: 0; }
+      .est-num .yen { font-size: 1em; font-weight: 700; letter-spacing: 0; }
       .premise {
         background: var(--surface-2); border-radius: 12px; padding: 11px 15px;
         font-size: 13px; color: var(--muted); margin: 14px 0 0; line-height: 1.7;
@@ -369,8 +369,8 @@
       }
       .input-select:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px var(--accent-soft); }
       .check-row {
-        display: flex; align-items: center; gap: 10px; cursor: pointer;
-        font-size: 15px; font-weight: 700; padding: 10px 0 2px;
+        display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; cursor: pointer;
+        font-size: 15px; font-weight: 700; padding: 13px 16px; margin: 10px 0;
       }
       .check-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
       .field-inner label { display: block; font-weight: 700; font-size: 15.5px; margin-bottom: 3px; letter-spacing: -.01em; }
@@ -407,11 +407,10 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "toggle toggle" "f0 out" "f1 out" "f2 out" "f3 out" "det out";
+          grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "f3 out" "det out";
         }
         .est-title { grid-area: title; }
         .est-mode-toggle { grid-area: toggle; }
-        .est-f0 { grid-area: f0; }
         .est-f1 { grid-area: f1; }
         .est-f2 { grid-area: f2; }
         .est-f3 { grid-area: f3; }
@@ -603,7 +602,13 @@
       @media print {
         body > .wrap > *:not(#printSheet) { display: none !important; }
         #printSheet { display: block; color: #222; }
-        #printSheet .ps-head { border-bottom: 2.5px solid #2e6942; padding-bottom: 6px; margin-bottom: 10px; }
+        #printSheet .ps-head { background:#e8dcc2; border-bottom:3px solid #2e6942; padding:14px 16px 10px; margin-bottom:14px; border-radius:6px; }
+        #printSheet .ps-sec { break-inside:avoid; margin-bottom:14px; }
+        #printSheet .ps-kpi { display:flex; gap:10px; margin:10px 0 14px; }
+        #printSheet .ps-kpi div { flex:1; background:#eef4ea; border:1px solid #b8c9ae; border-radius:8px; padding:10px; text-align:center; }
+        #printSheet .ps-kpi b { display:block; font-size:16px; color:#2e6942; margin-top:4px; }
+        #printSheet .ps-kpi span { font-size:10.5px; color:#555; }
+        #printSheet .ps-foot { border-top:1px solid #b8a888; margin-top:16px; padding-top:8px; font-size:10px; color:#666; }
         #printSheet .ps-brand { font-size: 11px; letter-spacing: .18em; color: #2e6942; font-weight: 700; }
         #printSheet h2 { font-size: 19px; margin: 3px 0 2px; }
         #printSheet .ps-date { font-size: 11.5px; color: #666; }
@@ -633,7 +638,18 @@
       .gap-advice ul { margin: 4px 0 0; padding-left: 1.2em; }
       details.fold { border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; margin: 14px 0; background: var(--surface); }
       details.fold summary { cursor: pointer; font-weight: 800; color: var(--accent-strong); }
+      details.income-fold { border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; background: #fffdf6; }
+      details.income-fold summary { cursor: pointer; font-weight: 800; color: var(--accent-strong); font-size: 15.5px; }
+      details.income-fold summary .income-summary { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.6; }
+      details.income-fold[open] summary { margin-bottom: 12px; }
+      .income-label-sub { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
       details.fold .lead, details.fold .lead-note { margin-top: 10px; }
+      .usage-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .usage-btn { font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 8px 14px; background: var(--surface-2); color: var(--ink); border: 1.5px solid var(--line-strong); border-radius: 999px; }
+      .usage-btn.active { background: var(--accent); color: #fbf7ec; border-color: var(--accent); }
+      .usage-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .usage-panel { margin-top: 6px; }
+      .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: center; }
     </style>
   </head>
   <body>
@@ -641,18 +657,63 @@
       <header>
         <span class="kicker">くらしの制度メモ</span>
         <h1>逆算老後資金シミュレーター<br /><span class="h1-sub">必要額から毎月必要な掛金と貯蓄を逆算し節税効果まで計算する<br />（年2パーセントのインフレ想定版）</span></h1>
-        <details class="fold">
+        <details class="fold" id="usageFold">
           <summary>使い方</summary>
-        <p class="lead">
-          まず世帯の形を選ぶだけで、<strong>老後に必要な金額の目安</strong>が平均値から自動で出ます。
-          その目安と<strong>年金でまかなえる額</strong>から、不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。
-          自営業・会社員のどちらにも対応し、iDeCoなどへの配分と節税の目安までその場で計算します。
-          掛金を入れて節税額と積立額を出す計算は、下の「順算モード」に切り替えて使えます。
-        </p>
-        <p class="lead-note">
-          金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提で、支出と年金の両方を年ごとに積み上げて計算しています。「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。まずは世帯の形を選んでみてください。なお、開いた直後の数字は仮の条件（単身・国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。
-        </p>
+          <nav class="usage-nav" aria-label="使い方の項目">
+            <button type="button" class="usage-btn active" data-usage="usage-overview" aria-pressed="true">全体の流れ</button>
+            <button type="button" class="usage-btn" data-usage="usage-step1" aria-pressed="false">ステップ1：必要額の目安</button>
+            <button type="button" class="usage-btn" data-usage="usage-reverse" aria-pressed="false">ステップ2：逆算モード</button>
+            <button type="button" class="usage-btn" data-usage="usage-alloc" aria-pressed="false">配分の条件（iDeCo・小規模・NISA）</button>
+            <button type="button" class="usage-btn" data-usage="usage-tax" aria-pressed="false">節税目安と所得（任意）</button>
+            <button type="button" class="usage-btn" data-usage="usage-exit" aria-pressed="false">受取時の税金・65歳時点の見込み</button>
+            <button type="button" class="usage-btn" data-usage="usage-forward" aria-pressed="false">順算モード</button>
+            <button type="button" class="usage-btn" data-usage="usage-pdf" aria-pressed="false">結果シート（印刷・PDF）</button>
+            <button type="button" class="usage-btn" data-usage="usage-notes" aria-pressed="false">前提と注意</button>
+            <button type="button" class="usage-btn" data-usage="usage-commercial" aria-pressed="false">商用利用の禁止（要許諾）</button>
+          </nav>
+          <div class="usage-panel" id="usage-overview">
+            <p class="lead">まず世帯の形を選ぶだけで、<strong>老後に必要な金額の目安</strong>が平均値から自動で出ます。その目安と<strong>年金でまかなえる額</strong>から、不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。自営業・会社員のどちらにも対応し、iDeCoなどへの配分と節税の目安までその場で計算します。掛金を入れて節税額と積立額を出す計算は、下の「順算モード」に切り替えて使えます。</p>
+            <p class="lead-note">上の項目を押すと、そのセクションの説明だけが表示されます。開いた直後の数字は仮の条件（単身・国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。</p>
+          </div>
+          <div class="usage-panel" id="usage-step1" hidden>
+            <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
+            <p class="lead-note">「簡単モード」と「詳細設定」を切り替えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居と住宅ローン、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。</p>
+          </div>
+          <div class="usage-panel" id="usage-reverse" hidden>
+            <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
+            <p class="lead-note">運用益の前提はスライダーで年0〜20%まで変えられます（iDeCoと枠外の積立に適用、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
+          </div>
+          <div class="usage-panel" id="usage-alloc" hidden>
+            <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
+            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、NISAはスライダーでも調整できます。下げた分は次の配分先や制度の枠外へ回ります。</p>
+          </div>
+          <div class="usage-panel" id="usage-tax" hidden>
+            <p class="lead"><strong>節税目安</strong>は、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除で減る所得税と住民税の目安です。NISAは掛金控除がないため含みません。</p>
+            <p class="lead-note">所得の入力は任意です。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（青色申告の特別控除65万円／10万円、白色申告）を入れられます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。逆算と順算の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
+          </div>
+          <div class="usage-panel" id="usage-exit" hidden>
+            <p class="lead"><strong>65歳時点の見込み</strong>では、積立見込額、年金と合わせた合計、受取時の税金の目安、税制メリットの差し引き目安（積立期間の節税総額 − 受取時の税金）、税引き後の積立見込額が出ます。</p>
+            <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（20年、公的年金等雑所得）」から選べます。退職金がある場合は退職所得控除の枠を共有するため、退職金の見込額も反映されます。</p>
+          </div>
+          <div class="usage-panel" id="usage-forward" hidden>
+            <p class="lead"><strong>順算モード</strong>は、掛金を先に決めて節税額と積立額を出す計算です。開始年齢、iDeCoと小規模企業共済の月額掛金を入れると、節税の目安（年額と累計）、65歳までの積立元本、運用利回り別の参考試算、老齢基礎年金との対比が出ます。</p>
+            <p class="lead-note">配分の条件と節税計算用の所得（任意）は逆算モードと共通です。所得を変えると、もう一方のモードにも反映されます。</p>
+          </div>
+          <div class="usage-panel" id="usage-pdf" hidden>
+            <p class="lead">逆算モードの下にある<strong>「結果シートを印刷・PDF保存する」</strong>を押すと、前提、必要額、毎月の掛金と配分、各配分の65歳時点の資産額、節税の内訳、受取時の税金、税制メリットの差し引き、税引き後の見込額、計算の詳細をまとめたシートが印刷・PDF保存できます。</p>
+            <p class="lead-note">節税計算用の所得が仮の600万円の場合は、その前提もシートに明記されます。</p>
+          </div>
+          <div class="usage-panel" id="usage-notes" hidden>
+            <p class="lead">金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提（変更できます）で、支出と年金の両方を年ごとに積み上げて計算しています。年金はマクロ経済スライドを考慮し、物価上昇率から0.3ポイント引いた伸びで積み上げます。</p>
+            <p class="lead-note">「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。表示は平均値をもとにした目安で、実際の年金額・支出・税額は加入歴や収入、制度改正で変わります。詳しい前提はページ下部の「計算の前提」と「ご利用にあたって」を確認してください。</p>
+            <p class="lead-note"><strong>入力内容は保存されません。</strong>年齢・所得・貯蓄額などの入力は、この端末のブラウザの中だけで計算し、サーバーへの送信・保存はしていません。ページを閉じれば入力は消えます。</p>
+          </div>
+          <div class="usage-panel" id="usage-commercial" hidden>
+            <p class="lead"><strong>商用利用の禁止（要許諾）</strong>：個人が自身の老後資金の試算に使う場合は無料です。次の利用は、事前の書面による許諾なく行うことはできません。</p>
+            <p class="lead-note">ファイナンシャルプランナー、税理士、社会保険労務士その他の専門家が、有料・無料を問わず顧客への相談・提案業務の中で利用すること。企業・団体が業務目的で利用すること。屋号、ロゴ、事務所名等を表示して利用すること。本ツールの全部または一部を転載、複製、改変、再配布、ミラー公開すること。計算結果を商品・サービスの販売促進を目的として利用すること。商用利用には利用形態に応じた料金設定があります。ご希望の場合は<a href="https://note.com/clacseido">note</a>のメッセージからご連絡ください。使用権の契約により、屋号入りの専用ページ等の提供が可能です。詳しくは<a href="terms.html">利用規約</a>をご覧ください。</p>
+          </div>
         </details>
+      <p class="privacy-note"><strong>入力内容は保存されません。</strong>年齢・所得・貯蓄額などの入力は、この端末のブラウザの中だけで計算し、サーバーへの送信・保存はしていません。ページを閉じれば入力は消えます。</p>
       </header>
 
       <!-- ================= ステップ1（v3） ================= -->
@@ -662,17 +723,6 @@
           <button type="button" id="estModeSimple" aria-pressed="false">簡単モード</button>
           <button type="button" id="estModeDetail" class="active" aria-pressed="true">詳細設定</button>
         </div>
-
-            <div class="field est-f0">
-              <label for="rAge">現在の年齢</label>
-              <p class="hint">いまの年齢を入れてください。ステップ2の積立期間は65歳までとして計算します（20〜64歳）。</p>
-              <div class="input-row">
-                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
-                <span class="unit">歳</span>
-              </div>
-              <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
-              <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
-            </div>
 
         <div class="field est-f1">
           <span class="flabel" id="estHouseholdLabel">世帯タイプ</span>
@@ -719,7 +769,7 @@
         </div>
 
         <div class="est-result">
-          <p class="hero-label">自分で用意する分の目安（総支出 − 年金 − 貯蓄・退職金）</p>
+          <p class="hero-label">老後の不足額（総支出 − 年金 − 貯蓄・退職金）</p>
           <p class="est-num">約<span id="estOwn">56,020,680</span><span class="yen">円</span></p>
           <p class="note" id="estOwnReal"></p>
           <div class="rows">
@@ -740,7 +790,8 @@
               <span class="val"><span id="estTarget">106,858,440</span>円</span>
             </div>
           </div>
-          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 自分で用意する分 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は物価上昇率からマクロ経済スライド分0.3%を引いた伸び（物価年2%なら年1.7%程度）で積み上げます。なお、初期設定は物価上昇率年2%のインフレ想定です。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
+          <p class="note" id="estLivingBasis"></p>
+          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 老後の不足額 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は物価上昇率からマクロ経済スライド分0.3%を引いた伸び（物価年2%なら年1.7%程度）で積み上げます。なお、初期設定は物価上昇率年2%のインフレ想定です。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
           <p class="premise" id="estPremise"></p>
           <button type="button" class="apply-btn" id="estApply">この目安を目標額に反映する</button>
           <p class="note" id="estApplied" hidden>下の逆算モードの「老後の支出総額（目標額）」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
@@ -891,6 +942,17 @@
             <h2>あなたの条件 <span class="sub">入力すると自動で再計算</span></h2>
 
             <div class="field">
+              <label for="rAge">現在の年齢</label>
+              <p class="hint">いまの年齢を入れてください。積立期間は65歳までとして計算します（20〜64歳）。スライダーを動かすと、右の積立期間と必要月額が変わります。</p>
+              <div class="input-row">
+                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
+                <span class="unit">歳</span>
+              </div>
+              <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
+              <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+            </div>
+
+            <div class="field">
               <label for="rTarget">老後の支出総額（目標額）</label>
               <p class="hint">65歳以降の支出を受給期間分、物価上昇を入れて積み上げた総額です。65歳時点で現金で持つべき額ではありません。ステップ1の目安が自動で入ります。金額を手で変えると、その金額で計算します。</p>
               <div class="input-row">
@@ -938,7 +1000,9 @@
             </div>
 
             <div class="field">
-              <label for="rIncome" id="rIncomeLabel">事業所得（年額）</label>
+              <details class="income-fold" id="rIncomeFold">
+              <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="rIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
+              <label for="rIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="rIncomeLabel">事業所得</span></label>
               <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="rFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="rFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue10" /> 青色申告（特別控除10万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="white" /> 白色申告（特別控除なし）</label></div>
               <div class="input-row">
                 <input type="text" class="money" id="rIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
@@ -946,6 +1010,7 @@
               </div>
               <div class="man-yen" id="rIncomeMan"></div>
               <p class="hint" id="rIncomeExplain"></p>
+              </details>
             </div>
 
             <div class="field">
@@ -1049,7 +1114,7 @@
             <div class="warn" id="rAffordWarn"></div>
             <p class="note" id="rAllocNote">配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を運用益を入れた積立計算で割り戻して求めています。</p>
 
-            <h3 class="section-title">その掛金での節税目安 <span class="sub">年額・所得税＋住民税</span></h3>
+            <h3 class="section-title">その掛金での節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span></h3>
             <div class="rows">
               <div class="row total-row">
                 <span class="name">節税の合計</span>
@@ -1138,13 +1203,16 @@
             </div>
 
             <div class="field">
-              <label for="fIncome" id="fIncomeLabel">事業所得（年額）</label>
+              <details class="income-fold" id="fIncomeFold">
+              <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="fIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
+              <label for="fIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="fIncomeLabel">事業所得</span></label>
               <p class="hint" id="fIncomeHint">申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="fFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="fFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label><label class="radio-row"><input type="radio" name="fFiling" value="blue10" /> 青色申告（特別控除10万円）</label><label class="radio-row"><input type="radio" name="fFiling" value="white" /> 白色申告（特別控除なし）</label></div>
               <div class="input-row">
                 <input type="text" class="money" id="fIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
                 <span class="unit">円</span>
               </div>
               <div class="man-yen" id="fIncomeMan"></div>
+              </details>
             </div>
 
             <div class="field">
@@ -1182,7 +1250,7 @@
           <!-- ===== results ===== -->
           <section class="panel" aria-label="順算モードの試算結果">
             <div class="hero-result">
-              <p class="hero-label">節税の目安（年額・所得税＋住民税）</p>
+              <p class="hero-label">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>）</p>
               <p class="hero-num">約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
               <p class="hero-sub">
                 この節税が<span id="fYearsLabel1">25</span>年間続くと、累計で約<b id="fCumulativeSaving">—</b>円になります（今の所得・掛金が65歳まで続いた場合）。
@@ -1278,7 +1346,7 @@
           <summary>計算の前提</summary>
         <ul>
           <li>ステップ1と逆算モードの「年金でまかなえる額」は、年金の見込み月額を年金改定率（物価上昇率−0.3ポイント）で年ごとに積み上げ、受給期間分を資産換算した概算です。年金の受給額そのものを保証するものではありません。年金額は受給開始年齢の増減率で補正した額を使います。</li>
-          <li>目安の初期値：生活費は総務省「家計調査」2025年平均（65歳以上の無職世帯。単身 月161,435円／夫婦 月296,829円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額です。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員・厚生年金、配偶者は専業主婦）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
+          <li>目安の初期値：生活費は総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出。単身無職世帯・世帯主平均77.8歳は月161,435円＝消費支出148,445円＋非消費支出12,990円／夫婦のみの無職世帯・世帯主平均77.6歳は月296,829円＝消費支出263,979円＋非消費支出32,850円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額です。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員・厚生年金、配偶者は専業主婦）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、年金の種類で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
@@ -1325,6 +1393,10 @@
         var HOUSING_COUPLE = 17739;     // 家計調査の住居費（夫婦・65歳以上無職世帯）
         var LIVING_SINGLE = 161435;     // 家計調査の支出（単身・持ち家ベース）
         var LIVING_COUPLE = 296829;     // 家計調査の支出（夫婦・持ち家ベース）
+        var LIVING_SINGLE_CONSUMPTION = 148445; // うち消費支出（単身）
+        var LIVING_SINGLE_NONCONSUMPTION = 12990; // うち非消費支出＝税金・社会保険料など（単身）
+        var LIVING_COUPLE_CONSUMPTION = 263979; // うち消費支出（夫婦）
+        var LIVING_COUPLE_NONCONSUMPTION = 32850; // うち非消費支出＝税金・社会保険料など（夫婦）
         var IDECO_MAX_K1 = 75000;       // 第1号の iDeCo 上限（基金・付加と合算、令和8年12月1日施行）
         var IDECO_MAX_K2 = 62000;       // 第2号の iDeCo＋企業年金の合算枠（令和8年12月1日施行）
         var IDECO_MAX_K3 = 23000;       // 第3号の iDeCo 上限
@@ -1478,11 +1550,13 @@
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
           idecoUse: false,     // iDeCoを使うか（デフォルトは未チェック）
           nisaUse: false,      // NISA枠を使うか
+          nisaLimit: null,     // 逆算でNISAに充てる月額の上限（null=制度上限まで自動）
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
           smallLimit: null,    // 逆算で小規模企業共済に充てる月額の上限（null=制度上限まで自動）
           filing: "blue65",    // 申告の種類（blue65/blue10/white）
+          incomeTouched: false, // 節税計算用の所得をユーザーが実際に触ったか（未入力時は仮の600万円）
           inflation: 0.02      // 物価上昇率（年率）
         };
         var currentMode = "reverse";
@@ -1601,13 +1675,28 @@
           if (e.corp > 0) sNote += "企業年金 月" + fmt(e.corp) + "円 を加え、合計 月" + fmt(e.pensionMonthly) + "円 で計算します。";
           $("estStartNote").textContent = sNote;
 
-          // 生活費の参考表示
+          // 生活費の根拠表示（結果欄と詳細設定の両方）
           var rented = radioVal("estHousing") === "rented";
           var refOwned = householdLiving(state.household, false);
           var refRented = householdLiving(state.household, true);
-          $("estLivingRef").textContent =
-            "参考（家計調査2025年平均・65歳以上の無職世帯）：持ち家ベース 月" + fmt(refOwned) + "円／賃貸に置き換えた目安 月" + fmt(refRented) +
-            "円。これは65歳以上の無職世帯（平均年齢77.6歳）の実績で、いまの現役世代の生活費とはずれる場合があります。";
+          var isSingle = HOUSEHOLDS[state.household].single;
+          var basisHousehold = isSingle
+            ? "65歳以上の単身無職世帯（世帯主の平均年齢77.8歳）"
+            : "65歳以上の夫婦のみの無職世帯（世帯主の平均年齢77.6歳）";
+          var basisAmount = isSingle
+            ? "支出合計 月" + fmt(LIVING_SINGLE) + "円（消費支出 " + fmt(LIVING_SINGLE_CONSUMPTION) + "円＋非消費支出 " + fmt(LIVING_SINGLE_NONCONSUMPTION) + "円）"
+            : "支出合計 月" + fmt(LIVING_COUPLE) + "円（消費支出 " + fmt(LIVING_COUPLE_CONSUMPTION) + "円＋非消費支出 " + fmt(LIVING_COUPLE_NONCONSUMPTION) + "円）";
+          var basisSource = "総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の" + basisHousehold + "の" + basisAmount +
+            "です。非消費支出は税金・社会保険料などです。";
+          var basisRent = rented
+            ? "賃貸の場合は、この支出から住居費 月" + fmt(isSingle ? HOUSING_SINGLE : HOUSING_COUPLE) + "円を除き、民営借家の家賃の全国平均 月" + fmt(RENT_AVG) + "円（総務省「令和5年住宅・土地統計調査」）を加えた月" + fmt(refRented) + "円を初期値にしています。"
+            : "";
+          var basisText = touched.living
+            ? "生活費は入力した月" + fmt(e.living) + "円で計算しています。初期値の根拠は、" + basisSource + basisRent
+            : "生活費の根拠：" + basisSource + basisRent + "これは高齢の無職世帯の実績平均で、いまの現役世代の生活費とはずれる場合があります。";
+          var basisEl = $("estLivingBasis");
+          if (basisEl) basisEl.textContent = basisText;
+          $("estLivingRef").textContent = basisText;
           $("estRentField").hidden = !rented;
 
           // 企業年金の欄（会社員のいる世帯だけ）
@@ -1678,9 +1767,13 @@
             ? "→ iDeCoの上限は 月" + fmt(idecoCap()) + "円 です。"
             : "→ iDeCoの上限は 月" + fmt(idecoCap()) + "円 です（合算枠から差し引いた残りを、掛金の単位に合わせて1,000円単位に切り捨てます）。";
         }
+        function nisaMonthlyCeil(months) {
+          // 年360万円（月30万円）と生涯1,800万円を積立月数で割った額の小さい方
+          return months > 0 ? Math.min(300000, 18000000 / months) : 0;
+        }
         function idecoCommonHTML(prefix) {
           var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> iDeCoを上限（満額）まで使う</label>' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> NISA枠を使う（年360万円・生涯1,800万円、掛金控除なし・運用益非課税）</label>';
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> NISA枠を上限（満額）まで使う（年360万円・生涯1,800万円、掛金控除なし・運用益非課税）</label>';
           if (state.household.indexOf("couple") === 0) {
             h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（' + (state.household === "couple_kokumin" ? "iDeCo・小規模企業共済の上限を2人分に" : "iDeCoの上限を2人分に") + '）</label>' +
               '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は世帯の年収でまとめて計算する概算です。</p>';
@@ -1689,7 +1782,12 @@
             h += '<p class="hint">チェックすると、必要額に応じて上限（満額）まで振り分けます。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCap()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>';
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCap()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
+              '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。満額でなくても使えます。</p>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" step="1000" aria-label="NISAに充てる月額の上限（スライダー）" />' +
+              '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
           }
           return h;
         }
@@ -1784,6 +1882,28 @@
             state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(il));
             calcReverse();
           });
+          var nl = $(prefix + "NisaLimit");
+          var nlr = $(prefix + "NisaLimitRange");
+          if (nlr) {
+            var ageEl = document.getElementById("rAge");
+            var ceilNow = nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(ageEl) || 40)))) * 12);
+            nlr.max = Math.floor(ceilNow / 1000) * 1000;
+            nlr.value = state.nisaLimit == null ? nlr.max : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
+            var nlrMax = $(prefix + "NisaLimitRangeMax");
+            if (nlrMax) nlrMax.textContent = "上限 月" + fmt(ceilNow) + "円";
+            nlr.addEventListener("input", function () {
+              state.nisaLimit = Number(nlr.value);
+              if (nl) nl.value = fmt(state.nisaLimit);
+              calcReverse();
+            });
+          }
+          if (nl) nl.addEventListener("input", function () {
+            state.nisaLimit = nl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(nl));
+            if (nlr && document.activeElement !== nlr) {
+              nlr.value = state.nisaLimit == null ? nlr.max : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
+            }
+            calcReverse();
+          });
           var su = $(prefix + "SmallUse");
           if (su) su.addEventListener("change", function () {
             state.smallUse = su.checked;
@@ -1848,7 +1968,7 @@
           var emp = state.attribute !== "self";
           var cat3 = state.attribute === "cat3";
           // 収入ラベルの切替
-          var incLabel = cat3 ? "本人の収入（年額）" : emp ? "給与収入（年額）" : "事業所得（年額）";
+          var incLabel = cat3 ? "本人の収入" : emp ? "給与収入" : "事業所得";
           $("rIncomeLabel").textContent = incLabel;
           $("fIncomeLabel").textContent = incLabel;
           $("rIncomeHint").innerHTML = cat3
@@ -1904,6 +2024,24 @@
           return state.filing === "blue65" ? "青色申告特別控除65万円"
             : state.filing === "blue10" ? "青色申告特別控除10万円" : "特別控除なし（白色申告）";
         }
+        function incomePremiseText(income) {
+          var filingPart = state.attribute === "self" ? "・" + filingLabel() : "";
+          var incomeText = income > 0 && income % 10000 === 0 ? fmt(income / 10000) + "万円" : fmt(income) + "円";
+          return state.incomeTouched
+            ? "入力した所得" + incomeText + filingPart + "の場合"
+            : "仮の所得" + incomeText + filingPart + "の場合";
+        }
+        function updateIncomeSummary(income) {
+          var text = state.incomeTouched
+            ? "節税目安は" + incomePremiseText(income) + "で計算中です。"
+            : "節税目安は" + incomePremiseText(income) + "で計算中です。開いて自分の所得に変えられます。";
+          var r = $("rIncomeSummary"), f = $("fIncomeSummary");
+          if (r) r.textContent = text;
+          if (f) f.textContent = text;
+          var rp = $("rTaxPremise"), fp = $("fTaxPremise");
+          if (rp) rp.textContent = incomePremiseText(income);
+          if (fp) fp.textContent = incomePremiseText(income);
+        }
         // 属性ごとの税額モデル（total=合計所得金額, social=社会保険料控除）
         function taxModel(attr, incomeRaw, contribution, baseDeduction) {
           var total, social, salaryDed = 0;
@@ -1950,6 +2088,7 @@
 
           var income = Math.max(0, parseNum(rIncomeEl));
           manYen($("rIncomeMan"), income);
+          updateIncomeSummary(income);
 
           // --- 逆算 ---
           var base = e.pensionCover;
@@ -1968,7 +2107,7 @@
           var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
           var allocKikin = Math.min(kikinMonthly, factor > 0 ? shortfall / factor : 0);
           var needFV = Math.max(0, shortfall - allocKikin * months);
-          var nisaCeil = state.nisaUse ? Math.min(300000, months > 0 ? 18000000 / months : 0) : 0;
+          var nisaCeil = !state.nisaUse ? 0 : state.nisaLimit != null ? Math.min(nisaMonthlyCeil(months), state.nisaLimit) : nisaMonthlyCeil(months);
           var allocIdeco, allocSmall, allocNisa, allocOut;
           if (needFV <= idecoCeil * factor) {
             allocIdeco = factor > 0 ? needFV / factor : 0;
@@ -1987,6 +2126,14 @@
             allocSmall = smallCeil;
             allocNisa = nisaCeil;
             allocOut = factor > 0 ? (needFV - idecoCeil * factor - smallCeil * factorSmall - nisaCeil * factor) / factor : 0;
+          }
+          var nisaRangeEl = $("rNisaLimitRange");
+          if (nisaRangeEl && document.activeElement !== nisaRangeEl) {
+            var ceilAll = Math.floor(nisaMonthlyCeil(months) / 1000) * 1000;
+            if (Number(nisaRangeEl.max) !== ceilAll) nisaRangeEl.max = ceilAll;
+            nisaRangeEl.value = state.nisaLimit == null ? ceilAll : Math.min(ceilAll, Math.round(state.nisaLimit / 1000) * 1000);
+            var nisaRangeMaxEl = $("rNisaLimitRangeMax");
+            if (nisaRangeMaxEl) nisaRangeMaxEl.textContent = "上限 月" + fmt(nisaMonthlyCeil(months)) + "円";
           }
           var rawMonthly = allocKikin + allocIdeco + allocSmall + allocNisa + allocOut;
 
@@ -2090,10 +2237,10 @@
           $("rCovered").hidden = shortfall > 0;
           $("rRateWarn").classList.toggle("show", rRate >= 0.10);
           var aw = $("rAffordWarn");
-          if (shortfall > 0 && income <= 0) {
+          if (state.incomeTouched && shortfall > 0 && income <= 0) {
             aw.textContent = "所得が0円のため、必要月額を払う原資が計算上ありません。所得を入れると、払えるかどうかも含めて読めます。";
             aw.classList.add("show");
-          } else if (shortfall > 0 && rawMonthly > income / 12) {
+          } else if (state.incomeTouched && shortfall > 0 && rawMonthly > income / 12) {
             aw.textContent = "必要月額（月" + fmt(rawMonthly) + "円）が、入力した所得の月額換算（月" + fmt(income / 12) + "円）を超えています。この条件のままでは払えない計算です。支出・受給期間・目標額の前提を見直してください。";
             aw.classList.add("show");
           } else {
@@ -2240,6 +2387,7 @@
 
           var income = Math.max(0, parseNum(fIncomeEl));
           manYen($("fIncomeMan"), income);
+          updateIncomeSummary(income);
 
           // iDeCo（属性別の上限に丸め＋注意表示）
           var cap = idecoCap();
@@ -2470,6 +2618,9 @@
             refreshAll();
           });
         });
+        // 節税計算用の所得は逆算・順算で同期する（触ったら「入力した所得」として扱う）
+        rIncomeEl.addEventListener("input", function () { state.incomeTouched = true; var f = $("fIncome"); if (f) f.value = rIncomeEl.value; calcForward(); });
+        $("fIncome").addEventListener("input", function () { state.incomeTouched = true; rIncomeEl.value = this.value; calcReverse(); });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
         var rRetirementRange = $("rRetirementRange");
         if (rRetirementRange) rRetirementRange.addEventListener("input", function () { var a = $("rRetirement"); a.dataset.touched = "1"; a.value = Number(rRetirementRange.value).toLocaleString("ja-JP"); calcReverse(); });
@@ -2674,18 +2825,21 @@
             var date = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
             var infl = document.querySelector('#estInflSeg button.active');
             var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div>'
-              + '<h2>年金シミュレーション 結果シート</h2>'
+              + '<h2>逆算老後資金シミュレーター 結果シート</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
-            html += '<h3>前提（入力した条件）</h3><table>'
+            html += '<div class="ps-kpi"><div><span>老後の不足額</span><b>約' + txt('rShortfall') + '円</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
+            html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
               + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
               + row('老後の支出の目安（月額）', val('estLiving') ? val('estLiving') + '円' : '')
+              + row('生活費の根拠', txt('estLivingBasis'))
               + row('受給期間', val('estPeriod') ? val('estPeriod') + '年' : '')
               + row('年金受給開始年齢', val('estStartAge') ? val('estStartAge') + '歳' : '')
               + row('物価上昇率の想定', infl ? infl.textContent.trim() : '')
               + row('住居', checkedLabel('estHousing'))
               + row('家賃（月額）', (document.querySelector('input[name="estHousing"]:checked') || {}).value === 'rented' ? val('estRent') + '円' : '')
-              + row('貯蓄・退職金の見込み（65歳時点）', val('estSavings') ? val('estSavings') + '円' : '')
+              + row('貯蓄の見込み（65歳時点・退職金を除く）', val('estSavings') ? val('estSavings') + '円' : '')
+              + row('退職金の見込み（65歳時点）', val('estRetirement') && val('estRetirement') !== '0' ? val('estRetirement') + '円' : '')
               + row('住宅ローン返済（月額）', (document.querySelector('input[name="estLoanHas"]:checked') || {}).value === 'yes' ? val('estLoanMonthly') + '円（' + val('estLoanEndAge') + '歳まで）' : '')
               + row('介護費用', (document.getElementById('estCare') || {}).checked ? '含める（1人 約542万円 × 人数分）' : '含めない')
               + '</table>';
@@ -2693,16 +2847,18 @@
               + row('総支出の目安', txt('estGross') ? '約' + txt('estGross') + '円' : '')
               + row('年金でまかなえる額', txt('estPensionCover') ? '約' + txt('estPensionCover') + '円' : '')
               + row('貯蓄でまかなえる額', txt('estSavingsCover') ? '約' + txt('estSavingsCover') + '円' : '')
-              + row('自分で用意する分の目安（老後の不足額）', txt('estOwn') ? '約' + txt('estOwn') + '円' : '', true)
+              + row('老後の不足額', txt('estOwn') ? '約' + txt('estOwn') + '円' : '', true)
               + '</table>';
             html += '<h3>毎月の掛金（ステップ2・逆算）</h3><table>'
               + row('目標額', val('rTarget') ? val('rTarget') + '円' : '')
               + row('現在の年齢', val('rAge') ? val('rAge') + '歳' : '')
               + row('必要月額（合計）', txt('rMonthlyTotal') ? txt('rMonthlyTotal') + '円' : '', true)
               + row('うち 国民年金基金・付加保険料（既に払っている分）', txt('rAllocKikin') && txt('rAllocKikin') !== '0' ? txt('rAllocKikin') + '円' : '')
-              + row('うち iDeCo', txt('rAllocIdeco') ? txt('rAllocIdeco') + '円' : '')
-              + row('うち 小規模企業共済', txt('rAllocSmall') && txt('rAllocSmall') !== '0' ? txt('rAllocSmall') + '円' : '')
-              + row('うち 枠外（つみたてNISA等）', txt('rAllocOut') && txt('rAllocOut') !== '0' ? txt('rAllocOut') + '円' : '')
+              + row('実際に積み立てる額（入力）', txt('rActualTotal') ? '月' + txt('rActualTotal') + '円（' + txt('rActualDiff') + '）' : '')
+              + row('うち iDeCo', txt('rAllocIdeco') ? '月' + txt('rAllocIdeco') + '円' + (txt('rIdecoAsset') ? '／' + txt('rIdecoAsset') : '') : '')
+              + row('うち 小規模企業共済', txt('rAllocSmall') && txt('rAllocSmall') !== '0' ? '月' + txt('rAllocSmall') + '円' + (txt('rSmallAsset') ? '／' + txt('rSmallAsset') : '') : '')
+              + row('うち NISA', txt('rAllocNisa') && txt('rAllocNisa') !== '0' ? '月' + txt('rAllocNisa') + '円' + (txt('rNisaAsset') ? '／' + txt('rNisaAsset') : '') : '')
+              + row('うち 制度の枠では埋めきれない分', txt('rAllocOut') && txt('rAllocOut') !== '0' ? '月' + txt('rAllocOut') + '円' + (txt('rOutAsset') ? '／' + txt('rOutAsset') : '') : '')
               + row('年間の節税額の目安', txt('rTaxTotal') ? txt('rTaxTotal') + '円' : '')
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
@@ -2716,8 +2872,12 @@
               + row('積立見込額', txt('rProjected') ? txt('rProjected') + '円' : '')
               + row('年金と合わせた合計見込額', txt('rOutlookTotal') ? txt('rOutlookTotal') + '円' : '')
               + row('上限を超えた分を毎月積み立てたときの金額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
+              + row('受取時の税金の目安', txt('rExitTax') ? '約' + txt('rExitTax') + '円' : '')
+              + row('税制メリットの差し引き目安', txt('rTaxBenefit') ? '約' + txt('rTaxBenefit') + '円（' + txt('rTaxBenefitDetail') + '）' : '')
+              + row('税引き後の積立見込額', txt('rProjectedNet') ? txt('rProjectedNet') + '円' : '')
               + row('目標額との差', txt('rGapText'))
               + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCoと枠外の積立に適用。小規模企業共済は年1.0%で固定）' : '')
+              + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
               + '</table>';
             if (adv && !adv.hidden && adv.innerHTML.trim()) {
@@ -2727,9 +2887,15 @@
               html += '<div class="ps-advice"><b>注意</b><ul>'
                 + warns.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul></div>';
             }
+            html += '<div class="ps-sec"><h3>計算の詳細</h3><div class="ps-advice">'
+              + '<p>' + txt('rPremiseSummary') + '</p>'
+              + '<p>' + txt('rStartAgeNote') + '</p>'
+              + '<p>' + txt('rIncomeExplain') + '</p>'
+              + '<p>' + txt('rExitDetail') + '</p>'
+              + '<p>' + txt('rAllocNote') + '</p></div></div>';
             html += '<p class="ps-note">※ このシートは平均値をもとにした目安です。実際の年金額・支出・税額は、加入歴や収入、制度改正により変わります。'
               + '物価上昇率を想定した場合、支出はその率で、年金はマクロ経済スライドを考慮して物価上昇率から0.3ポイント差し引いた率で積み上げています。'
-              + '計算の前提の詳細はシミュレーションのページをご覧ください。</p>';
+              + '計算の前提の詳細はシミュレーションのページをご覧ください。</p><div class="ps-foot">くらしの制度メモ／制度情報同盟　逆算老後資金シミュレーター　https://clacseido.github.io/nenkin-sim/</div>';
             document.getElementById('printSheet').innerHTML = html;
           }
           var btn = document.getElementById('printBtn');
@@ -2815,7 +2981,7 @@
           if (rest) total += parseInt(rest, 10) || 0;
           return total;
         }
-        // 「自分で用意する分の目安」のカウント＋拡大フラッシュと、内訳行のハイライト
+        // 「老後の不足額」のカウント＋拡大フラッシュと、内訳行のハイライト
         (function () {
           var ownEl = document.getElementById('estOwn');
           if (!ownEl) return;
@@ -3045,6 +3211,22 @@
           }, 50);
         }
         document.addEventListener('change', align);
+      })();
+    </script>
+    <script>
+      (function () {
+        var btns = document.querySelectorAll('.usage-btn');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            btns.forEach(function (b) {
+              var on = b === btn;
+              b.classList.toggle('active', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+              var panel = document.getElementById(b.getAttribute('data-usage'));
+              if (panel) panel.hidden = !on;
+            });
+          });
+        });
       })();
     </script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
