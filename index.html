@@ -904,6 +904,16 @@
             </div>
 
             <div class="field">
+              <label for="rActualMonthly">実際に毎月積み立てられる額（任意）</label>
+              <p class="hint">必要額と、実際に貯められる額は別です。ここに実際に出せる月額を入れると、65歳時点の見込みと目標額との差がその額で計算されます。空欄のときは必要月額と同額を積み立てる前提です。配分はiDeCo→小規模企業共済→上限を超えた分の順です。</p>
+              <div class="input-row">
+                <input type="text" class="money" id="rActualMonthly" inputmode="numeric" min="0" step="1000" value="" placeholder="空欄＝必要月額と同額" />
+                <span class="unit">円</span>
+              </div>
+              <div class="man-yen" id="rActualMan"></div>
+            </div>
+
+            <div class="field">
               <label for="rIncome" id="rIncomeLabel">事業所得（年額）</label>
               <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="rFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="rFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue10" /> 青色申告（特別控除10万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="white" /> 白色申告（特別控除なし）</label></div>
               <div class="input-row">
@@ -1010,7 +1020,7 @@
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
               </div>
               <div class="row" id="rSavingsRow" hidden>
-                <span class="name">枠外積立の到達額（65歳時点）<small>制度の上限を使っても不足する分を、枠外の積立（貯蓄）で用意する場合の到達額です</small></span>
+                <span class="name">上限を超えた分を毎月積み立てたときの金額（65歳時点）<small>制度の上限を超えて積み立てる分が、65歳時点でいくらになるかです</small></span>
                 <span class="val">約<span id="rSavingsNeeded">0</span>円</span>
               </div>
               <div class="row gap-row">
@@ -1385,9 +1395,9 @@
           fuka: false,         // 付加保険料を払っているか
           corpContrib: 0,      // 企業年金の掛金相当額（月額）
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
-          idecoUse: true,      // iDeCoを使うか
+          idecoUse: false,     // iDeCoを使うか（デフォルトは未チェック）
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
-          smallUse: true,
+          smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
           smallLimit: null,    // 逆算で小規模企業共済に充てる月額の上限（null=制度上限まで自動）
           filing: "blue65",    // 申告の種類（blue65/blue10/white）
@@ -1868,12 +1878,26 @@
           }
           var rawMonthly = allocKikin + allocIdeco + allocSmall + allocOut;
 
-          // --- 税額（枠内の掛金のみ所得控除） ---
-          var contribution = Math.round((allocIdeco + allocSmall) * 12);
+          // --- 実際に積み立てられる額（任意入力。空欄は必要月額と同額） ---
+          var actualEl = $("rActualMonthly");
+          var actualRaw = actualEl ? String(actualEl.value).replace(/[^0-9]/g, "") : "";
+          var hasActual = actualRaw !== "";
+          var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
+          $("rActualMan").textContent = hasActual
+            ? "必要月額 " + fmt(rawMonthly) + "円に対して、実際額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
+            : "空欄のため、必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
+          var actKikin = Math.min(allocKikin, actualMonthly);
+          var actRest = Math.max(0, actualMonthly - actKikin);
+          var actIdeco = Math.min(idecoCeil, actRest); actRest -= actIdeco;
+          var actSmall = Math.min(smallCeil, actRest); actRest -= actSmall;
+          var actOut = actRest;
+
+          // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
+          var contribution = Math.round(((hasActual ? actIdeco : allocIdeco) + (hasActual ? actSmall : allocSmall)) * 12);
           var tm = taxModel(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0);
 
           // --- 65歳時点の見込み ---
-          var projected = (allocIdeco + allocOut) * factor + allocSmall * factorSmall + allocKikin * months;
+          var projected = (actIdeco + actOut) * factor + actSmall * factorSmall + actKikin * months;
           var outlook = base + projected;
           var gap = Math.max(0, target - outlook);
 
@@ -1934,7 +1958,7 @@
           $("rTaxIncome").innerHTML = fmtHTML(tm.itSaving);
           $("rTaxResident").innerHTML = fmtHTML(tm.rtSaving);
           $("rDeduction").innerHTML = fmtHTML(contribution);
-          $("rNetMonthly").innerHTML = fmtHTML(Math.max(0, rawMonthly - (tm.itSaving + tm.rtSaving) / 12));
+          $("rNetMonthly").innerHTML = fmtHTML(Math.max(0, (hasActual ? actualMonthly : rawMonthly) - (tm.itSaving + tm.rtSaving) / 12));
           $("rDeductionNote").textContent = state.attribute === "self"
             ? "枠内の掛金（iDeCo＋小規模企業共済）の年額"
             : "枠内の掛金（iDeCo）の年額";
@@ -1943,16 +1967,17 @@
             : "節税の計算には、制度の枠内（iDeCo）の掛金だけを含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。社会保険料は本人負担分の概算で計算しています。";
 
           $("rProjected").innerHTML = fmtHTML(projected);
-          $("rProjectedDetail").textContent =
-            "月" + fmt(allocIdeco + allocSmall + allocOut) + "円（枠内＋枠外）を毎月積立で" + months + "か月積み立てた額（iDeCo・枠外は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）に、基金・付加の既払い分（元本のみ）を加えた場合。運用益の前提を変えると必要月額が変わるため、積立見込額は不足額と同額になります。";
+          $("rProjectedDetail").textContent = hasActual
+            ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
+            : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。実際に積み立てられる額を入れると、その額での見込みに変わります。";
           $("rOutlookTotal").innerHTML = fmtHTML(outlook);
-          $("rSavingsRow").hidden = allocOut <= 0;
-          if (allocOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(allocOut * factor);
+          $("rSavingsRow").hidden = actOut <= 0;
+          if (actOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(actOut * factor);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
             $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
-          } else if (allocOut > 0) {
+          } else if (!hasActual && allocOut > 0) {
             $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(allocOut * factor) + "円 不足";
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
@@ -1967,7 +1992,7 @@
               adv.hidden = false;
               adv.innerHTML = "<b>制度の枠では埋めきれない分があります。負担を軽くするには、大きく3つの方法があります。</b><ul>"
                 + "<li>老後の支出を下げる：支出を月約" + fmt(cutMonthly) + "円減らすと、枠外の積立は不要になります（住居費や固定費の見直しが効きます）。</li>"
-                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（枠外積立の到達額は約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
+                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（上限を超えた分を毎月積み立てたときの金額は約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
                 + "<li>年金を増やす：受給開始を繰り下げると年金は1か月あたり0.7%増えます。ねんきんネットの見込額で試算し直すと、不足が縮む場合もあります。</li>"
                 + "</ul>どれか1つで埋める必要はなく、組み合わせで近づけるのが現実的です。";
             } else {
@@ -2189,7 +2214,7 @@
           var v = Math.min(64, Math.max(20, Math.round(parseNum(rAgeEl) || 40)));
           rAgeEl.value = v; calcReverse();
         });
-        [rAgeEl, rTargetEl, rIncomeEl].forEach(function (el) {
+        [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly")].forEach(function (el) {
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
         });
@@ -2424,7 +2449,7 @@
             html += '<h3>65歳時点の見込みと解説</h3><table>'
               + row('積立見込額', txt('rProjected') ? txt('rProjected') + '円' : '')
               + row('年金と合わせた合計見込額', txt('rOutlookTotal') ? txt('rOutlookTotal') + '円' : '')
-              + row('枠外積立の到達額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
+              + row('上限を超えた分を毎月積み立てたときの金額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
               + row('目標額との差', txt('rGapText'))
               + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCoと枠外の積立に適用。小規模企業共済は年1.0%で固定）' : '')
               + row('申告の種類', checkedLabel('rFiling'))
