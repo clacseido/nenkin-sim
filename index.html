@@ -696,7 +696,7 @@
       }
       .help-chat { text-align: left; margin: 14px 0 0; padding: 12px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; }
       .help-chat h3 { margin: 0 0 6px; font-size: 13px; }
-      .help-chat .hint { margin: 0 0 10px; }
+      .help-chat .hint { font-size: 11px; line-height: 1.5; margin: 0 0 10px; }
       .help-log { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
       .help-msg { padding: 6px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.6; word-break: break-word; overflow-wrap: anywhere; white-space: pre-wrap; text-align: left; }
       .help-msg.user { background: #fbeedd; align-self: flex-end; }
@@ -781,11 +781,11 @@
             <button class="help-fab" id="helpFab" type="button" aria-expanded="false"><img src="icon-192.png" alt="" />AIチャット</button>
       <section class="help-chat help-panel" id="helpChat" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;"><h3>ヘルプチャット</h3><button id="helpClose" type="button" style="border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;" aria-label="閉じる">×</button></div>
-        <p class="hint">シミュレーターの使い方と制度の一般的な説明にお答えします。質問文だけがAIサービスへ送信されます。入力した金額は送られません。個人情報は書かないでください。</p>
+        <p class="hint">使い方と制度の一般説明にお答えします。問い合わせも受け付けます。質問文だけ送信されます。個人情報は書かないでください。</p>
         <div class="help-log" id="helpLog"></div>
         <div class="help-row">
           <input id="helpInput" type="text" maxlength="500" placeholder="質問を入力してください" />
-          <button id="helpSend" type="button">送信</button>
+          <button id="helpSend" type="button">送信</button><button id="helpFeedback" type="button">問い合わせ</button>
         </div>
       </section>
 
@@ -3881,6 +3881,15 @@
           var closeBtn = $h("helpClose");
           if (closeBtn && panel) closeBtn.addEventListener("click", function () { panel.hidden = true; if (fab) fab.setAttribute("aria-expanded", "false"); });
           btn.addEventListener("click", send);
+          var fb = $h("helpFeedback");
+          if (fb) fb.addEventListener("click", function () {
+            var q = input.value.trim(); if (!q) return;
+            add("user", q); input.value = "";
+            fetch("https://nenkin-help.naoki-toyohara.workers.dev", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "feedback", q: q }) })
+              .then(function (r) { return r.json(); })
+              .then(function (d) { add("ai", d.ok ? "問い合わせを受け付けました。ありがとうございます。" : "送信できませんでした。"); })
+              .catch(function () { add("ai", "送信できませんでした。"); });
+          });
           input.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
         })();
 </script>
