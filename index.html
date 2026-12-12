@@ -677,7 +677,7 @@
           </div>
           <div class="usage-panel" id="usage-step1" hidden>
             <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
-            <p class="lead-note">「簡単モード」と「詳細設定」を切り替えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居と家賃（賃貸の場合は月0〜50万円・1,000円単位のスライダーでも調整できます）と住宅ローン、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。</p>
+            <p class="lead-note">「簡単モード」と「詳細設定」を切り替えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜50万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。</p>
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
@@ -877,7 +877,7 @@
               </div>
             </div>
 
-            <div class="field">
+            <div class="field" id="estLoanField">
               <span class="flabel" id="estLoanLabel">住宅ローン（65歳時点で残る場合）</span>
               <div class="radio-group" role="radiogroup" aria-labelledby="estLoanLabel">
                 <label class="radio-row"><input type="radio" name="estLoanHas" value="no" checked /> 65歳までに完済（なし）</label>
@@ -1615,7 +1615,7 @@
 
           // ローンの上乗せ（65歳以降・受給期間内の返済分）
           var loanAdd = 0;
-          if (radioVal("estLoanHas") === "yes") {
+          if (radioVal("estHousing") !== "rented" && radioVal("estLoanHas") === "yes") {
             var loanYears = Math.min(Math.max(0, Math.round(parseNum(estLoanEndAge)) - 65), period);
             loanAdd = Math.max(0, parseNum(estLoanMonthly)) * 12 * loanYears;
           }
@@ -1719,6 +1719,8 @@
           if (basisEl) basisEl.textContent = basisText;
           $("estLivingRef").textContent = basisText;
           $("estRentField").hidden = !rented;
+          // 住宅ローンは持ち家の場合だけ（賃貸では家賃と二重になるため出さない）
+          $("estLoanField").hidden = rented;
 
           // 企業年金の欄（会社員のいる世帯だけ）
           $("estCorpField").hidden = !isEmpHousehold();
@@ -2883,7 +2885,7 @@
               + row('家賃（月額）', (document.querySelector('input[name="estHousing"]:checked') || {}).value === 'rented' ? val('estRent') + '円' : '')
               + row('貯蓄の見込み（65歳時点・退職金を除く）', val('estSavings') ? val('estSavings') + '円' : '')
               + row('退職金の見込み（65歳時点）', val('estRetirement') && val('estRetirement') !== '0' ? val('estRetirement') + '円' : '')
-              + row('住宅ローン返済（月額）', (document.querySelector('input[name="estLoanHas"]:checked') || {}).value === 'yes' ? val('estLoanMonthly') + '円（' + val('estLoanEndAge') + '歳まで）' : '')
+              + row('住宅ローン返済（月額）', (document.querySelector('input[name="estHousing"]:checked') || {}).value !== 'rented' && (document.querySelector('input[name="estLoanHas"]:checked') || {}).value === 'yes' ? val('estLoanMonthly') + '円（' + val('estLoanEndAge') + '歳まで）' : '')
               + row('介護費用', (document.getElementById('estCare') || {}).checked ? '含める（1人 約542万円 × 人数分）' : '含めない')
               + '</table>';
             html += '<h3>老後の必要額（ステップ1）</h3><table>'
