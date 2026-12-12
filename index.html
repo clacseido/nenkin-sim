@@ -707,7 +707,7 @@
           <input type="range" id="estSavingsRange" min="0" max="100000000" step="100000" value="0" aria-label="貯蓄の見込み（65歳時点・退職金を除く）" />
           <div class="range-scale"><span>0円</span><span>5,000万円</span><span>1億円</span></div>
           <div class="man-yen" id="estSavingsMan"></div>
-          <label for="estRetirement" style="margin-top:14px;display:block">退職金の見込み（65歳時点）</label>
+          <div id="estRetirementBlock"><label for="estRetirement" style="margin-top:14px;display:block">退職金の見込み（65歳時点）</label>
           <p class="hint">会社員の退職金です。自営業・第3号は0円です。受取時の税金（出口）の計算にもこの額を使います。</p>
           <div class="input-row">
             <input type="text" class="money" id="estRetirement" inputmode="numeric" min="0" step="100000" value="0" />
@@ -715,7 +715,7 @@
           </div>
           <input type="range" id="estRetirementRange" min="0" max="50000000" step="100000" value="0" aria-label="退職金の見込み（65歳時点）" />
           <div class="range-scale"><span>0円</span><span>2,500万円</span><span>5,000万円</span></div>
-          <div class="man-yen" id="estRetirementMan"></div>
+          <div class="man-yen" id="estRetirementMan"></div></div>
         </div>
 
         <div class="est-result">
@@ -972,6 +972,7 @@
             <div class="hero-result">
               <p class="hero-label">老後の不足額（目標額 − 年金でまかなえる額）</p>
               <p class="hero-num">約<span id="rShortfall">5,765,600</span><span class="yen">円</span></p>
+              <p class="note" id="rShortfallNote" style="display:none">不足額が0円のため、必要月額も0円です。iDeCoや小規模企業共済にチェックを入れても配分は変わりません。節税だけ試したい場合は「実際に毎月積み立てられる額」に金額を入れてください。</p>
               <p class="hero-sub" id="rPremiseSummary"></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
               <div class="covered" id="rCovered" hidden>年金でまかなえる額だけで目標額に届く計算です。この条件では、追加の積立は不要です。</div>
@@ -1554,6 +1555,7 @@
             (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ。" + e.period + "年目は月約" +
               fmt(e.pensionMonthly * Math.pow(1 + e.pensionGrowth, e.period - 1)) + "円相当）" : "");
           $("estSavingsCover").innerHTML = fmtHTML(e.savings);
+          var erb = $("estRetirementBlock"); if (erb) erb.style.display = state.attribute === "employee" ? "" : "none";
           var er = $("estRetirement"), err = $("estRetirementRange");
           if (er) { er.disabled = state.attribute !== "employee"; if (state.attribute !== "employee") er.value = "0"; }
           if (err) { err.disabled = state.attribute !== "employee"; if (document.activeElement !== err) err.value = Math.min(50000000, Math.round(e.retirementEst / 100000) * 100000); }
@@ -2052,6 +2054,7 @@
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = periodYears + "年分";
           $("rShortfall").innerHTML = fmtHTML(shortfall);
+          var sn = $("rShortfallNote"); if (sn) sn.style.display = shortfall <= 0 ? "" : "none";
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
           $("rPremiseSummary").textContent = "前提：物価上昇 年" + (state.inflation * 100) + "%・運用利回り 年" + (rRate * 100) + "%・年金受給開始 " + e.startAge + "歳・受給期間 " + periodYears + "年";
           $("rCovered").hidden = shortfall > 0;
