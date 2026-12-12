@@ -193,7 +193,7 @@
       /* radio group (pension base) */
       .radio-group { display: grid; gap: 10px; margin-bottom: 4px; }
       .radio-row {
-        display: grid; grid-template-columns: 20px 1fr; align-items: center; text-align: center; gap: 10px;
+        display: grid; grid-template-columns: 20px 1fr; align-items: center; text-align: left; gap: 10px;
         border: 1.5px solid var(--line); border-radius: 16px;
         padding: 13px 16px; cursor: pointer; font-size: 15px; font-weight: 700;
         background: var(--surface);
@@ -204,7 +204,7 @@
       .radio-row:has(input:disabled) { opacity: .45; cursor: not-allowed; }
       .radio-row input[type="radio"], .radio-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
       .radio-row .amt { font-variant-numeric: tabular-nums; }
-      .radio-row small { font-weight: 500; color: var(--muted); font-size: 12px; flex-basis: 100%; margin-left: 0; text-align: center; line-height: 1.5; }
+      .radio-row small { font-weight: 500; color: var(--muted); font-size: 12px; flex-basis: 100%; margin-left: 0; text-align: left; line-height: 1.5; }
       .radio-row .custom-amt { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
       .radio-row .custom-amt input[type="number"] {
         width: 118px; min-height: 44px; font: inherit; font-size: 16px; font-weight: 700;
@@ -377,7 +377,7 @@
       }
       .input-select:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px var(--accent-soft); }
       .check-row {
-        display: grid; grid-template-columns: 20px 1fr; align-items: center; text-align: center; gap: 10px; cursor: pointer;
+        display: grid; grid-template-columns: 20px 1fr; align-items: center; text-align: left; gap: 10px; cursor: pointer;
         font-size: 15px; font-weight: 700; padding: 13px 16px; margin: 10px 0;
       }
       .check-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
