@@ -2004,7 +2004,7 @@
           if (prefix === "r") {
             h += '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。満額でなくても使えます。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? "0" : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" step="1000" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
           }
@@ -2153,6 +2153,8 @@
           var nu = $(prefix + "NisaUse");
           if (nu) nu.addEventListener("change", function () {
             state.nisaUse = nu.checked;
+            if (!nu.checked) { state.nisaLimit = 0; var nl0 = $(prefix + "NisaLimit"); if (nl0) nl0.value = "0"; var nlr0 = $(prefix + "NisaLimitRange"); if (nlr0) nlr0.value = 0; }
+            if (nu.checked) { state.nisaLimit = null; }
             renderCapAdj();
             calcReverse(); calcForward();
           });
@@ -2203,6 +2205,8 @@
           var su = $(prefix + "SmallUse");
           if (su) su.addEventListener("change", function () {
             state.smallUse = su.checked;
+            if (!su.checked) { state.smallLimit = 0; var sl0 = $(prefix + "SmallLimit"); if (sl0) sl0.value = "0"; var slr0 = $(prefix + "SmallLimitRange"); if (slr0) slr0.value = 0; }
+            if (su.checked) { state.smallLimit = null; }
             renderCapAdj();
             calcReverse(); calcForward();
           });
