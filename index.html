@@ -1152,6 +1152,7 @@
                 <span class="name">必要月額（合計）<small>目標額に届くために必要な額。実際に積み立てられる額を変えてもこの額は変わりません</small></span>
                 <span class="val">月<span id="rMonthlyTotal">19,219</span>円</span>
               </div>
+              <p class="hint" id="rAllocSurplusNote" hidden></p>
               <div class="row" id="rActualRow">
                 <span class="name">実際に積み立てる額（入力）<small id="rActualDiff"></small></span>
                 <span class="val">月<span id="rActualTotal">0</span>円</span>
@@ -2413,6 +2414,18 @@
             if (nisaRangeMaxEl) nisaRangeMaxEl.textContent = "上限 月" + fmt(nisaMonthlyCeil(months)) + "円";
           }
           var rawMonthly = allocKikin + allocIdeco + allocSmall + allocNisa + allocOut;
+          var allocNote = $("rAllocSurplusNote");
+          if (allocNote) {
+            var capSum = idecoCeil + smallCeil + nisaCeil;
+            var allocSum = allocIdeco + allocSmall + allocNisa;
+            if (state.nisaUse && allocNisa <= 0 && shortfall > 0 && capSum > allocSum) {
+              allocNote.hidden = false;
+              allocNote.textContent = "現在の配分で目標額に届く計算です。制度の上限まで掛けると月" + fmt(capSum - allocSum) + "円の余力があり、その分は掛金を減らしても届きます。NISAが0円なのは、iDeCoと小規模企業共済への優先配分で必要額を満たしたためです。";
+            } else {
+              allocNote.hidden = true;
+              allocNote.textContent = "";
+            }
+          }
 
           // --- 実際に積み立てられる額（任意入力。空欄は必要月額と同額） ---
           var actualEl = $("rActualMonthly");
