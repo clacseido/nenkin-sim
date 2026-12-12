@@ -928,6 +928,22 @@
               <div class="man-yen" id="rIncomeMan"></div>
               <p class="hint" id="rIncomeExplain"></p>
             </div>
+
+            <div class="field">
+              <label>受取時の税金（出口）の前提</label>
+              <p class="hint">iDeCo・小規模企業共済の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。</p>
+              <div class="radio-group" role="radiogroup" aria-label="受取方法">
+                <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
+                <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
+              </div>
+              <div id="rRetirementWrap" hidden>
+                <p class="hint">会社員は退職金と退職所得控除の枠を共有するため、退職金の見込額を入れてください。受取年をずらすと枠が回復し、税金は下がります。</p>
+                <div class="input-row">
+                  <input type="text" class="money" id="rRetirement" inputmode="numeric" min="0" step="100000" value="10000000" aria-label="退職金の見込額" />
+                  <span class="unit">円（退職金の見込額）</span>
+                </div>
+              </div>
+            </div>
           </section>
 
           <!-- ===== results ===== -->
@@ -1028,6 +1044,14 @@
               <div class="row">
                 <span class="name">年金と合わせた合計見込額<small>年金でまかなえる額＋積立見込額（枠内＋枠外）</small></span>
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">受取時の税金の目安<small id="rExitDetail">一時金受取（退職所得）の概算です</small></span>
+                <span class="val">約<span id="rExitTax">0</span>円</span>
+              </div>
+              <div class="row">
+                <span class="name">税引き後の積立見込額<small>積立見込額 − 受取時の税金の目安</small></span>
+                <span class="val">約<span id="rProjectedNet">0</span>円</span>
               </div>
               <div class="row" id="rSavingsRow" hidden>
                 <span class="name">上限を超えた分を毎月積み立てたときの金額（65歳時点）<small>制度の上限を超えて積み立てる分が、65歳時点でいくらになるかです</small></span>
@@ -1917,6 +1941,55 @@
           // --- 65歳時点の見込み ---
           var projected = (actIdeco + actOut) * factor + actSmall * factorSmall + actKikin * months;
           var outlook = base + projected;
+          // --- 受取時の税金（出口） ---
+          var frameAmount = actIdeco * factor + actSmall * factorSmall;
+          var joinYears = Math.max(1, 65 - age);
+          var exitDed = joinYears <= 20 ? 400000 * joinYears : 8000000 + 700000 * (joinYears - 20);
+          if (exitDed < 800000) exitDed = 800000;
+          var exitMethodEl = document.querySelector('input[name="rExitMethod"]:checked');
+          var exitMethod = exitMethodEl ? exitMethodEl.value : "lump";
+          var retirementEl = $("rRetirement");
+          var retirementAmt = state.attribute === "employee" && retirementEl ? Math.max(0, parseNum(retirementEl)) : 0;
+          var exitTax = 0, exitDetail = "";
+          function incomeTaxOnly(taxable) {
+            var t = floor1000(taxable), rate, ded;
+            if (t < 1950000) { rate = 0.05; ded = 0; }
+            else if (t < 3300000) { rate = 0.10; ded = 97500; }
+            else if (t < 6950000) { rate = 0.20; ded = 427500; }
+            else if (t < 9000000) { rate = 0.23; ded = 636000; }
+            else if (t < 18000000) { rate = 0.33; ded = 1536000; }
+            else if (t < 40000000) { rate = 0.40; ded = 2796000; }
+            else { rate = 0.45; ded = 4796000; }
+            return Math.max(0, Math.floor((t * rate - ded) * 1.021));
+          }
+          if (frameAmount <= 0) {
+            exitDetail = "制度の枠内の積立がないため、受取時の税金は0円です。";
+          } else if (exitMethod === "lump") {
+            var remainDed = Math.max(0, exitDed - retirementAmt);
+            var exitTaxable = Math.max(0, frameAmount - remainDed) / 2;
+            exitTax = incomeTaxOnly(exitTaxable) + Math.floor(exitTaxable * 0.10);
+            exitDetail = "一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円（加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "、退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "）の2分の1に課税する概算です。受取年をずらすと控除枠が回復します。";
+          } else {
+            var annuityYears = 20;
+            var annualFrame = frameAmount / annuityYears;
+            var pensionAnnual = monthly * 12;
+            function pensionDed(totalAnnual) {
+              if (totalAnnual <= 3300000) return 1100000;
+              if (totalAnnual <= 4100000) return totalAnnual * 0.25 + 275000;
+              if (totalAnnual <= 7700000) return totalAnnual * 0.15 + 685000;
+              if (totalAnnual <= 10000000) return totalAnnual * 0.05 + 1455000;
+              return 1955000;
+            }
+            function annuityTax(totalAnnual) {
+              var misc = Math.max(0, totalAnnual - pensionDed(totalAnnual));
+              var it = Math.max(0, misc - 670000);
+              var rt = Math.max(0, misc - 430000);
+              return incomeTaxOnly(it) + Math.floor(rt * 0.10);
+            }
+            exitTax = Math.max(0, annuityTax(pensionAnnual + annualFrame) - annuityTax(pensionAnnual)) * annuityYears;
+            exitDetail = "年金受取20年の概算です。年額 " + fmt(annualFrame) + "円を公的年金 年" + fmt(pensionAnnual) + "円に合算し、公的年金等控除を引いた増分に課税します。社会保険料への影響は含みません。";
+          }
+          var projectedNet = projected - exitTax;
           var gap = Math.max(0, target - outlook);
 
           // --- 表示 ---
@@ -1998,6 +2071,10 @@
             ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
             : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。実際に積み立てられる額を入れると、その額での見込みに変わります。";
           $("rOutlookTotal").innerHTML = fmtHTML(outlook);
+          $("rExitTax").innerHTML = fmtHTML(exitTax);
+          $("rExitDetail").textContent = exitDetail;
+          $("rProjectedNet").innerHTML = fmtHTML(projectedNet);
+          var rw = $("rRetirementWrap"); if (rw) rw.hidden = state.attribute !== "employee";
           $("rSavingsRow").hidden = actOut <= 0;
           if (actOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(actOut * factor);
           if (shortfall <= 0) {
@@ -2261,7 +2338,9 @@
           if (String(this.value).replace(/[^0-9]/g, "") === "") delete this.dataset.touched;
           else this.dataset.touched = "1";
         });
-        [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly")].forEach(function (el) {
+        document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
+        [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) {
+          if (!el) return;
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
         });
