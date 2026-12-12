@@ -2643,9 +2643,9 @@
             : "上限 月" + fmt(cap) + "円。まずこちらに充てます";
           ["r", "f"].forEach(function (pfx) {
             var kr2 = $(pfx + "KikinRange");
-            if (kr2) kr2.max = Math.floor(Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0)) / 1000) * 1000;
+            if (kr2) kr2.max = 75000;
             var ilr2 = $(pfx + "IdecoLimitRange");
-            if (ilr2) ilr2.max = Math.floor(idecoCapMax() / 1000) * 1000;
+            if (ilr2) ilr2.max = state.attribute === "self" ? 75000 : state.attribute === "employee" ? 62000 : 23000;
             var km2 = $(pfx + "KikinMax");
             if (km2) {
               var kikinBlocked = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0)) <= 0;
