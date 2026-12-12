@@ -2173,6 +2173,7 @@
           if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。";
           var rw = $("rRetirementWrap");
           if (rw) {
+            rw.style.display = state.attribute === "employee" ? "" : "none";
             var retEl = $("rRetirement");
             if (state.attribute === "employee") {
               retEl.disabled = false;
