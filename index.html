@@ -1193,7 +1193,7 @@
                 <span class="name">実際に積み立てる額（入力）<small id="rActualDiff"></small></span>
                 <span class="val">月<span id="rActualTotal">0</span>円</span>
               </div>
-              <div class="row" id="rKikinRow" hidden>
+              <div class="row" id="rKikinRow">
                 <span class="name">国民年金基金・付加保険料<small>既に払っている分。必要月額の一部として数えます</small></span>
                 <span class="val">月<span id="rAllocKikin">0</span>円</span>
               </div>
@@ -2635,7 +2635,7 @@
             ? "必要月額を月" + fmt(actualMonthly - rawMonthly) + "円上回っています。実際に積み立てられる額で65歳時点の見込みを計算中です"
             : "必要月額に月" + fmt(rawMonthly - actualMonthly) + "円足りません。実際に積み立てられる額で65歳時点の見込みを計算中です";
           animateNum($("rAllocKikin"), allocKikin);
-          $("rKikinRow").hidden = allocKikin <= 0;
+          $("rKikinRow").hidden = state.attribute !== "self";
           $("rLegendKikin").hidden = allocKikin <= 0;
           animateNum($("rAllocIdeco"), allocIdeco);
           animateNum($("rAllocSmall"), allocSmall);
