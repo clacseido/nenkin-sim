@@ -2238,7 +2238,7 @@
           rAgeEl.value = v; calcReverse();
         });
         var rActualRange = $("rActualRange");
-        if (rActualRange) rActualRange.addEventListener("input", function () { $("rActualMonthly").value = fmt(Number(rActualRange.value)); calcReverse(); });
+        if (rActualRange) rActualRange.addEventListener("input", function () { $("rActualMonthly").value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly")].forEach(function (el) {
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
