@@ -1124,6 +1124,8 @@
               <p class="hint">すでに加入している場合は、現在の残高と加入した年を入れてください。両方入れると、65歳時点の見込みと退職所得控除に反映されます。</p>
               <label for="rPaidTotal">現在の残高（任意）</label>
               <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="現在の残高" aria-label="現在の残高" /><span class="unit">円</span></div>
+              <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="現在の残高（スライダー）" />
+              <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
               <label for="rJoinYear">加入した年（任意）</label>
               <div class="input-row"><input type="text" id="rJoinYear" inputmode="numeric" placeholder="加入した年（例：2018）" aria-label="加入した年" /><span class="unit">年</span></div>
               <p class="hint" id="rExitTaxInline"></p>
@@ -2582,7 +2584,7 @@
           if (frameAmount <= 0) {
             exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
           } else {
-            exitDetail = "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（復興特別所得税込み）＋住民税10%で約" + fmt(lumpTax) + "円です。控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "から退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "。受取年をずらすと控除枠が回復します。順番で年数が違い、退職金を先に受け取って後でiDeCo一時金を受け取る場合は前年以前19年内（20年ルール）、iDeCo一時金を先に受け取って後で退職金を受け取る場合は2026年以降前年以前9年内（10年ルール）が重複調整の対象です。"
+            exitDetail = "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（復興特別所得税込み）＋住民税10%で約" + fmt(lumpTax) + "円です。控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "から退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "。" + (state.attribute === "employee" ? "受取年をずらすと控除枠が回復します。順番で年数が違い、退職金を先に受け取って後でiDeCo一時金を受け取る場合は前年以前19年内（20年ルール）、iDeCo一時金を先に受け取って後で退職金を受け取る場合は2026年以降前年以前9年内（10年ルール）が重複調整の対象です。" : "") + ""
               + "【年金】年額 " + fmt(annualFrame) + "円（" + fmt(frameAmount) + "円 ÷ 20年）を公的年金 年" + fmt(pensionAnnual) + "円に合算し、公的年金等控除 " + fmt(pensionDed(pensionAnnual + annualFrame)) + "円を引いた増分に課税します。年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal) + "円です。社会保険料への影響は含みません。"
               + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
@@ -3090,7 +3092,7 @@
         });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
-        var jy=$("rJoinYear"); if(jy) jy.addEventListener("input", function(){ calcReverse(); }); var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ calcReverse(); });
+        var jy=$("rJoinYear"); if(jy) jy.addEventListener("input", function(){ calcReverse(); }); var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(10000000, Math.round(parseNum(pt)/10000)*10000); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
         $("rActualMonthly").addEventListener("input", function () {
           if (String(this.value).replace(/[^0-9]/g, "") === "") delete this.dataset.touched;
           else this.dataset.touched = "1";
