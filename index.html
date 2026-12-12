@@ -908,9 +908,9 @@
 
             <div class="field">
               <label for="rActualMonthly">実際に毎月積み立てられる額（任意）</label>
-              <p class="hint">必要額と、実際に貯められる額は別です。ここに実際に出せる月額を入れると、65歳時点の見込みと目標額との差がその額で計算されます。空欄のときは必要月額と同額を積み立てる前提です。配分はiDeCo→小規模企業共済→上限を超えた分の順です。</p>
+              <p class="hint">必要額と、実際に貯められる額は別です。最初は必要月額が入っています。実際に出せる月額に変えると、65歳時点の見込みと目標額との差がその額で計算されます。空欄に戻すと必要月額に追随します。配分はiDeCo→小規模企業共済→上限を超えた分の順です。</p>
               <div class="input-row">
-                <input type="text" class="money" id="rActualMonthly" inputmode="numeric" min="0" step="1000" value="" placeholder="空欄＝必要月額と同額" />
+                <input type="text" class="money" id="rActualMonthly" inputmode="numeric" min="0" step="1000" value="" placeholder="空欄＝必要月額に追随" />
                 <span class="unit">円</span>
               </div>
               <input type="range" id="rActualRange" min="0" max="3000000" step="10000" value="0" aria-label="実際に毎月積み立てられる額（スライダー）" />
@@ -967,7 +967,7 @@
 
             <div class="rows">
               <div class="row total-row">
-                <span class="name">必要月額（合計）<small>目標額に届くために必要な額。実際額を入れてもこの額は変わりません</small></span>
+                <span class="name">必要月額（合計）<small>目標額に届くために必要な額。実際に積み立てられる額を変えてもこの額は変わりません</small></span>
                 <span class="val">月<span id="rMonthlyTotal">19,219</span>円</span>
               </div>
               <div class="row" id="rActualRow">
@@ -1894,13 +1894,16 @@
           // --- 実際に積み立てられる額（任意入力。空欄は必要月額と同額） ---
           var actualEl = $("rActualMonthly");
           var actualRaw = actualEl ? String(actualEl.value).replace(/[^0-9]/g, "") : "";
-          var hasActual = actualRaw !== "";
+          var hasActual = actualRaw !== "" && actualEl.dataset.touched === "1";
+          if (actualEl && !hasActual && document.activeElement !== actualEl) {
+            actualEl.value = Math.round(rawMonthly).toLocaleString("ja-JP");
+          }
           var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
           var actualRange = $("rActualRange");
           if (actualRange && document.activeElement !== actualRange) actualRange.value = Math.min(3000000, Math.round(actualMonthly / 10000) * 10000);
           $("rActualMan").textContent = hasActual
-            ? "必要月額 " + fmt(rawMonthly) + "円に対して、実際額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
-            : "空欄のため、必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
+            ? "必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
+            : "必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
           var actKikin = Math.min(allocKikin, actualMonthly);
           var actRest = Math.max(0, actualMonthly - actKikin);
           var actIdeco = Math.min(idecoCeil, actRest); actRest -= actIdeco;
@@ -1943,10 +1946,10 @@
           $("rMonthlyTotal").innerHTML = fmtHTML(rawMonthly);
           $("rActualTotal").innerHTML = fmtHTML(actualMonthly);
           $("rActualDiff").textContent = !hasActual
-            ? "未入力のため、必要月額と同額で65歳時点の見込みを計算中です"
+            ? "必要月額と同額で65歳時点の見込みを計算中です"
             : actualMonthly >= rawMonthly
-            ? "必要月額を月" + fmt(actualMonthly - rawMonthly) + "円上回っています。実際額で65歳時点の見込みを計算中です"
-            : "必要月額に月" + fmt(rawMonthly - actualMonthly) + "円足りません。実際額で65歳時点の見込みを計算中です";
+            ? "必要月額を月" + fmt(actualMonthly - rawMonthly) + "円上回っています。実際に積み立てられる額で65歳時点の見込みを計算中です"
+            : "必要月額に月" + fmt(rawMonthly - actualMonthly) + "円足りません。実際に積み立てられる額で65歳時点の見込みを計算中です";
           $("rAllocKikin").innerHTML = fmtHTML(allocKikin);
           $("rKikinRow").hidden = allocKikin <= 0;
           $("rLegendKikin").hidden = allocKikin <= 0;
@@ -2253,7 +2256,11 @@
           if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { el.focus({ preventScroll: true }); }, 600); }
         });
         var rActualRange = $("rActualRange");
-        if (rActualRange) rActualRange.addEventListener("input", function () { $("rActualMonthly").value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
+        if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
+        $("rActualMonthly").addEventListener("input", function () {
+          if (String(this.value).replace(/[^0-9]/g, "") === "") delete this.dataset.touched;
+          else this.dataset.touched = "1";
+        });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly")].forEach(function (el) {
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
@@ -2307,7 +2314,7 @@
         </div>
         <div class="ms-row">
           <div class="ms-item"><span class="ms-label">用意する分</span><span class="ms-val" id="msOwn">—</span></div>
-          <div class="ms-item"><span class="ms-label">実際額</span><span class="ms-val" id="msActual">—</span></div>
+          <div class="ms-item"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
           <div class="ms-item"><span class="ms-label">目標との差</span><span class="ms-val" id="msGap">—</span></div>
         </div>
       </div>
