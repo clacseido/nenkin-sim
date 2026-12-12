@@ -1996,7 +1996,7 @@
             h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。それぞれの任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint" id="' + prefix + 'IdecoHint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCapMax()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? "0" : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" step="1000" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>';
           }
@@ -2161,7 +2161,7 @@
           if (ilr) {
             var capNow = idecoCapMax();
             ilr.max = Math.floor(capNow / 1000) * 1000;
-            ilr.value = state.idecoLimit == null ? ilr.max : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+            ilr.value = state.idecoLimit == null ? 0 : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
             var ilrMax = $(prefix + "IdecoLimitRangeMax");
             if (ilrMax) ilrMax.textContent = "上限 月" + fmt(capNow) + "円";
             ilr.addEventListener("input", function () {
@@ -2174,7 +2174,7 @@
             state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.min(idecoCapMax(), Math.max(5000, Math.round(parseNum(il) / 1000) * 1000));
             if (state.idecoLimit != null && parseNum(il) > state.idecoLimit) il.value = fmt(state.idecoLimit);
             if (ilr && document.activeElement !== ilr) {
-              ilr.value = state.idecoLimit == null ? ilr.max : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+              ilr.value = state.idecoLimit == null ? 0 : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
             }
             calcReverse();
           });
