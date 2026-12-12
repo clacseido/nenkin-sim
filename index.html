@@ -2506,9 +2506,7 @@
           var actualEl = $("rActualMonthly");
           var actualRaw = actualEl ? String(actualEl.value).replace(/[^0-9]/g, "") : "";
           var hasActual = actualRaw !== "" && actualEl.dataset.touched === "1";
-          if (actualEl && !hasActual && document.activeElement !== actualEl) {
-            actualEl.value = Math.round(rawMonthly).toLocaleString("ja-JP");
-          }
+
           var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
           var actualRange = $("rActualRange");
           if (actualRange && document.activeElement !== actualRange) actualRange.value = Math.min(1000000, Math.round(actualMonthly / 1000) * 1000);
