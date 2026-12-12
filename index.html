@@ -924,6 +924,7 @@
                 <span class="unit">円</span>
               </div>
               <div class="man-yen" id="rIncomeMan"></div>
+              <p class="hint" id="rIncomeExplain"></p>
             </div>
           </section>
 
@@ -1973,6 +1974,9 @@
           $("rBarOut").style.width = (allocOut / barDenom * 100) + "%";
 
           $("rTaxTotal").innerHTML = fmtHTML(tm.itSaving + tm.rtSaving);
+          $("rIncomeExplain").textContent = state.attribute === "self"
+            ? "いまの数字：事業所得 " + fmt(income) + "円 − " + filingLabel() + " ＝ 合計所得 " + fmt(tm.total) + "円。ここから国民年金保険料 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。掛金の所得控除 " + fmt(contribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。申告の種類を変えると合計所得が変わり、節税額も動きます。"
+            : "いまの数字：給与収入 " + fmt(income) + "円 − 給与所得控除 " + fmt(tm.salaryDed) + "円 ＝ 給与所得 " + fmt(tm.total) + "円。ここから社会保険料の概算 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。掛金の所得控除 " + fmt(contribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。";
           $("rTaxIncome").innerHTML = fmtHTML(tm.itSaving);
           $("rTaxResident").innerHTML = fmtHTML(tm.rtSaving);
           $("rDeduction").innerHTML = fmtHTML(contribution);
