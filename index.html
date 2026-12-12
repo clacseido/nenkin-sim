@@ -3840,7 +3840,7 @@
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
         // ヘルプチャット（質問文だけを中継へ送る。入力金額は送らない）
         (function () {
-          var log = $("helpLog"), input = $("helpInput"), btn = $("helpSend");
+          var $h = function (id) { return document.getElementById(id); }; var log = $h("helpLog"), input = $h("helpInput"), btn = $h("helpSend");
           if (!log || !input || !btn) return;
           var count = 0;
           function add(cls, text) {
@@ -3871,7 +3871,7 @@
             }).finally(function () { btn.disabled = false; });
           }
 
-          var fab = $("helpFab"), panel = $("helpChat");
+          var fab = $h("helpFab"), panel = $h("helpChat");
           if (fab && panel) fab.addEventListener("click", function () {
             var open = panel.hidden;
             panel.hidden = !open;
