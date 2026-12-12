@@ -552,13 +552,13 @@
           backdrop-filter: blur(14px) saturate(1.4);
           border-top: 1.5px solid rgba(122, 106, 79, .35);
           box-shadow: 0 -3px 0 rgba(90, 70, 40, .12);
-          padding: 9px 14px calc(14px + env(safe-area-inset-bottom));
+          padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
           will-change: transform;
         }
-        .ms-row { display: flex; gap: 8px; justify-content: space-between; }
+        .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
-        .ms-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
-        .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ms-label { font-size: clamp(9px, 2.6vw, 10.5px); color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+        .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(10px, 3.1vw, 14px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .range-row { margin-top: 10px; }
         .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
         .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
@@ -641,7 +641,7 @@
           掛金を入れて節税額と積立額を出す計算は、下の「順算モード」に切り替えて使えます。
         </p>
         <p class="lead-note">
-          金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提で、支出と年金の両方を年ごとに積み上げて計算しています。「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。まずは世帯の形を選んでみてください。なお、開いた直後の数字は仮の条件（夫婦・2人とも国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。
+          金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提で、支出と年金の両方を年ごとに積み上げて計算しています。「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。まずは世帯の形を選んでみてください。なお、開いた直後の数字は仮の条件（単身・国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。
         </p>
       </header>
 
@@ -2306,9 +2306,9 @@
           <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
         </div>
         <div class="ms-row">
-          <div class="ms-item"><span class="ms-label">自分で用意する分</span><span class="ms-val" id="msOwn">—</span></div>
-          <div class="ms-item"><span class="ms-label">実際に積み立てる額</span><span class="ms-val" id="msActual">—</span></div>
-          <div class="ms-item"><span class="ms-label">目標額との差</span><span class="ms-val" id="msGap">—</span></div>
+          <div class="ms-item"><span class="ms-label">用意する分</span><span class="ms-val" id="msOwn">—</span></div>
+          <div class="ms-item"><span class="ms-label">実際額</span><span class="ms-val" id="msActual">—</span></div>
+          <div class="ms-item"><span class="ms-label">目標との差</span><span class="ms-val" id="msGap">—</span></div>
         </div>
       </div>
     <script>
