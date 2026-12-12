@@ -666,6 +666,7 @@
       .gap-advice ul { margin: 4px 0 0; padding-left: 1.2em; }
       details.fold { border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; margin: 14px 0; background: var(--surface); }
       details.fold summary { cursor: pointer; font-weight: 800; color: var(--accent-strong); }
+      #usageFold summary { text-align: left; }
       details.income-fold { border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; background: #fffdf6; }
       details.income-fold summary { cursor: pointer; font-weight: 800; color: var(--accent-strong); font-size: 15.5px; }
       details.income-fold summary .income-summary { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.6; }
@@ -677,7 +678,7 @@
       .usage-btn.active { background: var(--accent); color: #fbf7ec; border-color: var(--accent); }
       .usage-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .usage-panel { margin-top: 6px; }
-      .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: center; }
+      .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: left; }
     </style>
   </head>
   <body>
@@ -686,7 +687,7 @@
         <span class="kicker">くらしの制度メモ</span>
         <h1>老後資金シミュレーター<wbr /><span class="h1-paren">（逆算式）</span><br /><span class="h1-sub">必要額から、毎月必要な掛金と貯蓄を逆算し、節税効果まで計算する。</span></h1>
         <details class="fold" id="usageFold">
-          <summary>使い方</summary>
+          <summary>使い方・解説</summary>
           <nav class="usage-nav" aria-label="使い方の項目">
             <button type="button" class="usage-btn active" data-usage="usage-overview" aria-pressed="true">全体の流れ</button>
             <button type="button" class="usage-btn" data-usage="usage-step1" aria-pressed="false">ステップ1：必要額の目安</button>
@@ -705,11 +706,11 @@
           </div>
           <div class="usage-panel" id="usage-step1" hidden>
             <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
-            <p class="lead-note">初期表示は「簡単モード」で、「詳細設定」は閉じた状態です。橙色の見出しを押すと開き、自分の金額に変えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜50万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
+            <p class="lead-note">初期表示は「簡単モード」で、「詳細設定」は閉じた状態です。橙色の見出しを押すと開き、自分の金額に変えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜30万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
-            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCoと枠外の積立に適用、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
+            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCoと枠外の積立に適用、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
             <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
@@ -854,8 +855,8 @@
                   <input type="text" class="money" id="estRent" inputmode="numeric" min="0" step="1000" value="65496" />
                   <span class="unit">円／月</span>
                 </div>
-                <input type="range" id="estRentRange" min="0" max="500000" step="1000" value="65496" aria-label="家賃（月額）スライダー" />
-                <div class="range-scale"><span>0円</span><span>25万円</span><span>50万円</span></div>
+                <input type="range" id="estRentRange" min="0" max="300000" step="1000" value="65496" aria-label="家賃（月額）スライダー" />
+                <div class="range-scale"><span>0円</span><span>15万円</span><span>30万円</span></div>
               </div>
             </div>
 
@@ -1220,6 +1221,7 @@
               <div class="row gap-row">
                 <span class="name">目標額との差</span>
                 <p class="gap-num" id="rGapText">目標額に届く計算です</p>
+                <p class="hint" id="rGapSurplus" hidden></p>
                 <div id="rGapAdvice" class="gap-advice" hidden></div>
               </div>
             </div>
@@ -2573,6 +2575,19 @@
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
+          var surplus = outlook - target;
+          var gs = $("rGapSurplus");
+          if (gs) {
+            if (surplus > 0 && gap <= 0) {
+              var sumF3 = 0; for (var tj = 0; tj < periodYears; tj++) sumF3 += Math.pow(1 + state.inflation, tj);
+              var headMonthly = sumF3 > 0 ? surplus / 12 / sumF3 : 0;
+              gs.hidden = false;
+              gs.textContent = "余りは約" + fmt(surplus) + "円です。生活費に換算すると、受給期間" + periodYears + "年で月約" + fmt(headMonthly) + "円の余裕になります（物価上昇 年" + (state.inflation * 100) + "%前提）。";
+            } else {
+              gs.hidden = true;
+              gs.textContent = "";
+            }
+          }
           // 不足が出た場合の埋め方の目安（金額で示す）
           var adv = $("rGapAdvice");
           if (adv) {
@@ -2830,6 +2845,29 @@
           var modeBtn = $("estModeDetail"); if (modeBtn) modeBtn.click();
           var el = $(a.getAttribute("data-jump"));
           if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { el.focus({ preventScroll: true }); }, 600); }
+        });
+        // スライダー操作時、影響する結果が画面外なら該当部分へ戻す
+        var sliderTargets = {
+          estLivingRange: "estOwn", estRentRange: "estOwn", estSavingsRange: "estOwn",
+          estRetirementRange: "estOwn", estPeriodRange: "estOwn", estStartAgeRange: "estOwn",
+          rAgeRange: "rMonthlyTotal", rRateRange: "rMonthlyTotal",
+          rIdecoLimitRange: "rMonthlyTotal", rNisaLimitRange: "rMonthlyTotal", rKikinRange: "rMonthlyTotal",
+          rActualRange: "rGapText", rIncomeRange: "rTaxTotal", rMiscRange: "rTaxTotal",
+          rRetirementRange: "rExitTax",
+          fAgeRange: "fMonthlyTotal", fIdecoRange: "fMonthlyTotal", fSmallRange: "fMonthlyTotal",
+          fIncomeRange: "fMonthlyTotal", fMiscRange: "fMonthlyTotal"
+        };
+        document.addEventListener("input", function (ev) {
+          var t = ev.target;
+          if (!t || t.type !== "range") return;
+          var targetId = sliderTargets[t.id];
+          if (!targetId) return;
+          var el = $(targetId);
+          if (!el) return;
+          var r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
         });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
@@ -3217,12 +3255,12 @@
             els.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
           }
         })();
-        // 家賃スライダーと金額入力の同期（0〜50万円、1,000円単位）
+        // 家賃スライダーと金額入力の同期（0〜30万円、1,000円単位）
         (function () {
           var num = document.getElementById('estRent');
           var rng = document.getElementById('estRentRange');
           if (!num || !rng) return;
-          function clamp(v) { return Math.min(500000, Math.max(0, v)); }
+          function clamp(v) { return Math.min(300000, Math.max(0, v)); }
           rng.addEventListener('input', function () {
             num.value = rng.value;
             num.dispatchEvent(new Event('input', { bubbles: true }));
