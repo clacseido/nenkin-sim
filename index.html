@@ -738,7 +738,7 @@
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
-            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCo・NISAに適用。枠外の積立は運用益なし、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
+            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCo・NISAに適用。枠外の積立は運用益なし、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すとバーは0に戻り、必要月額と同額を積み立てる仮定で計算します。掛け金の合計金額は説明欄に明記します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
             <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
@@ -1116,11 +1116,13 @@
 
             <div class="field">
               <label>受取時の税金（出口）の前提</label>
-              <p class="hint" id="rExitHint">iDeCo・小規模企業共済の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。</p>
+              <p class="hint" id="rExitHint">iDeCo・小規模企業共済の受取時にかかる税金の目安を計算します。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。</p>
               <div class="radio-group" role="radiogroup" aria-label="受取方法">
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
               </div>
+              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="これまでの掛金総額（任意）" aria-label="これまでの掛金総額" /><span class="unit">円</span></div>
+              <div class="input-row"><input type="text" id="rJoinYear" inputmode="numeric" placeholder="加入した年（例：2018）" aria-label="加入した年" /><span class="unit">年</span></div>
               <p class="hint" id="rExitDisabledHint" hidden>iDeCoや小規模企業共済にチェックを入れると、受取方法を選べます。</p>
               <div id="rRetirementWrap">
                 <p class="hint" id="rRetirementHint">退職金と退職所得控除の枠を共有するため、退職金の見込額を反映します。自営業・第3号は0円です。会社員はステップ1の「退職金の見込み」から転載します。受取年をずらすと枠が回復し、税金は下がります。</p>
@@ -2509,10 +2511,10 @@
 
           var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
           var actualRange = $("rActualRange");
-          if (actualRange && document.activeElement !== actualRange) actualRange.value = Math.min(1000000, Math.round(actualMonthly / 1000) * 1000);
+          if (actualRange && document.activeElement !== actualRange) actualRange.value = hasActual ? Math.min(1000000, Math.round(actualMonthly / 1000) * 1000) : 0;
           $("rActualMan").textContent = hasActual
-            ? "必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
-            : "必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
+            ? "掛け金の合計は月" + fmt(actualMonthly) + "円です。必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
+            : "掛け金の合計は月" + fmt(rawMonthly) + "円（必要月額と同額）です。必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
           var actKikin = Math.min(allocKikin, actualMonthly);
           var actRest = Math.max(0, actualMonthly - actKikin);
           var actIdeco = Math.min(idecoCeil, actRest); actRest -= actIdeco;
@@ -2529,8 +2531,8 @@
           var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
-          var frameAmount = actIdeco * factor + actSmall * factorSmall;
-          var joinYears = Math.max(1, 65 - age);
+          var paidEl = $("rPaidTotal"); var paidTotal = paidEl ? Math.max(0, parseNum(paidEl)) : 0; var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
+          var joinYearEl = $("rJoinYear"); var joinYear = joinYearEl ? parseInt(String(joinYearEl.value).replace(/[^0-9]/g,""),10) : NaN; var joinYears = (!isNaN(joinYear) && joinYear >= 1950 && joinYear <= new Date().getFullYear()) ? Math.max(1, (new Date().getFullYear() + (65 - age)) - joinYear) : Math.max(1, 65 - age);
           var exitDed = joinYears <= 20 ? 400000 * joinYears : 8000000 + 700000 * (joinYears - 20);
           if (exitDed < 800000) exitDed = 800000;
           var exitMethodEl = document.querySelector('input[name="rExitMethod"]:checked');
@@ -2735,7 +2737,7 @@
           animateNum($("rTaxBenefit"), savingTotal - exitTax);
           $("rTaxBenefitDetail").textContent = "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tm.itSaving + tm.rtSaving) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
           var eh = $("rExitHint");
-          if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。";
+          if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。";
           var rw = $("rRetirementWrap");
           if (rw) {
             rw.style.display = state.attribute === "employee" ? "" : "none";
@@ -3084,6 +3086,7 @@
         });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
+        var jy=$("rJoinYear"); if(jy) jy.addEventListener("input", function(){ calcReverse(); }); var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ calcReverse(); });
         $("rActualMonthly").addEventListener("input", function () {
           if (String(this.value).replace(/[^0-9]/g, "") === "") delete this.dataset.touched;
           else this.dataset.touched = "1";
