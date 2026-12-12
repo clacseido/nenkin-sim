@@ -1126,6 +1126,7 @@
               <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="現在の残高" aria-label="現在の残高" /><span class="unit">円</span></div>
               <label for="rJoinYear">加入した年（任意）</label>
               <div class="input-row"><input type="text" id="rJoinYear" inputmode="numeric" placeholder="加入した年（例：2018）" aria-label="加入した年" /><span class="unit">年</span></div>
+              <p class="hint" id="rExitTaxInline"></p>
               <p class="hint" id="rExitDisabledHint" hidden>iDeCoや小規模企業共済にチェックを入れると、受取方法を選べます。</p>
               <div id="rRetirementWrap">
                 <p class="hint" id="rRetirementHint">退職金と退職所得控除の枠を共有するため、退職金の見込額を反映します。自営業・第3号は0円です。会社員はステップ1の「退職金の見込み」から転載します。受取年をずらすと枠が回復し、税金は下がります。</p>
@@ -2734,7 +2735,7 @@
             : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。実際に積み立てられる額を入れると、その額での見込みに変わります。";
           animateNum($("rOutlookTotal"), outlook);
           animateNum($("rExitTax"), exitTax);
-          $("rExitDetail").textContent = exitDetail;
+          $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = "受取時の税金の目安：約" + fmt(exitTax) + "円。" + exitDetail;
           animateNum($("rProjectedNet"), projectedNet);
           var savingTotal = (tm.itSaving + tm.rtSaving) * (months / 12);
           animateNum($("rTaxBenefit"), savingTotal - exitTax);
