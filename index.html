@@ -405,10 +405,11 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "toggle toggle" "f1 out" "f2 out" "f3 out" "det out";
+          grid-template-areas: "title title" "toggle toggle" "f0 out" "f1 out" "f2 out" "f3 out" "det out";
         }
         .est-title { grid-area: title; }
         .est-mode-toggle { grid-area: toggle; }
+        .est-f0 { grid-area: f0; }
         .est-f1 { grid-area: f1; }
         .est-f2 { grid-area: f2; }
         .est-f3 { grid-area: f3; }
@@ -650,13 +651,24 @@
           <button type="button" id="estModeDetail" class="active" aria-pressed="true">詳細設定</button>
         </div>
 
+            <div class="field est-f0">
+              <label for="rAge">現在の年齢</label>
+              <p class="hint">いまの年齢を入れてください。ステップ2の積立期間は65歳までとして計算します（20〜64歳）。</p>
+              <div class="input-row">
+                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
+                <span class="unit">歳</span>
+              </div>
+              <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
+              <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+            </div>
+
         <div class="field est-f1">
           <span class="flabel" id="estHouseholdLabel">世帯タイプ</span>
           <p class="hint">いまの世帯の形に一番近いものを選んでください。年金額と生活費の初期値と、ステップ2の属性が切り替わります。</p>
           <div class="radio-group" role="radiogroup" aria-labelledby="estHouseholdLabel">
-            <label class="radio-row"><input type="radio" name="estHousehold" value="single_kokumin" /> 単身（国民年金）</label>
+            <label class="radio-row"><input type="radio" name="estHousehold" value="single_kokumin" checked /> 単身（国民年金）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="single_emp" /> 単身（会社員・厚生年金）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_kokumin" checked /> 夫婦（2人とも国民年金）</label>
+            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_kokumin" /> 夫婦（2人とも国民年金）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="couple_one_emp" /> 夫婦（片方は会社員・厚生年金、配偶者は専業主婦）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="couple_both_emp" /> 夫婦（2人とも会社員・厚生年金）</label>
           </div>
@@ -664,11 +676,11 @@
 
         <div class="field est-f2">
           <span class="flabel" id="attrLabel">年金の種類</span>
-          <p class="hint">下の逆算・順算モードの「振り分け」と「節税」は、この年金の種類で計算します。配偶者の分は、上の年金額の目安にだけ入っています。</p>
+          <p class="hint">世帯にいる人の年金の種類にチェックが入ります。夫婦（片方は会社員、配偶者は専業主婦）の場合は第2号と第3号の両方にチェックが入り、iDeCoの上限も2人分で計算します。</p>
           <div class="radio-group" role="radiogroup" aria-labelledby="attrLabel">
-            <label class="radio-row"><input type="radio" name="attrSel" value="self" checked /> 国民年金（第1号）</label>
-            <label class="radio-row"><input type="radio" name="attrSel" value="employee" /> 厚生年金（第2号）</label>
-            <label class="radio-row"><input type="radio" name="attrSel" value="cat3" /> 国民年金（第3号）</label>
+            <label class="radio-row"><input type="checkbox" name="attrSel" value="self" checked /> 国民年金（第1号）</label>
+            <label class="radio-row"><input type="checkbox" name="attrSel" value="employee" /> 厚生年金（第2号）</label>
+            <label class="radio-row"><input type="checkbox" name="attrSel" value="cat3" /> 国民年金（第3号）</label>
           </div>
           <div class="warn" id="attrWarn">世帯タイプと年金の種類が合っていません。年金額の目安と、掛金の振り分け・節税の前提がずれている可能性があります。</div>
         </div>
@@ -721,10 +733,10 @@
               <label for="estLiving">老後の支出の目安（月額）</label>
               <p class="hint">家賃・住居費込みの実額を入れてください。老後の支出の目安として、この金額が続く前提で計算します。</p>
               <div class="input-row">
-                <input type="text" class="money" id="estLiving" inputmode="numeric" min="0" step="1000" value="296829" />
+                <input type="text" class="money" id="estLiving" inputmode="numeric" min="0" step="1000" value="161435" />
                 <span class="unit">円／月</span>
               </div>
-              <input type="range" id="estLivingRange" min="50000" max="600000" step="1000" value="297000" aria-label="老後の支出の目安（月額）" />
+              <input type="range" id="estLivingRange" min="50000" max="600000" step="1000" value="161435" aria-label="老後の支出の目安（月額）" />
               <div class="range-scale"><span>5万円</span><span>30万円</span><span>60万円</span></div>
               <p class="hint" id="estLivingRef" style="margin-top:10px"></p>
             </div>
@@ -756,7 +768,7 @@
                 <option value="custom">直接入力</option>
               </select>
               <div class="input-row" style="margin-top:10px">
-                <input type="text" class="money" id="estPension" inputmode="numeric" min="0" step="100" value="141216" />
+                <input type="text" class="money" id="estPension" inputmode="numeric" min="0" step="100" value="70608" />
                 <span class="unit">円／月</span>
               </div>
               <p class="hint">減額の目安は、老齢基礎年金の計算式（満額 × 算入月数 ÷ 480か月）で算入期間が360か月相当になるケースです。厚生年金の上乗せ分はそのままにして、基礎年金分だけを置き換えています。</p>
@@ -856,17 +868,6 @@
           <!-- ===== inputs ===== -->
           <section class="panel panel-inputs" aria-label="逆算モードの入力">
             <h2>あなたの条件 <span class="sub">入力すると自動で再計算</span></h2>
-
-            <div class="field">
-              <label for="rAge">現在の年齢</label>
-              <p class="hint">いまの年齢を入れてください。積立期間は65歳までとして計算します（20〜64歳）。</p>
-              <div class="input-row">
-                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
-                <span class="unit">歳</span>
-              </div>
-              <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
-              <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
-            </div>
 
             <div class="field">
               <label for="rTarget">老後の支出総額（目標額）</label>
@@ -1389,8 +1390,9 @@
 
         /* ================= 状態 ================= */
         var state = {
-          household: "couple_kokumin",
-          attribute: "self",   // self | employee | cat3
+          household: "single_kokumin",
+          attribute: "self",   // self | employee | cat3（計算の主たる種類）
+          cat3Selected: false, // 第3号にもチェックが入っているか（夫婦・片方会社員）
           kikin: 0,            // 国民年金基金の掛金（月額）
           fuka: false,         // 付加保険料を払っているか
           corpContrib: 0,      // 企業年金の掛金相当額（月額）
@@ -1557,13 +1559,14 @@
           estPreset.value = "standard";
           touched.living = false; touched.pension = false;
           state.attribute = h.attr;
-          state.spouseIdeco = false;
-          setRadio("attrSel", h.attr);
+          state.cat3Selected = state.household === "couple_one_emp";
+          state.spouseIdeco = state.cat3Selected;
           onAttributeChange();
         }
 
         /* ================= 後半の属性モジュール ================= */
         function spouseIdecoCap() {
+          if (state.household === "couple_one_emp" && state.cat3Selected) return IDECO_MAX_K3;
           if (!state.spouseIdeco) return 0;
           if (state.household === "couple_kokumin") return IDECO_MAX_K1;
           if (state.household === "couple_one_emp") return IDECO_MAX_K3;
@@ -1725,12 +1728,12 @@
           var els = document.querySelectorAll('input[name="attrSel"]');
           for (var i = 0; i < els.length; i++) {
             els[i].disabled = allowed.indexOf(els[i].value) < 0;
+            els[i].checked = els[i].value === state.attribute || (els[i].value === "cat3" && state.cat3Selected);
             var row = els[i].closest ? els[i].closest(".radio-row") : null;
             if (row) row.style.opacity = els[i].disabled ? "0.45" : "";
           }
           if (allowed.indexOf(state.attribute) < 0) {
             state.attribute = allowed[0];
-            setRadio("attrSel", state.attribute);
           }
         }
         function updateAttrWarn() {
@@ -1835,6 +1838,7 @@
           var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
           $("rAgeWarn").classList.toggle("show", ageRaw !== age || ageRaw < 20 || ageRaw > 64);
           rAgeRange.value = age;
+          var _fa = $("fAge"), _fr = $("fAgeRange"); if (_fa) _fa.value = age; if (_fr) _fr.value = age;
 
           var target = Math.max(0, parseNum(rTargetEl));
           manYen($("rTargetMan"), target);
@@ -2109,7 +2113,12 @@
         var attrRadios = document.querySelectorAll('input[name="attrSel"]');
         for (var j = 0; j < attrRadios.length; j++) {
           attrRadios[j].addEventListener("change", function () {
-            state.attribute = this.value;
+            var checked = [];
+            for (var k = 0; k < attrRadios.length; k++) if (attrRadios[k].checked) checked.push(attrRadios[k].value);
+            if (!checked.length) { this.checked = true; checked = [this.value]; }
+            state.cat3Selected = checked.indexOf("cat3") >= 0 && checked.length > 1;
+            state.attribute = checked.indexOf("employee") >= 0 ? "employee" : checked[0];
+            if (state.household === "couple_one_emp") state.spouseIdeco = state.cat3Selected;
             onAttributeChange();
           });
         }
@@ -2209,7 +2218,7 @@
             ? String(parseInt(rRateRange.value, 10)) : rRateRange.value) + "%";
           calcReverse();
         });
-        rAgeRange.addEventListener("input", function () { rAgeEl.value = rAgeRange.value; calcReverse(); });
+        rAgeRange.addEventListener("input", function () { rAgeEl.value = rAgeRange.value; var fa=$("fAge"), fr=$("fAgeRange"); if(fa) fa.value=rAgeRange.value; if(fr) fr.value=rAgeRange.value; calcReverse(); });
         rAgeEl.addEventListener("change", function () {
           var v = Math.min(64, Math.max(20, Math.round(parseNum(rAgeEl) || 40)));
           rAgeEl.value = v; calcReverse();
