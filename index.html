@@ -945,7 +945,7 @@
               </div>
             </div>
 
-            <h3 class="section-title">不足分を埋めるのに毎月必要な掛金と貯蓄 <span class="sub">月額</span></h3>
+            <h3 class="section-title">不足分を埋めるのに毎月必要な掛金と貯蓄 <span class="sub">必要月額の配分・月額</span></h3>
 
             <div class="bar" aria-hidden="true">
               <div class="seg-kikin" id="rBarKikin" style="width:0%"></div>
@@ -962,8 +962,12 @@
 
             <div class="rows">
               <div class="row total-row">
-                <span class="name">必要月額（合計）</span>
+                <span class="name">必要月額（合計）<small>目標額に届くために必要な額。実際額を入れてもこの額は変わりません</small></span>
                 <span class="val">月<span id="rMonthlyTotal">19,219</span>円</span>
+              </div>
+              <div class="row" id="rActualRow">
+                <span class="name">実際に積み立てる額（入力）<small id="rActualDiff"></small></span>
+                <span class="val">月<span id="rActualTotal">0</span>円</span>
               </div>
               <div class="row" id="rKikinRow" hidden>
                 <span class="name">国民年金基金・付加保険料<small>既に払っている分。必要月額の一部として数えます</small></span>
@@ -1930,6 +1934,12 @@
           $("rPeriodLabel").textContent = "あと" + (65 - age) + "年（" + months + "か月）";
 
           $("rMonthlyTotal").innerHTML = fmtHTML(rawMonthly);
+          $("rActualTotal").innerHTML = fmtHTML(actualMonthly);
+          $("rActualDiff").textContent = !hasActual
+            ? "未入力のため、必要月額と同額で65歳時点の見込みを計算中です"
+            : actualMonthly >= rawMonthly
+            ? "必要月額を月" + fmt(actualMonthly - rawMonthly) + "円上回っています。実際額で65歳時点の見込みを計算中です"
+            : "必要月額に月" + fmt(rawMonthly - actualMonthly) + "円足りません。実際額で65歳時点の見込みを計算中です";
           $("rAllocKikin").innerHTML = fmtHTML(allocKikin);
           $("rKikinRow").hidden = allocKikin <= 0;
           $("rLegendKikin").hidden = allocKikin <= 0;
