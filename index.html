@@ -2006,7 +2006,7 @@
               ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
                 '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
                 '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SmallLimit" inputmode="numeric" placeholder="自動" value="' + (state.smallLimit == null ? fmt(state.smallUse ? SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1) : 0) : fmt(state.smallLimit)) + '" /><span class="unit">円／月</span></div>' +
-                '<input type="range" id="' + prefix + 'SmallLimitRange" min="0" step="1000" aria-label="小規模企業共済に充てる月額の上限（スライダー）" />' +
+                '<input type="range" id="' + prefix + 'SmallLimitRange" min="0" step="500" aria-label="小規模企業共済に充てる月額の上限（スライダー）" />' +
                 '<div class="range-scale"><span>0円</span><span id="' + prefix + 'SmallLimitRangeMax"></span></div>'
               : '') +
             '</div>';
@@ -2118,7 +2118,7 @@
             });
           }
           if (il) il.addEventListener("input", function () {
-            state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.min(idecoCapMax(), Math.max(0, parseNum(il)));
+            state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.min(idecoCapMax(), Math.max(5000, Math.round(parseNum(il) / 1000) * 1000));
             if (state.idecoLimit != null && parseNum(il) > state.idecoLimit) il.value = fmt(state.idecoLimit);
             if (ilr && document.activeElement !== ilr) {
               ilr.value = state.idecoLimit == null ? ilr.max : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
@@ -2141,7 +2141,7 @@
             });
           }
           if (nl) nl.addEventListener("input", function () {
-            state.nisaLimit = nl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(nl));
+            state.nisaLimit = nl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(100, parseNum(nl));
             if (nlr && document.activeElement !== nlr) {
               nlr.value = state.nisaLimit == null ? nlr.max : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
             }
@@ -2168,7 +2168,7 @@
             });
           }
           if (sl) sl.addEventListener("input", function () {
-            state.smallLimit = sl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(sl));
+            state.smallLimit = sl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(1000, Math.round(parseNum(sl) / 500) * 500);
             if (slr && document.activeElement !== slr) {
               slr.value = state.smallLimit == null ? slr.max : Math.min(Number(slr.max), Math.round(state.smallLimit / 1000) * 1000);
             }
