@@ -1679,6 +1679,7 @@
           attribute: "self",   // self | employee | cat3（計算の主たる種類）
           cat3Selected: false, // 第3号にもチェックが入っているか（夫婦・片方会社員）
           kikin: 0,            // 国民年金基金の掛金（月額）
+          kikinMax: false,     // 国民年金基金を上限まで使う
           fuka: false,         // 付加保険料を払っているか
           corpContrib: 0,      // 企業年金の掛金相当額（月額）
           corpOwn: 0,          // 企業年金の本人負担分（月額、所得控除対象）
@@ -1991,6 +1992,7 @@
               '<p class="hint">' + capHintText() + '</p></div>';
           }
           return '<div class="field-inner">' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'KikinMax"' + (state.kikinMax ? " checked" : "") + ' /> 国民年金基金を上限（満額）まで使う</label>' +
             '<label for="' + prefix + 'Kikin">国民年金基金の掛金（月額）</label>' +
             '<p class="hint" id="' + prefix + 'KikinHint">国民年金基金とiDeCoは合算で月' + fmt(IDECO_MAX_K1) + '円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。</p>' +
             '<div class="input-row"><input type="text" class="money" id="' + prefix + 'Kikin" inputmode="numeric" value="' + fmt(state.kikin) + '" /><span class="unit">円／月</span></div>' +
@@ -2047,6 +2049,7 @@
             var kikinMax = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
             state.kikin = Math.min(kikinMax, Math.max(0, parseNum(kk)));
             if (parseNum(kk) > kikinMax) kk.value = fmt(state.kikin);
+            state.kikinMax = state.kikin >= kikinMax && kikinMax > 0;
             var kr = $(prefix + "KikinRange");
             if (kr) kr.value = Math.min(75000, Math.round(state.kikin / 1000) * 1000);
             syncCapAdjValues(prefix);
@@ -2064,6 +2067,15 @@
           var fk = $(prefix + "Fuka");
           if (fk) fk.addEventListener("change", function () {
             state.fuka = fk.checked;
+            syncCapAdjValues(prefix);
+            calcReverse(); calcForward();
+          });
+          var km = $(prefix + "KikinMax");
+          if (km) km.addEventListener("change", function () {
+            state.kikinMax = km.checked;
+            if (km.checked) {
+              state.kikin = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+            }
             syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
@@ -2592,6 +2604,10 @@
             ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(cap) + "円です。まずこちらに充てます"
             : "上限 月" + fmt(cap) + "円。まずこちらに充てます";
           ["r", "f"].forEach(function (pfx) {
+            var kr2 = $(pfx + "KikinRange");
+            if (kr2) kr2.max = Math.floor(Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0)) / 1000) * 1000;
+            var ilr2 = $(pfx + "IdecoLimitRange");
+            if (ilr2) ilr2.max = Math.floor(idecoCapMax() / 1000) * 1000;
             var kh = $(pfx + "KikinHint");
             if (!kh) return;
             kh.textContent = state.idecoLimit != null && state.idecoLimit > 0
