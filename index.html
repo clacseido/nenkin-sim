@@ -706,7 +706,7 @@
       .help-row button { padding: 10px 16px; border: 0; border-radius: 8px; background: #c96a1e; color: #fff; font-weight: 700; cursor: pointer; }
       .help-row button:disabled { opacity: .5; cursor: wait; }
       .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: left; }
-    </style>
+    input[type=range]{transition:opacity .3s}</style>
   </head>
   <body>
     <div class="wrap">
@@ -2674,7 +2674,7 @@
             }
             var iu2 = $(pfx + "IdecoUse");
             if (iu2) {
-              var idecoBlocked = false;
+              var idecoBlocked = state.kikinMax && state.kikin >= 75000 - (state.fuka ? 400 : 0);
               iu2.disabled = idecoBlocked;
               if (idecoBlocked && state.idecoUse) { state.idecoUse = false; iu2.checked = false; }
             }
