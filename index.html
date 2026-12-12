@@ -1992,7 +1992,7 @@
           }
           return '<div class="field-inner">' +
             '<label for="' + prefix + 'Kikin">国民年金基金の掛金（月額）</label>' +
-            '<p class="hint">iDeCoの上限（月' + fmt(IDECO_MAX_K1) + '円）は、国民年金基金の掛金・付加保険料との合算枠です。</p>' +
+            '<p class="hint" id="' + prefix + 'KikinHint">国民年金基金とiDeCoは合算で月' + fmt(IDECO_MAX_K1) + '円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。</p>' +
             '<div class="input-row"><input type="text" class="money" id="' + prefix + 'Kikin" inputmode="numeric" value="' + fmt(state.kikin) + '" /><span class="unit">円／月</span></div>' +
             '<input type="range" id="' + prefix + 'KikinRange" min="0" max="75000" step="1000" value="' + Math.min(75000, Math.round(state.kikin / 1000) * 1000) + '" aria-label="国民年金基金の掛金（スライダー）" />' +
             '<div class="range-scale"><span>0円</span><span>37,500円</span><span>75,000円</span></div>' +
@@ -2588,7 +2588,16 @@
             ? "上限 月" + fmt(cap) + "円（本人62,000円＋配偶者・第3号23,000円の2人分合計。企業年金がある場合は本人の枠が減ります）。まずこちらに充てます"
             : state.attribute === "employee"
             ? "上限 月" + fmt(cap) + "円（企業年金との合算枠）。まずこちらに充てます"
+            : state.attribute === "self" && (state.kikin > 0 || state.fuka)
+            ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(cap) + "円です。まずこちらに充てます"
             : "上限 月" + fmt(cap) + "円。まずこちらに充てます";
+          ["r", "f"].forEach(function (pfx) {
+            var kh = $(pfx + "KikinHint");
+            if (!kh) return;
+            kh.textContent = state.idecoLimit != null && state.idecoLimit > 0
+              ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(state.idecoLimit) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, 75000 - state.idecoLimit - (state.fuka ? 400 : 0))) + "円まで入力できます。"
+              : "国民年金基金とiDeCoは合算で月75,000円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。";
+          });
           $("rAllocNote").textContent = state.attribute === "self"
             ? "配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。"
             : state.attribute === "cat3"
