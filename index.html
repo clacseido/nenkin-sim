@@ -3230,7 +3230,17 @@
             html += '<p class="ps-note">※ このシートは平均値をもとにした目安です。実際の年金額・支出・税額は、加入歴や収入、制度改正により変わります。'
               + '物価上昇率を想定した場合、支出はその率で、年金はマクロ経済スライドを考慮して物価上昇率から0.3ポイント差し引いた率で積み上げています。'
               + '計算の前提の詳細はシミュレーションのページをご覧ください。</p><div class="ps-foot">くらしの制度メモ／制度情報同盟　老後資金シミュレーター（逆算式）　https://clacseido.github.io/nenkin-sim/</div>';
-            document.getElementById('printSheet').innerHTML = html;
+            var sheet = document.getElementById('printSheet');
+            sheet.innerHTML = html;
+            // なるべく2ページに収まるよう縮小率を自動調整する（A4・余白8mmの1ページ分は約1060px）
+            sheet.style.zoom = '1';
+            sheet.style.display = 'block';
+            sheet.style.visibility = 'hidden';
+            var h = sheet.scrollHeight;
+            sheet.style.display = '';
+            sheet.style.visibility = '';
+            var z = Math.min(0.92, (1060 * 2) / h);
+            sheet.style.zoom = String(Math.max(0.7, z));
           }
           var btn = document.getElementById('printBtn');
           if (btn) btn.addEventListener('click', function () { build(); window.print(); });
