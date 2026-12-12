@@ -682,6 +682,18 @@
       .usage-btn.active { background: var(--accent); color: #fbf7ec; border-color: var(--accent); }
       .usage-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .usage-panel { margin-top: 6px; }
+
+      .help-chat { margin: 14px 0 0; padding: 12px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; }
+      .help-chat h3 { margin: 0 0 6px; font-size: 15px; }
+      .help-chat .hint { margin: 0 0 10px; }
+      .help-log { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+      .help-msg { padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+      .help-msg.user { background: #fbeedd; align-self: flex-end; }
+      .help-msg.bot { background: var(--surface); border: 1px solid var(--line); align-self: flex-start; }
+      .help-row { display: flex; gap: 8px; }
+      .help-row input { flex: 1; padding: 10px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; }
+      .help-row button { padding: 10px 16px; border: 0; border-radius: 8px; background: #c96a1e; color: #fff; font-weight: 700; cursor: pointer; }
+      .help-row button:disabled { opacity: .5; cursor: wait; }
       .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: left; }
     </style>
   </head>
@@ -747,14 +759,24 @@
           <div class="usage-panel" id="usage-notes" hidden>
             <p class="lead">金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提（変更できます）で、支出と年金の両方を年ごとに積み上げて計算しています。年金はマクロ経済スライドを考慮し、物価上昇率から0.3ポイント引いた伸びで積み上げます。</p>
             <p class="lead-note">「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。表示は平均値をもとにした目安で、実際の年金額・支出・税額は加入歴や収入、制度改正で変わります。詳しい前提はページ下部の「計算の前提」と「ご利用にあたって」を確認してください。</p>
-            <p class="lead-note"><strong>入力内容は、運営者にも見えません。</strong>計算はすべてこの端末のブラウザの中で行われ、入力がサーバーへ送信・保存されることはありません。アクセス解析も入れていません。名前や住所を入れる欄も、会員登録もありません。ページを閉じれば入力は消えます。</p>
+            <p class="lead-note"><strong>入力内容は、運営者にも見えません。</strong>計算はすべてこの端末のブラウザの中で行われ、計算の入力がサーバーへ送信・保存されることはありません（ヘルプチャットの質問文だけはAIサービスへ送信されます）。アクセス解析も入れていません。名前や住所を入れる欄も、会員登録もありません。ページを閉じれば入力は消えます。</p>
           </div>
           <div class="usage-panel" id="usage-commercial" hidden>
             <p class="lead"><strong>商用利用の禁止（要許諾）</strong>：個人が自身の老後資金の試算に使う場合は無料です。次の利用は、事前の書面による許諾なく行うことはできません。</p>
             <p class="lead-note">ファイナンシャルプランナー、税理士、社会保険労務士その他の専門家が、有料・無料を問わず顧客への相談・提案業務の中で利用すること。企業・団体が業務目的で利用すること。屋号、ロゴ、事務所名等を表示して利用すること。本ツールの全部または一部を転載、複製、改変、再配布、ミラー公開すること。計算結果を商品・サービスの販売促進を目的として利用すること。商用利用には利用形態に応じた料金設定があります。ご希望の場合は<a href="https://note.com/clacseido">note</a>のメッセージからご連絡ください。使用権の契約により、屋号入りの専用ページ等の提供が可能です。詳しくは<a href="terms.html">利用規約</a>をご覧ください。</p>
           </div>
         </details>
-      <p class="privacy-note"><strong>入力内容は、運営者にも見えません。</strong>計算はすべてこの端末のブラウザの中で行われ、入力がサーバーへ送信・保存されることはありません。アクセス解析も入れていません。名前や住所を入れる欄も、会員登録もありません。ページを閉じれば入力は消えます。</p>
+      <p class="privacy-note"><strong>入力内容は、運営者にも見えません。</strong>計算はすべてこの端末のブラウザの中で行われ、計算の入力がサーバーへ送信・保存されることはありません（ヘルプチャットの質問文だけはAIサービスへ送信されます）。アクセス解析も入れていません。名前や住所を入れる欄も、会員登録もありません。ページを閉じれば入力は消えます。</p>
+      <section class="help-chat" id="helpChat">
+        <h3>ヘルプチャット</h3>
+        <p class="hint">シミュレーターの使い方と制度の一般的な説明にお答えします。質問文だけがAIサービスへ送信されます。入力した金額は送られません。個人情報は書かないでください。</p>
+        <div class="help-log" id="helpLog"></div>
+        <div class="help-row">
+          <input id="helpInput" type="text" maxlength="500" placeholder="質問を入力してください" />
+          <button id="helpSend" type="button">送信</button>
+        </div>
+      </section>
+
       </header>
 
       <!-- ================= ステップ1（v3） ================= -->
@@ -3803,6 +3825,42 @@
         });
       })();
     </script>
-    <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
+    <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
+        // ヘルプチャット（質問文だけを中継へ送る。入力金額は送らない）
+        (function () {
+          var log = $("helpLog"), input = $("helpInput"), btn = $("helpSend");
+          if (!log || !input || !btn) return;
+          var count = 0;
+          function add(cls, text) {
+            var d = document.createElement("div");
+            d.className = "help-msg " + cls;
+            d.textContent = text;
+            log.appendChild(d);
+            d.scrollIntoView({ block: "nearest" });
+            return d;
+          }
+          function send() {
+            var q = input.value.trim().slice(0, 500);
+            if (!q) return;
+            if (count >= 10) { add("bot", "質問は10回までです。ページを再読み込みすると、また質問できます。"); return; }
+            count++;
+            add("user", q);
+            input.value = "";
+            btn.disabled = true;
+            var wait = add("bot", "回答を作成しています…");
+            fetch("https://nenkin-help.naoki-toyohara.workers.dev", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ q: q })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+              wait.textContent = data.answer || data.error || "回答を取得できませんでした。";
+            }).catch(function () {
+              wait.textContent = "通信に失敗しました。時間をおいて試してください。";
+            }).finally(function () { btn.disabled = false; });
+          }
+          btn.addEventListener("click", send);
+          input.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
+        })();
+</script>
   </body>
 </html>
