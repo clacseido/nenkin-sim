@@ -1,6 +1,6 @@
 {
-  "name": "年金シミュレーション",
-  "short_name": "年金シミュ",
+  "name": "老後資金シミュレーター（逆算式）",
+  "short_name": "老後資金シミュ",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

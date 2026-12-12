@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
-    <title>逆算老後資金シミュレーター｜必要額から毎月必要な掛金と貯蓄を逆算し節税効果まで計算する</title>
+    <title>老後資金シミュレーター（逆算式）｜必要額から、毎月必要な掛金と貯蓄を逆算し、節税効果まで計算する。</title>
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#2e6942" />
     <link rel="apple-touch-icon" href="icon-180.png" />
@@ -69,9 +69,10 @@
         border-radius: 999px; padding: 5px 14px; margin-bottom: 22px;
       }
       h1 {
-        font-weight: 800; font-size: clamp(32px, 6.4vw, 56px);
+        font-weight: 800; font-size: clamp(26px, 6.4vw, 56px);
         line-height: 1.28; margin: 0 0 18px; letter-spacing: -.02em;
       }
+      .h1-paren { white-space: nowrap; }
       .lead { color: var(--muted); font-size: 15.5px; margin: 0 auto; max-width: 44em; line-height: 1.85; text-align: left; }
       .lead strong { color: var(--ink); }
 
@@ -530,7 +531,7 @@
         display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
       }
       .step2-title .sub { font-size: 12.5px; font-weight: 500; color: var(--muted); font-family: inherit; }
-          .h1-sub { font-size: .58em; font-weight: 700; letter-spacing: .04em; }
+          .h1-sub { font-size: clamp(15px, 2.6vw, 26px); font-weight: 600; letter-spacing: .02em; }
     
       /* ---------- モバイル用サマリーバー ---------- */
       .lead-note {
@@ -570,10 +571,21 @@
       .est-num { transform-origin: left center; }
       .est-num.anim { color: #c96a1e; }
       .rows .row { transition: background-color .9s ease; }
-      .val, .hero-num, .gap-num { display: inline-block; transform-origin: left center; transition: transform .45s ease, color .45s ease; }
+      .val, .hero-num, .gap-num { display: inline-block; transition: transform .45s ease, color .45s ease; }
+      /* 右寄せの行金額は右端を軸に拡大し、枠の右端からはみ出さないようにする */
+      .val { transform-origin: right center; }
+      .hero-num, .gap-num { transform-origin: left center; }
       .num-anim { transform: scale(1.07); color: #c96a1e; }
       .val[data-arrow]::before, .hero-num[data-arrow]::before, .gap-num[data-arrow]::before { content: attr(data-arrow); font-size: .55em; margin-right: .3em; vertical-align: .35em; color: #c96a1e; }
-      .rows .row.flash { background-color: rgba(217, 123, 43, .20); transition: none; }
+      .panel { --flash-pad: 28px; }
+      .est-result { --flash-pad: 24px; }
+      @media (max-width: 480px) { .panel { --flash-pad: 18px; } }
+      @media (max-width: 879px) { .est-result { --flash-pad: 0px; } }
+      .rows .row.flash, .hero-result.flash {
+        background-color: rgba(217, 123, 43, .20); transition: none;
+        margin-left: calc(-1 * var(--flash-pad, 28px)); margin-right: calc(-1 * var(--flash-pad, 28px));
+        padding-left: var(--flash-pad, 28px); padding-right: var(--flash-pad, 28px);
+      }
     
       /* ---------- 印刷・PDF保存 ---------- */
       .print-btn {
@@ -656,7 +668,7 @@
     <div class="wrap">
       <header>
         <span class="kicker">くらしの制度メモ</span>
-        <h1>逆算老後資金シミュレーター<br /><span class="h1-sub">必要額から毎月必要な掛金と貯蓄を逆算し節税効果まで計算する</span></h1>
+        <h1>老後資金シミュレーター<wbr /><span class="h1-paren">（逆算式）</span><br /><span class="h1-sub">必要額から、毎月必要な掛金と貯蓄を逆算し、節税効果まで計算する。</span></h1>
         <details class="fold" id="usageFold">
           <summary>使い方</summary>
           <nav class="usage-nav" aria-label="使い方の項目">
@@ -821,7 +833,7 @@
               </div>
               <div id="estRentField" hidden>
                 <label for="estRent" style="margin-top:14px">家賃（月額）</label>
-                <p class="hint">参考：民営借家の家賃の全国平均は月65,496円です（総務省「令和5年住宅・土地統計調査」）。生活費の初期値にはこの平均家賃が含まれていて、家賃を変えると差額分だけ生活費に反映されます。</p>
+                <p class="hint">参考：民営借家の家賃の全国平均は月65,496円です（総務省「令和5年住宅・土地統計調査」）。生活費の初期値にはこの平均家賃が含まれていて、家賃を変えると差額分だけ生活費に反映されます。家賃は生活費の一部として、物価上昇率（初期値は年2%）で年ごとに上がる前提で計算します。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="estRent" inputmode="numeric" min="0" step="1000" value="65496" />
                   <span class="unit">円／月</span>
@@ -1366,7 +1378,7 @@
           <summary>計算の前提</summary>
         <ul>
           <li>ステップ1と逆算モードの「年金でまかなえる額」は、年金の見込み月額を年金改定率（物価上昇率−0.3ポイント）で年ごとに積み上げ、受給期間分を資産換算した概算です。年金の受給額そのものを保証するものではありません。年金額は受給開始年齢の増減率で補正した額を使います。</li>
-          <li>目安の初期値：生活費は総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出。単身無職世帯・世帯主平均77.8歳は月161,435円＝消費支出148,445円＋非消費支出12,990円／夫婦のみの無職世帯・世帯主平均77.6歳は月296,829円＝消費支出263,979円＋非消費支出32,850円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額です。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員・厚生年金、配偶者は専業主婦）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
+          <li>目安の初期値：生活費は総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出。単身無職世帯・世帯主平均77.8歳は月161,435円＝消費支出148,445円＋非消費支出12,990円／夫婦のみの無職世帯・世帯主平均77.6歳は月296,829円＝消費支出263,979円＋非消費支出32,850円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額で、家賃は生活費の一部として物価上昇率で年ごとに上がる前提です（住宅ローン返済額は物価上昇を掛けず固定額で上乗せします）。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員・厚生年金、配偶者は専業主婦）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、年金の種類で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
@@ -2870,7 +2882,7 @@
             var date = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
             var infl = document.querySelector('#estInflSeg button.active');
             var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div>'
-              + '<h2>逆算老後資金シミュレーター 結果シート</h2>'
+              + '<h2>老後資金シミュレーター（逆算式） 結果シート</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
             html += '<div class="ps-kpi"><div><span>老後の不足額</span><b>約' + txt('rShortfall') + '円</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
             html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
@@ -2940,7 +2952,7 @@
               + '<p>' + txt('rAllocNote') + '</p></div></div>';
             html += '<p class="ps-note">※ このシートは平均値をもとにした目安です。実際の年金額・支出・税額は、加入歴や収入、制度改正により変わります。'
               + '物価上昇率を想定した場合、支出はその率で、年金はマクロ経済スライドを考慮して物価上昇率から0.3ポイント差し引いた率で積み上げています。'
-              + '計算の前提の詳細はシミュレーションのページをご覧ください。</p><div class="ps-foot">くらしの制度メモ／制度情報同盟　逆算老後資金シミュレーター　https://clacseido.github.io/nenkin-sim/</div>';
+              + '計算の前提の詳細はシミュレーションのページをご覧ください。</p><div class="ps-foot">くらしの制度メモ／制度情報同盟　老後資金シミュレーター（逆算式）　https://clacseido.github.io/nenkin-sim/</div>';
             document.getElementById('printSheet').innerHTML = html;
           }
           var btn = document.getElementById('printBtn');
