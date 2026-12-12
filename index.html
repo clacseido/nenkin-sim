@@ -790,7 +790,7 @@
 
         <div class="field est-f3">
           <label for="estSavings">貯蓄の見込み（65歳時点・退職金を除く）</label>
-          <p class="hint">65歳時点で用意できている見込みの資産です。退職金は受取時の税金計算に使うため、下の欄に分けて入れてください。</p>
+          <p class="hint">65歳時点で用意できている見込みの資産です。この額には運用益の前提をかけません。運用で増える分を見込む場合は、その分も含めた65歳時点の見込み額を入れてください。退職金は受取時の税金計算に使うため、下の欄に分けて入れてください。</p>
           <div class="input-row">
             <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
             <span class="unit">円</span>
@@ -1176,7 +1176,7 @@
                 <span class="val">月<span id="rAllocNisa">0</span>円</span>
               </div>
               <div class="row" id="rOutRow">
-                <span class="name">制度の枠では埋めきれない分<small id="rOutAsset"></small><small>両制度の上限を使っても届かない分。税引後のお金で別途の備えが必要です</small></span>
+                <span class="name">制度の枠では埋めきれない分<small id="rOutAsset"></small><small>iDeCo・小規模企業共済・NISAの上限を使っても届かない分を、制度の外で毎月積み立てる額です。税引後のお金で別途の備えが必要です。「枠外の積立も投資する」にチェックを入れた場合だけ、運用益の前提がかかります</small></span>
                 <span class="val">月<span id="rAllocOut">0</span>円</span>
               </div>
             </div>
@@ -2612,6 +2612,18 @@
             if (kr2) kr2.max = Math.floor(Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0)) / 1000) * 1000;
             var ilr2 = $(pfx + "IdecoLimitRange");
             if (ilr2) ilr2.max = Math.floor(idecoCapMax() / 1000) * 1000;
+            var km2 = $(pfx + "KikinMax");
+            if (km2) {
+              var kikinBlocked = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0)) <= 0;
+              km2.disabled = kikinBlocked;
+              if (kikinBlocked && state.kikinMax) { state.kikinMax = false; km2.checked = false; }
+            }
+            var iu2 = $(pfx + "IdecoUse");
+            if (iu2) {
+              var idecoBlocked = idecoCapMax() < 5000;
+              iu2.disabled = idecoBlocked;
+              if (idecoBlocked && state.idecoUse) { state.idecoUse = false; iu2.checked = false; }
+            }
             var ih = $(pfx + "IdecoHint");
             if (ih) {
               ih.textContent = state.attribute === "self" && (state.kikin > 0 || state.fuka)
