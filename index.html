@@ -2121,8 +2121,11 @@
           var km = $(prefix + "KikinMax");
           if (km) km.addEventListener("change", function () {
             state.kikinMax = km.checked;
+            if (!km.checked) { state.kikin = 0; var kk0 = $(prefix + "Kikin"); if (kk0) kk0.value = "0"; var kr0 = $(prefix + "KikinRange"); if (kr0) kr0.value = 0; }
             if (km.checked) {
               state.kikin = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+              var kk1 = $(prefix + "Kikin"); if (kk1) kk1.value = fmt(state.kikin);
+              var kr1 = $(prefix + "KikinRange"); if (kr1) kr1.value = Math.round(state.kikin / 1000) * 1000;
             }
             syncCapAdjValues(prefix);
             calcReverse(); calcForward();
@@ -2130,6 +2133,7 @@
           var cp = $(prefix + "CorpPension");
           if (cp) cp.addEventListener("change", function () {
             state.corpPension = cp.checked;
+            if (!cp.checked) state.corpContrib = 0;
             renderCapAdj();
             calcReverse(); calcForward();
           });
@@ -2142,6 +2146,7 @@
           var iu = $(prefix + "IdecoUse");
           if (iu) iu.addEventListener("change", function () {
             state.idecoUse = iu.checked;
+            if (iu.checked && state.idecoLimit == 0) { state.idecoLimit = null; } if (!iu.checked) { state.idecoLimit = 0; var il0 = $(prefix + "IdecoLimit"); if (il0) il0.value = "0"; var ilr0 = $(prefix + "IdecoLimitRange"); if (ilr0) ilr0.value = 0; }
             renderCapAdj();
             calcReverse(); calcForward();
           });
