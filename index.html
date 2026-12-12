@@ -631,6 +631,9 @@
       .gap-advice { margin-top: 10px; font-size: 13.5px; line-height: 1.8; }
       .gap-advice b { color: var(--accent-strong); }
       .gap-advice ul { margin: 4px 0 0; padding-left: 1.2em; }
+      details.fold { border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; margin: 14px 0; background: var(--surface); }
+      details.fold summary { cursor: pointer; font-weight: 800; color: var(--accent-strong); }
+      details.fold .lead, details.fold .lead-note { margin-top: 10px; }
     </style>
   </head>
   <body>
@@ -638,6 +641,8 @@
       <header>
         <span class="kicker">くらしの制度メモ</span>
         <h1>年金シミュレーション<br /><span class="h1-sub">必要額から、毎月必要な掛金と貯蓄を逆算する<br />（年2パーセントのインフレ想定版）</span></h1>
+        <details class="fold">
+          <summary>使い方</summary>
         <p class="lead">
           まず世帯の形を選ぶだけで、<strong>老後に必要な金額の目安</strong>が平均値から自動で出ます。
           その目安と<strong>年金でまかなえる額</strong>から、不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。
@@ -647,6 +652,7 @@
         <p class="lead-note">
           金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提で、支出と年金の両方を年ごとに積み上げて計算しています。「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。まずは世帯の形を選んでみてください。なお、開いた直後の数字は仮の条件（単身・国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。
         </p>
+        </details>
       </header>
 
       <!-- ================= ステップ1（v3） ================= -->
@@ -1244,7 +1250,8 @@
 
       <!-- ===== assumptions ===== -->
       <section class="panel below info-panel" aria-label="計算の前提">
-        <h2>計算の前提</h2>
+        <details class="fold">
+          <summary>計算の前提</summary>
         <ul>
           <li>ステップ1と逆算モードの「年金でまかなえる額」は、年金の見込み月額を年金改定率（物価上昇率−0.3ポイント）で年ごとに積み上げ、受給期間分を資産換算した概算です。年金の受給額そのものを保証するものではありません。年金額は受給開始年齢の増減率で補正した額を使います。</li>
           <li>目安の初期値：生活費は総務省「家計調査」2025年平均（65歳以上の無職世帯。単身 月161,435円／夫婦 月296,829円）、賃貸の目安は住居費を民営借家の全国平均（月65,496円、総務省「令和5年住宅・土地統計調査」）に置き換えた額です。年金額の初期値は、国民年金は老齢基礎年金の満額（月70,608円、2026年度）、「夫婦（片方は会社員・厚生年金、配偶者は専業主婦）」は厚生労働省の標準モデル（月237,279円、配偶者が第3号の前提）、会社員のいる世帯は厚生年金の平均受給額（月150,289円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにしています。</li>
@@ -1258,6 +1265,7 @@
           <li>配偶者控除・扶養控除など、他の所得控除は考慮していません。所得は事業所得または給与所得のみとしています。</li>
           <li>掛金は、開始年齢から65歳まで同額を続けるものとして積立額を計算しています。</li>
         </ul>
+        </details>
       </section>
 
       <!-- ===== notes ===== -->
