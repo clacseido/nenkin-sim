@@ -200,6 +200,7 @@
         transition: border-color .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease);
       }
       .radio-row:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+      .household-group .radio-row { text-align: left; }
       .radio-row:has(input:disabled) { opacity: .45; cursor: not-allowed; }
       .radio-row input[type="radio"], .radio-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
       .radio-row .amt { font-variant-numeric: tabular-nums; }
@@ -537,7 +538,7 @@
         display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
       }
       .step2-title .sub { font-size: 12.5px; font-weight: 500; color: var(--muted); font-family: inherit; }
-          .h1-sub { display: block; text-align: left; font-size: clamp(15px, 2.6vw, 26px); font-weight: 600; letter-spacing: .02em; }
+          .h1-sub { display: block; text-align: center; white-space: nowrap; font-size: clamp(11px, 3.1vw, 20px); font-weight: 600; letter-spacing: .02em; }
     
       /* ---------- モバイル用サマリーバー ---------- */
       .lead-note {
@@ -686,7 +687,7 @@
   <body>
     <div class="wrap">
       <header>
-        <span class="kicker">くらしの制度メモ</span>
+        <a class="kicker" href="https://note.com/clacseido" target="_blank" rel="noopener">くらしの制度メモ</a>
         <h1>老後資金シミュレーター<wbr /><span class="h1-paren">（逆算式）</span><br /><span class="h1-sub">必要額から、毎月必要な掛金と貯蓄を逆算し、節税効果まで計算する。</span></h1>
         <details class="fold" id="usageFold">
           <summary>使い方・解説</summary>
@@ -766,7 +767,7 @@
         <div class="field est-f1">
           <span class="flabel" id="estHouseholdLabel">世帯タイプ</span>
           <p class="hint">いまの世帯の形に一番近いものを選んでください。年金額と生活費の初期値と、ステップ2の属性が切り替わります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
-          <div class="radio-group" role="radiogroup" aria-labelledby="estHouseholdLabel">
+          <div class="radio-group household-group" role="radiogroup" aria-labelledby="estHouseholdLabel">
             <label class="radio-row"><input type="radio" name="estHousehold" value="single_kokumin" checked /> 単身（国民年金）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="single_emp" /> 単身（会社員・厚生年金）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="couple_kokumin" /> 夫婦（2人とも国民年金）</label>
@@ -1455,7 +1456,7 @@
 
       <div id="printSheet" aria-hidden="true"></div>
 
-      <footer><span class="circle-a" aria-hidden="true">A</span>制度情報同盟<span class="circle-a" aria-hidden="true" style="margin-right:0;margin-left:.35em">E</span>「くらしの制度メモ」— 制度変更の速報と解説を X（@ClaCSeido）と note で発信しています。<br />© 制度情報同盟（くらしの制度メモ）個人利用は無料です。商用利用・転載・改変は要許諾。<a href="terms.html">利用規約</a></footer>
+      <footer><span class="circle-a" aria-hidden="true">A</span>制度情報同盟<span class="circle-a" aria-hidden="true" style="margin-right:0;margin-left:.35em">E</span>「くらしの制度メモ」— 制度変更の速報と解説を <a href="https://x.com/ClaCSeido" target="_blank" rel="noopener">X（@ClaCSeido）</a> と <a href="https://note.com/clacseido" target="_blank" rel="noopener">note</a> で発信しています。<br />© 制度情報同盟（くらしの制度メモ）個人利用は無料です。商用利用・転載・改変は要許諾。<a href="terms.html">利用規約</a></footer>
     </div>
 
     <script>
