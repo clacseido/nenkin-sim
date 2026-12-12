@@ -359,7 +359,8 @@
         background: var(--surface-2); border-radius: 14px; padding: 14px 16px;
         font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums;
       }
-      .sync-box small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.6; }
+      .sync-box small a { color: var(--accent); font-weight: 700; }
+        .sync-box small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.6; }
       .input-select {
         width: 100%; font: inherit; font-size: 16px; font-weight: 700; min-height: 52px;
         color: var(--ink); background: var(--surface-2);
@@ -542,9 +543,9 @@
       .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
       .detail-body { overflow-x: auto; }
       @media (max-width: 879px) {
-        body { padding-bottom: 92px; }
+        body { padding-bottom: 148px; }
         .mobile-summary {
-          display: flex; gap: 8px; justify-content: space-between;
+          display: flex; flex-direction: column; gap: 6px;
           position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
           background: rgba(251, 247, 236, .25);
           -webkit-backdrop-filter: blur(14px) saturate(1.4);
@@ -554,6 +555,7 @@
           padding: 9px 14px calc(14px + env(safe-area-inset-bottom));
           will-change: transform;
         }
+        .ms-row { display: flex; gap: 8px; justify-content: space-between; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
         .ms-val { display: inline-block; transform-origin: center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(12px, 3.9vw, 15px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -888,7 +890,7 @@
             <div class="field">
               <span class="flabel">年金の受給期間</span>
               <p class="hint">上のステップ1の受給期間を使います。</p>
-              <div class="sync-box"><span id="rPeriodSync">30年分</span><small>変更はステップ1の「詳細設定」からできます。</small></div>
+              <div class="sync-box"><span id="rPeriodSync">30年分</span><small><a href="#estPeriod" data-jump="estPeriod">受給期間をステップ1の「詳細設定」で再設定する</a></small></div>
             </div>
 
             <div class="field">
@@ -1916,8 +1918,8 @@
 
           // --- 表示 ---
           $("rPensionSync").textContent = "月" + fmt(monthly) + "円";
-          $("rPensionSyncDetail").textContent =
-            "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。年金額は上のステップ1で変更できます。";
+          $("rPensionSyncDetail").innerHTML =
+            "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = periodYears + "年分";
           $("rShortfall").innerHTML = fmtHTML(shortfall);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
@@ -2241,6 +2243,15 @@
           var v = Math.min(64, Math.max(20, Math.round(parseNum(rAgeEl) || 40)));
           rAgeEl.value = v; calcReverse();
         });
+        document.addEventListener("click", function (ev) {
+          var a = ev.target && ev.target.closest ? ev.target.closest("[data-jump]") : null;
+          if (!a) return;
+          ev.preventDefault();
+          var det = $("estDetails"); if (det) det.open = true;
+          var modeBtn = $("estModeDetail"); if (modeBtn) modeBtn.click();
+          var el = $(a.getAttribute("data-jump"));
+          if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { el.focus({ preventScroll: true }); }, 600); }
+        });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { $("rActualMonthly").value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly")].forEach(function (el) {
@@ -2289,9 +2300,16 @@
 
 
       <div class="mobile-summary" id="mobileSummary">
-        <div class="ms-item"><span class="ms-label">目標額</span><span class="ms-val" id="msTarget">—</span></div>
-        <div class="ms-item"><span class="ms-label">節税総額（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
-        <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
+        <div class="ms-row">
+          <div class="ms-item"><span class="ms-label">目標額</span><span class="ms-val" id="msTarget">—</span></div>
+          <div class="ms-item"><span class="ms-label">節税総額（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
+          <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
+        </div>
+        <div class="ms-row">
+          <div class="ms-item"><span class="ms-label">自分で用意する分</span><span class="ms-val" id="msOwn">—</span></div>
+          <div class="ms-item"><span class="ms-label">実際に積み立てる額</span><span class="ms-val" id="msActual">—</span></div>
+          <div class="ms-item"><span class="ms-label">目標額との差</span><span class="ms-val" id="msGap">—</span></div>
+        </div>
       </div>
     <script>
       (function () {
@@ -2685,11 +2703,23 @@
               animate(mx, 'tax', annual * (65 - age), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
             }
           }
+          var own = document.getElementById('estOwn');
+          var mo = document.getElementById('msOwn');
+          if (own && mo) animate(mo, 'own', parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+          var act = document.getElementById('rActualTotal');
+          var ma = document.getElementById('msActual');
+          if (act && ma) animate(ma, 'actual', parseAmt(act.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
+          var gapEl = document.getElementById('rGapText');
+          var mg = document.getElementById('msGap');
+          if (gapEl && mg) {
+            var gt = gapEl.textContent.replace(/\s+/g, ' ').trim();
+            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/); mg.innerHTML = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : '届く計算';
+          }
         }
         sync();
         if ('MutationObserver' in window) {
           var obs = new MutationObserver(sync);
-          ['estTarget', 'rMonthlyTotal', 'rTaxTotal', 'fMonthlyTotal', 'fCumulativeSaving'].forEach(function (id) {
+          ['estTarget', 'estOwn', 'rMonthlyTotal', 'rTaxTotal', 'rActualTotal', 'rGapText', 'fMonthlyTotal', 'fCumulativeSaving'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) obs.observe(el, { childList: true, characterData: true, subtree: true });
           });
