@@ -193,7 +193,7 @@
       /* radio group (pension base) */
       .radio-group { display: grid; gap: 10px; margin-bottom: 4px; }
       .radio-row {
-        display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; flex-wrap: wrap;
+        display: grid; grid-template-columns: 20px 1fr; align-items: center; text-align: center; gap: 10px;
         border: 1.5px solid var(--line); border-radius: 16px;
         padding: 13px 16px; cursor: pointer; font-size: 15px; font-weight: 700;
         background: var(--surface);
@@ -376,7 +376,7 @@
       }
       .input-select:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px var(--accent-soft); }
       .check-row {
-        display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; cursor: pointer;
+        display: grid; grid-template-columns: 20px 1fr; align-items: center; text-align: center; gap: 10px; cursor: pointer;
         font-size: 15px; font-weight: 700; padding: 13px 16px; margin: 10px 0;
       }
       .check-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
@@ -709,11 +709,11 @@
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
-            <p class="lead-note">運用益の前提はスライダーで年0〜20%まで変えられます（iDeCoと枠外の積立に適用、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
+            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCoと枠外の積立に適用、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。空欄に戻すと必要月額に追随します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
             <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
-            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCoとNISAはスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。</p>
+            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCoとNISAの上限、国民年金基金の掛金はスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。</p>
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
             <p class="lead"><strong>節税目安</strong>は、白色申告で掛金なしの場合と比べた差額です。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。</p>
@@ -1010,10 +1010,10 @@
             </div>
 
             <div class="field">
-              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCoと枠外の積立（貯蓄）に適用。小規模企業共済は年1.0%で固定</small></span>
+              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCoと枠外の積立（貯蓄）に適用。小規模企業共済は年1.0%で固定。参考：TOPIX（配当込み）の過去10年リターンは年間平均13.67%です（2026年10月末基準）。</small></span>
               <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜20%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。逆算方式のため、運用益を上げると積立見込額ではなく必要月額が下がります。運用成果を保証するものではありません。</p>
-              <input type="range" id="rRateRange" min="0" max="20" step="0.5" value="0" aria-label="運用益の前提（年率パーセント）" />
-              <div class="range-scale"><span>年0%</span><span>年10%</span><span>年20%</span></div>
+              <input type="range" id="rRateRange" min="0" max="14" step="0.5" value="0" aria-label="運用益の前提（年率パーセント）" />
+              <div class="range-scale"><span>年0%</span><span>年7%</span><span>年14%</span></div>
               <div class="warn" id="rRateWarn">年10%以上の前提は、長期間続く想定としてはかなり高い水準です。必要月額が小さく見えても、その運用成果が続く保証はありません。</div>
             </div>
 
@@ -1917,24 +1917,26 @@
         }
         function idecoCommonHTML(prefix) {
           var labels = useLabelTexts((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12);
-          var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> <span id="' + prefix + 'IdecoUseLabel">' + labels.ideco + '</span></label>' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> <span id="' + prefix + 'NisaUseLabel">' + labels.nisa + '</span></label>';
-          if (state.household.indexOf("couple") === 0) {
-            h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（' + (state.household === "couple_kokumin" ? "iDeCo・小規模企業共済の上限を2人分に" : "iDeCoの上限を2人分に") + '）</label>' +
-              '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は世帯の年収でまとめて計算する概算です。</p>';
-          }
+          var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> <span id="' + prefix + 'IdecoUseLabel">' + labels.ideco + '</span></label>';
           if (prefix === "r") {
-            h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。下の任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
+            h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。それぞれの任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCapMax()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" step="1000" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
-              '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>' +
-              '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
+              '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>';
+          }
+          h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> <span id="' + prefix + 'NisaUseLabel">' + labels.nisa + '</span></label>';
+          if (prefix === "r") {
+            h += '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。満額でなくても使えます。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" step="1000" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
+          }
+          if (state.household.indexOf("couple") === 0) {
+            h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（' + (state.household === "couple_kokumin" ? "iDeCo・小規模企業共済の上限を2人分に" : "iDeCoの上限を2人分に") + '）</label>' +
+              '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は世帯の年収でまとめて計算する概算です。</p>';
           }
           return h;
         }
@@ -1963,6 +1965,8 @@
             '<label for="' + prefix + 'Kikin">国民年金基金の掛金（月額）</label>' +
             '<p class="hint">iDeCoの上限（月' + fmt(IDECO_MAX_K1) + '円）は、国民年金基金の掛金・付加保険料との合算枠です。</p>' +
             '<div class="input-row"><input type="text" class="money" id="' + prefix + 'Kikin" inputmode="numeric" value="' + fmt(state.kikin) + '" /><span class="unit">円／月</span></div>' +
+            '<input type="range" id="' + prefix + 'KikinRange" min="0" max="75000" step="1000" value="' + Math.min(75000, Math.round(state.kikin / 1000) * 1000) + '" aria-label="国民年金基金の掛金（スライダー）" />' +
+            '<div class="range-scale"><span>0円</span><span>37,500円</span><span>75,000円</span></div>' +
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）に加入している</label>' +
             idecoCommonHTML(prefix) +
             '<p class="hint">' + capHintText() + '</p>' +
@@ -1991,6 +1995,15 @@
           var kk = $(prefix + "Kikin");
           if (kk) kk.addEventListener("input", function () {
             state.kikin = Math.max(0, parseNum(kk));
+            var kr = $(prefix + "KikinRange");
+            if (kr) kr.value = Math.min(75000, Math.round(state.kikin / 1000) * 1000);
+            syncCapAdjValues(prefix);
+            calcReverse(); calcForward();
+          });
+          var kkr = $(prefix + "KikinRange");
+          if (kkr) kkr.addEventListener("input", function () {
+            state.kikin = Number(kkr.value);
+            if (kk) kk.value = fmt(state.kikin);
             syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
