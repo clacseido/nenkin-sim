@@ -705,7 +705,7 @@
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
             <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
-            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、NISAはスライダーでも調整できます。下げた分は次の配分先や制度の枠外へ回ります。</p>
+            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCoとNISAはスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。</p>
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
             <p class="lead"><strong>節税目安</strong>は、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除で減る所得税と住民税の目安です。NISAは掛金控除がないため含みません。</p>
@@ -1800,6 +1800,9 @@
         }
         function idecoCap() {
           if (!state.idecoUse) return 0;
+          return idecoCapMax();
+        }
+        function idecoCapMax() {
           var own;
           if (state.attribute === "employee") own = Math.max(0, IDECO_MAX_K2 - (state.corpPension ? state.corpContrib : 0));
           else if (state.attribute === "cat3") own = IDECO_MAX_K3;
@@ -1821,18 +1824,45 @@
           // 年360万円（月30万円）と生涯1,800万円を積立月数で割った額の小さい方
           return months > 0 ? Math.min(300000, 18000000 / months) : 0;
         }
+        function useLabelTexts(months) {
+          var cap = idecoCap();
+          var ceil = nisaMonthlyCeil(months || 300);
+          var smallMax = SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1);
+          return {
+            ideco: state.idecoLimit != null && (cap === 0 || state.idecoLimit < cap)
+              ? "iDeCoを使う（月" + fmt(state.idecoLimit) + "円まで）"
+              : "iDeCoを上限（満額）まで使う",
+            nisa: state.nisaLimit != null && state.nisaLimit < ceil
+              ? "NISA枠を使う（月" + fmt(state.nisaLimit) + "円まで／年360万円・生涯1,800万円、掛金控除なし・運用益非課税）"
+              : "NISA枠を上限（満額）まで使う（年360万円・生涯1,800万円、掛金控除なし・運用益非課税）",
+            small: state.smallLimit != null && state.smallLimit < smallMax
+              ? "小規模企業共済を使う（月" + fmt(state.smallLimit) + "円まで）"
+              : "小規模企業共済を上限（満額）まで使う"
+          };
+        }
+        function updateUseLabels(months) {
+          var t = useLabelTexts(months);
+          ["r", "f"].forEach(function (prefix) {
+            var a = $(prefix + "IdecoUseLabel"); if (a) a.textContent = t.ideco;
+            var b = $(prefix + "NisaUseLabel"); if (b) b.textContent = t.nisa;
+            var c = $(prefix + "SmallUseLabel"); if (c) c.textContent = t.small;
+          });
+        }
         function idecoCommonHTML(prefix) {
-          var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> iDeCoを上限（満額）まで使う</label>' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> NISA枠を上限（満額）まで使う（年360万円・生涯1,800万円、掛金控除なし・運用益非課税）</label>';
+          var labels = useLabelTexts((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12);
+          var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> <span id="' + prefix + 'IdecoUseLabel">' + labels.ideco + '</span></label>' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> <span id="' + prefix + 'NisaUseLabel">' + labels.nisa + '</span></label>';
           if (state.household.indexOf("couple") === 0) {
             h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（' + (state.household === "couple_kokumin" ? "iDeCo・小規模企業共済の上限を2人分に" : "iDeCoの上限を2人分に") + '）</label>' +
               '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は世帯の年収でまとめて計算する概算です。</p>';
           }
           if (prefix === "r") {
-            h += '<p class="hint">チェックすると、必要額に応じて上限（満額）まで振り分けます。必要額が小さい場合は上限未満の配分になります。</p>' +
+            h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。下の任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCap()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? fmt(idecoCapMax()) : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" step="1000" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
+              '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>' +
               '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。満額でなくても使えます。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
@@ -1866,10 +1896,10 @@
             '<label for="' + prefix + 'Kikin">国民年金基金の掛金（月額）</label>' +
             '<p class="hint">iDeCoの上限（月' + fmt(IDECO_MAX_K1) + '円）は、国民年金基金の掛金・付加保険料との合算枠です。</p>' +
             '<div class="input-row"><input type="text" class="money" id="' + prefix + 'Kikin" inputmode="numeric" value="' + fmt(state.kikin) + '" /><span class="unit">円／月</span></div>' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）を払っている</label>' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）に加入している</label>' +
             idecoCommonHTML(prefix) +
             '<p class="hint">' + capHintText() + '</p>' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> 小規模企業共済を上限（満額）まで使う</label>' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> <span id="' + prefix + 'SmallUseLabel">' + useLabelTexts(300).small + '</span></label>' +
             (prefix === "r"
               ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
                 '<p class="hint">制度の上限額が入っています。金額を下げると、その額までしか充てず、残りは制度の枠外へ回ります。</p>' +
@@ -1928,8 +1958,24 @@
             calcReverse(); calcForward();
           });
           var il = $(prefix + "IdecoLimit");
+          var ilr = $(prefix + "IdecoLimitRange");
+          if (ilr) {
+            var capNow = idecoCapMax();
+            ilr.max = Math.floor(capNow / 1000) * 1000;
+            ilr.value = state.idecoLimit == null ? ilr.max : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+            var ilrMax = $(prefix + "IdecoLimitRangeMax");
+            if (ilrMax) ilrMax.textContent = "上限 月" + fmt(capNow) + "円";
+            ilr.addEventListener("input", function () {
+              state.idecoLimit = Number(ilr.value);
+              if (il) il.value = fmt(state.idecoLimit);
+              calcReverse();
+            });
+          }
           if (il) il.addEventListener("input", function () {
             state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(il));
+            if (ilr && document.activeElement !== ilr) {
+              ilr.value = state.idecoLimit == null ? ilr.max : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+            }
             calcReverse();
           });
           var nl = $(prefix + "NisaLimit");
@@ -2170,6 +2216,7 @@
           var allocKikin = Math.min(kikinMonthly, factor > 0 ? shortfall / factor : 0);
           var needFV = Math.max(0, shortfall - allocKikin * months);
           var nisaCeil = !state.nisaUse ? 0 : state.nisaLimit != null ? Math.min(nisaMonthlyCeil(months), state.nisaLimit) : nisaMonthlyCeil(months);
+          updateUseLabels(months);
           var allocIdeco, allocSmall, allocNisa, allocOut;
           if (needFV <= idecoCeil * factor) {
             allocIdeco = factor > 0 ? needFV / factor : 0;
