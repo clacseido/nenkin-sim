@@ -3242,9 +3242,17 @@
             var z = Math.min(0.92, (1060 * 2) / h);
             sheet.style.zoom = String(Math.max(0.7, z));
           }
+          var origTitle = document.title;
+          function setFileTitle() {
+            var now = new Date();
+            var d = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+            var attr = checkedLabel('attrSel').replace(/[\\/:*?"<>|]/g, '');
+            document.title = '老後資金シミュレーター（逆算式）結果シート' + (attr ? '_' + attr : '') + '_' + d;
+          }
           var btn = document.getElementById('printBtn');
-          if (btn) btn.addEventListener('click', function () { build(); window.print(); });
-          window.addEventListener('beforeprint', build);
+          if (btn) btn.addEventListener('click', function () { build(); setFileTitle(); window.print(); });
+          window.addEventListener('beforeprint', function () { build(); setFileTitle(); });
+          window.addEventListener('afterprint', function () { document.title = origTitle; });
         })();
         // 生活費スライダーと金額入力の同期
         (function () {
