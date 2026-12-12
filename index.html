@@ -941,7 +941,7 @@
 
             <div class="field">
               <label>受取時の税金（出口）の前提</label>
-              <p class="hint">iDeCo・小規模企業共済の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。</p>
+              <p class="hint">制度の枠内（iDeCoなど。会社員は小規模企業共済に加入できません）の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。</p>
               <div class="radio-group" role="radiogroup" aria-label="受取方法">
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
@@ -952,6 +952,8 @@
                   <input type="text" class="money" id="rRetirement" inputmode="numeric" min="0" step="100000" value="0" aria-label="退職金の見込額" />
                   <span class="unit">円（退職金の見込額）</span>
                 </div>
+                <input type="range" id="rRetirementRange" min="0" max="50000000" step="100000" value="0" aria-label="退職金の見込額（スライダー）" />
+                <div class="range-scale"><span>0円</span><span>2,500万円</span><span>5,000万円</span></div>
               </div>
             </div>
           </section>
@@ -2128,6 +2130,11 @@
               retEl.disabled = true;
               retEl.value = "0";
             }
+            var retRange = $("rRetirementRange");
+            if (retRange) {
+              retRange.disabled = retEl.disabled;
+              if (document.activeElement !== retRange) retRange.value = Math.min(50000000, Math.round(Math.max(0, parseNum(retEl)) / 100000) * 100000);
+            }
           }
           $("rSavingsRow").hidden = actOut <= 0;
           if (actOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(actOut * factor);
@@ -2394,6 +2401,8 @@
         });
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
+        var rRetirementRange = $("rRetirementRange");
+        if (rRetirementRange) rRetirementRange.addEventListener("input", function () { var a = $("rRetirement"); a.dataset.touched = "1"; a.value = Number(rRetirementRange.value).toLocaleString("ja-JP"); calcReverse(); });
           if (!el) return;
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
