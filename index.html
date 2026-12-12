@@ -1974,7 +1974,7 @@
               : "iDeCoを上限（満額）まで使う",
             nisa: state.nisaLimit != null && state.nisaLimit < ceil
               ? "NISA枠を使う（月" + fmt(state.nisaLimit) + "円まで／年360万円・生涯1,800万円、掛金控除なし・運用益非課税）"
-              : "NISA枠を上限（満額）まで使う（年360万円・生涯1,800万円、掛金控除なし・運用益非課税）",
+              : "NISA枠を上限まで使う（年360万円・生涯1,800万円、掛金控除なし・運用益非課税）",
             small: state.smallLimit != null && state.smallLimit < smallMax
               ? "小規模企業共済を使う（月" + fmt(state.smallLimit) + "円まで）"
               : "小規模企業共済を上限（満額）まで使う"
@@ -2011,7 +2011,7 @@
           h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> <span id="' + prefix + 'NisaUseLabel">' + labels.nisa + '</span></label>';
           if (prefix === "r") {
             h += '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
-              '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。65歳まで毎月同じ額を積み立てる計算のため、月30万円を続けると生涯枠1,800万円を超えてしまいます。そのため、生涯枠を積立期間で割った額を上限にしています。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。満額でなくても使えます。</p>' +
+              '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。65歳まで毎月同じ額を積み立てる計算のため、月30万円を続けると生涯枠1,800万円を超えてしまいます。そのため、生涯枠を積立期間で割った額を上限にしています。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。上限まで使わなくても使えます。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" max="300000" step="1000" value="' + (state.nisaUse ? nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12) : 0) + '" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
