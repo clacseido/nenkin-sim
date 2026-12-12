@@ -570,6 +570,8 @@
       .est-num { transform-origin: left center; }
       .est-num.anim { color: #c96a1e; }
       .rows .row { transition: background-color .9s ease; }
+      .val, .hero-num, .gap-num { display: inline-block; transform-origin: left center; transition: transform .45s ease, color .45s ease; }
+      .num-anim { transform: scale(1.07); color: #c96a1e; }
       .rows .row.flash { background-color: rgba(217, 123, 43, .20); transition: none; }
     
       /* ---------- 印刷・PDF保存 ---------- */
@@ -694,7 +696,7 @@
             <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
             <span class="unit">円</span>
           </div>
-          <input type="range" id="estSavingsRange" min="0" max="100000000" step="1000000" value="0" aria-label="貯蓄・退職金の見込み（65歳時点）" />
+          <input type="range" id="estSavingsRange" min="0" max="100000000" step="100000" value="0" aria-label="貯蓄・退職金の見込み（65歳時点）" />
           <div class="range-scale"><span>0円</span><span>5,000万円</span><span>1億円</span></div>
           <div class="man-yen" id="estSavingsMan"></div>
         </div>
@@ -2737,6 +2739,9 @@
           if (!el) return;
           var st = animState[key] || (animState[key] = { cur: null, raf: null, target: null });
           if (st.target === value && st.raf) return;
+          if (st.cur !== null && Math.abs(value - st.cur) <= Math.max(1, Math.abs(value) * 0.001)) {
+            st.cur = value; st.target = value; el.innerHTML = format(value); return;
+          }
           st.target = value;
           if (st.cur === null || !window.requestAnimationFrame) {
             st.cur = value; el.innerHTML = format(value); return;
@@ -2849,6 +2854,29 @@
         document.addEventListener('click', function () { setTimeout(sync, 0); });
       })();
     </script>
-  <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
+  <script>
+      (function () {
+        var prev = new WeakMap();
+        var targets = document.querySelectorAll('.val, .hero-num, .gap-num');
+        targets.forEach(function (el) { prev.set(el, el.textContent); });
+        var obs = new MutationObserver(function (muts) {
+          var seen = new Set();
+          muts.forEach(function (m) {
+            var el = m.target.nodeType === 1 ? m.target.closest('.val, .hero-num, .gap-num') : (m.target.parentElement && m.target.parentElement.closest('.val, .hero-num, .gap-num'));
+            if (!el || seen.has(el)) return;
+            seen.add(el);
+            var now = el.textContent;
+            if (prev.get(el) === now) return;
+            prev.set(el, now);
+            el.classList.remove('num-anim');
+            void el.offsetWidth;
+            el.classList.add('num-anim');
+            setTimeout(function () { el.classList.remove('num-anim'); }, 500);
+          });
+        });
+        targets.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
+      })();
+    </script>
+    <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
   </body>
 </html>
