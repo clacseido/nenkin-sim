@@ -117,6 +117,7 @@
       @media (min-width: 880px) {
         .layout { grid-template-columns: 420px minmax(0, 1fr); align-items: start; }
         .panel-inputs { position: sticky; top: 128px; }
+        .layout > .panel:not(.panel-inputs) { position: sticky; top: 128px; max-height: calc(100vh - 144px); overflow-y: auto; scrollbar-width: thin; }
       }
       .panel {
         background: var(--surface); border: 1px solid var(--line);
@@ -423,7 +424,7 @@
         }
         /* 結果パネルの要点（hero-result）を常時表示 */
         .hero-result {
-          position: sticky; top: 118px; z-index: 6;
+          position: sticky; top: -30px; z-index: 6;
           background: var(--surface); padding-top: 6px;
         }
       }
@@ -915,8 +916,8 @@
                 <input type="text" class="money" id="rActualMonthly" inputmode="numeric" min="0" step="1000" value="" placeholder="空欄＝必要月額に追随" />
                 <span class="unit">円</span>
               </div>
-              <input type="range" id="rActualRange" min="0" max="3000000" step="10000" value="0" aria-label="実際に毎月積み立てられる額（スライダー）" />
-              <div class="range-scale"><span>0円</span><span>150万円</span><span>300万円</span></div>
+              <input type="range" id="rActualRange" min="0" max="1000000" step="1000" value="0" aria-label="実際に毎月積み立てられる額（スライダー）" />
+              <div class="range-scale"><span>0円</span><span>50万円</span><span>100万円</span></div>
               <div class="man-yen" id="rActualMan"></div>
             </div>
 
@@ -1926,7 +1927,7 @@
           }
           var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
           var actualRange = $("rActualRange");
-          if (actualRange && document.activeElement !== actualRange) actualRange.value = Math.min(3000000, Math.round(actualMonthly / 10000) * 10000);
+          if (actualRange && document.activeElement !== actualRange) actualRange.value = Math.min(1000000, Math.round(actualMonthly / 1000) * 1000);
           $("rActualMan").textContent = hasActual
             ? "必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
             : "必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
@@ -2875,6 +2876,36 @@
           });
         });
         targets.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
+      })();
+    </script>
+    <script>
+      (function () {
+        // PC: 左の入力欄にフォーカスしたら、右の該当結果が同じ水平ラインに来るようスクロールする
+        var map = {
+          estAge: 'estOwn', estSavings: 'estOwn', estPension: 'rBaseAmount', estPeriod: 'rBaseAmount',
+          rTarget: 'rShortfall', rActualMonthly: 'rProjected', rIncome: 'rTaxTotal', rRetirement: 'rExitTax'
+        };
+        document.addEventListener('focusin', function (ev) {
+          if (window.innerWidth < 880) return;
+          var id = ev.target && ev.target.id;
+          var targetId = map[id];
+          if (!targetId) return;
+          var input = ev.target;
+          var result = document.getElementById(targetId);
+          if (!result) return;
+          var row = result.closest('.row, .hero-result, .est-result') || result;
+          setTimeout(function () {
+            var panel = row.closest('.panel');
+            if (panel && panel.scrollHeight > panel.clientHeight) {
+              var inputY = input.getBoundingClientRect().top;
+              var rowY = row.getBoundingClientRect().top;
+              var delta = rowY - inputY;
+              if (Math.abs(delta) > 40) panel.scrollBy({ top: delta, behavior: 'smooth' });
+            }
+            row.classList.add('flash');
+            setTimeout(function () { row.classList.remove('flash'); }, 900);
+          }, 50);
+        });
       })();
     </script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
