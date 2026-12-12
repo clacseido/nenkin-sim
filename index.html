@@ -1996,7 +1996,7 @@
             h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。それぞれの任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint" id="' + prefix + 'IdecoHint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? "0" : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? (state.idecoUse ? fmt(idecoCapMax()) : "0") : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" step="1000" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>';
           }
@@ -2004,7 +2004,7 @@
           if (prefix === "r") {
             h += '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
               '<p class="hint">制度の上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。満額でなくても使えます。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? "0" : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" step="1000" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
           }
@@ -2163,7 +2163,7 @@
           if (ilr) {
             var capNow = idecoCapMax();
             ilr.max = Math.floor(capNow / 1000) * 1000;
-            ilr.value = state.idecoLimit == null ? 0 : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+            ilr.value = state.idecoLimit == null ? (state.idecoUse ? Number(ilr.max) : 0) : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
             var ilrMax = $(prefix + "IdecoLimitRangeMax");
             if (ilrMax) ilrMax.textContent = "上限 月" + fmt(capNow) + "円";
             ilr.addEventListener("input", function () {
@@ -2176,7 +2176,7 @@
             state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.min(idecoCapMax(), Math.max(5000, Math.round(parseNum(il) / 1000) * 1000));
             if (state.idecoLimit != null && parseNum(il) > state.idecoLimit) il.value = fmt(state.idecoLimit);
             if (ilr && document.activeElement !== ilr) {
-              ilr.value = state.idecoLimit == null ? 0 : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+              ilr.value = state.idecoLimit == null ? (state.idecoUse ? Number(ilr.max) : 0) : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
             }
             calcReverse();
           });
@@ -2186,7 +2186,7 @@
             var ageEl = document.getElementById("rAge");
             var ceilNow = nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(ageEl) || 40)))) * 12);
             nlr.max = Math.floor(ceilNow / 1000) * 1000;
-            nlr.value = state.nisaLimit == null ? nlr.max : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
+            nlr.value = state.nisaLimit == null ? (state.nisaUse ? nlr.max : 0) : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
             var nlrMax = $(prefix + "NisaLimitRangeMax");
             if (nlrMax) nlrMax.textContent = "上限 月" + fmt(ceilNow) + "円";
             nlr.addEventListener("input", function () {
@@ -2198,7 +2198,7 @@
           if (nl) nl.addEventListener("input", function () {
             state.nisaLimit = nl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(100, parseNum(nl));
             if (nlr && document.activeElement !== nlr) {
-              nlr.value = state.nisaLimit == null ? nlr.max : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
+              nlr.value = state.nisaLimit == null ? (state.nisaUse ? nlr.max : 0) : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
             }
             calcReverse();
           });
