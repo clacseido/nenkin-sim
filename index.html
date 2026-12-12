@@ -2044,7 +2044,9 @@
           });
           var kk = $(prefix + "Kikin");
           if (kk) kk.addEventListener("input", function () {
-            state.kikin = Math.max(0, parseNum(kk));
+            var kikinMax = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+            state.kikin = Math.min(kikinMax, Math.max(0, parseNum(kk)));
+            if (parseNum(kk) > kikinMax) kk.value = fmt(state.kikin);
             var kr = $(prefix + "KikinRange");
             if (kr) kr.value = Math.min(75000, Math.round(state.kikin / 1000) * 1000);
             syncCapAdjValues(prefix);
@@ -2052,7 +2054,9 @@
           });
           var kkr = $(prefix + "KikinRange");
           if (kkr) kkr.addEventListener("input", function () {
-            state.kikin = Number(kkr.value);
+            var kikinMax2 = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+            state.kikin = Math.min(kikinMax2, Number(kkr.value));
+            if (Number(kkr.value) > kikinMax2) kkr.value = Math.floor(kikinMax2 / 1000) * 1000;
             if (kk) kk.value = fmt(state.kikin);
             syncCapAdjValues(prefix);
             calcReverse(); calcForward();
@@ -2102,7 +2106,8 @@
             });
           }
           if (il) il.addEventListener("input", function () {
-            state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(0, parseNum(il));
+            state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.min(idecoCapMax(), Math.max(0, parseNum(il)));
+            if (state.idecoLimit != null && parseNum(il) > state.idecoLimit) il.value = fmt(state.idecoLimit);
             if (ilr && document.activeElement !== ilr) {
               ilr.value = state.idecoLimit == null ? ilr.max : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
             }
