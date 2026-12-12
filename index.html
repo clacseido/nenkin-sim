@@ -705,7 +705,7 @@
           </div>
           <div class="usage-panel" id="usage-step1" hidden>
             <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
-            <p class="lead-note">初期表示は「簡単モード」で、「詳細設定」は閉じた状態です。橙色の見出しを押すと開き、自分の金額に変えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜50万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。</p>
+            <p class="lead-note">初期表示は「簡単モード」で、「詳細設定」は閉じた状態です。橙色の見出しを押すと開き、自分の金額に変えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜50万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
@@ -754,7 +754,7 @@
 
         <div class="field est-f1">
           <span class="flabel" id="estHouseholdLabel">世帯タイプ</span>
-          <p class="hint">いまの世帯の形に一番近いものを選んでください。年金額と生活費の初期値と、ステップ2の属性が切り替わります。</p>
+          <p class="hint">いまの世帯の形に一番近いものを選んでください。年金額と生活費の初期値と、ステップ2の属性が切り替わります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
           <div class="radio-group" role="radiogroup" aria-labelledby="estHouseholdLabel">
             <label class="radio-row"><input type="radio" name="estHousehold" value="single_kokumin" checked /> 単身（国民年金）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="single_emp" /> 単身（会社員・厚生年金）</label>
@@ -1555,7 +1555,7 @@
         };
         function parseNum(el) {
           if (!el) return 0;
-          var v = parseFloat(String(el.value).replace(/,/g, ""));
+          var v = parseFloat(String(el.value).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/,/g, ""));
           return isNaN(v) ? 0 : v;
         }
         function manYen(el, v) {
@@ -3021,7 +3021,7 @@
     <script>
       (function () {
         function fmtVal(v) {
-          var digits = String(v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+          var digits = String(v).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
           if (digits === '') return '';
           return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
