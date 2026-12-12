@@ -683,6 +683,11 @@
       .usage-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .usage-panel { margin-top: 6px; }
 
+
+      .help-fab { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border: 2px solid #c96a1e; border-radius: 999px; background: #fff; color: #7a3d08; font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
+      .help-fab img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+      .help-panel { position: fixed; right: 16px; bottom: 76px; z-index: 60; width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow: auto; margin: 0; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+      .help-panel[hidden] { display: none; }
       .help-chat { margin: 14px 0 0; padding: 12px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; }
       .help-chat h3 { margin: 0 0 6px; font-size: 15px; }
       .help-chat .hint { margin: 0 0 10px; }
@@ -767,7 +772,8 @@
           </div>
         </details>
       <p class="privacy-note"><strong>入力内容は、運営者にも見えません。</strong>計算はすべてこの端末のブラウザの中で行われ、計算の入力がサーバーへ送信・保存されることはありません（ヘルプチャットの質問文だけはAIサービスへ送信されます）。アクセス解析も入れていません。名前や住所を入れる欄も、会員登録もありません。ページを閉じれば入力は消えます。</p>
-      <section class="help-chat" id="helpChat">
+            <button class="help-fab" id="helpFab" type="button" aria-expanded="false"><img src="icon-192.png" alt="" />AIチャット</button>
+      <section class="help-chat help-panel" id="helpChat" hidden>
         <h3>ヘルプチャット</h3>
         <p class="hint">シミュレーターの使い方と制度の一般的な説明にお答えします。質問文だけがAIサービスへ送信されます。入力した金額は送られません。個人情報は書かないでください。</p>
         <div class="help-log" id="helpLog"></div>
@@ -3858,6 +3864,14 @@
               wait.textContent = "通信に失敗しました。時間をおいて試してください。";
             }).finally(function () { btn.disabled = false; });
           }
+
+          var fab = $("helpFab"), panel = $("helpChat");
+          if (fab && panel) fab.addEventListener("click", function () {
+            var open = panel.hidden;
+            panel.hidden = !open;
+            fab.setAttribute("aria-expanded", String(open));
+            if (open) input.focus();
+          });
           btn.addEventListener("click", send);
           input.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
         })();
