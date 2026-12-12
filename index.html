@@ -698,15 +698,24 @@
         </div>
 
         <div class="field est-f3">
-          <label for="estSavings">貯蓄・退職金の見込み（65歳時点）</label>
-          <p class="hint">いまの貯蓄だけではなく、今後の積立と退職金を合わせて、65歳時点で用意できている見込みの資産です。目標額から差し引きます。</p>
+          <label for="estSavings">貯蓄の見込み（65歳時点・退職金を除く）</label>
+          <p class="hint">いまの貯蓄と今後の積立で、65歳時点で用意できている見込みの資産です。退職金は下の欄に分けて入れてください。合計を目標額から差し引きます。</p>
           <div class="input-row">
             <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
             <span class="unit">円</span>
           </div>
-          <input type="range" id="estSavingsRange" min="0" max="100000000" step="100000" value="0" aria-label="貯蓄・退職金の見込み（65歳時点）" />
+          <input type="range" id="estSavingsRange" min="0" max="100000000" step="100000" value="0" aria-label="貯蓄の見込み（65歳時点・退職金を除く）" />
           <div class="range-scale"><span>0円</span><span>5,000万円</span><span>1億円</span></div>
           <div class="man-yen" id="estSavingsMan"></div>
+          <label for="estRetirement" style="margin-top:14px;display:block">退職金の見込み（65歳時点）</label>
+          <p class="hint">会社員の退職金です。自営業・第3号は0円です。受取時の税金（出口）の計算にもこの額を使います。</p>
+          <div class="input-row">
+            <input type="text" class="money" id="estRetirement" inputmode="numeric" min="0" step="100000" value="0" />
+            <span class="unit">円</span>
+          </div>
+          <input type="range" id="estRetirementRange" min="0" max="50000000" step="100000" value="0" aria-label="退職金の見込み（65歳時点）" />
+          <div class="range-scale"><span>0円</span><span>2,500万円</span><span>5,000万円</span></div>
+          <div class="man-yen" id="estRetirementMan"></div>
         </div>
 
         <div class="est-result">
@@ -941,13 +950,13 @@
 
             <div class="field">
               <label>受取時の税金（出口）の前提</label>
-              <p class="hint">制度の枠内（iDeCoなど。会社員は小規模企業共済に加入できません）の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。</p>
+              <p class="hint" id="rExitHint">iDeCo・小規模企業共済の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。</p>
               <div class="radio-group" role="radiogroup" aria-label="受取方法">
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
               </div>
               <div id="rRetirementWrap">
-                <p class="hint" id="rRetirementHint">退職金と退職所得控除の枠を共有するため、退職金の見込額を反映します。自営業・第3号は0円です。会社員はステップ1の「貯蓄・退職金の見込み」から転載します。貯蓄分が混ざる場合は退職金分だけに直してください。受取年をずらすと枠が回復し、税金は下がります。</p>
+                <p class="hint" id="rRetirementHint">退職金と退職所得控除の枠を共有するため、退職金の見込額を反映します。自営業・第3号は0円です。会社員はステップ1の「退職金の見込み」から転載します。受取年をずらすと枠が回復し、税金は下がります。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="rRetirement" inputmode="numeric" min="0" step="100000" value="0" aria-label="退職金の見込額" />
                   <span class="unit">円（退職金の見込額）</span>
@@ -1479,7 +1488,8 @@
           var pensionBase = Math.max(0, parseNum(estPension));
           var startAge = Math.min(75, Math.max(60, Math.round(parseNum(estStartAge) || 65)));
           var period = Math.min(35, Math.max(1, Math.round(parseNum(estPeriod) || 30)));
-          var savings = Math.max(0, parseNum(estSavings));
+          var retirementEst = state.attribute === "employee" ? Math.max(0, parseNum($("estRetirement"))) : 0;
+          var savings = Math.max(0, parseNum(estSavings)) + retirementEst;
           var corp = isEmpHousehold() ? Math.max(0, parseNum(estCorp)) : 0;
 
           // 受給開始年齢による増減率の補正（公的年金分のみ）
@@ -1518,7 +1528,7 @@
           return {
             living: living, pensionBase: pensionBase, pensionAdj: pensionAdj,
             pensionMonthly: pensionMonthly, corp: corp, startAge: startAge,
-            adjRate: adjRate, period: period, savings: savings,
+            adjRate: adjRate, period: period, savings: savings, retirementEst: retirementEst,
             totalSpend: totalSpend, loanAdd: loanAdd, careAdd: careAdd, pensionGrowth: pensionGrowth,
             gross: gross, pensionCover: pensionCover, target: target, own: own, ownReal: ownReal
           };
@@ -1544,6 +1554,10 @@
             (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ。" + e.period + "年目は月約" +
               fmt(e.pensionMonthly * Math.pow(1 + e.pensionGrowth, e.period - 1)) + "円相当）" : "");
           $("estSavingsCover").innerHTML = fmtHTML(e.savings);
+          var er = $("estRetirement"), err = $("estRetirementRange");
+          if (er) { er.disabled = state.attribute !== "employee"; if (state.attribute !== "employee") er.value = "0"; }
+          if (err) { err.disabled = state.attribute !== "employee"; if (document.activeElement !== err) err.value = Math.min(50000000, Math.round(e.retirementEst / 100000) * 100000); }
+          manYen($("estRetirementMan"), e.retirementEst);
           $("estTarget").innerHTML = fmtHTML(e.target);
           manYen($("estSavingsMan"), e.savings);
 
@@ -2120,12 +2134,14 @@
           var savingTotal = (tm.itSaving + tm.rtSaving) * (months / 12);
           $("rTaxBenefit").innerHTML = fmtHTML(savingTotal - exitTax);
           $("rTaxBenefitDetail").textContent = "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tm.itSaving + tm.rtSaving) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
+          var eh = $("rExitHint");
+          if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。";
           var rw = $("rRetirementWrap");
           if (rw) {
             var retEl = $("rRetirement");
             if (state.attribute === "employee") {
               retEl.disabled = false;
-              if (!retEl.dataset.touched) retEl.value = Math.max(0, parseNum($("estSavings"))).toLocaleString("ja-JP");
+              if (!retEl.dataset.touched) retEl.value = Math.max(0, parseNum($("estRetirement"))).toLocaleString("ja-JP");
             } else {
               retEl.disabled = true;
               retEl.value = "0";
@@ -2331,6 +2347,10 @@
         });
         estPeriod.addEventListener("input", function () { touched.period = true; refreshAll(); });
         estSavings.addEventListener("input", function () { touched.savings = true; refreshAll(); });
+        var estRetirementEl = $("estRetirement");
+        if (estRetirementEl) estRetirementEl.addEventListener("input", function () { var r = $("rRetirement"); if (r) delete r.dataset.touched; refreshAll(); });
+        var estRetirementRangeEl = $("estRetirementRange");
+        if (estRetirementRangeEl) estRetirementRangeEl.addEventListener("input", function () { var e2 = $("estRetirement"); e2.value = Number(estRetirementRangeEl.value).toLocaleString("ja-JP"); var r = $("rRetirement"); if (r) delete r.dataset.touched; refreshAll(); });
         estCorp.addEventListener("input", function () { touched.corp = true; refreshAll(); });
         var loanRadios = document.querySelectorAll('input[name="estLoanHas"]');
         for (var l = 0; l < loanRadios.length; l++) {
