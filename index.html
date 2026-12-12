@@ -2146,7 +2146,7 @@
           var iu = $(prefix + "IdecoUse");
           if (iu) iu.addEventListener("change", function () {
             state.idecoUse = iu.checked;
-            if (iu.checked && state.idecoLimit == 0) { state.idecoLimit = null; } if (!iu.checked) { state.idecoLimit = 0; var il0 = $(prefix + "IdecoLimit"); if (il0) il0.value = "0"; var ilr0 = $(prefix + "IdecoLimitRange"); if (ilr0) ilr0.value = 0; }
+            if (iu.checked) { state.idecoLimit = null; var il1 = $(prefix + "IdecoLimit"); if (il1) il1.value = fmt(idecoCapMax()); var ilr1 = $(prefix + "IdecoLimitRange"); if (ilr1) ilr1.value = idecoCapMax(); } if (!iu.checked) { state.idecoLimit = 0; var il0 = $(prefix + "IdecoLimit"); if (il0) il0.value = "0"; var ilr0 = $(prefix + "IdecoLimitRange"); if (ilr0) ilr0.value = 0; }
             renderCapAdj();
             calcReverse(); calcForward();
           });
@@ -3056,7 +3056,7 @@
         });
         // スライダー操作時、影響する結果が画面外なら該当部分へ戻す
         var sliderTargets = {
-          estLivingRange: "estOwn", estRentRange: "estOwn", estSavingsRange: "estOwn",
+          estLivingRange: "estOwn", estRentRange: "estOwn",
           estRetirementRange: "estOwn", estPeriodRange: "estOwn", estStartAgeRange: "estOwn",
           estPensionRange: "estOwn", estLoanMonthlyRange: "estOwn", estLoanEndAgeRange: "estOwn", estCorpRange: "estOwn",
           rTargetRange: "rMonthlyTotal", rCorpContribRange: "rMonthlyTotal", rCorpOwnRange: "rTaxTotal", rSmallLimitRange: "rMonthlyTotal",
