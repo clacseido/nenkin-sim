@@ -2442,7 +2442,7 @@
 
           // 配分：基金・付加（既払い分）→ iDeCo（属性別の上限）→ 小規模企業共済（自営業のみ）→ 枠外
           var cap = idecoCap();
-          var idecoCeil = state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
+          var idecoCeil = !state.idecoUse ? 0 : state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
           if (idecoCeil < 5000) idecoCeil = 0;
           var smallMax = SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1);
           var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
@@ -2659,13 +2659,13 @@
             if (ilr2) ilr2.max = state.attribute === "self" ? 75000 : state.attribute === "employee" ? 62000 : 23000;
             var km2 = $(pfx + "KikinMax");
             if (km2) {
-              var kikinBlocked = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0)) <= 0;
+              var kikinBlocked = false;
               km2.disabled = kikinBlocked;
               if (kikinBlocked && state.kikinMax) { state.kikinMax = false; km2.checked = false; }
             }
             var iu2 = $(pfx + "IdecoUse");
             if (iu2) {
-              var idecoBlocked = idecoCapMax() < 5000;
+              var idecoBlocked = false;
               iu2.disabled = idecoBlocked;
               if (idecoBlocked && state.idecoUse) { state.idecoUse = false; iu2.checked = false; }
             }
