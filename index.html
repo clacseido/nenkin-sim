@@ -200,6 +200,7 @@
         transition: border-color .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease);
       }
       .radio-row:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+      .radio-row:has(input:disabled) { opacity: .45; cursor: not-allowed; }
       .radio-row input[type="radio"], .radio-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
       .radio-row .amt { font-variant-numeric: tabular-nums; }
       .radio-row small { font-weight: 500; color: var(--muted); font-size: 12px; flex-basis: 100%; margin-left: 0; text-align: center; line-height: 1.5; }
@@ -600,8 +601,6 @@
       @media (max-width: 879px) { .est-result { --flash-pad: 0px; } }
       .rows .row.flash, .hero-result.flash {
         background-color: rgba(217, 123, 43, .20); transition: none;
-        margin-left: calc(-1 * var(--flash-pad, 28px)); margin-right: calc(-1 * var(--flash-pad, 28px));
-        padding-left: var(--flash-pad, 28px); padding-right: var(--flash-pad, 28px);
       }
     
       /* ---------- 印刷・PDF保存 ---------- */
@@ -717,12 +716,12 @@
             <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCoとNISAはスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。</p>
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
-            <p class="lead"><strong>節税目安</strong>は、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除で減る所得税と住民税の目安です。NISAは掛金控除がないため含みません。</p>
-            <p class="lead-note">所得の入力は任意です。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（青色申告の特別控除65万円／10万円、白色申告）を入れられます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、合計所得に加算して計算します。逆算と順算の所得とその他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
+            <p class="lead"><strong>節税目安</strong>は、白色申告で掛金なしの場合と比べた差額です。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。</p>
+            <p class="lead-note">所得の入力は任意です。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（令和9年分以降の体系で、青色申告の特別控除75万円／65万円／10万円、白色申告）を入れられます。所得はスライダー（0〜3,000万円、10万円刻み）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円、1,000円刻み）でも調整でき、合計所得に加算して計算します。逆算と順算の所得とその他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
             <p class="lead"><strong>65歳時点の見込み</strong>では、積立見込額、年金と合わせた合計、受取時の税金の目安、税制メリットの差し引き目安（積立期間の節税総額 − 受取時の税金）、税引き後の積立見込額が出ます。</p>
-            <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（20年、公的年金等雑所得）」から選べます。退職金がある場合は退職所得控除の枠を共有するため、退職金の見込額も反映されます。</p>
+            <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（20年、公的年金等雑所得）」から選べます。制度の枠内の積立がない間は、受取方法の選択肢は無効化されます。退職金がある場合は退職所得控除の枠を共有するため、退職金の見込額も反映されます。</p>
           </div>
           <div class="usage-panel" id="usage-forward" hidden>
             <p class="lead"><strong>順算モード</strong>は、掛金を先に決めて節税額と積立額を出す計算です。開始年齢、iDeCoと小規模企業共済の月額掛金を入れると、節税の目安（年額と累計）、65歳までの積立元本、運用利回り別の参考試算、老齢基礎年金との対比が出ます。</p>
@@ -1034,20 +1033,24 @@
               <details class="income-fold" id="rIncomeFold">
               <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="rIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
               <label for="rIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="rIncomeLabel">事業所得</span></label>
-              <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="rFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="rFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue10" /> 青色申告（特別控除10万円）</label><label class="radio-row"><input type="radio" name="rFiling" value="white" /> 白色申告（特別控除なし）</label></div>
+              <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="rFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="rFiling" value="blue75" /> 青色申告（特別控除75万円・e-Tax＋優良な電子帳簿など、令和9年分から）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue65" checked /> 青色申告（特別控除65万円・e-Tax申告、令和9年分から）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue10" /> 青色申告（特別控除10万円・書面申告、簡易簿記など）</label><label class="radio-row"><input type="radio" name="rFiling" value="white" /> 白色申告（特別控除なし）</label></div><p class="hint">控除額は令和9年分（2027年分）以降の体系です。</p>
               <div class="input-row">
                 <input type="text" class="money" id="rIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
                 <span class="unit">円</span>
               </div>
               <div class="man-yen" id="rIncomeMan"></div>
+              <input type="range" id="rIncomeRange" min="0" max="30000000" step="100000" value="6000000" aria-label="節税計算用の所得（スライダー）" />
+              <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
               <div id="rMiscField">
                 <label for="rMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
-                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて65万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
+                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて75万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="rMisc" inputmode="numeric" min="0" step="10000" value="" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
                 </div>
                 <div class="man-yen" id="rMiscMan"></div>
+                <input type="range" id="rMiscRange" min="0" max="10000000" step="1000" value="0" aria-label="雑所得・不動産所得など（スライダー）" />
+                <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
               </div>
               <p class="hint" id="rIncomeExplain"></p>
               </details>
@@ -1060,6 +1063,7 @@
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
               </div>
+              <p class="hint" id="rExitDisabledHint" hidden>iDeCoや小規模企業共済にチェックを入れると、受取方法を選べます。</p>
               <div id="rRetirementWrap">
                 <p class="hint" id="rRetirementHint">退職金と退職所得控除の枠を共有するため、退職金の見込額を反映します。自営業・第3号は0円です。会社員はステップ1の「退職金の見込み」から転載します。受取年をずらすと枠が回復し、税金は下がります。</p>
                 <div class="input-row">
@@ -1154,14 +1158,22 @@
             <div class="warn" id="rAffordWarn"></div>
             <p class="note" id="rAllocNote">配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を運用益を入れた積立計算で割り戻して求めています。</p>
 
-            <h3 class="section-title">その掛金での節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span></h3>
+            <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span></h3>
             <div class="rows">
               <div class="row total-row">
                 <span class="name">節税の合計</span>
                 <span class="val">約<span id="rTaxTotal">69,966</span>円</span>
               </div>
+              <div class="row" id="rTaxBlueRow" hidden>
+                <span class="name">うち青色申告特別控除による分</span>
+                <span class="val">約<span id="rTaxBlue">0</span>円</span>
+              </div>
+              <div class="row" id="rTaxContribRow" hidden>
+                <span class="name">うち掛金の所得控除による分<small id="rTaxContribHint"></small></span>
+                <span class="val">約<span id="rTaxContrib">0</span>円</span>
+              </div>
               <div class="row">
-                <span class="name">所得税の軽減額の目安<small>復興特別所得税2.1%を含む</small></span>
+                <span class="name">所得税の軽減額の目安<small>復興特別所得税・防衛特別所得税の合計2.1%を含む</small></span>
                 <span class="val">約<span id="rTaxIncome">46,966</span>円</span>
               </div>
               <div class="row">
@@ -1177,7 +1189,7 @@
                 <span class="val">月約<span id="rNetMonthly">0</span>円</span>
               </div>
             </div>
-            <p class="note" id="rTaxNote">節税額は、制度の枠内（iDeCo＋小規模企業共済）の掛金の所得控除で減る税金だけです。青色申告特別控除そのものの減税分は含みません。枠では埋めきれない分は所得控除の対象にならないため、含みません。</p>
+            <p class="note" id="rTaxNote">節税の合計は、白色申告で掛金なしの場合と比べた差額です。青色申告特別控除による分と、制度の枠内（iDeCo＋小規模企業共済）の掛金の所得控除による分を含みます。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。枠では埋めきれない分は所得控除の対象にならないため、含みません。</p>
 
             <h3 class="section-title">65歳時点の見込み</h3>
             <div class="rows">
@@ -1246,20 +1258,24 @@
               <details class="income-fold" id="fIncomeFold">
               <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="fIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
               <label for="fIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="fIncomeLabel">事業所得</span></label>
-              <p class="hint" id="fIncomeHint">申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="fFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="fFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label><label class="radio-row"><input type="radio" name="fFiling" value="blue10" /> 青色申告（特別控除10万円）</label><label class="radio-row"><input type="radio" name="fFiling" value="white" /> 白色申告（特別控除なし）</label></div>
+              <p class="hint" id="fIncomeHint">申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="fFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="fFiling" value="blue75" /> 青色申告（特別控除75万円・e-Tax＋優良な電子帳簿など、令和9年分から）</label><label class="radio-row"><input type="radio" name="fFiling" value="blue65" checked /> 青色申告（特別控除65万円・e-Tax申告、令和9年分から）</label><label class="radio-row"><input type="radio" name="fFiling" value="blue10" /> 青色申告（特別控除10万円・書面申告、簡易簿記など）</label><label class="radio-row"><input type="radio" name="fFiling" value="white" /> 白色申告（特別控除なし）</label></div><p class="hint">控除額は令和9年分（2027年分）以降の体系です。</p>
               <div class="input-row">
                 <input type="text" class="money" id="fIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
                 <span class="unit">円</span>
               </div>
               <div class="man-yen" id="fIncomeMan"></div>
+              <input type="range" id="fIncomeRange" min="0" max="30000000" step="100000" value="6000000" aria-label="節税計算用の所得（スライダー）" />
+              <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
               <div id="fMiscField">
                 <label for="fMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
-                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて65万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
+                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて75万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="fMisc" inputmode="numeric" min="0" step="10000" value="" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
                 </div>
                 <div class="man-yen" id="fMiscMan"></div>
+                <input type="range" id="fMiscRange" min="0" max="10000000" step="1000" value="0" aria-label="雑所得・不動産所得など（スライダー）" />
+                <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
               </div>
               </details>
             </div>
@@ -1302,13 +1318,21 @@
               <p class="hero-label">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>）</p>
               <p class="hero-num">約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
               <p class="hero-sub">
-                この節税が<span id="fYearsLabel1">25</span>年間続くと、累計で約<b id="fCumulativeSaving">—</b>円になります（今の所得・掛金が65歳まで続いた場合）。
+                掛金分の節税が<span id="fYearsLabel1">25</span>年間続くと、累計で約<b id="fCumulativeSaving">—</b>円になります（今の所得・掛金が65歳まで続いた場合）。
               </p>
             </div>
 
             <div class="rows">
+              <div class="row" id="fTaxBlueRow" hidden>
+                <span class="name">うち青色申告特別控除による分</span>
+                <span class="val">約<span id="fTaxBlue">0</span>円</span>
+              </div>
+              <div class="row" id="fTaxContribRow" hidden>
+                <span class="name">うち掛金の所得控除による分</span>
+                <span class="val">約<span id="fTaxContrib">0</span>円</span>
+              </div>
               <div class="row">
-                <span class="name">所得税の軽減額の目安<small>復興特別所得税2.1%を含む</small></span>
+                <span class="name">所得税の軽減額の目安<small>復興特別所得税・防衛特別所得税の合計2.1%を含む</small></span>
                 <span class="val">約<span id="fIncomeTaxSaving">296,499</span>円</span>
               </div>
               <div class="row">
@@ -1399,10 +1423,10 @@
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、年金の種類で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
-          <li>自営業の節税計算：申告の種類は青色申告（特別控除65万円／10万円）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料を入力した場合は、既に払っている分の所得控除として節税計算の前提に含めます。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
-          <li>会社員の節税計算：給与所得控除は令和8年分の速算表（220万円以下は74万円、220万円超360万円以下は収入金額×30%＋8万円、360万円超660万円以下は×20%＋44万円、660万円超850万円以下は×10%＋110万円、850万円超は195万円）で計算する概算です。社会保険料控除は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
-          <li>所得税の基礎控除は2026年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税の基礎控除は43万円、所得割は一律10%とし、均等割は含みません。</li>
-          <li>所得税は速算表で計算し、復興特別所得税2.1%を加えています。課税所得は千円未満を切り捨てます。</li>
+          <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料を入力した場合は、既に払っている分の所得控除として節税計算の前提に含めます。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
+          <li>会社員の節税計算：給与所得控除は令和8・9年分の速算表（220万円以下は74万円、220万円超360万円以下は収入金額×30%＋8万円、360万円超660万円以下は×20%＋44万円、660万円超850万円以下は×10%＋110万円、850万円超は195万円）で計算する概算です。社会保険料控除は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
+          <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税の基礎控除は43万円、所得割は一律10%とし、均等割は含みません。</li>
+          <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
           <li>配偶者控除・扶養控除など、他の所得控除は考慮していません。所得は事業所得または給与所得のみとしています。</li>
           <li>掛金は、開始年齢から65歳まで同額を続けるものとして積立額を計算しています。</li>
         </ul>
@@ -1492,6 +1516,43 @@
           }
           return v.toLocaleString("ja-JP");
         };
+        // 右列の見出し・内訳の金額を、不足額（約0.6秒）とそろえてカウント表示する
+        var numAnimState = {};
+        var numAnimStart = Date.now();
+        var animateNum = function (el, value, suffix) {
+          if (!el) return;
+          suffix = suffix || "";
+          var st = numAnimState[el.id] || (numAnimState[el.id] = { cur: null, raf: null, target: null });
+          if (st.target === value && st.raf) return;
+          var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (st.cur === null || reduced || !window.requestAnimationFrame || Date.now() - numAnimStart < 1200 ||
+              Math.abs(value - st.cur) <= Math.max(1, Math.abs(value) * 0.001)) {
+            if (st.raf) cancelAnimationFrame(st.raf);
+            st.cur = value; st.target = value; st.raf = null;
+            delete el.dataset.animating;
+            el.innerHTML = fmtHTML(value) + suffix;
+            return;
+          }
+          st.target = value;
+          if (st.raf) cancelAnimationFrame(st.raf);
+          var from = st.cur, start = null, dur = 600;
+          el.dataset.animating = "1";
+          function frame(ts) {
+            if (!start) start = ts;
+            var p = Math.min(1, (ts - start) / dur);
+            var e = 1 - Math.pow(1 - p, 3);
+            st.cur = from + (value - from) * e;
+            if (p < 1) {
+              el.innerHTML = fmtHTML(st.cur) + suffix;
+              st.raf = requestAnimationFrame(frame);
+            } else {
+              st.cur = value; st.raf = null;
+              delete el.dataset.animating;
+              el.innerHTML = fmtHTML(value) + suffix;
+            }
+          }
+          st.raf = requestAnimationFrame(frame);
+        };
         function parseNum(el) {
           if (!el) return 0;
           var v = parseFloat(String(el.value).replace(/,/g, ""));
@@ -1514,7 +1575,7 @@
         }
 
         /* ================= 税額計算 ================= */
-        // 所得税の基礎控除（2026年分）
+        // 所得税の基礎控除（令和8・9年分）
         function basicDeduction(total) {
           if (total <= 4890000) return 1040000;
           if (total <= 6550000) return 670000;
@@ -1540,6 +1601,7 @@
           if (tax < 0) tax = 0;
           var rt = floor1000(total - social - RESIDENT_BASIC - contribution);
           return {
+            // 付加税2.1%：令和8年分は復興特別所得税2.1%、令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%（合計は同じ2.1%）
             itaxable: it, itax: Math.floor(tax * 1.021),
             rtaxable: rt, rtax: rt * 0.10
           };
@@ -1604,7 +1666,7 @@
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
           smallLimit: null,    // 逆算で小規模企業共済に充てる月額の上限（null=制度上限まで自動）
-          filing: "blue65",    // 申告の種類（blue65/blue10/white）
+          filing: "blue65",    // 申告の種類（blue75/blue65/blue10/white、令和9年分体系）
           incomeTouched: false, // 節税計算用の所得をユーザーが実際に触ったか（未入力時は仮の600万円）
           miscIncome: 0,        // 雑所得・不動産所得などその他の所得（年額、全属性。必要経費・特別控除後）
           inflation: 0.02      // 物価上昇率（年率）
@@ -1680,24 +1742,24 @@
           $("estOwnReal").textContent = state.inflation > 0
             ? "上の金額は名目額（将来その年に払う額）の合計です。65歳時点の価値に割り戻した実質換算では約" + fmt(e.ownReal) + "円で、物価上昇率を変えても実質はほぼ変わりません（年金改定が物価より年0.3ポイント遅れる分だけ差が出ます）。"
             : "物価上昇率0%のため、名目額と実質換算は同じです。";
-          $("estGross").innerHTML = fmtHTML(e.gross);
+          animateNum($("estGross"), e.gross);
           var gDetail = "生活費 月" + fmt(e.living) + "円 × 12か月 × " + e.period + "年";
           if (state.inflation > 0) gDetail += "（物価上昇 年" + (state.inflation * 100) + "%で積み上げ。" + e.period + "年目は月約" +
             fmt(e.living * Math.pow(1 + state.inflation, e.period - 1)) + "円相当）";
           if (e.loanAdd > 0) gDetail += " ＋ ローン " + fmt(e.loanAdd) + "円";
           if (e.careAdd > 0) gDetail += " ＋ 介護 " + fmt(e.careAdd) + "円";
           $("estGrossDetail").textContent = gDetail;
-          $("estPensionCover").innerHTML = fmtHTML(e.pensionCover);
+          animateNum($("estPensionCover"), e.pensionCover);
           $("estPensionDetail").textContent = "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年" +
             (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ。" + e.period + "年目は月約" +
               fmt(e.pensionMonthly * Math.pow(1 + e.pensionGrowth, e.period - 1)) + "円相当）" : "");
-          $("estSavingsCover").innerHTML = fmtHTML(e.savings);
+          animateNum($("estSavingsCover"), e.savings);
           var erb = $("estRetirementBlock"); if (erb) erb.style.display = state.attribute === "employee" ? "" : "none";
           var er = $("estRetirement"), err = $("estRetirementRange");
           if (er) { er.disabled = state.attribute !== "employee"; if (state.attribute !== "employee") er.value = "0"; }
           if (err) { err.disabled = state.attribute !== "employee"; if (document.activeElement !== err) err.value = Math.min(50000000, Math.round(e.retirementEst / 100000) * 100000); }
           manYen($("estRetirementMan"), e.retirementEst);
-          $("estTarget").innerHTML = fmtHTML(e.target);
+          animateNum($("estTarget"), e.target);
           manYen($("estSavingsMan"), e.savings);
 
           // 前提の注記（デフォルトのままの項目を列挙）
@@ -2108,7 +2170,7 @@
             html += row2("社会保険料控除（国民年金保険料）", fmt(m.social) + "円");
           } else {
             html += row2("給与収入", fmt(m.incomeRaw) + "円");
-            html += row2("給与所得控除（令和8年分）", fmt(m.salaryDed) + "円");
+            html += row2("給与所得控除（令和8・9年分）", fmt(m.salaryDed) + "円");
             html += row2("給与所得", fmt(m.total - (m.misc || 0)) + "円");
             if (m.misc > 0) {
               html += row2("雑所得・不動産所得など", fmt(m.misc) + "円");
@@ -2116,7 +2178,7 @@
             }
             html += row2("社会保険料控除（本人負担の概算）", fmt(m.social) + "円");
           }
-          html += row2("所得税の基礎控除（2026年分）", fmt(basicDeduction(m.total)) + "円");
+          html += row2("所得税の基礎控除（令和8・9年分）", fmt(basicDeduction(m.total)) + "円");
           html += row3("掛金控除（小規模企業共済等掛金控除）", "0円", fmt(m.contribution) + "円");
           html += row3("所得税の課税所得（千円未満切り捨て）", fmt(m.t0.itaxable) + "円", fmt(m.t1.itaxable) + "円");
           html += row3("所得税額（復興特別所得税を含む）", fmt(m.t0.itax) + "円", fmt(m.t1.itax) + "円");
@@ -2127,11 +2189,13 @@
             ? "いま表示中のモードの入力条件（事業所得と掛金控除額）で計算した、税額の内訳です。"
             : "いま表示中のモードの入力条件（給与収入と掛金控除額）で計算した、税額の内訳です。社会保険料は本人負担分の概算（給与収入の約15.4%）で、実際の額は標準報酬月額と加入する健康保険で決まります。";
         }
+        // 青色申告特別控除額は令和9年分（2027年分）以降の体系（75万円／65万円／10万円）
         function filingDeduction() {
-          return state.filing === "blue65" ? 650000 : state.filing === "blue10" ? 100000 : 0;
+          return state.filing === "blue75" ? 750000 : state.filing === "blue65" ? 650000 : state.filing === "blue10" ? 100000 : 0;
         }
         function filingLabel() {
-          return state.filing === "blue65" ? "青色申告特別控除65万円"
+          return state.filing === "blue75" ? "青色申告特別控除75万円"
+            : state.filing === "blue65" ? "青色申告特別控除65万円"
             : state.filing === "blue10" ? "青色申告特別控除10万円" : "特別控除なし（白色申告）";
         }
         function incomePremiseText(income) {
@@ -2180,6 +2244,25 @@
           };
         }
 
+        // 節税額の内訳：青色申告特別控除分（白色・掛金なしとの差）＋掛金控除分（青色・掛金なしとの差）
+        function taxSavingBreakdown(attr, incomeRaw, contribution, baseDeduction, miscIncome) {
+          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome);
+          var blueIt = 0, blueRt = 0;
+          if (attr === "self" && filingDeduction() > 0) {
+            var misc = Math.max(0, miscIncome || 0);
+            var white = taxAmounts(Math.max(0, incomeRaw) + misc, NP_PREMIUM, baseDeduction || 0);
+            var blue = taxAmounts(Math.max(0, incomeRaw - filingDeduction()) + misc, NP_PREMIUM, baseDeduction || 0);
+            blueIt = white.itax - blue.itax;
+            blueRt = white.rtax - blue.rtax;
+          }
+          return {
+            tm: tm,
+            blueIt: blueIt, blueRt: blueRt, blue: blueIt + blueRt,
+            contribIt: tm.itSaving, contribRt: tm.rtSaving, contrib: tm.itSaving + tm.rtSaving,
+            totalIt: blueIt + tm.itSaving, totalRt: blueRt + tm.rtSaving,
+            total: blueIt + blueRt + tm.itSaving + tm.rtSaving
+          };
+        }
         /* ================= 逆算モード ================= */
         var rRate = 0;
         var rAgeEl = $("rAge"), rAgeRange = $("rAgeRange"),
@@ -2201,6 +2284,8 @@
 
           var income = Math.max(0, parseNum(rIncomeEl));
           manYen($("rIncomeMan"), income);
+          var rIncRange = $("rIncomeRange");
+          if (rIncRange && document.activeElement !== rIncRange) rIncRange.value = Math.min(30000000, Math.round(income / 100000) * 100000);
           updateIncomeSummary(income);
 
           // --- 逆算 ---
@@ -2273,7 +2358,8 @@
 
           // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
           var contribution = Math.round(((hasActual ? actIdeco : allocIdeco) + (hasActual ? actSmall : allocSmall) + (state.attribute === "employee" && state.corpPension ? state.corpOwn : 0)) * 12);
-          var tm = taxModel(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0, state.miscIncome);
+          var tb = taxSavingBreakdown(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0, state.miscIncome);
+          var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
           var projected = (actIdeco + actNisa + actOut) * factor + actSmall * factorSmall + actKikin * months;
@@ -2320,6 +2406,9 @@
           }
           var annuityTaxTotal = frameAmount <= 0 ? 0 : Math.max(0, annuityTax(pensionAnnual + annualFrame) - annuityTax(pensionAnnual)) * annuityYears;
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
+          document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.disabled = frameAmount <= 0; });
+          var exitHintEl = $("rExitDisabledHint");
+          if (exitHintEl) exitHintEl.hidden = frameAmount > 0;
           if (frameAmount <= 0) {
             exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
           } else {
@@ -2335,7 +2424,7 @@
           $("rPensionSyncDetail").innerHTML =
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = periodYears + "年分";
-          $("rShortfall").innerHTML = fmtHTML(shortfall);
+          animateNum($("rShortfall"), shortfall);
           var sn = $("rShortfallNote"); if (sn) sn.style.display = shortfall <= 0 ? "" : "none";
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
           var san = $("rStartAgeNote");
@@ -2360,26 +2449,26 @@
           } else {
             aw.classList.remove("show");
           }
-          $("rBaseAmount").innerHTML = fmtHTML(base);
+          animateNum($("rBaseAmount"), base);
           $("rBaseDetail").textContent = "年金 月" + fmt(monthly) + "円 × 12か月 × " + periodYears + "年分" +
             (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ）" : "");
           $("rPeriodLabel").textContent = "あと" + (65 - age) + "年（" + months + "か月）";
 
-          $("rMonthlyTotal").innerHTML = fmtHTML(rawMonthly);
-          $("rActualTotal").innerHTML = fmtHTML(actualMonthly);
+          animateNum($("rMonthlyTotal"), rawMonthly);
+          animateNum($("rActualTotal"), actualMonthly);
           $("rActualDiff").textContent = !hasActual
             ? "必要月額と同額で65歳時点の見込みを計算中です"
             : actualMonthly >= rawMonthly
             ? "必要月額を月" + fmt(actualMonthly - rawMonthly) + "円上回っています。実際に積み立てられる額で65歳時点の見込みを計算中です"
             : "必要月額に月" + fmt(rawMonthly - actualMonthly) + "円足りません。実際に積み立てられる額で65歳時点の見込みを計算中です";
-          $("rAllocKikin").innerHTML = fmtHTML(allocKikin);
+          animateNum($("rAllocKikin"), allocKikin);
           $("rKikinRow").hidden = allocKikin <= 0;
           $("rLegendKikin").hidden = allocKikin <= 0;
-          $("rAllocIdeco").innerHTML = fmtHTML(allocIdeco);
-          $("rAllocSmall").innerHTML = fmtHTML(allocSmall);
-          $("rAllocNisa").innerHTML = fmtHTML(allocNisa);
+          animateNum($("rAllocIdeco"), allocIdeco);
+          animateNum($("rAllocSmall"), allocSmall);
+          animateNum($("rAllocNisa"), allocNisa);
           $("rNisaRow").hidden = !state.nisaUse;
-          $("rAllocOut").innerHTML = fmtHTML(allocOut);
+          animateNum($("rAllocOut"), allocOut);
           var assetNote = function (monthlyAmt, f, label) { return monthlyAmt > 0 ? "65歳時点で約" + fmt(monthlyAmt * f) + "円（" + label + "）" : ""; };
           $("rIdecoAsset").textContent = assetNote(allocIdeco, factor, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rSmallAsset").textContent = assetNote(allocSmall, factorSmall, "予定利率 年1.0%前提");
@@ -2409,14 +2498,20 @@
           $("rBarSmall").style.width = (allocSmall / barDenom * 100) + "%";
           $("rBarOut").style.width = (allocOut / barDenom * 100) + "%";
 
-          $("rTaxTotal").innerHTML = fmtHTML(tm.itSaving + tm.rtSaving);
+          animateNum($("rTaxTotal"), tb.total);
+          $("rTaxTotal").dataset.contribSaving = tb.contrib;
+          $("rTaxBlueRow").hidden = tb.blue <= 0;
+          $("rTaxContribRow").hidden = tb.blue <= 0;
+          animateNum($("rTaxBlue"), tb.blue);
+          animateNum($("rTaxContrib"), tb.contrib);
+          $("rTaxContribHint").textContent = contribution <= 0 ? "iDeCoや小規模企業共済にチェックを入れると増えます" : "";
           $("rIncomeExplain").textContent = state.attribute === "self"
-            ? "いまの数字：事業所得 " + fmt(income) + "円 − " + filingLabel() + " ＝ " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "（合計所得）") + "。ここから国民年金保険料 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。掛金の所得控除 " + fmt(contribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。申告の種類を変えると合計所得が変わり、節税額も動きます。"
+            ? "いまの数字：事業所得 " + fmt(income) + "円 − " + filingLabel() + " ＝ " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "（合計所得）") + "。ここから国民年金保険料 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。掛金の所得控除 " + fmt(contribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がり、青色申告特別控除による分と合わせた節税の合計は約" + fmt(tb.total) + "円です。申告の種類を変えると合計所得が変わり、節税額も動きます。"
             : "いまの数字：給与収入 " + fmt(income) + "円 − 給与所得控除 " + fmt(tm.salaryDed) + "円 ＝ 給与所得 " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "") + "。ここから社会保険料の概算 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。掛金の所得控除 " + fmt(contribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。";
-          $("rTaxIncome").innerHTML = fmtHTML(tm.itSaving);
-          $("rTaxResident").innerHTML = fmtHTML(tm.rtSaving);
-          $("rDeduction").innerHTML = fmtHTML(contribution);
-          $("rNetMonthly").innerHTML = fmtHTML(Math.max(0, (hasActual ? actualMonthly : rawMonthly) - (tm.itSaving + tm.rtSaving) / 12));
+          animateNum($("rTaxIncome"), tb.totalIt);
+          animateNum($("rTaxResident"), tb.totalRt);
+          animateNum($("rDeduction"), contribution);
+          animateNum($("rNetMonthly"), Math.max(0, (hasActual ? actualMonthly : rawMonthly) - (tm.itSaving + tm.rtSaving) / 12));
           $("rDeductionNote").textContent = state.attribute === "self"
             ? "枠内の掛金（iDeCo＋小規模企業共済）の年額"
             : "枠内の掛金（iDeCo）の年額";
@@ -2424,16 +2519,16 @@
             ? "節税額は、制度の枠内（iDeCo＋小規模企業共済）の掛金の所得控除で減る税金だけです。青色申告特別控除そのものの減税分は含みません。枠では埋めきれない分は所得控除の対象にならないため、含みません。"
             : "節税の計算には、制度の枠内（iDeCo）の掛金だけを含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。社会保険料は本人負担分の概算で計算しています。";
 
-          $("rProjected").innerHTML = fmtHTML(projected);
+          animateNum($("rProjected"), projected);
           $("rProjectedDetail").textContent = hasActual
             ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
             : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。実際に積み立てられる額を入れると、その額での見込みに変わります。";
-          $("rOutlookTotal").innerHTML = fmtHTML(outlook);
-          $("rExitTax").innerHTML = fmtHTML(exitTax);
+          animateNum($("rOutlookTotal"), outlook);
+          animateNum($("rExitTax"), exitTax);
           $("rExitDetail").textContent = exitDetail;
-          $("rProjectedNet").innerHTML = fmtHTML(projectedNet);
+          animateNum($("rProjectedNet"), projectedNet);
           var savingTotal = (tm.itSaving + tm.rtSaving) * (months / 12);
-          $("rTaxBenefit").innerHTML = fmtHTML(savingTotal - exitTax);
+          animateNum($("rTaxBenefit"), savingTotal - exitTax);
           $("rTaxBenefitDetail").textContent = "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tm.itSaving + tm.rtSaving) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
           var eh = $("rExitHint");
           if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入年数は現在の年齢から65歳までで自動計算します。";
@@ -2455,7 +2550,7 @@
             }
           }
           $("rSavingsRow").hidden = actOut <= 0;
-          if (actOut > 0) $("rSavingsNeeded").innerHTML = fmtHTML(actOut * factor);
+          if (actOut > 0) animateNum($("rSavingsNeeded"), actOut * factor);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
@@ -2501,6 +2596,8 @@
 
           var income = Math.max(0, parseNum(fIncomeEl));
           manYen($("fIncomeMan"), income);
+          var fIncRange = $("fIncomeRange");
+          if (fIncRange && document.activeElement !== fIncRange) fIncRange.value = Math.min(30000000, Math.round(income / 100000) * 100000);
           updateIncomeSummary(income);
 
           // iDeCo（属性別の上限に丸め＋注意表示）
@@ -2535,8 +2632,9 @@
           var months = years * 12;
           var contribution = (ideco + small) * 12;
 
-          var tm = taxModel(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0, state.miscIncome);
-          var totalSaving = tm.itSaving + tm.rtSaving;
+          var tb = taxSavingBreakdown(state.attribute, income, contribution, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0, state.miscIncome);
+          var tm = tb.tm;
+          var totalSaving = tb.contrib;
 
           var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
           var idecoPrincipal = ideco * months;
@@ -2548,26 +2646,30 @@
           var fv3 = ideco * fvFactor(months, 0.03);
 
           $("fMonthlyTotal").textContent = "月" + fmt(ideco + small + kikinMonthly) + "円";
-          $("fYearlyTotal").innerHTML = fmtHTML(contribution + kikinMonthly * 12);
-          $("fTotalSaving").innerHTML = fmtHTML(totalSaving);
+          animateNum($("fYearlyTotal"), contribution + kikinMonthly * 12);
+          animateNum($("fTotalSaving"), tb.total);
+          $("fTaxBlueRow").hidden = tb.blue <= 0;
+          $("fTaxContribRow").hidden = tb.blue <= 0;
+          animateNum($("fTaxBlue"), tb.blue);
+          animateNum($("fTaxContrib"), tb.contrib);
           $("fYearsLabel1").textContent = years;
-          $("fCumulativeSaving").innerHTML = fmtHTML(totalSaving * years);
-          $("fIncomeTaxSaving").innerHTML = fmtHTML(tm.itSaving);
-          $("fResidentTaxSaving").innerHTML = fmtHTML(tm.rtSaving);
-          $("fDeductionTotal").innerHTML = fmtHTML(contribution);
+          animateNum($("fCumulativeSaving"), totalSaving * years);
+          animateNum($("fIncomeTaxSaving"), tb.totalIt);
+          animateNum($("fResidentTaxSaving"), tb.totalRt);
+          animateNum($("fDeductionTotal"), contribution);
           $("fDeductionLabel").textContent = state.attribute === "self"
             ? "iDeCo年額＋小規模企業共済年額" : "iDeCo年額";
           $("fPeriodLabel").textContent = age + "歳から" + years + "年間（65歳まで）";
-          $("fPrincipalTotal").innerHTML = fmtHTML(principalTotal);
-          $("fIdecoPrincipal").innerHTML = fmtHTML(idecoPrincipal);
-          $("fSmallPrincipal").innerHTML = fmtHTML(smallPrincipal);
-          $("fKikinPrincipal").innerHTML = fmtHTML(kikinPrincipal);
+          animateNum($("fPrincipalTotal"), principalTotal);
+          animateNum($("fIdecoPrincipal"), idecoPrincipal);
+          animateNum($("fSmallPrincipal"), smallPrincipal);
+          animateNum($("fKikinPrincipal"), kikinPrincipal);
           $("fKikinRow").hidden = kikinMonthly <= 0;
-          $("fv0").innerHTML = fmtHTML(fv0) + "円";
+          animateNum($("fv0"), fv0, "円");
           $("fv0gain").textContent = "0円";
-          $("fv1").innerHTML = fmtHTML(fv1) + "円";
+          animateNum($("fv1"), fv1, "円");
           $("fv1gain").textContent = "+" + fmt(fv1 - idecoPrincipal) + "円";
-          $("fv3").innerHTML = fmtHTML(fv3) + "円";
+          animateNum($("fv3"), fv3, "円");
           $("fv3gain").textContent = "+" + fmt(fv3 - idecoPrincipal) + "円";
           $("fPensionYears").textContent = principalTotal > 0 ? (principalTotal / PENSION_FULL_YEAR).toFixed(1) : "0.0";
 
@@ -2734,6 +2836,19 @@
         });
         // 節税計算用の所得は逆算・順算で同期する（触ったら「入力した所得」として扱う）
         rIncomeEl.addEventListener("input", function () { state.incomeTouched = true; var f = $("fIncome"); if (f) f.value = rIncomeEl.value; calcForward(); });
+        ["rIncomeRange", "fIncomeRange"].forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          el.addEventListener("input", function () {
+            state.incomeTouched = true;
+            var v = Number(el.value).toLocaleString("ja-JP");
+            rIncomeEl.value = v;
+            var f = $("fIncome"); if (f) f.value = v;
+            var other = $(id === "rIncomeRange" ? "fIncomeRange" : "rIncomeRange");
+            if (other) other.value = el.value;
+            calcReverse(); calcForward();
+          });
+        });
         $("fIncome").addEventListener("input", function () { state.incomeTouched = true; rIncomeEl.value = this.value; calcReverse(); });
         // 雑所得は逆算・順算で同期する
         function onMiscInput(src, dst) {
@@ -2741,8 +2856,23 @@
           if (dst) dst.value = src.value;
           manYen($("rMiscMan"), state.miscIncome);
           manYen($("fMiscMan"), state.miscIncome);
+          ["rMiscRange", "fMiscRange"].forEach(function (id) {
+            var el = $(id);
+            if (el && document.activeElement !== el) el.value = Math.min(10000000, Math.round(state.miscIncome / 1000) * 1000);
+          });
           calcReverse(); calcForward();
         }
+        ["rMiscRange", "fMiscRange"].forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          el.addEventListener("input", function () {
+            var v = Number(el.value);
+            var text = v > 0 ? v.toLocaleString("ja-JP") : "";
+            $("rMisc").value = text;
+            $("fMisc").value = text;
+            onMiscInput($("rMisc"), $("fMisc"));
+          });
+        });
         $("rMisc").addEventListener("input", function () { onMiscInput(this, $("fMisc")); });
         $("fMisc").addEventListener("input", function () { onMiscInput(this, $("rMisc")); });
         [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
@@ -2984,6 +3114,8 @@
               + row('うち NISA', txt('rAllocNisa') && txt('rAllocNisa') !== '0' ? '月' + txt('rAllocNisa') + '円' + (txt('rNisaAsset') ? '／' + txt('rNisaAsset') : '') : '')
               + row('うち 制度の枠では埋めきれない分', txt('rAllocOut') && txt('rAllocOut') !== '0' ? '月' + txt('rAllocOut') + '円' + (txt('rOutAsset') ? '／' + txt('rOutAsset') : '') : '')
               + row('年間の節税額の目安', txt('rTaxTotal') ? txt('rTaxTotal') + '円' : '')
+              + row('うち 青色申告特別控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxBlue') + '円' : '')
+              + row('うち 掛金の所得控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxContrib') + '円' : '')
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
               + '</table>';
@@ -3251,7 +3383,7 @@
             var ageEl = document.getElementById('rAge');
             if (m && mm) animate(mm, 'monthly', parseAmt(m.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
             if (tax && mx) {
-              var annual = parseAmt(tax.textContent) || 0;
+              var annual = tax.dataset.contribSaving != null ? parseFloat(tax.dataset.contribSaving) || 0 : parseAmt(tax.textContent) || 0;
               var ageRaw = ageEl ? parseFloat(ageEl.value) : NaN;
               var age = isNaN(ageRaw) ? 20 : Math.min(64, Math.max(20, Math.round(ageRaw)));
               animate(mx, 'tax', annual * (65 - age), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
@@ -3325,6 +3457,7 @@
           muts.forEach(function (m) {
             var el = m.target.nodeType === 1 ? m.target.closest('.val, .hero-num, .gap-num') : (m.target.parentElement && m.target.parentElement.closest('.val, .hero-num, .gap-num'));
             if (!el || seen.has(el)) return;
+            if (m.target.nodeType === 1 ? m.target.closest('[data-animating]') : (m.target.parentElement && m.target.parentElement.closest('[data-animating]'))) return;
             seen.add(el);
             var now = el.textContent;
             if (prev.get(el) === now) return;
