@@ -1121,7 +1121,10 @@
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
               </div>
-              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="これまでの掛金総額（任意）" aria-label="これまでの掛金総額" /><span class="unit">円</span></div>
+              <p class="hint">すでに加入している場合は、現在の残高と加入した年を入れてください。両方入れると、65歳時点の見込みと退職所得控除に反映されます。</p>
+              <label for="rPaidTotal">現在の残高（任意）</label>
+              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="現在の残高" aria-label="現在の残高" /><span class="unit">円</span></div>
+              <label for="rJoinYear">加入した年（任意）</label>
               <div class="input-row"><input type="text" id="rJoinYear" inputmode="numeric" placeholder="加入した年（例：2018）" aria-label="加入した年" /><span class="unit">年</span></div>
               <p class="hint" id="rExitDisabledHint" hidden>iDeCoや小規模企業共済にチェックを入れると、受取方法を選べます。</p>
               <div id="rRetirementWrap">
@@ -2528,11 +2531,11 @@
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
-          var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months;
+          var paidEl0 = $("rPaidTotal"); var paidTotal0 = paidEl0 ? Math.max(0, parseNum(paidEl0)) : 0; var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months + paidTotal0;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
           var paidEl = $("rPaidTotal"); var paidTotal = paidEl ? Math.max(0, parseNum(paidEl)) : 0; var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
-          var joinYearEl = $("rJoinYear"); var joinYear = joinYearEl ? parseInt(String(joinYearEl.value).replace(/[^0-9]/g,""),10) : NaN; var joinYears = (!isNaN(joinYear) && joinYear >= 1950 && joinYear <= new Date().getFullYear()) ? Math.max(1, (new Date().getFullYear() + (65 - age)) - joinYear) : Math.max(1, 65 - age);
+          var joinYearEl = $("rJoinYear"); var joinYearRaw = joinYearEl ? String(joinYearEl.value).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-65248); }) : ""; var joinYear = parseInt(joinYearRaw.replace(/[^0-9]/g,""),10); var birthYear = new Date().getFullYear() - age; var joinYears = (!isNaN(joinYear) && joinYear >= birthYear + 20 && joinYear <= new Date().getFullYear()) ? Math.max(1, (new Date().getFullYear() + (65 - age)) - joinYear) : Math.max(1, 65 - age);
           var exitDed = joinYears <= 20 ? 400000 * joinYears : 8000000 + 700000 * (joinYears - 20);
           if (exitDed < 800000) exitDed = 800000;
           var exitMethodEl = document.querySelector('input[name="rExitMethod"]:checked');
