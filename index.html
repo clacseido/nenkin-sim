@@ -6,6 +6,11 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>老後資金シミュレーター（逆算式）｜必要額から、毎月必要な掛金と貯蓄を逆算し、節税効果まで計算する。</title>
+    <meta property="og:title" content="老後資金シミュレーター（逆算式）">
+    <meta property="og:description" content="必要額から、毎月必要な掛金と貯蓄を逆算し、節税効果まで計算する。">
+    <meta property="og:image" content="https://clacseido.github.io/nenkin-sim/ogp.png">
+    <meta property="og:url" content="https://clacseido.github.io/nenkin-sim/">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#2e6942" />
     <link rel="apple-touch-icon" href="icon-180.png" />
@@ -580,10 +585,14 @@
       /* 詳細設定への誘導：入力してほしい欄なので橙色の枠で目立たせる */
       .est-details { border-top: none; }
       .est-details summary {
+        position: relative;
         background: #fbeedd; border: 2px solid #c96a1e; border-radius: 8px;
-        padding: 14px 16px; color: var(--ink);
+        padding: 14px 44px 14px 16px; color: var(--ink);
       }
-      .est-details summary::after { color: #c96a1e; }
+      .est-details summary::after {
+        color: #c96a1e; float: none;
+        position: absolute; top: 12px; right: 16px;
+      }
       .est-details summary small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.6; margin-top: 4px; }
       .panel { --flash-pad: 28px; }
       .est-result { --flash-pad: 24px; }
@@ -821,7 +830,6 @@
         <details class="est-details" id="estDetails">
           <summary>自分の数字で計算する（詳細設定）<small id="estDetailSummarySub"></small></summary>
           <div>
-            <p class="hint" id="estDetailGuide" style="margin:12px 0 4px"></p>
             <div class="field">
               <label for="estLiving">老後の支出の目安（月額）</label>
               <p class="hint">家賃・住居費込みの実額を入れてください。老後の支出の目安として、この金額が続く前提で計算します。</p>
@@ -1703,9 +1711,6 @@
           if (e.loanAdd === 0) defs.push("ローンの上乗せはなし");
           if (e.careAdd === 0) defs.push("介護費用は含めない");
           $("estDetailSummarySub").textContent = !touched.living
-            ? "いまの不足額は平均支出を使った目安です。生活費や年金額を自分の金額に変えられます。"
-            : "生活費は入力した金額で計算しています。年金額なども自分の見込みに変えられます。";
-          $("estDetailGuide").textContent = !touched.living
             ? "いま表示されている不足額は、生活費に総務省「家計調査報告」の65歳以上・無職世帯の平均支出を使った目安です。ここで、ご自身の暮らしに合った金額に変えることをおすすめします。"
             : "生活費は、入力した金額で計算しています。年金の見込みや受給期間なども、ご自身の見込みに合わせて変えられます。";
           $("estPremise").textContent = defs.length >= 6
@@ -3327,8 +3332,8 @@
             var before = parse(prev.get(el)), after = parse(now);
             prev.set(el, now);
             if (before !== null && after !== null && before !== after) {
+              // ▲▼は次の変化まで消さずに表示し続ける
               el.setAttribute('data-arrow', after > before ? '▲' : '▼');
-              setTimeout(function () { el.removeAttribute('data-arrow'); }, 1600);
             }
             el.classList.remove('num-anim');
             void el.offsetWidth;
