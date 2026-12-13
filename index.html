@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦が一時金で受け取る場合に、配偶者分の残高と退職所得控除の残額を使い、本人と配偶者の税額を別々に試算するようにしました。（PEN-0025）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦が年金で受け取る場合は、配偶者分の年金月額と残高を入力し、本人・配偶者ごとに受取時の税額を試算するようにしました。付加税の端数処理も修正しました。（PEN-0023・0024）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoなどを年金で受け取る場合の試算に、所得に応じた所得税の基礎控除を反映しました。（PEN-0022）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>ステップ1で退職金の見込額を変更すると、逆算モードの受取時の税額も同時に更新されるよう修正しました。（PEN-0021）</span></li>
@@ -1175,16 +1176,23 @@
               <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="現在の残高" aria-label="現在の残高" /><span class="unit">円</span></div>
               <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="現在の残高（スライダー）" />
               <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
+              <div id="rSpouseBalanceField" hidden>
+                <label for="rAnnuitySpouseBalance">現在の残高のうち配偶者分</label>
+                <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseBalance" inputmode="numeric" placeholder="配偶者分がない場合は0" /><span class="unit">円</span></div>
+              </div>
               <div id="rAnnuityShares" hidden>
                 <p class="hint">夫婦の年金受取は、受け取る人ごとに税額を試算します。該当する金額がない場合は0円を入力してください。</p>
                 <label for="rAnnuitySpousePension">年金月額のうち配偶者分</label>
                 <p class="hint">受給開始年齢による増減と企業年金を含めた、ステップ1の年金月額の内訳です。</p>
                 <div class="input-row"><input type="text" class="money" id="rAnnuitySpousePension" inputmode="numeric" /><span class="unit">円／月</span></div>
-                <label for="rAnnuitySpouseBalance">現在の残高のうち配偶者分</label>
-                <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseBalance" inputmode="numeric" /><span class="unit">円</span></div>
-                <p class="hint" id="rAnnuitySharesNote" aria-live="polite"></p>
               </div>
-              <label for="rJoinYear">加入した年（任意）</label>
+              <div id="rLumpSpouseInputs" hidden>
+                <label for="rLumpSpouseDeduction">配偶者の退職所得控除の残額</label>
+                <p class="hint">退職金などとの重複調整後に、配偶者の一時金に使える控除額を入力してください。残額がない場合は0円です。</p>
+                <div class="input-row"><input type="text" class="money" id="rLumpSpouseDeduction" inputmode="numeric" /><span class="unit">円</span></div>
+              </div>
+              <p class="hint" id="rAnnuitySharesNote" aria-live="polite"></p>
+              <label for="rJoinYear">本人が加入した年（任意）</label>
               <div class="input-row"><input type="text" id="rJoinYear" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="加入した年（例：2018）" aria-label="加入した年" /><span class="unit">年</span></div>
               <p class="hint" id="rExitTaxInline"></p>
               <p class="hint" id="rExitDisabledHint" hidden>iDeCoや小規模企業共済にチェックを入れると、受取方法を選べます。</p>
@@ -2808,7 +2816,11 @@
           }
           var remainDed = Math.max(0, exitDed - retirementAmt);
           var exitTaxable = Math.max(0, frameAmount - remainDed) / 2;
-          var lumpTax = frameAmount <= 0 ? 0 : incomeTaxOnly(exitTaxable) + Math.floor(exitTaxable * 0.10);
+          function lumpSumTax(amount, deduction) {
+            var taxable = Math.max(0, amount - deduction) / 2;
+            return incomeTaxOnly(taxable) + Math.floor(taxable * 0.10);
+          }
+          var lumpTax = lumpSumTax(frameAmount, remainDed);
           var annuityYears = 20;
           var annualFrame = frameAmount / annuityYears;
           var pensionAnnual = monthly * 12;
@@ -2827,27 +2839,48 @@
           function annuityTaxIncrease(pension, added) {
             return added <= 0 ? 0 : Math.max(0, annuityTax(pension + added) - annuityTax(pension));
           }
-          function readAnnuityShare(id, total) {
+          function readExitAmount(id, total) {
             var field = $(id);
             if (field.value.trim() === "") return total === 0 ? 0 : null;
             if (!/^[0-9０-９]+(?:[,，][0-9０-９]+)*$/.test(field.value.trim())) return null;
             var share = parseNum(field);
-            return share <= total ? share : null;
+            return Number.isFinite(share) && share <= total ? share : null;
           }
-          var separateAnnuity = exitMethod === "annuity" && frameAmount > 0 && spouseTaxAttr() !== null;
+          var separateReceipt = frameAmount > 0 && spouseTaxAttr() !== null;
+          var separateAnnuity = exitMethod === "annuity" && separateReceipt;
+          var separateLump = exitMethod === "lump" && separateReceipt;
+          var spouseBalance = separateReceipt && paidTotal > 0 ? readExitAmount("rAnnuitySpouseBalance", paidTotal) : 0;
+          var spouseFrame = spouseBalance === null ? null
+            : splitByOwnCap(actIdeco, ownIdecoCapMax()).spouse * factor
+              + splitByOwnCap(actSmall, SMALL_MAX).spouse * factorSmall + spouseBalance;
+          $("rSpouseBalanceField").hidden = !separateReceipt || paidTotal <= 0;
           $("rAnnuityShares").hidden = !separateAnnuity;
-          var annuityShareNote = "";
+          $("rLumpSpouseInputs").hidden = !separateLump || !(spouseFrame > 0);
+          var receiptShareNote = "";
+          var jointLumpDetail = "";
+          if (separateLump) {
+            var spouseLumpDeduction = spouseFrame > 0 ? readExitAmount("rLumpSpouseDeduction", Infinity) : 0;
+            if (spouseFrame === null || spouseLumpDeduction === null) {
+              lumpTax = null;
+              receiptShareNote = spouseFrame === null
+                ? "世帯の現在の残高のうち、配偶者分を入力すると試算を続けられます。"
+                : "配偶者の退職所得控除の残額を入力すると、一時金の税額を試算できます。";
+            } else {
+              var ownLumpTax = lumpSumTax(frameAmount - spouseFrame, remainDed);
+              var spouseLumpTax = lumpSumTax(spouseFrame, spouseLumpDeduction);
+              lumpTax = ownLumpTax + spouseLumpTax;
+              jointLumpDetail = "【一時金】本人分 約" + fmt(ownLumpTax) + "円、配偶者分 約" + fmt(spouseLumpTax)
+                + "円、合計 約" + fmt(lumpTax) + "円です。本人分の退職金との重複調整は概算です。";
+            }
+          }
           var annuityTaxTotal = annuityTaxIncrease(pensionAnnual, annualFrame) * annuityYears;
           var annuityPensionDetail = "公的年金 年" + fmt(pensionAnnual) + "円に合算して計算します。";
           if (separateAnnuity) {
-            var spousePension = readAnnuityShare("rAnnuitySpousePension", monthly);
-            var spouseBalance = readAnnuityShare("rAnnuitySpouseBalance", paidTotal);
+            var spousePension = readExitAmount("rAnnuitySpousePension", monthly);
             if (spousePension === null || spouseBalance === null) {
               annuityTaxTotal = null;
-              annuityShareNote = "配偶者分の年金月額と現在の残高を、世帯の各合計額の範囲内で入力すると試算できます。";
+              receiptShareNote = "配偶者分の年金月額と現在の残高を、世帯の各合計額の範囲内で入力すると試算できます。";
             } else {
-              var spouseFrame = splitByOwnCap(actIdeco, ownIdecoCapMax()).spouse * factor
-                + splitByOwnCap(actSmall, SMALL_MAX).spouse * factorSmall + spouseBalance;
               var spouseAnnualFrame = spouseFrame / annuityYears;
               var spousePensionAnnual = spousePension * 12;
               var ownAnnuityTax = annuityTaxIncrease(pensionAnnual - spousePensionAnnual, annualFrame - spouseAnnualFrame);
@@ -2857,7 +2890,7 @@
                 + "円、配偶者 約" + fmt(spouseAnnuityTax) + "円です。";
             }
           }
-          $("rAnnuitySharesNote").textContent = annuityShareNote;
+          $("rAnnuitySharesNote").textContent = receiptShareNote;
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
           document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.disabled = frameAmount <= 0; });
           var exitHintEl = $("rExitDisabledHint");
@@ -2866,7 +2899,8 @@
             exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
           } else {
             var lumpDetail = "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（復興特別所得税込み）＋住民税10%で約" + fmt(lumpTax) + "円です。控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "から退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "。" + (state.attribute === "employee" ? "受取年をずらすと控除枠が回復します。順番で年数が違い、退職金を先に受け取って後でiDeCo一時金を受け取る場合は前年以前19年内（20年ルール）、iDeCo一時金を先に受け取って後で退職金を受け取る場合は2026年以降前年以前9年内（10年ルール）が重複調整の対象です。" : "");
-            var annuityDetail = annuityShareNote || "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
+            if (separateLump) lumpDetail = receiptShareNote || jointLumpDetail;
+            var annuityDetail = receiptShareNote || "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
               + "円 ÷ 20年）です。" + annuityPensionDetail + "受取による税額差は年あたり約"
               + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal)
               + "円です。65歳以上の公的年金等控除と令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。";
@@ -3036,7 +3070,7 @@
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
           var savingTotal = tb.contrib * (months / 12);
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
-          $("rTaxBenefitDetail").textContent = exitTax === null ? annuityShareNote
+          $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
             : (matchingMonthly() > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tb.contrib) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
           var eh = $("rExitHint");
           if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入した年は4桁の年で入れてください。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。";
@@ -3236,6 +3270,7 @@
             if (state.household !== this.value) {
               $("rAnnuitySpousePension").value = "";
               $("rAnnuitySpouseBalance").value = "";
+              $("rLumpSpouseDeduction").value = "";
             }
             state.household = this.value;
             resetHousehold();
@@ -3433,6 +3468,7 @@
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
         $("rAnnuitySpousePension").addEventListener("input", calcReverse);
         $("rAnnuitySpouseBalance").addEventListener("input", calcReverse);
+        $("rLumpSpouseDeduction").addEventListener("input", calcReverse);
         document.querySelectorAll("[data-start-age]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var age = btn.getAttribute("data-start-age");
