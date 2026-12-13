@@ -2616,24 +2616,13 @@
           var nisaCeil = !state.nisaUse ? 0 : state.nisaLimit != null ? Math.min(nisaMonthlyCeil(months), state.nisaLimit) : nisaMonthlyCeil(months);
           updateUseLabels(months);
           var allocIdeco, allocSmall, allocNisa, allocOut;
-          if (needFV <= idecoCeil * factor) {
-            allocIdeco = factor > 0 ? needFV / factor : 0;
-            allocSmall = 0; allocNisa = 0; allocOut = 0;
-          } else if (needFV <= idecoCeil * factor + smallCeil * factorSmall) {
-            allocIdeco = idecoCeil;
-            allocSmall = factorSmall > 0 ? (needFV - idecoCeil * factor) / factorSmall : 0;
-            allocNisa = 0; allocOut = 0;
-          } else if (needFV <= idecoCeil * factor + smallCeil * factorSmall + nisaCeil * factor) {
-            allocIdeco = idecoCeil;
-            allocSmall = smallCeil;
-            allocNisa = factor > 0 ? (needFV - idecoCeil * factor - smallCeil * factorSmall) / factor : 0;
-            allocOut = 0;
-          } else {
-            allocIdeco = idecoCeil;
-            allocSmall = smallCeil;
-            allocNisa = nisaCeil;
-            allocOut = factorOut > 0 ? (needFV - idecoCeil * factor - smallCeil * factorSmall - nisaCeil * factor) / factorOut : 0;
-          }
+          // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
+          allocIdeco = idecoCeil;
+          allocSmall = smallCeil;
+          var coveredFV = allocIdeco * factor + allocSmall * factorSmall;
+          if (needFV <= coveredFV) { allocNisa = 0; allocOut = 0; }
+          else if (needFV <= coveredFV + nisaCeil * factor) { allocNisa = factor > 0 ? (needFV - coveredFV) / factor : 0; allocOut = 0; }
+          else { allocNisa = nisaCeil; allocOut = factorOut > 0 ? (needFV - coveredFV - nisaCeil * factor) / factorOut : 0; }
           // 掛金の単位に合わせる（iDeCoは1,000円単位、小規模企業共済は500円単位）。上限が単位に合わない場合は上限まで
           if (allocIdeco > 0 && allocIdeco < idecoCeil) allocIdeco = Math.min(idecoCeil, Math.ceil(allocIdeco / 1000) * 1000);
           if (allocSmall > 0 && allocSmall < smallCeil) allocSmall = Math.min(smallCeil, Math.ceil(allocSmall / 500) * 500);
