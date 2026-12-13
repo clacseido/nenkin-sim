@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoの試算で、入力した掛金や月額上限を超えないようにしました。1人あたり月5,000円未満は0円とし、1,000円単位で切り捨てます。企業年金の設定を変更しても手入力した上限を保持します。（PEN-0031）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦とも会社員の場合に、配偶者の勤務先の企業年金の掛金相当額とマッチング拠出の選択を入力できるようにしました。配偶者のiDeCo上限を本人と別に算定し、逆算・順算の見込み額と所得控除に反映します。（PEN-0030）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>逆算で実際の積立月額を入力した場合、国民年金基金・付加保険料の分を先に差し引いてから、残額を他の積立先へ配分するようにしました。目標額との差が円単位で0円のときは「0円不足」や「0円余り」を表示しないようにしました。（PEN-0028・0029）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>家賃込みの生活費を入力したときに、その金額をそのまま使うようにしました。ステップ1で条件を変更したときに、逆算の目標額と必要月額も更新するようにしました。（PEN-0026・0027）</span></li>
@@ -2082,6 +2083,9 @@
         function roundDownIdeco(amount) {
           return amount >= 5000 ? Math.floor(amount / 1000) * 1000 : 0;
         }
+        function reservedIdecoForFund() {
+          return state.idecoUse ? Math.min(IDECO_MAX_K1, roundDownIdeco(state.idecoLimit || 0)) : 0;
+        }
         function ownIdecoCapMax() {
           if (state.attribute === "employee") return usesMatching() ? 0 : roundDownIdeco(IDECO_MAX_K2 - (state.corpPension ? state.corpContrib : 0));
           if (state.attribute === "cat3") return IDECO_MAX_K3;
@@ -2163,7 +2167,7 @@
           var smallMax = smallCapTotal();
           return {
             ideco: state.idecoLimit != null
-              ? "iDeCoを使う（月" + fmt(state.idecoLimit) + "円まで）"
+              ? "iDeCoを使う（月" + fmt(idecoWithinBudget(Math.min(cap, state.idecoLimit))) + "円まで）"
               : state.kikin > 0 || state.fuka
               ? "iDeCoを使う（月" + fmt(Math.max(0, 75000 - state.kikin - (state.fuka ? 400 : 0))) + "円まで）"
               : "iDeCoを上限（満額）まで使う",
@@ -2185,8 +2189,9 @@
             if (spouseCapHint) spouseCapHint.textContent = "配偶者のiDeCo上限は月" + fmt(spouseIdecoCap()) + "円です。";
             var d = $(prefix + "KikinMaxLabel");
             if (d) {
-              var kRemain = Math.max(0, 75000 - (state.idecoUse && state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0));
-              d.textContent = state.idecoUse && state.idecoLimit != null && state.idecoLimit > 0
+              var reserved = reservedIdecoForFund();
+              var kRemain = Math.max(0, 75000 - reserved - (state.fuka ? 400 : 0));
+              d.textContent = reserved > 0
                 ? "国民年金基金を使う（月" + fmt(kRemain) + "円まで）"
                 : state.kikin > 0
                 ? "国民年金基金を使う（月" + fmt(state.kikin) + "円）"
@@ -2201,7 +2206,7 @@
             h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。それぞれの任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint" id="' + prefix + 'IdecoHint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? (state.idecoUse ? fmt(idecoCapMax()) : "0") : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? (state.idecoUse ? "" : "0") : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" max="75000" step="1000" value="' + (state.idecoUse ? idecoCapMax() : 0) + '" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>';
           }
@@ -2317,7 +2322,7 @@
           });
           var kk = $(prefix + "Kikin");
           if (kk) kk.addEventListener("input", function () {
-            var kikinMax = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+            var kikinMax = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
             state.kikin = Math.min(kikinMax, Math.max(0, parseNum(kk)));
             if (parseNum(kk) > kikinMax) kk.value = fmt(state.kikin);
             state.kikinMax = state.kikin >= kikinMax && kikinMax > 0;
@@ -2328,7 +2333,7 @@
           });
           var kkr = $(prefix + "KikinRange");
           if (kkr) kkr.addEventListener("input", function () {
-            var kikinMax2 = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+            var kikinMax2 = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
             state.kikin = Math.min(kikinMax2, Number(kkr.value));
             if (Number(kkr.value) > kikinMax2) kkr.value = Math.floor(kikinMax2 / 1000) * 1000;
             if (kk) kk.value = fmt(state.kikin);
@@ -2346,7 +2351,7 @@
             state.kikinMax = km.checked;
             if (!km.checked) { state.kikin = 0; var kk0 = $(prefix + "Kikin"); if (kk0) kk0.value = "0"; var kr0 = $(prefix + "KikinRange"); if (kr0) kr0.value = 0; }
             if (km.checked) {
-              state.kikin = Math.max(0, 75000 - (state.idecoUse && state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
+              state.kikin = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
               var kk1 = $(prefix + "Kikin"); if (kk1) kk1.value = fmt(state.kikin);
               var kr1 = $(prefix + "KikinRange"); if (kr1) kr1.value = Math.round(state.kikin / 1000) * 1000;
             }
@@ -2396,11 +2401,6 @@
           var il = $(prefix + "IdecoLimit");
           var ilr = $(prefix + "IdecoLimitRange");
           if (ilr) {
-            var capNow = idecoCapMax();
-            ilr.max = Math.floor(capNow / 1000) * 1000;
-            ilr.value = state.idecoLimit == null ? (state.idecoUse ? Number(ilr.max) : 0) : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
-            var ilrMax = $(prefix + "IdecoLimitRangeMax");
-            if (ilrMax) ilrMax.textContent = "上限 月" + fmt(capNow) + "円";
             ilr.addEventListener("input", function () {
               state.idecoLimit = Number(ilr.value);
               if (state.idecoLimit > 0) autoEnableUse("idecoUse");
@@ -2410,13 +2410,8 @@
           }
           if (il) il.addEventListener("input", function () {
             var amount = parseNum(il);
-            state.idecoLimit = !/[0-9０-９]/.test(il.value) ? null
-              : amount <= 0 ? 0 : Math.min(idecoCapMax(), Math.max(5000, Math.round(amount / 1000) * 1000));
+            state.idecoLimit = !/[0-9０-９]/.test(il.value) ? null : Math.max(0, Math.floor(amount));
             if (amount > 0) autoEnableUse("idecoUse");
-            if (state.idecoLimit != null && amount > state.idecoLimit) il.value = fmt(state.idecoLimit);
-            if (ilr && document.activeElement !== ilr) {
-              ilr.value = state.idecoLimit == null ? (state.idecoUse ? Number(ilr.max) : 0) : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
-            }
             calcReverse();
           });
           var nl = $(prefix + "NisaLimit");
@@ -3024,7 +3019,12 @@
             var kr2 = $(pfx + "KikinRange");
             if (kr2) kr2.max = 75000;
             var ilr2 = $(pfx + "IdecoLimitRange");
-            if (ilr2) ilr2.max = Math.floor(idecoCapMax() / 1000) * 1000;
+            if (ilr2) {
+              ilr2.max = idecoCapMax();
+              if (document.activeElement !== ilr2) ilr2.value = idecoCeil;
+              var ilrMax = $(pfx + "IdecoLimitRangeMax");
+              if (ilrMax) ilrMax.textContent = "上限 月" + fmt(idecoCapMax()) + "円";
+            }
             var km2 = $(pfx + "KikinMax");
             if (km2) {
               var kikinBlocked = false;
@@ -3047,8 +3047,9 @@
             }
             var kh = $(pfx + "KikinHint");
             if (!kh) return;
-            kh.textContent = state.idecoLimit != null && state.idecoLimit > 0
-              ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(state.idecoLimit) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, 75000 - state.idecoLimit - (state.fuka ? 400 : 0))) + "円まで入力できます。"
+            var reserved = reservedIdecoForFund();
+            kh.textContent = reserved > 0
+              ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(reserved) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, 75000 - reserved - (state.fuka ? 400 : 0))) + "円まで入力できます。"
               : "国民年金基金とiDeCoは合算で月75,000円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。";
           });
           $("rAllocNote").textContent = state.attribute === "self"
@@ -3194,8 +3195,7 @@
           // iDeCo（属性別の上限に丸め＋注意表示）
           var cap = idecoCap();
           var idecoRaw = parseNum(fIdecoEl);
-          var idecoUnit = idecoRaw <= 0 ? 0 : Math.max(5000, Math.floor(idecoRaw / 1000) * 1000);
-          var ideco = idecoWithinBudget(Math.min(cap, idecoUnit));
+          var ideco = idecoWithinBudget(Math.min(cap, idecoRaw));
           var fWarn = "";
           if (usesMatching() && idecoRaw > 0) fWarn = matchingHint();
           else if (!state.idecoUse && idecoRaw > 0) fWarn = "iDeCoを使わない設定のため、掛金は0円で計算しています。";
