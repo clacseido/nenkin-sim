@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>小規模企業共済の掛金を加入者ごとに月1,000円以上・500円単位で試算します。逆算では、国民年金基金・付加保険料の配分に投資の利回りを適用せず、積立見込額と同じ前提で計算します。（PEN-0016・0017）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoは加入者ごとに月5,000円以上・1,000円単位で試算し、実際の積立予算から拠出できない端数は次の配分先へ回すよう修正しました。また、年間の所得控除額に国民年金基金・付加保険料の年額を反映しました。（PEN-0014・0015）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>逆算の新しい配分ルールに、企業型DCのマッチング拠出、全角で入力した積立額、手入力した配分上限0円の扱いを統合しました。印刷用シートの修正も反映しています。（PEN-0013）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>逆算モードでiDeCo・NISA・小規模企業共済の配分上限に0円を手入力すると、その制度への配分を0円として試算します。空欄の場合は制度上限までの自動配分です。（PEN-0012）</span></li>
@@ -1429,7 +1430,7 @@
                 <input type="text" class="money" id="fSmall" inputmode="numeric" min="0" max="70000" step="1000" value="70000" />
                 <span class="unit">円／月</span>
               </div>
-              <input type="range" id="fSmallRange" min="0" max="70000" step="1000" value="70000" aria-label="小規模企業共済月額掛金（スライダー）" />
+              <input type="range" id="fSmallRange" min="0" max="70000" step="500" value="70000" aria-label="小規模企業共済月額掛金（スライダー）" />
               <div class="warn" id="fSmallWarn">小規模企業共済の掛金が上限を超えています。上限の月70,000円に丸めて計算しています。</div>
             </div>
 
@@ -2051,6 +2052,13 @@
         function smallCapTotal() {
           return SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1);
         }
+        function roundDownSmall(amount) {
+          return amount >= 1000 ? Math.floor(amount / 500) * 500 : 0;
+        }
+        function smallWithinBudget(amount) {
+          var split = splitByOwnCap(Math.min(amount, smallCapTotal()), SMALL_MAX);
+          return roundDownSmall(split.own) + roundDownSmall(split.spouse);
+        }
         // 配偶者の税計算上の属性（配偶者がいない世帯は null）
         function spouseTaxAttr() {
           if (state.household === "couple_kokumin") return "self";
@@ -2376,7 +2384,7 @@
           if (slr) {
             var smallCapNow = smallCapTotal();
             slr.max = smallCapNow;
-            slr.value = state.smallLimit == null ? smallCapNow : Math.min(smallCapNow, Math.round(state.smallLimit / 1000) * 1000);
+            slr.value = state.smallLimit == null ? smallCapNow : smallWithinBudget(state.smallLimit);
             var slrMax = $(prefix + "SmallLimitRangeMax");
             if (slrMax) slrMax.textContent = "上限 月" + fmt(smallCapNow) + "円";
             slr.addEventListener("input", function () {
@@ -2388,11 +2396,10 @@
           }
           if (sl) sl.addEventListener("input", function () {
             var amount = parseNum(sl);
-            state.smallLimit = !/[0-9０-９]/.test(sl.value) ? null
-              : amount <= 0 ? 0 : Math.max(1000, Math.round(amount / 500) * 500);
+            state.smallLimit = !/[0-9０-９]/.test(sl.value) ? null : smallWithinBudget(amount);
             if (amount > 0) autoEnableUse("smallUse");
             if (slr && document.activeElement !== slr) {
-              slr.value = state.smallLimit == null ? slr.max : Math.min(Number(slr.max), Math.round(state.smallLimit / 1000) * 1000);
+              slr.value = state.smallLimit == null ? slr.max : state.smallLimit;
             }
             calcReverse();
           });
@@ -2666,9 +2673,9 @@
           idecoCeil = idecoWithinBudget(idecoCeil);
           var smallMax = smallCapTotal();
           var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
-            : state.smallLimit != null ? Math.min(smallMax, state.smallLimit) : smallMax;
+            : state.smallLimit != null ? smallWithinBudget(state.smallLimit) : smallMax;
           var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
-          var allocKikin = Math.min(kikinMonthly, factor > 0 ? shortfall / factor : 0);
+          var allocKikin = Math.min(kikinMonthly, shortfall / months);
           var needFV = Math.max(0, shortfall - allocKikin * months);
           var nisaCeil = !state.nisaUse ? 0 : state.nisaLimit != null ? Math.min(nisaMonthlyCeil(months), state.nisaLimit) : nisaMonthlyCeil(months);
           updateUseLabels(months);
@@ -2718,7 +2725,7 @@
           var actKikin = Math.min(allocKikin, actualMonthly);
           var actRest = Math.max(0, actualMonthly - actKikin);
           var actIdeco = idecoWithinBudget(Math.min(idecoCeil, actRest)); actRest -= actIdeco;
-          var actSmall = Math.min(smallCeil, actRest); actRest -= actSmall;
+          var actSmall = smallWithinBudget(Math.min(smallCeil, actRest)); actRest -= actSmall;
           var actNisa = Math.min(nisaCeil, actRest); actRest -= actNisa;
           var actOut = actRest;
 
@@ -3065,9 +3072,11 @@
           // 小規模企業共済（自営業のみ。夫婦とも国民年金で配偶者も使う場合は2人分まで、逆算とそろえる）
           var smallMaxF = smallCapTotal();
           var smallRaw = state.attribute === "self" ? parseNum(fSmallEl) : 0;
-          var small = Math.min(smallMaxF, Math.max(0, smallRaw));
-          $("fSmallWarn").textContent = "小規模企業共済の掛金が上限を超えています。上限の月" + fmt(smallMaxF) + "円に丸めて計算しています。";
-          $("fSmallWarn").classList.toggle("show", state.attribute === "self" && smallRaw > smallMaxF);
+          var small = smallWithinBudget(smallRaw);
+          $("fSmallWarn").textContent = smallRaw > smallMaxF
+            ? "小規模企業共済の掛金が上限を超えています。上限の月" + fmt(smallMaxF) + "円に丸めて計算しています。"
+            : "小規模企業共済の掛金は加入者ごとに月1,000円以上・500円単位のため、月" + fmt(small) + "円で計算しています。";
+          $("fSmallWarn").classList.toggle("show", state.attribute === "self" && smallRaw !== small);
           fSmallRange.max = smallMaxF;
           fSmallRange.value = small;
           var fSmallHint = $("fSmallHint");
