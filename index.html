@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-13">2026-12-13</time><span>再計算直後に印刷しても、結果シートに最新の金額が表示されるよう修正しました。また、一時的な通信先のエラーでオフライン用のページが上書きされないようにし、古いオフラインデータの整理対象をこのシミュレーターに限定しました。（PEN-0004〜0006）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>企業型DCのマッチング拠出額を全角数字で入力した場合も、印刷用の結果シートに金額が表示されるよう修正しました。（PEN-0003）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>企業型DCのマッチング拠出を選択した場合は、本人のiDeCo掛金を0円として試算します。マッチング拠出額は所得控除・節税額と逆算の実質負担に反映し、印刷用の結果シートにも表示します。（PEN-0002、コミット aa53980）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>国民年金基金・付加保険料の掛金を節税額に含めるようにしました。（コミット df327af）</span></li>
@@ -1653,6 +1654,7 @@
             if (st.raf) cancelAnimationFrame(st.raf);
             st.cur = value; st.target = value; st.raf = null;
             delete el.dataset.animating;
+            delete el.dataset.printValue;
             el.innerHTML = fmtHTML(value) + suffix;
             return;
           }
@@ -1660,6 +1662,7 @@
           if (st.raf) cancelAnimationFrame(st.raf);
           var from = st.cur, start = null, dur = 600;
           el.dataset.animating = "1";
+          el.dataset.printValue = fmtHTML(value).replace(/<[^>]*>/g, "") + suffix;
           function frame(ts) {
             if (!start) start = ts;
             var p = Math.min(1, (ts - start) / dur);
@@ -1671,6 +1674,7 @@
             } else {
               st.cur = value; st.raf = null;
               delete el.dataset.animating;
+              delete el.dataset.printValue;
               el.innerHTML = fmtHTML(value) + suffix;
             }
           }
@@ -3625,7 +3629,11 @@
         })();
 // 結果シート（印刷・PDF保存用に全情報を1枚にまとめる）
         (function () {
-          function txt(id) { var e = document.getElementById(id); return e ? e.textContent.trim() : ''; }
+          function txt(id) {
+            var e = document.getElementById(id);
+            if (!e) return '';
+            return (e.dataset.printValue || e.textContent).trim();
+          }
           function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
           function checkedLabel(name) {
             var r = document.querySelector('input[name="' + name + '"]:checked');
