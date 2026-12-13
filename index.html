@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>逆算モードでiDeCo・NISA・小規模企業共済の配分上限に0円を手入力すると、その制度への配分を0円として試算します。空欄の場合は制度上限までの自動配分です。（PEN-0012）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>逆算モードの「実際に毎月積み立てられる額」を全角数字で入力しても、半角入力と同じ金額で試算するよう修正しました。（PEN-0011）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>オフライン時に、このシミュレーターが保存した正常なページを使用するようにしました。キャッシュの保存処理も見直し、保存に失敗した場合でもオンラインで取得したページは表示されます。（PEN-0009・0010）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>制度の枠を超える積立に運用利回りを適用するかどうかを、設定欄の直下で説明し、印刷用の結果シートにもチェックの状態を反映しました。（PEN-0008）</span></li>
@@ -2318,9 +2319,11 @@
             });
           }
           if (il) il.addEventListener("input", function () {
-            state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.min(idecoCapMax(), Math.max(5000, Math.round(parseNum(il) / 1000) * 1000));
-            if (parseNum(il) > 0) autoEnableUse("idecoUse");
-            if (state.idecoLimit != null && parseNum(il) > state.idecoLimit) il.value = fmt(state.idecoLimit);
+            var amount = parseNum(il);
+            state.idecoLimit = !/[0-9０-９]/.test(il.value) ? null
+              : amount <= 0 ? 0 : Math.min(idecoCapMax(), Math.max(5000, Math.round(amount / 1000) * 1000));
+            if (amount > 0) autoEnableUse("idecoUse");
+            if (state.idecoLimit != null && amount > state.idecoLimit) il.value = fmt(state.idecoLimit);
             if (ilr && document.activeElement !== ilr) {
               ilr.value = state.idecoLimit == null ? (state.idecoUse ? Number(ilr.max) : 0) : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
             }
@@ -2343,8 +2346,9 @@
             });
           }
           if (nl) nl.addEventListener("input", function () {
-            state.nisaLimit = nl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(100, parseNum(nl));
-            if (parseNum(nl) > 0) autoEnableUse("nisaUse");
+            var amount = parseNum(nl);
+            state.nisaLimit = !/[0-9０-９]/.test(nl.value) ? null : amount <= 0 ? 0 : Math.max(100, amount);
+            if (amount > 0) autoEnableUse("nisaUse");
             if (nlr && document.activeElement !== nlr) {
               nlr.value = state.nisaLimit == null ? (state.nisaUse ? nlr.max : 0) : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
             }
@@ -2374,8 +2378,10 @@
             });
           }
           if (sl) sl.addEventListener("input", function () {
-            state.smallLimit = sl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(1000, Math.round(parseNum(sl) / 500) * 500);
-            if (parseNum(sl) > 0) autoEnableUse("smallUse");
+            var amount = parseNum(sl);
+            state.smallLimit = !/[0-9０-９]/.test(sl.value) ? null
+              : amount <= 0 ? 0 : Math.max(1000, Math.round(amount / 500) * 500);
+            if (amount > 0) autoEnableUse("smallUse");
             if (slr && document.activeElement !== slr) {
               slr.value = state.smallLimit == null ? slr.max : Math.min(Number(slr.max), Math.round(state.smallLimit / 1000) * 1000);
             }
