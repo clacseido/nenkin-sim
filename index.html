@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>現在のiDeCo・小規模企業共済の残高を逆算の不足額から差し引き、必要月額に反映しました。NISAの月額上限は円未満を切り捨て、表示された月額で積み立てても総枠を超えないようにしました。（PEN-0018・0019）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>小規模企業共済の掛金を加入者ごとに月1,000円以上・500円単位で試算します。逆算では、国民年金基金・付加保険料の配分に投資の利回りを適用せず、積立見込額と同じ前提で計算します。（PEN-0016・0017）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoは加入者ごとに月5,000円以上・1,000円単位で試算し、実際の積立予算から拠出できない端数は次の配分先へ回すよう修正しました。また、年間の所得控除額に国民年金基金・付加保険料の年額を反映しました。（PEN-0014・0015）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>逆算の新しい配分ルールに、企業型DCのマッチング拠出、全角で入力した積立額、手入力した配分上限0円の扱いを統合しました。印刷用シートの修正も反映しています。（PEN-0013）</span></li>
@@ -1165,7 +1166,7 @@
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
               </div>
-              <p class="hint">すでに加入している場合は、現在の残高と加入した年を入れてください。両方入れると、65歳時点の見込みと退職所得控除に反映されます。入力していない場合は、現在年齢から65歳までの加入年数で計算する目安です。</p>
+              <p class="hint">現在の残高はそのまま65歳時点の見込みに足し、追加で積み立てる必要額を計算します。この残高は、ステップ1の「貯蓄の見込み」から除いて入力してください。加入した年を空欄にすると、現在の年齢から65歳までを加入年数として退職所得控除を試算します。</p>
               <label for="rPaidTotal">現在の残高（任意）</label>
               <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="現在の残高" aria-label="現在の残高" /><span class="unit">円</span></div>
               <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="現在の残高（スライダー）" />
@@ -1203,10 +1204,10 @@
             <div class="hero-result">
               <p class="hero-label">老後の不足額（目標額 − 年金でまかなえる額）</p>
               <p class="hero-num">約<span id="rShortfall">5,765,600</span><span class="yen">円</span></p>
-              <p class="note" id="rShortfallNote" style="display:none">不足額が0円のため、必要月額も0円です。iDeCoや小規模企業共済にチェックを入れても配分は変わりません。節税だけ試したい場合は「実際に毎月積み立てられる額」に金額を入れてください。</p>
+              <p class="note" id="rShortfallNote" style="display:none">目標額に対する不足額は0円です。iDeCoや小規模企業共済への配分を設定した場合、その積立は見込み額に上乗せされます。</p>
               <p class="hero-sub" id="rPremiseSummary"></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
-              <div class="covered" id="rCovered" hidden>年金でまかなえる額だけで目標額に届く計算です。この条件では、追加の積立は不要です。</div>
+              <div class="covered" id="rCovered" hidden>年金でまかなえる額と入力した現在の残高で、目標額に届く計算です。</div>
             </div>
 
             <div class="rows">
@@ -2104,7 +2105,7 @@
         }
         function nisaMonthlyCeil(months) {
           // 年360万円（月30万円）と生涯1,800万円を積立月数で割った額の小さい方
-          return months > 0 ? Math.min(300000, 18000000 / months) : 0;
+          return months > 0 ? Math.min(300000, Math.floor(18000000 / months)) : 0;
         }
         function useLabelTexts(months) {
           var cap = idecoCap();
@@ -2661,7 +2662,8 @@
 
           // --- 逆算 ---
           var base = e.pensionCover;
-          var shortfall = Math.max(0, target - base);
+          var paidTotal = Math.max(0, parseNum($("rPaidTotal")));
+          var shortfall = Math.max(0, target - base - paidTotal);
           var months = (65 - age) * 12;
           var factor = fvFactor(months, rRate);
           var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
@@ -2742,10 +2744,10 @@
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
-          var paidEl0 = $("rPaidTotal"); var paidTotal0 = paidEl0 ? Math.max(0, parseNum(paidEl0)) : 0; var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months + paidTotal0;
+          var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months + paidTotal;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
-          var paidEl = $("rPaidTotal"); var paidTotal = paidEl ? Math.max(0, parseNum(paidEl)) : 0; var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
+          var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
           var joinYearEl = $("rJoinYear"); var joinYearRaw = joinYearEl ? String(joinYearEl.value).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-65248); }) : ""; var joinYear = parseInt(joinYearRaw.replace(/[^0-9]/g,""),10); var birthYear = new Date().getFullYear() - age; var joinYears = (!isNaN(joinYear) && joinYear >= birthYear + 20 && joinYear <= new Date().getFullYear()) ? Math.max(1, (new Date().getFullYear() + (65 - age)) - joinYear) : Math.max(1, 65 - age);
           var exitDed = joinYears <= 20 ? 400000 * joinYears : 8000000 + 700000 * (joinYears - 20);
           if (exitDed < 800000) exitDed = 800000;
@@ -2806,7 +2808,8 @@
           $("rPeriodSync").textContent = periodYears + "年分";
           animateNum($("rShortfall"), shortfall);
           var sn = $("rShortfallNote"); if (sn) sn.style.display = shortfall <= 0 ? "" : "none";
-          $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
+          $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
+            + (paidTotal > 0 ? " − 現在の残高 <b>" + fmt(paidTotal) + "円</b>" : "");
           var san = $("rStartAgeNote");
           if (san) {
             var be = e.startAge === 60 ? "65歳受給に累計で追いつかれるのは概ね81歳です。繰上げは原則取り消せません。"
