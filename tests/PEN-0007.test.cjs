@@ -9,12 +9,14 @@ const printStart = html.indexOf('(function () {', html.indexOf('// 結果シー�
 const printEnd = html.indexOf('// 生活費スライダーと金額入力の同期', printStart);
 assert.ok(printStart >= 0 && printEnd > printStart, 'find the print sheet script');
 
-function buildPrintSheet(blue, contribution) {
+function buildPrintSheet(blue, contribution, outInvest = false) {
   const sheet = { style: {}, scrollHeight: 1800 };
   const elements = {
     printSheet: sheet,
     rTaxBlue: { dataset: { printValue: blue }, textContent: '888' },
     rTaxContrib: { dataset: { printValue: contribution }, textContent: '999' },
+    rRateVal: { dataset: {}, textContent: '5%' },
+    rOutInvest: { checked: outInvest },
   };
   const listeners = new Map();
   const document = {
@@ -49,4 +51,14 @@ test('omits contribution savings when zero even if blue return savings are posit
   const sheet = buildPrintSheet('18,000', '0');
   assert.ok(blueRow.test(sheet));
   assert.ok(!sheet.includes('うち 掛金の所得控除による分'));
+});
+
+test('PEN-0008 prints the selected investment assumption for savings outside the schemes', () => {
+  const sheet = buildPrintSheet('0', '0', true);
+  assert.match(sheet, /年5%（iDeCo・NISAに適用。枠外の積立にも同じ利回りを適用。/);
+});
+
+test('PEN-0008 shows no investment return for outside savings when unchecked', () => {
+  const sheet = buildPrintSheet('0', '0', false);
+  assert.match(sheet, /年5%（iDeCo・NISAに適用。枠外の積立は運用益なし。/);
 });
