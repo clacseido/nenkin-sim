@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>ステップ1で退職金の見込額を変更すると、逆算モードの受取時の税額も同時に更新されるよう修正しました。（PEN-0021）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>全角で入力した加入年を保持し、半角と同じ年数で受取時の退職所得控除を試算するようにしました。（PEN-0020）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>現在のiDeCo・小規模企業共済の残高を逆算の不足額から差し引き、必要月額に反映しました。NISAの月額上限は円未満を切り捨て、表示された月額で積み立てても総枠を超えないようにしました。（PEN-0018・0019）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>小規模企業共済の掛金を加入者ごとに月1,000円以上・500円単位で試算します。逆算では、国民年金基金・付加保険料の配分に投資の利回りを適用せず、積立見込額と同じ前提で計算します。（PEN-0016・0017）</span></li>
@@ -2766,7 +2767,9 @@
           var exitMethodEl = document.querySelector('input[name="rExitMethod"]:checked');
           var exitMethod = exitMethodEl ? exitMethodEl.value : "lump";
           var retirementEl = $("rRetirement");
-          var retirementAmt = state.attribute === "employee" && retirementEl ? Math.max(0, parseNum(retirementEl)) : 0;
+          var retirementAmt = state.attribute !== "employee" ? 0
+            : retirementEl && retirementEl.dataset.touched ? Math.max(0, parseNum(retirementEl))
+            : e.retirementEst;
           var exitTax = 0, exitDetail = "";
           function incomeTaxOnly(taxable) {
             var t = floor1000(taxable), rate, ded;
@@ -2983,7 +2986,7 @@
             var retEl = $("rRetirement");
             if (state.attribute === "employee") {
               retEl.disabled = false;
-              if (!retEl.dataset.touched) retEl.value = Math.max(0, parseNum($("estRetirement"))).toLocaleString("ja-JP");
+              if (!retEl.dataset.touched) retEl.value = retirementAmt.toLocaleString("ja-JP");
             } else {
               retEl.disabled = true;
               retEl.value = "0";
