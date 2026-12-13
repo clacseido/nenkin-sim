@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦とも会社員の場合に、配偶者の勤務先の企業年金の掛金相当額とマッチング拠出の選択を入力できるようにしました。配偶者のiDeCo上限を本人と別に算定し、逆算・順算の見込み額と所得控除に反映します。（PEN-0030）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>逆算で実際の積立月額を入力した場合、国民年金基金・付加保険料の分を先に差し引いてから、残額を他の積立先へ配分するようにしました。目標額との差が円単位で0円のときは「0円不足」や「0円余り」を表示しないようにしました。（PEN-0028・0029）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>家賃込みの生活費を入力したときに、その金額をそのまま使うようにしました。ステップ1で条件を変更したときに、逆算の目標額と必要月額も更新するようにしました。（PEN-0026・0027）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦が一時金で受け取る場合に、配偶者分の残高と退職所得控除の残額を使い、本人と配偶者の税額を別々に試算するようにしました。（PEN-0025）</span></li>
@@ -1840,6 +1841,8 @@
           corpOwn: 0,          // 企業型DCのマッチング拠出額（月額）
           corpMatching: false, // 本人が選択済み（掛金額がまだ不明な場合を含む）
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
+          spouseCorpContrib: 0,
+          spouseCorpMatching: false,
           idecoUse: false,     // iDeCoを使うか（デフォルトは未チェック）
           nisaUse: false,      // NISA枠を使うか
           nisaLimit: null,     // 逆算でNISAに充てる月額の上限（null=制度上限まで自動）
@@ -2050,7 +2053,9 @@
           if (!state.spouseIdeco) return 0;
           if (state.household === "couple_kokumin") return IDECO_MAX_K1;
           if (state.household === "couple_one_emp") return IDECO_MAX_K3;
-          if (state.household === "couple_both_emp") return IDECO_MAX_K2;
+          if (state.household === "couple_both_emp") {
+            return state.spouseCorpMatching ? 0 : roundDownIdeco(IDECO_MAX_K2 - state.spouseCorpContrib);
+          }
           return 0;
         }
         function idecoCap() {
@@ -2176,6 +2181,8 @@
             var a = $(prefix + "IdecoUseLabel"); if (a) a.textContent = t.ideco;
             var b = $(prefix + "NisaUseLabel"); if (b) b.textContent = t.nisa;
             var c = $(prefix + "SmallUseLabel"); if (c) c.textContent = t.small;
+            var spouseCapHint = $(prefix + "SpouseIdecoCapHint");
+            if (spouseCapHint) spouseCapHint.textContent = "配偶者のiDeCo上限は月" + fmt(spouseIdecoCap()) + "円です。";
             var d = $(prefix + "KikinMaxLabel");
             if (d) {
               var kRemain = Math.max(0, 75000 - (state.idecoUse && state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0));
@@ -2208,7 +2215,15 @@
           }
           if (state.household.indexOf("couple") === 0) {
             h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（' + (state.household === "couple_kokumin" ? "iDeCo・小規模企業共済の上限を2人分に" : "iDeCoの上限を2人分に") + '）</label>' +
-              '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は本人分と配偶者分を分け、各人の所得で別々に計算して合計します。配偶者の所得は「節税目安を自分の所得で計算する（任意）」の中で入れられます（初期値0円の間は配偶者分の節税は0円です）。</p>';
+              '<p class="hint">節税額は各人の所得で別々に計算します。配偶者の所得は「節税目安を自分の所得で計算する（任意）」で入力できます。夫婦とも国民年金の場合は、小規模企業共済を2人分（月140,000円まで）で試算します。</p>';
+            if (state.household === "couple_both_emp") {
+              h += '<label for="' + prefix + 'SpouseCorpContrib">配偶者の勤務先の企業年金の掛金相当額（月額・任意）</label>' +
+                '<p class="hint">配偶者の勤務先の企業型DCの事業主掛金とDB等の掛金相当額の合計を入力します。空欄は0円として計算します。</p>' +
+                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SpouseCorpContrib" inputmode="numeric" value="' + (state.spouseCorpContrib > 0 ? fmt(state.spouseCorpContrib) : "") + '" /><span class="unit">円／月</span></div>' +
+                '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseCorpMatching"' + (state.spouseCorpMatching ? " checked" : "") + ' /> 配偶者が企業型DCのマッチング拠出を選択している</label>' +
+                '<p class="hint">このチェックは配偶者のiDeCo上限に反映します。マッチング拠出自体の節税試算は本人分が対象です。</p>' +
+                '<p class="hint" id="' + prefix + 'SpouseIdecoCapHint" aria-live="polite"></p>';
+            }
           }
           return h;
         }
@@ -2349,6 +2364,18 @@
           if (sp) sp.addEventListener("change", function () {
             state.spouseIdeco = sp.checked;
             renderCapAdj();
+            calcReverse(); calcForward();
+          });
+          var spouseCorp = $(prefix + "SpouseCorpContrib");
+          if (spouseCorp) spouseCorp.addEventListener("input", function () {
+            state.spouseCorpContrib = Math.max(0, parseNum(spouseCorp));
+            syncCapAdjValues(prefix);
+            calcReverse(); calcForward();
+          });
+          var spouseMatching = $(prefix + "SpouseCorpMatching");
+          if (spouseMatching) spouseMatching.addEventListener("change", function () {
+            state.spouseCorpMatching = spouseMatching.checked;
+            syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
           var iu = $(prefix + "IdecoUse");
@@ -3274,6 +3301,8 @@
         for (var i = 0; i < householdRadios.length; i++) {
           householdRadios[i].addEventListener("change", function () {
             if (state.household !== this.value) {
+              state.spouseCorpContrib = 0;
+              state.spouseCorpMatching = false;
               $("rAnnuitySpousePension").value = "";
               $("rAnnuitySpouseBalance").value = "";
               $("rLumpSpouseDeduction").value = "";
@@ -3843,6 +3872,7 @@
               + row('積立期間（65歳まで）', txt('rPeriodLabel'))
               + row('配分の条件', [txt('rIdecoUseLabel'), txt('rNisaUseLabel'), txt('rSmallUseLabel')].filter(Boolean).join('／'))
               + row('企業型DCマッチング拠出', matchingPrint)
+              + row('配偶者のiDeCo上限', txt('rSpouseIdecoCapHint'))
               + row('必要月額（合計）', txt('rMonthlyTotal') ? txt('rMonthlyTotal') + '円' : '', true)
               + row('うち 国民年金基金・付加保険料（既に払っている分）', txt('rAllocKikin') && txt('rAllocKikin') !== '0' ? txt('rAllocKikin') + '円' : '')
               + row('実際に積み立てる額（入力）', txt('rActualTotal') ? '月' + txt('rActualTotal') + '円（' + txt('rActualDiff') + '）' : '')
