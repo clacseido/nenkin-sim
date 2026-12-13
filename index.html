@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoなどを年金で受け取る場合の試算に、所得に応じた所得税の基礎控除を反映しました。（PEN-0022）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>ステップ1で退職金の見込額を変更すると、逆算モードの受取時の税額も同時に更新されるよう修正しました。（PEN-0021）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>全角で入力した加入年を保持し、半角と同じ年数で受取時の退職所得控除を試算するようにしました。（PEN-0020）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>現在のiDeCo・小規模企業共済の残高を逆算の不足額から差し引き、必要月額に反映しました。NISAの月額上限は円未満を切り捨て、表示された月額で積み立てても総枠を超えないようにしました。（PEN-0018・0019）</span></li>
@@ -2797,9 +2798,8 @@
           }
           function annuityTax(totalAnnual) {
             var misc = Math.max(0, totalAnnual - pensionDed(totalAnnual));
-            var it = Math.max(0, misc - 670000);
-            var rt = Math.max(0, misc - 430000);
-            return incomeTaxOnly(it) + Math.floor(rt * 0.10);
+            var tax = taxAmounts(misc, 0, 0);
+            return tax.itax + tax.rtax;
           }
           var annuityTaxTotal = frameAmount <= 0 ? 0 : Math.max(0, annuityTax(pensionAnnual + annualFrame) - annuityTax(pensionAnnual)) * annuityYears;
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
@@ -2810,7 +2810,7 @@
             exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
           } else {
             var lumpDetail = "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（復興特別所得税込み）＋住民税10%で約" + fmt(lumpTax) + "円です。控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "から退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "。" + (state.attribute === "employee" ? "受取年をずらすと控除枠が回復します。順番で年数が違い、退職金を先に受け取って後でiDeCo一時金を受け取る場合は前年以前19年内（20年ルール）、iDeCo一時金を先に受け取って後で退職金を受け取る場合は2026年以降前年以前9年内（10年ルール）が重複調整の対象です。" : "");
-            var annuityDetail = "【年金】年額 " + fmt(annualFrame) + "円（" + fmt(frameAmount) + "円 ÷ 20年）を公的年金 年" + fmt(pensionAnnual) + "円に合算し、公的年金等控除 " + fmt(pensionDed(pensionAnnual + annualFrame)) + "円を引いた増分に課税します。年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal) + "円です。社会保険料への影響は含みません。";
+            var annuityDetail = "【年金】年額 " + fmt(annualFrame) + "円（" + fmt(frameAmount) + "円 ÷ 20年）を公的年金 年" + fmt(pensionAnnual) + "円に合算し、受け取る場合と受け取らない場合の税額の差を計算します。合算時の公的年金等控除は " + fmt(pensionDed(pensionAnnual + annualFrame)) + "円、税額差は年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal) + "円です。令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。";
             exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
           var projectedNet = projected - exitTax;
