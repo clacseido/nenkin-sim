@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-13">2026-12-13</time><span>逆算モードの「実際に毎月積み立てられる額」を全角数字で入力しても、半角入力と同じ金額で試算するよう修正しました。（PEN-0011）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>オフライン時に、このシミュレーターが保存した正常なページを使用するようにしました。キャッシュの保存処理も見直し、保存に失敗した場合でもオンラインで取得したページは表示されます。（PEN-0009・0010）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>制度の枠を超える積立に運用利回りを適用するかどうかを、設定欄の直下で説明し、印刷用の結果シートにもチェックの状態を反映しました。（PEN-0008）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>青色申告特別控除による節税額が0円でも、掛金の所得控除による節税額があれば印刷用の結果シートに内訳を表示するよう修正しました。（PEN-0007）</span></li>
@@ -1686,7 +1687,7 @@
         };
         function parseNum(el) {
           if (!el) return 0;
-          var v = parseFloat(String(el.value).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/,/g, ""));
+          var v = parseFloat(String(el.value).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，]/g, ""));
           return isNaN(v) ? 0 : v;
         }
         function manYen(el, v) {
@@ -2699,8 +2700,7 @@
 
           // --- 実際に積み立てられる額（任意入力。空欄は必要月額と同額） ---
           var actualEl = $("rActualMonthly");
-          var actualRaw = actualEl ? String(actualEl.value).replace(/[^0-9]/g, "") : "";
-          var hasActual = actualRaw !== "" && actualEl.dataset.touched === "1";
+          var hasActual = actualEl && /[0-9０-９]/.test(actualEl.value) && actualEl.dataset.touched === "1";
 
           var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
           var actualRange = $("rActualRange");
@@ -3323,7 +3323,7 @@
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
         var jy=$("rJoinYear"); if(jy) jy.addEventListener("input", function(){ var v=String(jy.value).replace(/[^0-9]/g,"").slice(0,4); if(jy.value!==v) jy.value=v; calcReverse(); }); var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(10000000, Math.round(parseNum(pt)/10000)*10000); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
         $("rActualMonthly").addEventListener("input", function () {
-          if (String(this.value).replace(/[^0-9]/g, "") === "") delete this.dataset.touched;
+          if (!/[0-9０-９]/.test(this.value)) delete this.dataset.touched;
           else this.dataset.touched = "1";
         });
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
