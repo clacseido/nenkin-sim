@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>全角で入力した加入年を保持し、半角と同じ年数で受取時の退職所得控除を試算するようにしました。（PEN-0020）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>現在のiDeCo・小規模企業共済の残高を逆算の不足額から差し引き、必要月額に反映しました。NISAの月額上限は円未満を切り捨て、表示された月額で積み立てても総枠を超えないようにしました。（PEN-0018・0019）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>小規模企業共済の掛金を加入者ごとに月1,000円以上・500円単位で試算します。逆算では、国民年金基金・付加保険料の配分に投資の利回りを適用せず、積立見込額と同じ前提で計算します。（PEN-0016・0017）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoは加入者ごとに月5,000円以上・1,000円単位で試算し、実際の積立予算から拠出できない端数は次の配分先へ回すよう修正しました。また、年間の所得控除額に国民年金基金・付加保険料の年額を反映しました。（PEN-0014・0015）</span></li>
@@ -1694,6 +1695,11 @@
           if (!el) return 0;
           var v = parseFloat(String(el.value).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，]/g, ""));
           return isNaN(v) ? 0 : v;
+        }
+        function joinYearDigits(value) {
+          return String(value).replace(/[０-９]/g, function (digit) {
+            return String.fromCharCode(digit.charCodeAt(0) - 0xFEE0);
+          }).replace(/[^0-9]/g, "").slice(0, 4);
         }
         function manYen(el, v) {
           if (!el) return;
@@ -2748,7 +2754,13 @@
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
           var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
-          var joinYearEl = $("rJoinYear"); var joinYearRaw = joinYearEl ? String(joinYearEl.value).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-65248); }) : ""; var joinYear = parseInt(joinYearRaw.replace(/[^0-9]/g,""),10); var birthYear = new Date().getFullYear() - age; var joinYears = (!isNaN(joinYear) && joinYear >= birthYear + 20 && joinYear <= new Date().getFullYear()) ? Math.max(1, (new Date().getFullYear() + (65 - age)) - joinYear) : Math.max(1, 65 - age);
+          var joinYearEl = $("rJoinYear");
+          var joinYear = joinYearEl ? parseInt(joinYearDigits(joinYearEl.value), 10) : NaN;
+          var currentYear = new Date().getFullYear();
+          var birthYear = currentYear - age;
+          var joinYears = joinYear >= birthYear + 20 && joinYear <= currentYear
+            ? Math.max(1, currentYear + (65 - age) - joinYear)
+            : Math.max(1, 65 - age);
           var exitDed = joinYears <= 20 ? 400000 * joinYears : 8000000 + 700000 * (joinYears - 20);
           if (exitDed < 800000) exitDed = 800000;
           var exitMethodEl = document.querySelector('input[name="rExitMethod"]:checked');
@@ -3340,7 +3352,13 @@
         });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
-        var jy=$("rJoinYear"); if(jy) jy.addEventListener("input", function(){ var v=String(jy.value).replace(/[^0-9]/g,"").slice(0,4); if(jy.value!==v) jy.value=v; calcReverse(); }); var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(10000000, Math.round(parseNum(pt)/10000)*10000); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
+        var jy = $("rJoinYear");
+        if (jy) jy.addEventListener("input", function () {
+          var digits = joinYearDigits(jy.value);
+          if (jy.value !== digits) jy.value = digits;
+          calcReverse();
+        });
+        var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(10000000, Math.round(parseNum(pt)/10000)*10000); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
         $("rActualMonthly").addEventListener("input", function () {
           if (!/[0-9０-９]/.test(this.value)) delete this.dataset.touched;
           else this.dataset.touched = "1";
