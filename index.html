@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>逆算で実際の積立月額を入力した場合、国民年金基金・付加保険料の分を先に差し引いてから、残額を他の積立先へ配分するようにしました。目標額との差が円単位で0円のときは「0円不足」や「0円余り」を表示しないようにしました。（PEN-0028・0029）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>家賃込みの生活費を入力したときに、その金額をそのまま使うようにしました。ステップ1で条件を変更したときに、逆算の目標額と必要月額も更新するようにしました。（PEN-0026・0027）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦が一時金で受け取る場合に、配偶者分の残高と退職所得控除の残額を使い、本人と配偶者の税額を別々に試算するようにしました。（PEN-0025）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦が年金で受け取る場合は、配偶者分の年金月額と残高を入力し、本人・配偶者ごとに受取時の税額を試算するようにしました。付加税の端数処理も修正しました。（PEN-0023・0024）</span></li>
@@ -2768,7 +2769,7 @@
           $("rActualMan").textContent = hasActual
             ? "掛け金の合計は月" + fmt(actualMonthly) + "円です。必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
             : "掛け金の合計は月" + fmt(rawMonthly) + "円（必要月額と同額）です。必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
-          var actKikin = Math.min(allocKikin, actualMonthly);
+          var actKikin = Math.min(hasActual ? kikinMonthly : allocKikin, actualMonthly);
           var actRest = Math.max(0, actualMonthly - actKikin);
           var actIdeco = idecoWithinBudget(Math.min(idecoCeil, actRest)); actRest -= actIdeco;
           var actSmall = smallWithinBudget(Math.min(smallCeil, actRest)); actRest -= actSmall;
@@ -2912,7 +2913,8 @@
             exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
           var projectedNet = exitTax === null ? null : projected - exitTax;
-          var gap = Math.max(0, target - outlook);
+          var difference = outlook - target;
+          var gap = Math.max(0, Math.round(-difference));
 
           // --- 表示 ---
           $("rPensionSync").textContent = "月" + fmt(monthly) + "円";
@@ -3107,14 +3109,13 @@
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
-          var surplus = outlook - target;
           var gs = $("rGapSurplus");
           if (gs) {
-            if (surplus > 0 && gap <= 0) {
+            if (Math.round(difference) > 0) {
               var sumF3 = 0; for (var tj = 0; tj < periodYears; tj++) sumF3 += Math.pow(1 + state.inflation, tj);
-              var headMonthly = sumF3 > 0 ? surplus / 12 / sumF3 : 0;
+              var headMonthly = sumF3 > 0 ? difference / 12 / sumF3 : 0;
               gs.hidden = false;
-              gs.textContent = "余りは約" + fmt(surplus) + "円です。生活費に換算すると、受給期間" + periodYears + "年で月約" + fmt(headMonthly) + "円の余裕になります（物価上昇 年" + (state.inflation * 100) + "%前提）。";
+              gs.textContent = "余りは約" + fmt(difference) + "円です。生活費に換算すると、受給期間" + periodYears + "年で月約" + fmt(headMonthly) + "円の余裕になります（物価上昇 年" + (state.inflation * 100) + "%前提）。";
             } else {
               gs.hidden = true;
               gs.textContent = "";
