@@ -1542,7 +1542,7 @@
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、年金の種類で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
-          <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料を入力した場合は、既に払っている分の所得控除として節税計算の前提に含めます。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
+          <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
           <li>会社員の節税計算：給与所得控除は令和8・9年分の速算表（220万円以下は74万円、220万円超360万円以下は収入金額×30%＋8万円、360万円超660万円以下は×20%＋44万円、660万円超850万円以下は×10%＋110万円、850万円超は195万円）で計算する概算です。社会保険料控除は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
           <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税の基礎控除は43万円、所得割は一律10%とし、均等割は含みません。</li>
           <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
@@ -2682,7 +2682,7 @@
           var ownMonthlyContrib = idecoSplit.own + smallSplit.own + (state.attribute === "employee" && state.corpPension ? state.corpOwn : 0);
           var spouseMonthlyContrib = idecoSplit.spouse + smallSplit.spouse;
           var contribution = Math.round((taxIdecoMonthly + taxSmallMonthly + (state.attribute === "employee" && state.corpPension ? state.corpOwn : 0)) * 12);
-          var tb = householdTaxBreakdown(ownMonthlyContrib, spouseMonthlyContrib, income, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0);
+          var tb = householdTaxBreakdown(ownMonthlyContrib + (state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0), spouseMonthlyContrib, income, 0);
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
@@ -3032,7 +3032,7 @@
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
           var fIdecoSplit = splitByOwnCap(ideco, ownIdecoCapMax());
           var fSmallSplit = splitByOwnCap(small, state.attribute === "self" ? SMALL_MAX : 0);
-          var tb = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own, fIdecoSplit.spouse + fSmallSplit.spouse, income, state.attribute === "self" ? (state.kikin + (state.fuka ? FUKA_PREMIUM : 0)) * 12 : 0);
+          var tb = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own + (state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0), fIdecoSplit.spouse + fSmallSplit.spouse, income, 0);
           var tm = tb.tm;
           var totalSaving = tb.contrib;
 
