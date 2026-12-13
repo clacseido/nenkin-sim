@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-13">2026-12-13</time><span>青色申告特別控除による節税額が0円でも、掛金の所得控除による節税額があれば印刷用の結果シートに内訳を表示するよう修正しました。（PEN-0007）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>再計算直後に印刷しても、結果シートに最新の金額が表示されるよう修正しました。また、一時的な通信先のエラーでオフライン用のページが上書きされないようにし、古いオフラインデータの整理対象をこのシミュレーターに限定しました。（PEN-0004〜0006）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>企業型DCのマッチング拠出額を全角数字で入力した場合も、印刷用の結果シートに金額が表示されるよう修正しました。（PEN-0003）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>企業型DCのマッチング拠出を選択した場合は、本人のiDeCo掛金を0円として試算します。マッチング拠出額は所得控除・節税額と逆算の実質負担に反映し、印刷用の結果シートにも表示します。（PEN-0002、コミット aa53980）</span></li>
@@ -3654,6 +3655,7 @@
               ? '本人のiDeCoは併用不可。' + txt('rCorpCapHint')
               : '';
             var matchingAmount = window.__nenkinV3 ? window.__nenkinV3.state.corpOwn : 0;
+            var contributionSaving = txt('rTaxContrib');
             if (matchingPrint && matchingAmount > 0) {
               matchingPrint = matchingAmount.toLocaleString('ja-JP') + '円／月。' + matchingPrint;
             }
@@ -3699,7 +3701,7 @@
               + row('うち 制度の枠では埋めきれない分', txt('rAllocOut') && txt('rAllocOut') !== '0' ? '月' + txt('rAllocOut') + '円' + (txt('rOutAsset') ? '／' + txt('rOutAsset') : '') : '')
               + row('年間の節税額の目安', txt('rTaxTotal') ? txt('rTaxTotal') + '円' : '')
               + row('うち 青色申告特別控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxBlue') + '円' : '')
-              + row('うち 掛金の所得控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxContrib') + '円' : '')
+              + row('うち 掛金の所得控除による分', contributionSaving && contributionSaving !== '0' ? contributionSaving + '円' : '')
               + row('うち 配偶者分の節税', txt('rTaxSpouse') ? txt('rTaxSpouse') + '円（' + txt('rTaxSpouseHint') + '）' : '')
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
