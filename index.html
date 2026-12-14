@@ -787,6 +787,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>60歳以上で国民年金に任意加入していない方が、iDeCoの第5号として掛金と節税額を試算できるようにしました。（PEN-0051）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>納付済みの月数を入力すると、付加年金の受給見込みを老後資金とiDeCoなどの受取税の試算に反映します。（PEN-0050）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金の掛金と付加保険料を同時に選べないようにし、毎月の支払額、所得控除額、iDeCoの上限に反映しました。（PEN-0049）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金の受給見込みを別に入力できるようにしました。老後の資金見込みとiDeCoなどの受取税は、基金と公的年金それぞれの受給期間を使って計算します。（PEN-0048）</span></li>
@@ -1116,6 +1117,10 @@
               </div>
               <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
               <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+              <div id="rIdecoFifthField" hidden>
+                <label class="check-row"><input type="checkbox" id="rIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
+                <p class="hint">60歳以上の自営業等の設定です。任意加入中はチェックを外してください。老齢基礎年金やiDeCoの老齢給付金を受給しておらず、加入資格を満たす場合に選んでください。この試算では企業年金の掛金相当額は0円とします。</p>
+              </div>
             </div>
 
             <div class="field">
@@ -1482,6 +1487,10 @@
               </div>
               <input type="range" id="fAgeRange" min="20" max="64" step="1" value="40" aria-label="開始年齢（スライダー）" />
               <div class="warn" id="fAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+              <div id="fIdecoFifthField" hidden>
+                <label class="check-row"><input type="checkbox" id="fIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
+                <p class="hint">60歳以上の自営業等の設定です。任意加入中はチェックを外してください。老齢基礎年金やiDeCoの老齢給付金を受給しておらず、加入資格を満たす場合に選んでください。この試算では企業年金の掛金相当額は0円とします。</p>
+              </div>
             </div>
 
             <div class="field">
@@ -1669,7 +1678,7 @@
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、年金の種類で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
-          <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で固定しています。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
+          <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で計算します。本人がiDeCo第5号で任意加入していない設定の場合、本人の国民年金保険料は0円で計算します。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
           <li>会社員の節税計算：給与所得控除は令和8・9年分の速算表（220万円以下は74万円、220万円超360万円以下は収入金額×30%＋8万円、360万円超660万円以下は×20%＋44万円、660万円超850万円以下は×10%＋110万円、850万円超は195万円）で計算する概算です。社会保険料控除は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
           <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税の基礎控除は43万円、所得割は一律10%とし、均等割は含みません。</li>
           <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
@@ -1720,6 +1729,7 @@
         var IDECO_MAX_K1 = 75000;       // 第1号の iDeCo 上限（基金・付加と合算、令和8年12月1日施行）
         var IDECO_MAX_K2 = 62000;       // 第2号の iDeCo＋企業年金の合算枠（令和8年12月1日施行）
         var IDECO_MAX_K3 = 23000;       // 第3号の iDeCo 上限
+        var IDECO_MAX_K5 = 62000;       // 第5号の iDeCo 上限（企業年金なし）
         var FUKA_PREMIUM = 400;         // 付加保険料（月額）
         // 会社員の社会保険料（本人負担）の概算率：健康保険4.95%（協会けんぽ令和8年度 全国平均9.9%の本人負担分）
         // ＋介護保険0.81%（同1.62%の本人負担分）＋厚生年金9.15%（18.3%の本人負担分）＋雇用保険0.5%（令和8年度・一般の事業）
@@ -1922,6 +1932,7 @@
           household: "single_kokumin",
           attribute: "self",   // self | employee | cat3（計算の主たる種類）
           cat3Selected: false, // 第3号にもチェックが入っているか（夫婦・片方会社員）
+          idecoFifth: false,
           kikin: 0,            // 国民年金基金の掛金（月額）
           kikinMax: false,
           outInvest: false,    // 枠外の積立も投資する     // 国民年金基金を上限まで使う
@@ -2230,9 +2241,31 @@
         function reservedIdecoForFund() {
           return state.idecoUse ? Math.min(IDECO_MAX_K1, roundDownIdeco(state.idecoLimit || 0)) : 0;
         }
+        function usesFifthIdeco() {
+          return state.attribute === "self" && Math.round(parseNum($("rAge"))) >= 60 && state.idecoFifth;
+        }
+        function fundPremiumMonthly() {
+          return state.attribute === "self" && !usesFifthIdeco() ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
+        }
+        function syncFifthIdecoInputs() {
+          var eligibleAge = state.attribute === "self" && Math.round(parseNum($("rAge"))) >= 60;
+          var fifth = eligibleAge && state.idecoFifth;
+          ["r", "f"].forEach(function (prefix) {
+            $(prefix + "IdecoFifthField").hidden = !eligibleAge;
+            $(prefix + "IdecoFifth").checked = fifth;
+            ["Kikin", "KikinRange", "KikinMax", "Fuka"].forEach(function (suffix) {
+              var el = $(prefix + suffix);
+              if (el) el.disabled = fifth || (suffix === "Fuka" && state.kikin > 0);
+            });
+          });
+        }
+        function fifthIdecoHint() {
+          return "第5号の本人のiDeCo上限は月62,000円です。この設定では本人の国民年金基金・付加保険料の掛金は0円です。";
+        }
         function ownIdecoCapMax() {
           if (state.attribute === "employee") return usesMatching() ? 0 : roundDownIdeco(IDECO_MAX_K2 - (state.corpPension ? state.corpContrib : 0));
           if (state.attribute === "cat3") return IDECO_MAX_K3;
+          if (usesFifthIdeco()) return IDECO_MAX_K5;
           var rest = IDECO_MAX_K1 - state.kikin - (state.fuka ? FUKA_PREMIUM : 0);
           return roundDownIdeco(rest);
         }
@@ -2296,6 +2329,7 @@
 
         function capHintText() {
           if (usesMatching()) return matchingHint();
+          if (usesFifthIdeco() && state.idecoUse) return fifthIdecoHint();
           if (!state.idecoUse) return "→ iDeCoを使わない設定のため、iDeCoへの配分は0円になります。";
           if (idecoCap() < 5000) return "→ 合算枠の残りがiDeCoの最低額（月5,000円）に届かないため、iDeCoには充てられません。";
           return state.attribute === "employee"
@@ -2782,11 +2816,11 @@
           if (fp) fp.textContent = incomePremiseText(income);
         }
         // 属性ごとの税額モデル（total=合計所得金額, social=社会保険料控除）
-        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride) {
+        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride, noNationalPensionPremium) {
           var total, social, salaryDed = 0;
           if (attr === "self") {
             total = Math.max(0, incomeRaw - (filingDedOverride != null ? filingDedOverride : filingDeduction()));
-            social = NP_PREMIUM;
+            social = noNationalPensionPremium ? 0 : NP_PREMIUM;
           } else if (attr === "cat3") {
             salaryDed = salaryDeduction(incomeRaw);
             total = Math.max(0, incomeRaw - salaryDed);
@@ -2811,12 +2845,12 @@
         // 節税額の内訳：青色申告特別控除分（白色・掛金なしとの差）＋掛金控除分（青色・掛金なしとの差）
         function taxSavingBreakdown(attr, incomeRaw, contribution, baseDeduction, miscIncome, opts) {
           var noBlue = !!(opts && opts.noBlue);
-          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null);
+          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null, opts && opts.noNationalPensionPremium);
           var blueIt = 0, blueRt = 0;
           if (attr === "self" && !noBlue && filingDeduction() > 0) {
             var misc = Math.max(0, miscIncome || 0);
-            var white = taxAmounts(Math.max(0, incomeRaw) + misc, NP_PREMIUM, baseDeduction || 0);
-            var blue = taxAmounts(Math.max(0, incomeRaw - filingDeduction()) + misc, NP_PREMIUM, baseDeduction || 0);
+            var white = taxAmounts(Math.max(0, incomeRaw) + misc, tm.social, baseDeduction || 0);
+            var blue = taxAmounts(Math.max(0, incomeRaw - filingDeduction()) + misc, tm.social, baseDeduction || 0);
             blueIt = white.itax - blue.itax;
             blueRt = white.rtax - blue.rtax;
           }
@@ -2833,7 +2867,7 @@
         function householdTaxBreakdown(ownMonthly, spouseMonthly, income, ownBaseDeduction) {
           var ownAnnual = Math.round((ownMonthly + matchingMonthly()) * 12);
           var spouseAnnual = Math.round(spouseMonthly * 12);
-          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome);
+          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome, { noNationalPensionPremium: usesFifthIdeco() });
           var spAttr = spouseTaxAttr();
           var spouse = (spouseAnnual > 0 && spAttr)
             ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, { noBlue: true })
@@ -2864,12 +2898,16 @@
         var rAgeEl = $("rAge"), rAgeRange = $("rAgeRange"),
             rTargetEl = $("rTarget"), rIncomeEl = $("rIncome");
 
-        function calcReverse() {
+        function calcReverse(keepForwardAge) {
           var ageRaw = parseNum(rAgeEl);
           var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
           $("rAgeWarn").classList.toggle("show", ageRaw !== age || ageRaw < 20 || ageRaw > 64);
           rAgeRange.value = age;
-          var _fa = $("fAge"), _fr = $("fAgeRange"); if (_fa) _fa.value = age; if (_fr) _fr.value = age;
+          if (keepForwardAge !== true) {
+            $("fAge").value = age;
+            $("fAgeRange").value = age;
+          }
+          syncFifthIdecoInputs();
 
           var target = Math.max(0, parseNum(rTargetEl));
           manYen($("rTargetMan"), target);
@@ -2903,7 +2941,7 @@
           var smallMax = smallCapTotal();
           var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
             : state.smallLimit != null ? smallWithinBudget(state.smallLimit) : smallMax;
-          var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
+          var kikinMonthly = fundPremiumMonthly();
           var allocKikin = kikinMonthly;
           var nisaCap = nisaMonthlyCeil(months);
           var nisaCeil = !state.nisaUse ? 0 : Math.min(nisaCap, state.nisaLimit == null ? nisaCap : state.nisaLimit);
@@ -3281,7 +3319,7 @@
           $("rSmallRow").hidden = state.attribute !== "self";
           $("rIdecoCapNote").textContent = usesMatching() ? matchingHint() : !state.idecoUse
             ? "使わない設定です"
-            : cap < 5000
+            : usesFifthIdeco() ? fifthIdecoHint() : cap < 5000
             ? "合算枠の残りが最低額（月5,000円）に届かず、充てられません"
             : state.idecoLimit != null && state.idecoLimit > 0 && state.idecoLimit < 5000
             ? "指定した上限が最低額（月5,000円）未満のため、充てられません"
@@ -3304,19 +3342,19 @@
             }
             var km2 = $(pfx + "KikinMax");
             if (km2) {
-              var kikinBlocked = false;
+              var kikinBlocked = usesFifthIdeco();
               km2.disabled = kikinBlocked;
-              if (kikinBlocked && state.kikinMax) { state.kikinMax = false; km2.checked = false; }
+              km2.checked = !kikinBlocked && state.kikinMax;
             }
             var iu2 = $(pfx + "IdecoUse");
             if (iu2) {
-              var idecoBlocked = state.kikinMax && state.kikin >= IDECO_MAX_K1;
+              var idecoBlocked = !usesFifthIdeco() && state.kikinMax && state.kikin >= IDECO_MAX_K1;
               iu2.disabled = idecoBlocked;
               if (idecoBlocked && state.idecoUse) { state.idecoUse = false; iu2.checked = false; }
             }
             var ih = $(pfx + "IdecoHint");
             if (ih) {
-              ih.textContent = usesMatching() ? matchingHint() : state.attribute === "self" && (state.kikin > 0 || state.fuka)
+              ih.textContent = usesMatching() ? matchingHint() : usesFifthIdeco() ? fifthIdecoHint() : state.attribute === "self" && (state.kikin > 0 || state.fuka)
                 ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
                 : state.attribute === "employee" && state.corpContrib > 0
                 ? "合算枠 月62,000円から企業年金の掛金相当額 月" + fmt(state.corpContrib) + "円を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
@@ -3325,7 +3363,7 @@
             var kh = $(pfx + "KikinHint");
             if (!kh) return;
             var reserved = reservedIdecoForFund();
-            kh.textContent = reserved > 0
+            kh.textContent = usesFifthIdeco() ? fifthIdecoHint() : reserved > 0
               ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(reserved) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, IDECO_MAX_K1 - reserved)) + "円まで入力できます。"
               : "国民年金基金とiDeCoは合算で月75,000円までです。先に入れた額を差し引いた残りまでしか入力できません。";
           });
@@ -3517,6 +3555,7 @@
           var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
           $("fAgeWarn").classList.toggle("show", ageRaw !== age || ageRaw < 20 || ageRaw > 64);
           fAgeRange.value = age;
+          syncFifthIdecoInputs();
 
           var income = Math.max(0, parseNum(fIncomeEl));
           var fSpEl = $("fSpouseIncome");
@@ -3543,7 +3582,7 @@
           fIdecoRange.value = ideco;
           $("fIdecoHint").textContent = usesMatching() ? matchingHint() : !state.idecoUse
             ? "iDeCoを使わない設定です（「配分の条件」で変更できます）。"
-            : state.attribute === "employee"
+            : usesFifthIdeco() ? fifthIdecoHint() : state.attribute === "employee"
             ? "上限は企業年金の掛金相当額と合わせて月" + fmt(IDECO_MAX_K2) + "円の枠で、いまの上限は月" + fmt(cap) + "円です（「配分の条件」で変わります）。"
             : state.attribute === "cat3"
               ? "第3号被保険者の上限は月" + fmt(IDECO_MAX_K3) + "円です。"
@@ -3571,11 +3610,11 @@
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
           var fIdecoSplit = splitByOwnCap(ideco, ownIdecoCapMax());
           var fSmallSplit = splitByOwnCap(small, state.attribute === "self" ? SMALL_MAX : 0);
-          var tb = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own + (state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0), fIdecoSplit.spouse + fSmallSplit.spouse, income, 0);
+          var tb = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own + fundPremiumMonthly(), fIdecoSplit.spouse + fSmallSplit.spouse, income, 0);
           var tm = tb.tm;
           var totalSaving = tb.contrib;
 
-          var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
+          var kikinMonthly = fundPremiumMonthly();
           var idecoPrincipal = ideco * months;
           var smallPrincipal = small * months;
           var kikinPaidTotal = kikinMonthly * months;
@@ -3985,7 +4024,20 @@
         function bindRange(rangeEl, numEl, calc) {
           rangeEl.addEventListener("input", function () { numEl.value = rangeEl.value; calc(); });
         }
-        bindRange(fAgeRange, fAgeEl, calcForward);
+        function syncAgeFromForward() {
+          rAgeEl.value = fAgeEl.value;
+          calcReverse(true);
+          calcForward();
+        }
+        bindRange(fAgeRange, fAgeEl, syncAgeFromForward);
+        fAgeEl.addEventListener("input", syncAgeFromForward);
+        fAgeEl.addEventListener("change", syncAgeFromForward);
+        ["rIdecoFifth", "fIdecoFifth"].forEach(function (id) {
+          $(id).addEventListener("change", function () {
+            state.idecoFifth = this.checked;
+            refreshAll();
+          });
+        });
         // 順算で掛金額を操作したら対応する制度を自動で有効化する（初期値表示だけでは有効化しない）
         fIdecoEl.addEventListener("input", function () { autoEnableUse("idecoUse"); });
         fIdecoRange.addEventListener("input", function () { autoEnableUse("idecoUse"); });
@@ -3993,7 +4045,7 @@
         fSmallRange.addEventListener("input", function () { autoEnableUse("smallUse"); });
         bindRange(fIdecoRange, fIdecoEl, calcForward);
         bindRange(fSmallRange, fSmallEl, calcForward);
-        [fAgeEl, fIdecoEl, fSmallEl].forEach(function (el) {
+        [fIdecoEl, fSmallEl].forEach(function (el) {
           el.addEventListener("input", calcForward);
           el.addEventListener("change", calcForward);
         });
@@ -4200,6 +4252,7 @@
             html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
               + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
+              + row('iDeCoの加入区分', document.getElementById('rIdecoFifth').checked ? '本人は第5号（企業年金なし）' : '')
               + row('老後の支出の目安（月額）', val('estLiving') ? val('estLiving') + '円' : '')
               + row('生活費の根拠', txt('estLivingBasis'))
               + row('年金の見込み月額', val('estPension') ? val('estPension') + '円' : '')
