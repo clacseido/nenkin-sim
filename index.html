@@ -787,6 +787,8 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>納付済みの月数を入力すると、付加年金の受給見込みを老後資金とiDeCoなどの受取税の試算に反映します。（PEN-0050）</span></li>
+              <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金の掛金と付加保険料を同時に選べないようにし、毎月の支払額、所得控除額、iDeCoの上限に反映しました。（PEN-0049）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金の受給見込みを別に入力できるようにしました。老後の資金見込みとiDeCoなどの受取税は、基金と公的年金それぞれの受給期間を使って計算します。（PEN-0048）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金・付加保険料は毎月の支払額と所得控除に反映し、積立見込額や積立元本には加算しないようにしました。（PEN-0047）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>物価上昇を見込む場合、生活費・年金・住宅ローンの実質額を各年の金額から同じ65歳時点の価値に換算するようにしました。（PEN-0046）</span></li>
@@ -1063,6 +1065,16 @@
               <div class="input-row"><input type="number" id="estCorpStartAge" min="50" max="75" step="1" placeholder="公的年金と同じ" /><span class="unit">歳</span></div>
             </div>
             <div class="field">
+              <label for="estFukaMonths">本人が付加保険料を納付した月数（任意）</label>
+              <p class="hint">納付済みの月数を入力します。付加年金を上の年金見込み月額に含めている場合は、その分を除いてください。今後の納付月数は自動では加えません。</p>
+              <div class="input-row"><input type="number" id="estFukaMonths" min="0" max="540" step="1" inputmode="numeric" placeholder="0" /><span class="unit">か月</span></div>
+              <div id="estFukaSpouseField" hidden>
+                <label for="estFukaSpouseMonths">配偶者が付加保険料を納付した月数（任意）</label>
+                <div class="input-row"><input type="number" id="estFukaSpouseMonths" min="0" max="540" step="1" inputmode="numeric" placeholder="0" /><span class="unit">か月</span></div>
+              </div>
+              <p class="hint" id="estFukaBenefit"></p>
+            </div>
+            <div class="field">
               <label for="estFundPension">国民年金基金の受給見込み（月額・任意）</label>
               <p class="hint">基金の通知などにある月額（年額の場合は12で割った額）を入力します。基金の分は上の年金見込み月額から除いてください。試算では受給期間中の月額を固定します。</p>
               <div class="input-row"><input type="text" class="money" id="estFundPension" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
@@ -1237,7 +1249,7 @@
               <div id="rAnnuityShares" hidden>
                 <p class="hint">夫婦の年金受取は、受け取る人ごとに税額を試算します。該当する金額がない場合は0円を入力してください。</p>
                 <label for="rAnnuitySpousePension">年金月額のうち配偶者分</label>
-                <p class="hint">受給開始年齢による増減と企業年金・国民年金基金を含めた、ステップ1の年金月額の内訳です。</p>
+                <p class="hint">受給開始年齢による増減と企業年金・国民年金基金を含めた、ステップ1の年金月額の内訳です。別に月数を入力した付加年金の額は除いてください。</p>
                 <div class="input-row"><input type="text" class="money" id="rAnnuitySpousePension" inputmode="numeric" /><span class="unit">円／月</span></div>
                 <div id="rAnnuitySpouseCorpField" hidden>
                   <label for="rAnnuitySpouseCorp">配偶者の年金月額のうち企業年金分</label>
@@ -1947,6 +1959,10 @@
             estLoanMonthly = $("estLoanMonthly"), estLoanEndAge = $("estLoanEndAge"),
             estCare = $("estCare");
 
+        function fukaPaidMonths(id) {
+          return Math.min(540, Math.max(0, Math.floor(parseNum($(id)))));
+        }
+
         function calcEst(scenarioStartAge) {
           var h = HOUSEHOLDS[state.household];
           var rentDifference = radioVal("estHousing") === "rented"
@@ -1971,7 +1987,12 @@
           var diffM = (startAge - 65) * 12;
           var adjRate = diffM < 0 ? diffM * 0.004 : diffM * 0.007;
           var pensionAdj = Math.round(pensionBase * (1 + adjRate));
-          var pensionMonthly = pensionAdj + corp + fund;
+          var ownFukaMonths = fukaPaidMonths("estFukaMonths");
+          var spouseFukaMonths = h.single ? 0 : fukaPaidMonths("estFukaSpouseMonths");
+          var ownFukaAnnual = Math.round(200 * ownFukaMonths * (1 + adjRate));
+          var spouseFukaAnnual = Math.round(200 * spouseFukaMonths * (1 + adjRate));
+          var fukaAnnual = ownFukaAnnual + spouseFukaAnnual;
+          var pensionMonthly = pensionAdj + corp + fund + fukaAnnual / 12;
 
           // 総支出（物価上昇率は幾何級数で積み上げ）
           var infl = state.inflation;
@@ -2001,20 +2022,21 @@
             sumP += pensionFactor;
             if (t2 >= corpDelay) sumCorpP += pensionFactor;
           }
-          var pensionCover = (pensionAdj * sumP + corp * sumCorpP + fund * fundYears) * 12;
+          var pensionCover = (pensionAdj * sumP + corp * sumCorpP + fund * fundYears) * 12 + fukaAnnual * period;
           var target = Math.max(0, gross - savings);
           var own = Math.max(0, gross - pensionCover - savings);
           // 実質換算（65歳時点の価値）：各年の生活費と年金を物価上昇率で割り戻す
-          var sumRealP = 0, sumRealCorpP = 0, sumRealFund = 0;
+          var sumRealP = 0, sumRealCorpP = 0, sumRealFund = 0, sumRealFixed = 0;
           for (var t3 = 0; t3 < period; t3++) {
             var age = startAge + t3;
             var priceFactor = Math.pow(1 + infl, t3);
             var realPensionFactor = Math.pow(1 + pensionGrowth, t3) / priceFactor;
+            sumRealFixed += 1 / priceFactor;
             if (age >= fundStartAge && age < fundEndAge) sumRealFund += 1 / priceFactor;
             sumRealP += realPensionFactor;
             if (t3 >= corpDelay) sumRealCorpP += realPensionFactor;
           }
-          var pensionCoverReal = (pensionAdj * sumRealP + corp * sumRealCorpP + fund * sumRealFund) * 12;
+          var pensionCoverReal = (pensionAdj * sumRealP + corp * sumRealCorpP + fund * sumRealFund) * 12 + fukaAnnual * sumRealFixed;
           var inflationToStart = Math.pow(1 + infl, startAge - 65);
           var livingAndPensionReal = (living * 12 * period - pensionCoverReal) / inflationToStart;
           var ownReal = Math.max(0, livingAndPensionReal + loanReal + careAdd - savings);
@@ -2022,6 +2044,7 @@
           return {
             living: living, pensionBase: pensionBase, pensionAdj: pensionAdj,
             pensionMonthly: pensionMonthly, corp: corp, startAge: startAge, corpStartAge: corpStartAge,
+            fukaAnnual: fukaAnnual, ownFukaMonths: ownFukaMonths, spouseFukaMonths: spouseFukaMonths, spouseFukaAnnual: spouseFukaAnnual,
             fund: fund, fundStartAge: fundStartAge, fundEndAge: fundEndAge, fundYears: fundYears,
             corpYears: Math.max(0, period - corpDelay),
             adjRate: adjRate, period: period, savings: savings, retirementEst: retirementEst,
@@ -2031,13 +2054,14 @@
         }
 
         function pensionCoverDetail(e) {
-          var detail = e.fund > 0 || (e.corp > 0 && e.corpStartAge !== e.startAge)
+          var detail = e.fund > 0 || e.fukaAnnual > 0 || (e.corp > 0 && e.corpStartAge !== e.startAge)
             ? "公的年金 月" + fmt(e.pensionAdj) + "円を" + e.period + "年"
             : "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年分";
-          if (e.corp > 0 && (e.fund > 0 || e.corpStartAge !== e.startAge)) {
+          if (e.corp > 0 && (e.fund > 0 || e.fukaAnnual > 0 || e.corpStartAge !== e.startAge)) {
             detail += "、企業年金 月" + fmt(e.corp) + "円を" + e.corpYears + "年分";
           }
           if (e.fund > 0) detail += "、国民年金基金 月" + fmt(e.fund) + "円を" + e.fundYears + "年分（固定額）";
+          if (e.fukaAnnual > 0) detail += "、付加年金 年" + fmt(e.fukaAnnual) + "円を" + e.period + "年分（固定額）";
           if (e.pensionGrowth > 0) detail += "（公的年金・企業年金は年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ）";
           return detail;
         }
@@ -2060,6 +2084,10 @@
           $("estGrossDetail").textContent = gDetail;
           animateNum($("estPensionCover"), e.pensionCover);
           $("estPensionDetail").textContent = pensionCoverDetail(e);
+          $("estFukaSpouseField").hidden = h.single;
+          $("estFukaBenefit").textContent = e.fukaAnnual > 0
+            ? "付加年金は" + e.startAge + "歳から年" + fmt(e.fukaAnnual) + "円（年齢による増減を反映、物価スライドなし）です。"
+            : "";
           animateNum($("estSavingsCover"), e.savings);
           var erb = $("estRetirementBlock"); if (erb) erb.style.display = state.attribute === "employee" ? "" : "none";
           var er = $("estRetirement"), err = $("estRetirementRange");
@@ -2307,7 +2335,7 @@
             var d = $(prefix + "KikinMaxLabel");
             if (d) {
               var reserved = reservedIdecoForFund();
-              var kRemain = Math.max(0, 75000 - reserved - (state.fuka ? 400 : 0));
+              var kRemain = Math.max(0, IDECO_MAX_K1 - reserved);
               d.textContent = reserved > 0
                 ? "国民年金基金を使う（月" + fmt(kRemain) + "円まで）"
                 : state.kikin > 0
@@ -2384,11 +2412,12 @@
           return '<div class="field-inner">' +
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'KikinMax"' + (state.kikinMax ? " checked" : "") + ' /> <span id="' + prefix + 'KikinMaxLabel">国民年金基金を上限（満額）まで使う</span></label>' +
             '<label for="' + prefix + 'Kikin">国民年金基金の掛金（月額）</label>' +
-            '<p class="hint" id="' + prefix + 'KikinHint">国民年金基金とiDeCoは合算で月' + fmt(IDECO_MAX_K1) + '円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。</p>' +
+            '<p class="hint" id="' + prefix + 'KikinHint">国民年金基金とiDeCoは合算で月' + fmt(IDECO_MAX_K1) + '円までです。先に入れた額を差し引いた残りまでしか入力できません。</p>' +
             '<div class="input-row"><input type="text" class="money" id="' + prefix + 'Kikin" inputmode="numeric" value="' + fmt(state.kikin) + '" /><span class="unit">円／月</span></div>' +
             '<input type="range" id="' + prefix + 'KikinRange" min="0" max="75000" step="1000" value="' + Math.min(75000, Math.round(state.kikin / 1000) * 1000) + '" aria-label="国民年金基金の掛金（スライダー）" />' +
             '<div class="range-scale"><span>0円</span><span>37,500円</span><span>75,000円</span></div>' +
-            '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）に加入している</label>' +
+            '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）を納めている</label>' +
+            '<p class="hint">国民年金基金の掛金を入力している間は付加保険料を選べません。</p>' +
             idecoCommonHTML(prefix) +
             '<p class="hint">' + capHintText() + '</p>' +
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> <span id="' + prefix + 'SmallUseLabel">' + useLabelTexts(300).small + '</span></label>' +
@@ -2445,7 +2474,7 @@
           });
           var kk = $(prefix + "Kikin");
           if (kk) kk.addEventListener("input", function () {
-            var kikinMax = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
+            var kikinMax = Math.max(0, IDECO_MAX_K1 - reservedIdecoForFund());
             state.kikin = Math.min(kikinMax, Math.max(0, parseNum(kk)));
             if (parseNum(kk) > kikinMax) kk.value = fmt(state.kikin);
             state.kikinMax = state.kikin >= kikinMax && kikinMax > 0;
@@ -2456,7 +2485,7 @@
           });
           var kkr = $(prefix + "KikinRange");
           if (kkr) kkr.addEventListener("input", function () {
-            var kikinMax2 = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
+            var kikinMax2 = Math.max(0, IDECO_MAX_K1 - reservedIdecoForFund());
             state.kikin = Math.min(kikinMax2, Number(kkr.value));
             if (Number(kkr.value) > kikinMax2) kkr.value = Math.floor(kikinMax2 / 1000) * 1000;
             if (kk) kk.value = fmt(state.kikin);
@@ -2464,8 +2493,9 @@
             calcReverse(); calcForward();
           });
           var fk = $(prefix + "Fuka");
+          if (fk) fk.disabled = state.kikin > 0;
           if (fk) fk.addEventListener("change", function () {
-            state.fuka = fk.checked;
+            state.fuka = fk.checked && state.kikin === 0;
             syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
@@ -2474,7 +2504,7 @@
             state.kikinMax = km.checked;
             if (!km.checked) { state.kikin = 0; var kk0 = $(prefix + "Kikin"); if (kk0) kk0.value = "0"; var kr0 = $(prefix + "KikinRange"); if (kr0) kr0.value = 0; }
             if (km.checked) {
-              state.kikin = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
+              state.kikin = Math.max(0, IDECO_MAX_K1 - reservedIdecoForFund());
               var kk1 = $(prefix + "Kikin"); if (kk1) kk1.value = fmt(state.kikin);
               var kr1 = $(prefix + "KikinRange"); if (kr1) kr1.value = Math.round(state.kikin / 1000) * 1000;
             }
@@ -2598,6 +2628,12 @@
         }
         // もう一方のパネルの表示もそろえる（入力欄を作り直して上限表示を更新）
         function syncCapAdjValues(exceptPrefix) {
+          if (state.kikin > 0) state.fuka = false;
+          var fuka = $(exceptPrefix + "Fuka");
+          if (fuka) {
+            fuka.checked = state.fuka;
+            fuka.disabled = state.kikin > 0;
+          }
           ["r", "f"].forEach(function (p) {
             if (p === exceptPrefix) {
               // 入力中のパネルは上限表示だけ更新するため作り直さない
@@ -3025,7 +3061,8 @@
               var pensionReceived = ageAtReceipt >= e.startAge ? pension.public : 0;
               if (ageAtReceipt >= e.corpStartAge) pensionReceived += pension.corp;
               if (ageAtReceipt >= e.fundStartAge && ageAtReceipt < e.fundEndAge) pensionReceived += pension.fund;
-              totalTax += annuityTaxIncrease(pensionReceived * 12, added);
+              var fukaReceived = ageAtReceipt >= e.startAge ? pension.fukaAnnual : 0;
+              totalTax += annuityTaxIncrease(pensionReceived * 12 + fukaReceived, added);
             }
             return totalTax;
           }
@@ -3037,14 +3074,14 @@
             return Number.isFinite(share) && share <= total ? share : null;
           }
           function readSpousePension() {
-            var total = readExitAmount("rAnnuitySpousePension", monthly);
+            var total = readExitAmount("rAnnuitySpousePension", e.pensionAdj + e.corp + e.fund);
             if (total === null) return null;
             var fund = e.fund > 0 ? readExitAmount("rAnnuitySpouseFund", Math.min(e.fund, total)) : 0;
             if (fund === null) return null;
             var corporateLimit = Math.min(e.corp, total - fund);
             var corp = separatePensionTiming ? readExitAmount("rAnnuitySpouseCorp", corporateLimit) : corporateLimit;
             if (corp === null || total - fund - corp > e.pensionAdj) return null;
-            return { public: total - fund - corp, corp: corp, fund: fund };
+            return { public: total - fund - corp, corp: corp, fund: fund, fukaAnnual: e.spouseFukaAnnual };
           }
           var separateReceipt = frameAmount > 0 && spouseTaxAttr() !== null;
           var separateAnnuity = exitMethod === "annuity" && separateReceipt;
@@ -3093,10 +3130,10 @@
               }
             }
           }
-          var householdPension = { public: e.pensionAdj, corp: e.corp, fund: e.fund };
-          var spousePension = separateAnnuity ? readSpousePension() : { public: 0, corp: 0, fund: 0 };
+          var householdPension = { public: e.pensionAdj, corp: e.corp, fund: e.fund, fukaAnnual: e.fukaAnnual };
+          var spousePension = separateAnnuity ? readSpousePension() : { public: 0, corp: 0, fund: 0, fukaAnnual: 0 };
           var ownPension = spousePension && { public: e.pensionAdj - spousePension.public,
-            corp: e.corp - spousePension.corp, fund: e.fund - spousePension.fund };
+            corp: e.corp - spousePension.corp, fund: e.fund - spousePension.fund, fukaAnnual: e.fukaAnnual - spousePension.fukaAnnual };
           var annuityTaxTotal = annuityTaxOverYears(householdPension, annualFrame, 0, annuityYears);
           var annuityPensionDetail = "ステップ1の年金を、各年の受給状況に応じて合算します。";
           if (separateAnnuity && !useCashFlow) {
@@ -3273,7 +3310,7 @@
             }
             var iu2 = $(pfx + "IdecoUse");
             if (iu2) {
-              var idecoBlocked = state.kikinMax && state.kikin >= 75000 - (state.fuka ? 400 : 0);
+              var idecoBlocked = state.kikinMax && state.kikin >= IDECO_MAX_K1;
               iu2.disabled = idecoBlocked;
               if (idecoBlocked && state.idecoUse) { state.idecoUse = false; iu2.checked = false; }
             }
@@ -3289,8 +3326,8 @@
             if (!kh) return;
             var reserved = reservedIdecoForFund();
             kh.textContent = reserved > 0
-              ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(reserved) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, 75000 - reserved - (state.fuka ? 400 : 0))) + "円まで入力できます。"
-              : "国民年金基金とiDeCoは合算で月75,000円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。";
+              ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(reserved) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, IDECO_MAX_K1 - reserved)) + "円まで入力できます。"
+              : "国民年金基金とiDeCoは合算で月75,000円までです。先に入れた額を差し引いた残りまでしか入力できません。";
           });
           $("rAllocNote").textContent = state.attribute === "self"
             ? "配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。"
@@ -3689,7 +3726,7 @@
         var estRetirementRangeEl = $("estRetirementRange");
         if (estRetirementRangeEl) estRetirementRangeEl.addEventListener("input", function () { var e2 = $("estRetirement"); e2.value = Number(estRetirementRangeEl.value).toLocaleString("ja-JP"); var r = $("rRetirement"); if (r) delete r.dataset.touched; refreshAll(); });
         estCorp.addEventListener("input", function () { touched.corp = true; refreshAll(); });
-        ["estFundPension", "estFundStartAge", "estFundEndAge"].forEach(function (id) {
+        ["estFundPension", "estFundStartAge", "estFundEndAge", "estFukaMonths", "estFukaSpouseMonths"].forEach(function (id) {
           $(id).addEventListener("input", refreshAll);
         });
         $("estCorpStartAge").addEventListener("input", refreshAll);
@@ -4168,6 +4205,9 @@
               + row('年金の見込み月額', val('estPension') ? val('estPension') + '円' : '')
               + row('企業年金の見込み月額', val('estCorp') && val('estCorp') !== '0' ? val('estCorp') + '円' : '')
               + row('企業年金の受給開始年齢', val('estCorpStartAge') && val('estCorp') && val('estCorp') !== '0' ? val('estCorpStartAge') + '歳' : '')
+              + row('付加保険料の納付済み月数（本人）', window.__estLast && window.__estLast.ownFukaMonths ? window.__estLast.ownFukaMonths + 'か月' : '')
+              + row('付加保険料の納付済み月数（配偶者）', window.__estLast && window.__estLast.spouseFukaMonths ? window.__estLast.spouseFukaMonths + 'か月' : '')
+              + row('付加年金の年額', window.__estLast && window.__estLast.fukaAnnual ? window.__estLast.fukaAnnual.toLocaleString('ja-JP') + '円' : '')
               + row('国民年金基金の月額と受給期間', window.__estLast && window.__estLast.fund > 0
                 ? window.__estLast.fund.toLocaleString('ja-JP') + '円／月、' + window.__estLast.fundStartAge + '歳から' + (window.__estLast.fundEndAge !== Infinity ? window.__estLast.fundEndAge + '歳の手前まで' : '終身') : '')
               + row('受給期間', val('estPeriod') ? val('estPeriod') + '年' : '')
