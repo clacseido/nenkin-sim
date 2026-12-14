@@ -787,6 +787,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>物価上昇を見込む場合、生活費・年金・住宅ローンの実質額を各年の金額から同じ65歳時点の価値に換算するようにしました。（PEN-0046）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>住宅ローンは公的年金の受給期間に重なる返済分を計上し、印刷用の年齢別比較も各ケースの住宅ローンと企業年金の期間を使って再計算するようにしました。（PEN-0045）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>企業年金の受給開始年齢を公的年金と別に設定できるようにしました。試算期間に入る企業年金を老後資金の見込みに加え、iDeCoなどの受取税は各年の年金収入に応じて計算します。（PEN-0044）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>公的年金を繰り下げる場合、iDeCoなどの年金受取時の税額を、ステップ1で設定した年金の受給開始前と開始後に分けて試算するようにしました。（PEN-0043）</span></li>
@@ -1951,10 +1952,15 @@
           var totalSpend = living * 12 * sumF;
 
           // ローンの上乗せ（65歳以降・受給期間内の返済分）
-          var loanAdd = 0;
+          var loanAdd = 0, loanReal = 0;
           if (radioVal("estHousing") !== "rented" && radioVal("estLoanHas") === "yes") {
-            var loanYears = Math.max(0, Math.min(Math.round(parseNum(estLoanEndAge)), startAge + period) - Math.max(65, startAge));
-            loanAdd = Math.max(0, parseNum(estLoanMonthly)) * 12 * loanYears;
+            var loanStartAge = Math.max(65, startAge);
+            var loanEndAge = Math.min(Math.round(parseNum(estLoanEndAge)), startAge + period);
+            var annualLoan = Math.max(0, parseNum(estLoanMonthly)) * 12;
+            loanAdd = annualLoan * Math.max(0, loanEndAge - loanStartAge);
+            for (var loanAge = loanStartAge; loanAge < loanEndAge; loanAge++) {
+              loanReal += annualLoan / Math.pow(1 + infl, loanAge - 65);
+            }
           }
           var careAdd = estCare && estCare.checked ? CARE_PER_PERSON * h.persons : 0;
 
@@ -1970,7 +1976,7 @@
           var pensionCover = pensionMonthly * 12 * sumP - corp * 12 * (sumP - sumCorpP);
           var target = Math.max(0, gross - savings);
           var own = Math.max(0, gross - pensionCover - savings);
-          // 実質換算（65歳時点の価値）：生活費と年金を物価上昇率で割り戻す
+          // 実質換算（65歳時点の価値）：各年の生活費と年金を物価上昇率で割り戻す
           var sumRealP = 0, sumRealCorpP = 0;
           for (var t3 = 0; t3 < period; t3++) {
             var realPensionFactor = Math.pow(1 + pensionGrowth, t3) / Math.pow(1 + infl, t3);
@@ -1978,7 +1984,9 @@
             if (t3 >= corpDelay) sumRealCorpP += realPensionFactor;
           }
           var pensionCoverReal = pensionMonthly * 12 * sumRealP - corp * 12 * (sumRealP - sumRealCorpP);
-          var ownReal = Math.max(0, living * 12 * period + loanAdd + careAdd - pensionCoverReal - savings);
+          var inflationToStart = Math.pow(1 + infl, startAge - 65);
+          var livingAndPensionReal = (living * 12 * period - pensionCoverReal) / inflationToStart;
+          var ownReal = Math.max(0, livingAndPensionReal + loanReal + careAdd - savings);
 
           return {
             living: living, pensionBase: pensionBase, pensionAdj: pensionAdj,
@@ -1997,7 +2005,7 @@
 
           if (window.__animateOwn) window.__animateOwn(e.own); else $("estOwn").innerHTML = fmtHTML(e.own);
           $("estOwnReal").textContent = state.inflation > 0
-            ? "上の金額は名目額（将来その年に払う額）の合計です。65歳時点の価値に割り戻した実質換算では約" + fmt(e.ownReal) + "円で、物価上昇率を変えても実質はほぼ変わりません（年金改定が物価より年0.3ポイント遅れる分だけ差が出ます）。"
+            ? "上の金額は名目額（将来その年に払う額）の合計です。65歳時点の価値に割り戻した実質換算では約" + fmt(e.ownReal) + "円です。生活費、年金、住宅ローンは各年の金額を65歳時点に換算します。介護費用と貯蓄・退職金の見込みは65歳時点の額として扱います。"
             : "物価上昇率0%のため、名目額と実質換算は同じです。";
           animateNum($("estGross"), e.gross);
           var gDetail = "生活費 月" + fmt(e.living) + "円 × 12か月 × " + e.period + "年";
