@@ -787,6 +787,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>住宅ローンは公的年金の受給期間に重なる返済分を計上し、印刷用の年齢別比較も各ケースの住宅ローンと企業年金の期間を使って再計算するようにしました。（PEN-0045）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>企業年金の受給開始年齢を公的年金と別に設定できるようにしました。試算期間に入る企業年金を老後資金の見込みに加え、iDeCoなどの受取税は各年の年金収入に応じて計算します。（PEN-0044）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>公的年金を繰り下げる場合、iDeCoなどの年金受取時の税額を、ステップ1で設定した年金の受給開始前と開始後に分けて試算するようにしました。（PEN-0043）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>自営業のiDeCoと小規模企業共済について、受取年額と期間を入力すると、受取が重なる年と片方だけを受け取る年を分けて税額を試算します。共済の分割受取が試算上300万円に届かない場合は、分割時の税額を「未試算」とします。（PEN-0041・0042）</span></li>
@@ -1022,7 +1023,7 @@
                 <input type="range" id="estLoanMonthlyRange" min="0" max="300000" step="1000" value="80000" aria-label="住宅ローン月返済額（スライダー）" />
                 <div class="range-scale"><span>0円</span><span>15万円</span><span>30万円</span></div>
                 <label for="estLoanEndAge" style="margin-top:14px">完済年齢</label>
-                <p class="hint">65歳から完済までの返済分（受給期間の範囲内）を、総支出に上乗せします。</p>
+                <p class="hint">65歳から完済年齢の手前までのうち、公的年金の受給期間と重なる返済分を総支出に上乗せします。</p>
                 <div class="input-row">
                   <input type="number" id="estLoanEndAge" inputmode="numeric" min="65" max="100" step="1" value="75" />
                   <span class="unit">歳</span>
@@ -1094,7 +1095,7 @@
 
             <div class="field">
               <label for="rTarget">老後の支出総額（目標額）</label>
-              <p class="hint">65歳から受給期間の終わりまでに使うお金の総額です。物価上昇を見込んで年ごとに積み上げています。この総額から年金と貯蓄を引いた残りが、老後の不足額になります。初期値はステップ1の支出総額で、直接入力すると、その総額をもとに不足額と必要月額を計算し直します。</p>
+              <p class="hint">公的年金の受給開始から受給期間の終わりまでに使うお金の総額です。物価上昇を見込んで年ごとに積み上げています。この総額から年金と貯蓄を引いた残りが、老後の不足額になります。初期値はステップ1の支出総額で、直接入力すると、その総額をもとに不足額と必要月額を計算し直します。</p>
               <div class="input-row">
                 <input type="text" class="money" id="rTarget" inputmode="numeric" min="0" step="100000" value="20000000" />
                 <span class="unit">円</span>
@@ -1922,14 +1923,14 @@
             estLoanMonthly = $("estLoanMonthly"), estLoanEndAge = $("estLoanEndAge"),
             estCare = $("estCare");
 
-        function calcEst() {
+        function calcEst(scenarioStartAge) {
           var h = HOUSEHOLDS[state.household];
           var rentDifference = radioVal("estHousing") === "rented"
             ? Math.max(0, parseNum(estRent)) - (touched.living ? rentAtLivingInput : RENT_AVG)
             : 0;
           var living = Math.max(0, parseNum(estLiving) + rentDifference);
           var pensionBase = Math.max(0, parseNum(estPension));
-          var startAge = Math.min(75, Math.max(60, Math.round(parseNum(estStartAge) || 65)));
+          var startAge = Math.min(75, Math.max(60, Math.round(scenarioStartAge || parseNum(estStartAge) || 65)));
           var period = Math.min(35, Math.max(1, Math.round(parseNum(estPeriod) || 30)));
           var retirementEst = state.attribute === "employee" ? Math.max(0, parseNum($("estRetirement"))) : 0;
           var savings = Math.max(0, parseNum(estSavings)) + retirementEst;
@@ -1952,7 +1953,7 @@
           // ローンの上乗せ（65歳以降・受給期間内の返済分）
           var loanAdd = 0;
           if (radioVal("estHousing") !== "rented" && radioVal("estLoanHas") === "yes") {
-            var loanYears = Math.min(Math.max(0, Math.round(parseNum(estLoanEndAge)) - 65), period);
+            var loanYears = Math.max(0, Math.min(Math.round(parseNum(estLoanEndAge)), startAge + period) - Math.max(65, startAge));
             loanAdd = Math.max(0, parseNum(estLoanMonthly)) * 12 * loanYears;
           }
           var careAdd = estCare && estCare.checked ? CARE_PER_PERSON * h.persons : 0;
@@ -2006,9 +2007,10 @@
           if (e.careAdd > 0) gDetail += " ＋ 介護 " + fmt(e.careAdd) + "円";
           $("estGrossDetail").textContent = gDetail;
           animateNum($("estPensionCover"), e.pensionCover);
-          $("estPensionDetail").textContent = "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年" +
-            (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ。" + e.period + "年目は月約" +
-              fmt(e.pensionMonthly * Math.pow(1 + e.pensionGrowth, e.period - 1)) + "円相当）" : "");
+          $("estPensionDetail").textContent = (e.corp > 0 && e.corpStartAge !== e.startAge
+            ? "公的年金 月" + fmt(e.pensionAdj) + "円を" + e.period + "年、企業年金 月" + fmt(e.corp) + "円を" + e.corpYears + "年分"
+            : "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年") +
+            (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ）" : "");
           animateNum($("estSavingsCover"), e.savings);
           var erb = $("estRetirementBlock"); if (erb) erb.style.display = state.attribute === "employee" ? "" : "none";
           var er = $("estRetirement"), err = $("estRetirementRange");
@@ -2090,7 +2092,7 @@
           updateAttrWarn();
           var bw = $("bridgeWarn");
           if (e.startAge > 65) {
-            bw.textContent = "受給開始を" + e.startAge + "歳に繰り下げていますが、65歳から" + e.startAge + "歳までの生活費（橋渡し）は不足額に入っていません。その期間の支出は別に用意する必要があります。";
+            bw.textContent = "受給開始を" + e.startAge + "歳に繰り下げていますが、65歳から" + e.startAge + "歳までの生活費・住宅ローンと企業年金は、老後の不足額に入っていません。その期間に必要な資金は、支出から収入を差し引いて別に見積もってください。";
             bw.classList.add("show");
           } else {
             bw.classList.remove("show");
@@ -4146,23 +4148,17 @@
               + '</table>';
             var est = window.__estLast;
             if (est && est.pensionMonthly > 0) {
-              var sumP = est.pensionCover / (est.pensionMonthly * 12);
               var scen = [60, 65, 70, 75].map(function (age) {
-                var dm = (age - 65) * 12;
-                var adj = dm < 0 ? dm * 0.004 : dm * 0.007;
-                var pm = Math.round(est.pensionBase * (1 + adj)) + est.corp;
-                var cover = pm * 12 * sumP;
-                var own = Math.max(0, est.gross - cover - est.savings);
-                return { age: age, adj: adj, pm: pm, cover: cover, own: own };
+                return window.__nenkinV3.calcEst(age);
               });
               var own65 = scen[1].own;
               var fmtN = function (n) { return Math.round(n).toLocaleString('ja-JP'); };
               html += '<h3>繰上げ・繰下げ受給でどれだけ変わるか</h3><table>'
                 + scen.map(function (sc) {
                     var diff = own65 - sc.own;
-                    var diffTxt = sc.age === 65 ? '基準' : (diff > 0 ? '不足額が約' + fmtN(diff) + '円改善' : '不足額が約' + fmtN(-diff) + '円増加');
-                    return row(sc.age + '歳受給（' + (sc.adj === 0 ? '増減なし' : (sc.adj > 0 ? '+' : '') + (sc.adj * 100).toFixed(1) + '%') + '）',
-                      '年金 月' + fmtN(sc.pm) + '円／年金でまかなえる額 約' + fmtN(sc.cover) + '円／老後の不足額 約' + fmtN(sc.own) + '円（65歳受給と比べて' + diffTxt + '）');
+                    var diffTxt = sc.startAge === 65 ? '基準' : (diff > 0 ? '不足額が約' + fmtN(diff) + '円改善' : '不足額が約' + fmtN(-diff) + '円増加');
+                    return row(sc.startAge + '歳受給（' + (sc.adjRate === 0 ? '増減なし' : (sc.adjRate > 0 ? '+' : '') + (sc.adjRate * 100).toFixed(1) + '%') + '）',
+                      '年金 月' + fmtN(sc.pensionMonthly) + '円／年金でまかなえる額 約' + fmtN(sc.pensionCover) + '円／老後の不足額 約' + fmtN(sc.own) + '円（65歳受給と比べて' + diffTxt + '）');
                   }).join('')
                 + '</table>'
                 + '<div class="ps-advice"><p>繰上げは1か月あたり0.4%減額、繰下げは1か月あたり0.7%増額です。累計受給額で65歳受給に追いつく目安は、60歳繰上げで概ね81歳（繰上げは原則取り消せません）、70歳繰下げで概ね82歳、75歳繰下げで概ね87歳です。繰下げ期間中の生活費（橋渡し）は不足額に入っていないため、その期間の支出は別に用意する必要があります。受給期間と物価上昇率の前提は現在の設定のままです。</p></div>';
