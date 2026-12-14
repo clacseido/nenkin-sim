@@ -749,7 +749,7 @@
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
             <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
-            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。65歳まで毎月同じ額を積み立てる計算のため、月30万円を続けると生涯枠1,800万円を超えてしまいます。そのため、生涯枠を積立期間で割った額を上限にしています。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCo・NISA・小規模企業共済の上限、国民年金基金の掛金、企業年金の掛金相当額と本人負担分はスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。上限額を入力すると、対応する制度のチェックが自動で有効になります。順算モードでiDeCo・小規模企業共済の掛金額を入力した場合も同様です。チェックを外すのは手動の操作だけです。</p>
+            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは月30万円（年360万円）と、残りの非課税保有限度額を65歳までの月数で割った額の小さい方を試算の上限にします。残りの総枠が未入力なら1,800万円として計算します。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCo・NISA・小規模企業共済の上限、国民年金基金の掛金、企業年金の掛金相当額と本人負担分はスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。上限額を入力すると、対応する制度のチェックが自動で有効になります。順算モードでiDeCo・小規模企業共済の掛金額を入力した場合も同様です。チェックを外すのは手動の操作だけです。</p>
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
             <p class="lead"><strong>節税目安</strong>は、白色申告で掛金なしの場合と比べた差額です。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。配偶者も制度を使う場合は、掛金を本人分と配偶者分に分け、節税額は各人の所得で別々に計算して合計します（掛金の所得控除は加入者本人の所得に対してだけ使えるためです）。</p>
@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>NISAの残り非課税保有限度額を入力し、65歳までの積立の配分に反映できるようにしました。NISAの月額上限を少額で指定した場合も、指定額を超えないようにしました。（PEN-0033・0034）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>本人・配偶者の所得や雑所得を編集しても、iDeCoと小規模企業共済の設定済みの上限や0円指定を保持するようにしました。所得を変更すると逆算・順算の試算を更新します。（PEN-0032）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoの試算で、入力した掛金や月額上限を超えないようにしました。1人あたり月5,000円未満は0円とし、1,000円単位で切り捨てます。企業年金の設定を変更しても手入力した上限を保持します。（PEN-0031）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦とも会社員の場合に、配偶者の勤務先の企業年金の掛金相当額とマッチング拠出の選択を入力できるようにしました。配偶者のiDeCo上限を本人と別に算定し、逆算・順算の見込み額と所得控除に反映します。（PEN-0030）</span></li>
@@ -1848,6 +1849,7 @@
           idecoUse: false,     // iDeCoを使うか（デフォルトは未チェック）
           nisaUse: false,      // NISA枠を使うか
           nisaLimit: null,     // 逆算でNISAに充てる月額の上限（null=制度上限まで自動）
+          nisaRemaining: null, // 2024年以降のNISAの残り非課税保有限度額
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
@@ -2159,8 +2161,8 @@
             : "→ iDeCoの上限は 月" + fmt(idecoCap()) + "円 です（合算枠から差し引いた残りを、掛金の単位に合わせて1,000円単位に切り捨てます）。";
         }
         function nisaMonthlyCeil(months) {
-          // 年360万円（月30万円）と生涯1,800万円を積立月数で割った額の小さい方
-          return months > 0 ? Math.min(300000, Math.floor(18000000 / months)) : 0;
+          var remaining = state.nisaRemaining == null ? 18000000 : Math.min(18000000, state.nisaRemaining);
+          return months > 0 ? Math.min(300000, Math.floor(remaining / months)) : 0;
         }
         function useLabelTexts(months) {
           var cap = idecoCap();
@@ -2213,8 +2215,11 @@
           }
           h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> <span id="' + prefix + 'NisaUseLabel">' + labels.nisa + '</span></label>';
           if (prefix === "r") {
-            h += '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
-              '<p class="hint">上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。65歳まで毎月同じ額を積み立てる計算のため、月30万円を続けると生涯枠1,800万円を超えてしまいます。そのため、生涯枠を積立期間で割った額を上限にしています。早めに一括投資して運用益を最大化する手法もありますが、ここでは65歳まで均等に積み立てる前提です。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。上限まで使わなくても使えます。</p>' +
+            h += '<label for="' + prefix + 'NisaRemaining">NISAの残り非課税保有限度額（任意）</label>' +
+              '<p class="hint">2024年以降のNISAであといくら買い付けられるか、金融機関に表示される残りの総枠を入力します。空欄は1,800万円、枠を使い切った場合は0円です。この入力は新たに積み立てる額の上限に反映します。</p>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaRemaining" inputmode="numeric" placeholder="空欄＝1,800万円" value="' + (state.nisaRemaining == null ? "" : state.nisaRemaining.toLocaleString("ja-JP")) + '" /><span class="unit">円</span></div>' +
+              '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
+              '<p class="hint">月30万円（年360万円）と、残りの総枠を65歳までの月数で割った額の小さい方を試算の上限にします。当年の残り投資枠に合わせて調整するときは、月額の上限を指定できます。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" max="300000" step="1000" value="' + (state.nisaUse ? nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12) : 0) + '" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
@@ -2415,15 +2420,14 @@
             if (amount > 0) autoEnableUse("idecoUse");
             calcReverse();
           });
+          var nisaRemaining = $(prefix + "NisaRemaining");
+          if (nisaRemaining) nisaRemaining.addEventListener("input", function () {
+            state.nisaRemaining = /[0-9０-９]/.test(nisaRemaining.value) ? Math.max(0, Math.floor(parseNum(nisaRemaining))) : null;
+            calcReverse();
+          });
           var nl = $(prefix + "NisaLimit");
           var nlr = $(prefix + "NisaLimitRange");
           if (nlr) {
-            var ageEl = document.getElementById("rAge");
-            var ceilNow = nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(ageEl) || 40)))) * 12);
-            nlr.max = Math.floor(ceilNow / 1000) * 1000;
-            nlr.value = state.nisaLimit == null ? (state.nisaUse ? nlr.max : 0) : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
-            var nlrMax = $(prefix + "NisaLimitRangeMax");
-            if (nlrMax) nlrMax.textContent = "上限 月" + fmt(ceilNow) + "円";
             nlr.addEventListener("input", function () {
               state.nisaLimit = Number(nlr.value);
               if (state.nisaLimit > 0) autoEnableUse("nisaUse");
@@ -2433,11 +2437,8 @@
           }
           if (nl) nl.addEventListener("input", function () {
             var amount = parseNum(nl);
-            state.nisaLimit = !/[0-9０-９]/.test(nl.value) ? null : amount <= 0 ? 0 : Math.max(100, amount);
+            state.nisaLimit = !/[0-9０-９]/.test(nl.value) ? null : Math.max(0, Math.floor(amount));
             if (amount > 0) autoEnableUse("nisaUse");
-            if (nlr && document.activeElement !== nlr) {
-              nlr.value = state.nisaLimit == null ? (state.nisaUse ? nlr.max : 0) : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
-            }
             calcReverse();
           });
           var su = $(prefix + "SmallUse");
@@ -2747,7 +2748,8 @@
           var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
           var allocKikin = Math.min(kikinMonthly, shortfall / months);
           var needFV = Math.max(0, shortfall - allocKikin * months);
-          var nisaCeil = !state.nisaUse ? 0 : state.nisaLimit != null ? Math.min(nisaMonthlyCeil(months), state.nisaLimit) : nisaMonthlyCeil(months);
+          var nisaCap = nisaMonthlyCeil(months);
+          var nisaCeil = !state.nisaUse ? 0 : Math.min(nisaCap, state.nisaLimit == null ? nisaCap : state.nisaLimit);
           updateUseLabels(months);
           var allocIdeco, allocSmall, allocNisa, allocOut;
           // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
@@ -2761,12 +2763,12 @@
           if (allocIdeco > 0 && allocIdeco < idecoCeil) allocIdeco = Math.min(idecoCeil, Math.ceil(allocIdeco / 1000) * 1000);
           if (allocSmall > 0 && allocSmall < smallCeil) allocSmall = Math.min(smallCeil, Math.ceil(allocSmall / 500) * 500);
           var nisaRangeEl = $("rNisaLimitRange");
-          if (nisaRangeEl && document.activeElement !== nisaRangeEl) {
-            var ceilAll = Math.floor(nisaMonthlyCeil(months) / 1000) * 1000;
+          if (nisaRangeEl) {
+            var ceilAll = Math.floor(nisaCap / 1000) * 1000;
             if (Number(nisaRangeEl.max) !== ceilAll) nisaRangeEl.max = ceilAll;
-            nisaRangeEl.value = state.nisaLimit == null ? ceilAll : Math.min(ceilAll, Math.round(state.nisaLimit / 1000) * 1000);
+            if (document.activeElement !== nisaRangeEl) nisaRangeEl.value = Math.floor(nisaCeil / 1000) * 1000;
             var nisaRangeMaxEl = $("rNisaLimitRangeMax");
-            if (nisaRangeMaxEl) nisaRangeMaxEl.textContent = "上限 月" + fmt(nisaMonthlyCeil(months)) + "円";
+            if (nisaRangeMaxEl) nisaRangeMaxEl.textContent = "上限 月" + fmt(nisaCap) + "円";
           }
           var rawMonthly = allocKikin + allocIdeco + allocSmall + allocNisa + allocOut;
           var allocNote = $("rAllocSurplusNote");
@@ -3876,6 +3878,7 @@
               + row('現在の年齢', val('rAge') ? val('rAge') + '歳' : '')
               + row('積立期間（65歳まで）', txt('rPeriodLabel'))
               + row('配分の条件', [txt('rIdecoUseLabel'), txt('rNisaUseLabel'), txt('rSmallUseLabel')].filter(Boolean).join('／'))
+              + row('NISAの残り非課税保有限度額', val('rNisaRemaining') ? val('rNisaRemaining') + '円' : '')
               + row('企業型DCマッチング拠出', matchingPrint)
               + row('配偶者のiDeCo上限', txt('rSpouseIdecoCapHint'))
               + row('必要月額（合計）', txt('rMonthlyTotal') ? txt('rMonthlyTotal') + '円' : '', true)
