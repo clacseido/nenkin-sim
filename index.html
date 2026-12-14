@@ -4432,6 +4432,21 @@
             });
           });
         });
+        function openChangelogFromHash() {
+          if (window.location.hash !== '#usage-changelog') return;
+          var fold = document.getElementById('usageFold');
+          var button = document.querySelector('[data-usage="usage-changelog"]');
+          var panel = document.getElementById('usage-changelog');
+          if (!fold || !button || !panel) return;
+          fold.open = true;
+          button.click();
+          requestAnimationFrame(function () {
+            panel.scrollIntoView({ block: 'start' });
+          });
+        }
+        window.addEventListener('hashchange', openChangelogFromHash);
+        if (document.readyState === 'complete') openChangelogFromHash();
+        else window.addEventListener('load', openChangelogFromHash, { once: true });
       })();
     </script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
