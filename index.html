@@ -745,15 +745,15 @@
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
             <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。目標額から年金でまかなえる額を引いた<strong>老後の不足額</strong>と、それを65歳までに埋める<strong>必要月額</strong>と配分が出ます。</p>
-            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCo・NISAに適用。「枠外の積立も投資する」にチェックを入れると、枠外の積立にも適用。小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すとバーは0に戻り、必要月額と同額を積み立てる仮定で計算します。掛け金の合計金額は説明欄に明記します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
+            <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCo・NISAに適用。枠外の積立は運用益なし、小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すとバーは0に戻り、必要月額と同額を積み立てる仮定で計算します。掛け金の合計金額は説明欄に明記します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
             <p class="lead"><strong>掛金の振り分けの条件</strong>では、使う制度にチェックを入れます。配分の順番は、国民年金基金・付加保険料（既に払っている分）→ iDeCo → 小規模企業共済 → NISA → 制度の枠では埋めきれない分、です。</p>
-            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは月30万円（年360万円）と、残りの非課税保有限度額を65歳までの月数で割った額の小さい方を試算の上限にします。残りの総枠が未入力なら1,800万円として計算します。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCo・NISA・小規模企業共済の上限、国民年金基金の掛金、企業年金の掛金相当額と本人負担分はスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。上限額を入力すると、対応する制度のチェックが自動で有効になります。順算モードでiDeCo・小規模企業共済の掛金額を入力した場合も同様です。チェックを外すのは手動の操作だけです。</p>
+            <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは年360万円・生涯1,800万円までで、月額の上限はその小さい方です。65歳まで毎月同じ額を積み立てる計算のため、月30万円を続けると生涯枠1,800万円を超えてしまいます。そのため、生涯枠を積立期間で割った額を上限にしています。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCo・NISA・小規模企業共済の上限、国民年金基金の掛金、企業年金の掛金相当額と本人負担分はスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。上限額を入力すると、対応する制度のチェックが自動で有効になります。順算モードでiDeCo・小規模企業共済の掛金額を入力した場合も同様です。チェックを外すのは手動の操作だけです。</p>
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
             <p class="lead"><strong>節税目安</strong>は、白色申告で掛金なしの場合と比べた差額です。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。配偶者も制度を使う場合は、掛金を本人分と配偶者分に分け、節税額は各人の所得で別々に計算して合計します（掛金の所得控除は加入者本人の所得に対してだけ使えるためです）。</p>
-            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、未設定のiDeCo（自営業の場合は小規模企業共済も）が自動で有効になります。設定済みの上限や0円指定は保持します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（令和9年分以降の体系で、青色申告の特別控除75万円／65万円／10万円、白色申告）を入れられます。所得はスライダー（0〜3,000万円、10万円刻み）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円、1,000円刻み）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
+            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、「iDeCoを使う」（自営業の場合は小規模企業共済も）が自動で有効になり、節税額に反映します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（令和9年分以降の体系で、青色申告の特別控除75万円／65万円／10万円、白色申告）を入れられます。所得はスライダー（0〜3,000万円、10万円刻み）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円、1,000円刻み）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
             <p class="lead"><strong>65歳時点の見込み</strong>では、積立見込額、年金と合わせた合計、受取時の税金の目安、税制メリットの差し引き目安（積立期間の節税総額 − 受取時の税金）、税引き後の積立見込額が出ます。</p>
@@ -786,30 +786,6 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
-              <li><time datetime="2026-12-14">2026-12-14</time><span>NISAの今年の残り年間投資枠を入力し、年内と翌年以降の積立先を分けて試算できるようにしました。iDeCo・小規模企業共済の受取時の税金を引いた後の目標額との差も確認できます。（PEN-0035・0036）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>NISAの残り非課税保有限度額を入力し、65歳までの積立の配分に反映できるようにしました。NISAの月額上限を少額で指定した場合も、指定額を超えないようにしました。（PEN-0033・0034）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>本人・配偶者の所得や雑所得を編集しても、iDeCoと小規模企業共済の設定済みの上限や0円指定を保持するようにしました。所得を変更すると逆算・順算の試算を更新します。（PEN-0032）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoの試算で、入力した掛金や月額上限を超えないようにしました。1人あたり月5,000円未満は0円とし、1,000円単位で切り捨てます。企業年金の設定を変更しても手入力した上限を保持します。（PEN-0031）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦とも会社員の場合に、配偶者の勤務先の企業年金の掛金相当額とマッチング拠出の選択を入力できるようにしました。配偶者のiDeCo上限を本人と別に算定し、逆算・順算の見込み額と所得控除に反映します。（PEN-0030）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>逆算で実際の積立月額を入力した場合、国民年金基金・付加保険料の分を先に差し引いてから、残額を他の積立先へ配分するようにしました。目標額との差が円単位で0円のときは「0円不足」や「0円余り」を表示しないようにしました。（PEN-0028・0029）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>家賃込みの生活費を入力したときに、その金額をそのまま使うようにしました。ステップ1で条件を変更したときに、逆算の目標額と必要月額も更新するようにしました。（PEN-0026・0027）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦が一時金で受け取る場合に、配偶者分の残高と退職所得控除の残額を使い、本人と配偶者の税額を別々に試算するようにしました。（PEN-0025）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦が年金で受け取る場合は、配偶者分の年金月額と残高を入力し、本人・配偶者ごとに受取時の税額を試算するようにしました。付加税の端数処理も修正しました。（PEN-0023・0024）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoなどを年金で受け取る場合の試算に、所得に応じた所得税の基礎控除を反映しました。（PEN-0022）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>ステップ1で退職金の見込額を変更すると、逆算モードの受取時の税額も同時に更新されるよう修正しました。（PEN-0021）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>全角で入力した加入年を保持し、半角と同じ年数で受取時の退職所得控除を試算するようにしました。（PEN-0020）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>現在のiDeCo・小規模企業共済の残高を逆算の不足額から差し引き、必要月額に反映しました。NISAの月額上限は円未満を切り捨て、表示された月額で積み立てても総枠を超えないようにしました。（PEN-0018・0019）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>小規模企業共済の掛金を加入者ごとに月1,000円以上・500円単位で試算します。逆算では、国民年金基金・付加保険料の配分に投資の利回りを適用せず、積立見込額と同じ前提で計算します。（PEN-0016・0017）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoは加入者ごとに月5,000円以上・1,000円単位で試算し、実際の積立予算から拠出できない端数は次の配分先へ回すよう修正しました。また、年間の所得控除額に国民年金基金・付加保険料の年額を反映しました。（PEN-0014・0015）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>逆算の新しい配分ルールに、企業型DCのマッチング拠出、全角で入力した積立額、手入力した配分上限0円の扱いを統合しました。印刷用シートの修正も反映しています。（PEN-0013）</span></li>
-              <li><time datetime="2026-12-14">2026-12-14</time><span>逆算モードでiDeCo・NISA・小規模企業共済の配分上限に0円を手入力すると、その制度への配分を0円として試算します。空欄の場合は制度上限までの自動配分です。（PEN-0012）</span></li>
-              <li><time datetime="2026-12-13">2026-12-13</time><span>逆算モードの「実際に毎月積み立てられる額」を全角数字で入力しても、半角入力と同じ金額で試算するよう修正しました。（PEN-0011）</span></li>
-              <li><time datetime="2026-12-13">2026-12-13</time><span>オフライン時に、このシミュレーターが保存した正常なページを使用するようにしました。キャッシュの保存処理も見直し、保存に失敗した場合でもオンラインで取得したページは表示されます。（PEN-0009・0010）</span></li>
-              <li><time datetime="2026-12-13">2026-12-13</time><span>制度の枠を超える積立に運用利回りを適用するかどうかを、設定欄の直下で説明し、印刷用の結果シートにもチェックの状態を反映しました。（PEN-0008）</span></li>
-              <li><time datetime="2026-12-13">2026-12-13</time><span>青色申告特別控除による節税額が0円でも、掛金の所得控除による節税額があれば印刷用の結果シートに内訳を表示するよう修正しました。（PEN-0007）</span></li>
-              <li><time datetime="2026-12-13">2026-12-13</time><span>再計算直後に印刷しても、結果シートに最新の金額が表示されるよう修正しました。また、一時的な通信先のエラーでオフライン用のページが上書きされないようにし、古いオフラインデータの整理対象をこのシミュレーターに限定しました。（PEN-0004〜0006）</span></li>
-              <li><time datetime="2026-12-13">2026-12-13</time><span>企業型DCのマッチング拠出額を全角数字で入力した場合も、印刷用の結果シートに金額が表示されるよう修正しました。（PEN-0003）</span></li>
-              <li><time datetime="2026-12-13">2026-12-13</time><span>企業型DCのマッチング拠出を選択した場合は、本人のiDeCo掛金を0円として試算します。マッチング拠出額は所得控除・節税額と逆算の実質負担に反映し、印刷用の結果シートにも表示します。（PEN-0002、コミット aa53980）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>国民年金基金・付加保険料の掛金を節税額に含めるようにしました。（コミット df327af）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>所得や上限額、順算の掛金額を入力すると、対応する制度のチェックが自動で有効になり、配分と節税額に反映されるよう修正しました。（コミット d28f564）</span></li>
               <li><time datetime="2026-12-13">2026-12-13</time><span>配偶者のiDeCo・小規模企業共済の掛金について、節税額を本人分と配偶者分に分けて計算するよう修正しました。配偶者に所得がない場合、配偶者分の節税額は0円になります。配偶者の所得を入力すると、その分の節税額も反映されます。（コミット 2ddc637）</span></li>
@@ -839,6 +815,7 @@
       <!-- ================= ステップ1（v3） ================= -->
       <section class="panel est-panel" aria-label="必要額の目安">
         <h2 class="est-title">ステップ1：必要額の目安を作る <span class="sub">まず世帯の形を選んでください。あとは平均値で自動計算します</span></h2>
+        <p class="hint">簡単モードの標準基準消費は、総務省「家計調査報告」2025年平均の65歳以上・無職世帯の支出合計（消費支出＋税金・社会保険料など）で、単身は月161,435円、夫婦は月296,829円です。詳細設定で後から、自分の金額に変更できます。</p>
         <div class="est-mode-toggle" role="group" aria-label="表示モードの切替">
           <button type="button" id="estModeSimple" aria-pressed="false">簡単モード</button>
           <button type="button" id="estModeDetail" class="active" aria-pressed="true">詳細設定</button>
@@ -941,7 +918,7 @@
               </div>
               <div id="estRentField" hidden>
                 <label for="estRent" style="margin-top:14px">家賃（月額）</label>
-                <p class="hint">生活費の初期値には、民営借家の全国平均家賃（月65,496円、総務省「令和5年住宅・土地統計調査」）が含まれます。生活費を手入力すると、その時点で設定している家賃を含んだ額として扱います。その後の家賃の変更は、差額分だけ生活費に反映します。家賃は生活費の一部として、設定した物価上昇率で年ごとに上がる前提です。</p>
+                <p class="hint">参考：民営借家の家賃の全国平均は月65,496円です（総務省「令和5年住宅・土地統計調査」）。生活費の初期値にはこの平均家賃が含まれていて、家賃を変えると差額分だけ生活費に反映されます。家賃は生活費の一部として、物価上昇率（初期値は年2%）で年ごとに上がる前提で計算します。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="estRent" inputmode="numeric" min="0" step="1000" value="65496" />
                   <span class="unit">円／月</span>
@@ -1112,12 +1089,11 @@
             </div>
 
             <div class="field">
-              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCo・NISAに適用。小規模企業共済は年1.0%で固定。参考：TOPIX（配当込み）の過去10年リターンは年間平均13.67%です（2026年10月末基準）。</small></span>
-              <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜14%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。逆算方式のため、運用益を上げると積立見込額ではなく必要月額が下がります。運用成果を保証するものではありません。</p>
+              <span class="flabel" id="rRateLabel">運用益の前提（年率 <span id="rRateVal">0%</span>）<small class="hint">iDeCo・NISAに適用。枠外の積立は運用益なし（下のチェックで投資前提にできます）。小規模企業共済は年1.0%で固定。参考：TOPIX（配当込み）の過去10年リターンは年間平均13.67%です（2026年10月末基準）。</small></span>
+              <p class="hint">積立の運用利回り（年率）の<strong>前提</strong>です。スライダーで年0〜20%まで選べます。選んだ利回りで、毎月積立・月複利（月利＝年率÷12）として計算します。逆算方式のため、運用益を上げると積立見込額ではなく必要月額が下がります。運用成果を保証するものではありません。</p>
               <input type="range" id="rRateRange" min="0" max="14" step="0.5" value="0" aria-label="運用益の前提（年率パーセント）" />
               <div class="range-scale"><span>年0%</span><span>年7%</span><span>年14%</span></div>
-              <label class="check-row"><input type="checkbox" id="rOutInvest" aria-describedby="rOutInvestHint" /> 枠外の積立も投資する（運用益の前提を適用）</label>
-              <p class="hint" id="rOutInvestHint">制度の枠を超えた分も投資する予定なら、チェックしてください。上で選んだ利回りを使います。預金などで備える場合はチェックを外すと、枠外の積立は運用益0%で試算します。</p>
+              <label class="check-row"><input type="checkbox" id="rOutInvest" /> 枠外の積立も投資する（運用益の前提を適用）</label>
               <div class="warn" id="rRateWarn">年10%以上の前提は、長期間続く想定としてはかなり高い水準です。必要月額が小さく見えても、その運用成果が続く保証はありません。</div>
             </div>
 
@@ -1158,7 +1134,7 @@
               </div>
                             <div id="rSpouseIncomeField" hidden>
                 <label for="rSpouseIncome">配偶者の所得（年額・任意）<span class="income-label-sub" id="rSpouseIncomeLabel">配偶者本人の収入</span></label>
-                <p class="hint" id="rSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と未設定のiDeCoが自動で有効になります。</p>
+                <p class="hint" id="rSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と「iDeCoを使う」が自動で有効になり、節税額に反映します。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="rSpouseIncome" inputmode="numeric" min="0" step="10000" value="0" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
@@ -1178,28 +1154,12 @@
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
               </div>
-              <p class="hint">iDeCo・小規模企業共済の現在の残高は、そのまま65歳時点の見込みに足して受取時の税額を試算します。預貯金やNISAの資産は、ステップ1の「貯蓄の見込み」に65歳時点の金額を入れてください。</p>
-              <label for="rPaidTotal">iDeCo・小規模企業共済の現在の残高（任意）</label>
-              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" /><span class="unit">円</span></div>
-              <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="iDeCo・小規模企業共済の現在の残高（スライダー）" />
+              <p class="hint">すでに加入している場合は、現在の残高と加入した年を入れてください。両方入れると、65歳時点の見込みと退職所得控除に反映されます。入力していない場合は、現在年齢から65歳までの加入年数で計算する目安です。</p>
+              <label for="rPaidTotal">現在の残高（任意）</label>
+              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="現在の残高" aria-label="現在の残高" /><span class="unit">円</span></div>
+              <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="現在の残高（スライダー）" />
               <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
-              <div id="rSpouseBalanceField" hidden>
-                <label for="rAnnuitySpouseBalance">現在の残高のうち配偶者分</label>
-                <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseBalance" inputmode="numeric" placeholder="配偶者分がない場合は0" /><span class="unit">円</span></div>
-              </div>
-              <div id="rAnnuityShares" hidden>
-                <p class="hint">夫婦の年金受取は、受け取る人ごとに税額を試算します。該当する金額がない場合は0円を入力してください。</p>
-                <label for="rAnnuitySpousePension">年金月額のうち配偶者分</label>
-                <p class="hint">受給開始年齢による増減と企業年金を含めた、ステップ1の年金月額の内訳です。</p>
-                <div class="input-row"><input type="text" class="money" id="rAnnuitySpousePension" inputmode="numeric" /><span class="unit">円／月</span></div>
-              </div>
-              <div id="rLumpSpouseInputs" hidden>
-                <label for="rLumpSpouseDeduction">配偶者の退職所得控除の残額</label>
-                <p class="hint">退職金などとの重複調整後に、配偶者の一時金に使える控除額を入力してください。残額がない場合は0円です。</p>
-                <div class="input-row"><input type="text" class="money" id="rLumpSpouseDeduction" inputmode="numeric" /><span class="unit">円</span></div>
-              </div>
-              <p class="hint" id="rAnnuitySharesNote" aria-live="polite"></p>
-              <label for="rJoinYear">本人が加入した年（任意）</label>
+              <label for="rJoinYear">加入した年（任意）</label>
               <div class="input-row"><input type="text" id="rJoinYear" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="加入した年（例：2018）" aria-label="加入した年" /><span class="unit">年</span></div>
               <p class="hint" id="rExitTaxInline"></p>
               <p class="hint" id="rExitDisabledHint" hidden>iDeCoや小規模企業共済にチェックを入れると、受取方法を選べます。</p>
@@ -1232,10 +1192,10 @@
             <div class="hero-result">
               <p class="hero-label">老後の不足額（目標額 − 年金でまかなえる額）</p>
               <p class="hero-num">約<span id="rShortfall">5,765,600</span><span class="yen">円</span></p>
-              <p class="note" id="rShortfallNote" style="display:none">目標額に対する不足額は0円です。iDeCoや小規模企業共済への配分を設定した場合、その積立は見込み額に上乗せされます。</p>
+              <p class="note" id="rShortfallNote" style="display:none">不足額が0円のため、必要月額も0円です。iDeCoや小規模企業共済にチェックを入れても配分は変わりません。節税だけ試したい場合は「実際に毎月積み立てられる額」に金額を入れてください。</p>
               <p class="hero-sub" id="rPremiseSummary"></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
-              <div class="covered" id="rCovered" hidden>年金でまかなえる額と入力した制度の残高で、受取時の税金を引く前の目標額に届きます。</div>
+              <div class="covered" id="rCovered" hidden>年金でまかなえる額だけで目標額に届く計算です。この条件では、追加の積立は不要です。</div>
             </div>
 
             <div class="rows">
@@ -1266,7 +1226,7 @@
 
             <div class="rows">
               <div class="row total-row">
-                <span class="name">必要月額（合計）<small>受取時の税金を引く前の見込みで、目標額に届くために必要な額です</small></span>
+                <span class="name">必要月額（合計）<small>目標額に届くために必要な額。実際に積み立てられる額を変えてもこの額は変わりません</small></span>
                 <span class="val">月<span id="rMonthlyTotal">19,219</span>円</span>
               </div>
               <p class="hint" id="rAllocSurplusNote" hidden></p>
@@ -1297,7 +1257,6 @@
             </div>
             <div class="warn" id="rAffordWarn"></div>
             <p class="note" id="rAllocNote">配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を運用益を入れた積立計算で割り戻して求めています。</p>
-            <p class="note" id="rNisaYearAllocation" hidden></p>
 
             <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span></h3>
             <div class="rows">
@@ -1330,7 +1289,7 @@
                 <span class="val"><span id="rDeduction">230,624</span>円</span>
               </div>
               <div class="row total-row">
-                <span class="name">節税を差し引いた実質負担<small>試算する積立額 ＋ 企業型DCのマッチング拠出額（入力した場合） − 節税額の月額換算。申告の種類や所得で変わります</small></span>
+                <span class="name">節税を差し引いた実質負担<small>必要月額 − 節税額の月額換算。申告の種類や所得で変わります</small></span>
                 <span class="val">月約<span id="rNetMonthly">0</span>円</span>
               </div>
             </div>
@@ -1348,26 +1307,22 @@
               </div>
               <div class="row">
                 <span class="name">受取時の税金の目安<small id="rExitDetail">一時金受取（退職所得）の概算です</small></span>
-                <span class="val" id="rExitTax">約0円</span>
+                <span class="val">約<span id="rExitTax">0</span>円</span>
               </div>
               <div class="row total-row">
                 <span class="name">税制メリットの差し引き目安<small id="rTaxBenefitDetail">積立期間の節税総額 − 受取時の税金</small></span>
-                <span class="val" id="rTaxBenefit">約0円</span>
+                <span class="val">約<span id="rTaxBenefit">0</span>円</span>
               </div>
               <div class="row">
-                <span class="name">制度の受取時の税金を引いた積立見込額<small>iDeCo・小規模企業共済の受取時の税金が対象です</small></span>
-                <span class="val" id="rProjectedNet">約0円</span>
-              </div>
-              <div class="row" id="rNetGapRow" hidden>
-                <span class="name">制度の受取時の税金を引いた後の目標額との差</span>
-                <span class="val" id="rNetGap"></span>
+                <span class="name">税引き後の積立見込額<small>積立見込額 − 受取時の税金の目安</small></span>
+                <span class="val">約<span id="rProjectedNet">0</span>円</span>
               </div>
               <div class="row" id="rSavingsRow" hidden>
                 <span class="name">上限を超えた分を毎月積み立てたときの金額（65歳時点）<small>制度の上限を超えて積み立てる分が、65歳時点でいくらになるかです</small></span>
                 <span class="val">約<span id="rSavingsNeeded">0</span>円</span>
               </div>
               <div class="row gap-row">
-                <span class="name">受取時の税金を引く前の目標額との差</span>
+                <span class="name">目標額との差</span>
                 <p class="gap-num" id="rGapText">目標額に届く計算です</p>
                 <p class="hint" id="rGapSurplus" hidden></p>
                 <div id="rGapAdvice" class="gap-advice" hidden></div>
@@ -1429,7 +1384,7 @@
               </div>
               <div id="fSpouseIncomeField" hidden>
                 <label for="fSpouseIncome">配偶者の所得（年額・任意）<span class="income-label-sub" id="fSpouseIncomeLabel">配偶者本人の収入</span></label>
-                <p class="hint" id="fSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と未設定のiDeCoが自動で有効になります。</p>
+                <p class="hint" id="fSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と「iDeCoを使う」が自動で有効になり、節税額に反映します。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="fSpouseIncome" inputmode="numeric" min="0" step="10000" value="0" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
@@ -1464,7 +1419,7 @@
                 <input type="text" class="money" id="fSmall" inputmode="numeric" min="0" max="70000" step="1000" value="70000" />
                 <span class="unit">円／月</span>
               </div>
-              <input type="range" id="fSmallRange" min="0" max="70000" step="500" value="70000" aria-label="小規模企業共済月額掛金（スライダー）" />
+              <input type="range" id="fSmallRange" min="0" max="70000" step="1000" value="70000" aria-label="小規模企業共済月額掛金（スライダー）" />
               <div class="warn" id="fSmallWarn">小規模企業共済の掛金が上限を超えています。上限の月70,000円に丸めて計算しています。</div>
             </div>
 
@@ -1686,19 +1641,10 @@
         // 右列の見出し・内訳の金額を、不足額（約0.6秒）とそろえてカウント表示する
         var numAnimState = {};
         var numAnimStart = Date.now();
-        var animateNum = function (el, value, suffix, prefix) {
+        var animateNum = function (el, value, suffix) {
           if (!el) return;
           suffix = suffix || "";
-          prefix = prefix || "";
           var st = numAnimState[el.id] || (numAnimState[el.id] = { cur: null, raf: null, target: null });
-          if (value === null) {
-            if (st.raf) cancelAnimationFrame(st.raf);
-            delete numAnimState[el.id];
-            delete el.dataset.animating;
-            delete el.dataset.printValue;
-            el.textContent = "未試算";
-            return;
-          }
           if (st.target === value && st.raf) return;
           var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           if (st.cur === null || reduced || !window.requestAnimationFrame || Date.now() - numAnimStart < 1200 ||
@@ -1706,41 +1652,33 @@
             if (st.raf) cancelAnimationFrame(st.raf);
             st.cur = value; st.target = value; st.raf = null;
             delete el.dataset.animating;
-            delete el.dataset.printValue;
-            el.innerHTML = prefix + fmtHTML(value) + suffix;
+            el.innerHTML = fmtHTML(value) + suffix;
             return;
           }
           st.target = value;
           if (st.raf) cancelAnimationFrame(st.raf);
           var from = st.cur, start = null, dur = 600;
           el.dataset.animating = "1";
-          el.dataset.printValue = prefix + fmtHTML(value).replace(/<[^>]*>/g, "") + suffix;
           function frame(ts) {
             if (!start) start = ts;
             var p = Math.min(1, (ts - start) / dur);
             var e = 1 - Math.pow(1 - p, 3);
             st.cur = from + (value - from) * e;
             if (p < 1) {
-              el.innerHTML = prefix + fmtHTML(st.cur) + suffix;
+              el.innerHTML = fmtHTML(st.cur) + suffix;
               st.raf = requestAnimationFrame(frame);
             } else {
               st.cur = value; st.raf = null;
               delete el.dataset.animating;
-              delete el.dataset.printValue;
-              el.innerHTML = prefix + fmtHTML(value) + suffix;
+              el.innerHTML = fmtHTML(value) + suffix;
             }
           }
           st.raf = requestAnimationFrame(frame);
         };
         function parseNum(el) {
           if (!el) return 0;
-          var v = parseFloat(String(el.value).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，]/g, ""));
+          var v = parseFloat(String(el.value).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/,/g, ""));
           return isNaN(v) ? 0 : v;
-        }
-        function joinYearDigits(value) {
-          return String(value).replace(/[０-９]/g, function (digit) {
-            return String.fromCharCode(digit.charCodeAt(0) - 0xFEE0);
-          }).replace(/[^0-9]/g, "").slice(0, 4);
         }
         function manYen(el, v) {
           if (!el) return;
@@ -1770,10 +1708,6 @@
           return 0;
         }
         function floor1000(n) { return Math.floor(Math.max(n, 0) / 1000) * 1000; }
-        function incomeTaxWithSurtax(tax) {
-          // 千円単位の課税所得と整数％の税率から求めた本税は円単位の整数。
-          return Math.floor(Math.max(0, Math.round(tax)) * 1021 / 1000);
-        }
         // 所得税・住民税（合計所得金額・社会保険料控除・掛金控除から）
         function taxAmounts(total, social, contribution) {
           var it = floor1000(total - social - basicDeduction(total) - contribution);
@@ -1790,7 +1724,7 @@
           var rt = floor1000(total - social - RESIDENT_BASIC - contribution);
           return {
             // 付加税2.1%：令和8年分は復興特別所得税2.1%、令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%（合計は同じ2.1%）
-            itaxable: it, itax: incomeTaxWithSurtax(tax),
+            itaxable: it, itax: Math.floor(tax * 1.021),
             rtaxable: rt, rtax: rt * 0.10
           };
         }
@@ -1847,16 +1781,11 @@
           outInvest: false,    // 枠外の積立も投資する     // 国民年金基金を上限まで使う
           fuka: false,         // 付加保険料を払っているか
           corpContrib: 0,      // 企業年金の掛金相当額（月額）
-          corpOwn: 0,          // 企業型DCのマッチング拠出額（月額）
-          corpMatching: false, // 本人が選択済み（掛金額がまだ不明な場合を含む）
+          corpOwn: 0,          // 企業年金の本人負担分（月額、所得控除対象）
           corpPension: false,  // 勤務先に企業年金（企業型DC・DB）があるか
-          spouseCorpContrib: 0,
-          spouseCorpMatching: false,
           idecoUse: false,     // iDeCoを使うか（デフォルトは未チェック）
           nisaUse: false,      // NISA枠を使うか
           nisaLimit: null,     // 逆算でNISAに充てる月額の上限（null=制度上限まで自動）
-          nisaRemaining: null, // 2024年以降のNISAの残り非課税保有限度額
-          nisaAnnualRemaining: null, // 当年の残り年間投資枠
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
@@ -1869,7 +1798,6 @@
         };
         var currentMode = "reverse";
         var touched = { living: false, pension: false, period: false, startAge: false, savings: false, loan: false, care: false, housing: false, inflation: false, corp: false };
-        var rentAtLivingInput = RENT_AVG;
 
         /* ================= ステップ1 ================= */
         var estLiving = $("estLiving"), estRent = $("estRent"),
@@ -1881,10 +1809,7 @@
 
         function calcEst() {
           var h = HOUSEHOLDS[state.household];
-          var rentDifference = radioVal("estHousing") === "rented"
-            ? Math.max(0, parseNum(estRent)) - (touched.living ? rentAtLivingInput : RENT_AVG)
-            : 0;
-          var living = Math.max(0, parseNum(estLiving) + rentDifference);
+          var living = Math.max(0, parseNum(estLiving) + (radioVal("estHousing") === "rented" ? Math.max(0, parseNum(estRent)) - RENT_AVG : 0));
           var pensionBase = Math.max(0, parseNum(estPension));
           var startAge = Math.min(75, Math.max(60, Math.round(parseNum(estStartAge) || 65)));
           var period = Math.min(35, Math.max(1, Math.round(parseNum(estPeriod) || 30)));
@@ -2064,43 +1989,18 @@
           if (!state.spouseIdeco) return 0;
           if (state.household === "couple_kokumin") return IDECO_MAX_K1;
           if (state.household === "couple_one_emp") return IDECO_MAX_K3;
-          if (state.household === "couple_both_emp") {
-            return state.spouseCorpMatching ? 0 : roundDownIdeco(IDECO_MAX_K2 - state.spouseCorpContrib);
-          }
+          if (state.household === "couple_both_emp") return IDECO_MAX_K2;
           return 0;
         }
         function idecoCap() {
           if (!state.idecoUse) return 0;
           return idecoCapMax();
         }
-        function usesMatching() {
-          return state.attribute === "employee" && state.corpPension && (state.corpMatching || state.corpOwn > 0);
-        }
-        function matchingMonthly() {
-          return usesMatching() && !matchingInputInvalid() ? state.corpOwn : 0;
-        }
-        function matchingInputInvalid() {
-          return usesMatching() && (state.corpOwn + state.corpContrib > IDECO_MAX_K2);
-        }
-        function matchingHint() {
-          if (!usesMatching()) return "";
-          var hint = "本人が企業型DCのマッチング拠出を選択しているため、本人のiDeCoは月0円で計算します。";
-          if (spouseIdecoCap() > 0) hint += "配偶者のiDeCo枠は別です（上限 月" + fmt(spouseIdecoCap()) + "円）。";
-          if (matchingInputInvalid()) return hint + " 企業年金の掛金相当額とマッチング拠出額の合計が上限を超えています。金額を確認してください。マッチング拠出による節税額は計算していません。";
-          if (matchingMonthly() <= 0) return hint + " マッチング拠出額が未入力のため、その節税額は計算していません。";
-          return hint + " マッチング拠出は所得控除に反映し、追加で積み立てる額・積立見込額・受取時の税額には含めません。";
-        }
-        function roundDownIdeco(amount) {
-          return amount >= 5000 ? Math.floor(amount / 1000) * 1000 : 0;
-        }
-        function reservedIdecoForFund() {
-          return state.idecoUse ? Math.min(IDECO_MAX_K1, roundDownIdeco(state.idecoLimit || 0)) : 0;
-        }
         function ownIdecoCapMax() {
-          if (state.attribute === "employee") return usesMatching() ? 0 : roundDownIdeco(IDECO_MAX_K2 - (state.corpPension ? state.corpContrib : 0));
+          if (state.attribute === "employee") return Math.max(0, IDECO_MAX_K2 - (state.corpPension ? state.corpContrib : 0));
           if (state.attribute === "cat3") return IDECO_MAX_K3;
           var rest = IDECO_MAX_K1 - state.kikin - (state.fuka ? FUKA_PREMIUM : 0);
-          return roundDownIdeco(rest);
+          return Math.max(0, Math.floor(rest / 1000) * 1000);
         }
         function idecoCapMax() {
           return ownIdecoCapMax() + spouseIdecoCap();
@@ -2110,19 +2010,8 @@
           var own = Math.min(Math.max(0, totalMonthly), Math.max(0, ownCapMonthly));
           return { own: own, spouse: Math.max(0, totalMonthly - own) };
         }
-        function idecoWithinBudget(amount) {
-          var split = splitByOwnCap(amount, ownIdecoCapMax());
-          return roundDownIdeco(split.own) + roundDownIdeco(Math.min(split.spouse, spouseIdecoCap()));
-        }
         function smallCapTotal() {
           return SMALL_MAX * (state.spouseIdeco && state.household === "couple_kokumin" ? 2 : 1);
-        }
-        function roundDownSmall(amount) {
-          return amount >= 1000 ? Math.floor(amount / 500) * 500 : 0;
-        }
-        function smallWithinBudget(amount) {
-          var split = splitByOwnCap(Math.min(amount, smallCapTotal()), SMALL_MAX);
-          return roundDownSmall(split.own) + roundDownSmall(split.spouse);
         }
         // 配偶者の税計算上の属性（配偶者がいない世帯は null）
         function spouseTaxAttr() {
@@ -2160,7 +2049,6 @@
         }
 
         function capHintText() {
-          if (usesMatching()) return matchingHint();
           if (!state.idecoUse) return "→ iDeCoを使わない設定のため、iDeCoへの配分は0円になります。";
           if (idecoCap() < 5000) return "→ 合算枠の残りがiDeCoの最低額（月5,000円）に届かないため、iDeCoには充てられません。";
           return state.attribute === "employee"
@@ -2168,8 +2056,8 @@
             : "→ iDeCoの上限は 月" + fmt(idecoCap()) + "円 です（合算枠から差し引いた残りを、掛金の単位に合わせて1,000円単位に切り捨てます）。";
         }
         function nisaMonthlyCeil(months) {
-          var remaining = state.nisaRemaining == null ? 18000000 : Math.min(18000000, state.nisaRemaining);
-          return months > 0 ? Math.min(300000, Math.floor(remaining / months)) : 0;
+          // 年360万円（月30万円）と生涯1,800万円を積立月数で割った額の小さい方
+          return months > 0 ? Math.min(300000, 18000000 / months) : 0;
         }
         function useLabelTexts(months) {
           var cap = idecoCap();
@@ -2177,7 +2065,7 @@
           var smallMax = smallCapTotal();
           return {
             ideco: state.idecoLimit != null
-              ? "iDeCoを使う（月" + fmt(idecoWithinBudget(Math.min(cap, state.idecoLimit))) + "円まで）"
+              ? "iDeCoを使う（月" + fmt(state.idecoLimit) + "円まで）"
               : state.kikin > 0 || state.fuka
               ? "iDeCoを使う（月" + fmt(Math.max(0, 75000 - state.kikin - (state.fuka ? 400 : 0))) + "円まで）"
               : "iDeCoを上限（満額）まで使う",
@@ -2195,13 +2083,10 @@
             var a = $(prefix + "IdecoUseLabel"); if (a) a.textContent = t.ideco;
             var b = $(prefix + "NisaUseLabel"); if (b) b.textContent = t.nisa;
             var c = $(prefix + "SmallUseLabel"); if (c) c.textContent = t.small;
-            var spouseCapHint = $(prefix + "SpouseIdecoCapHint");
-            if (spouseCapHint) spouseCapHint.textContent = "配偶者のiDeCo上限は月" + fmt(spouseIdecoCap()) + "円です。";
             var d = $(prefix + "KikinMaxLabel");
             if (d) {
-              var reserved = reservedIdecoForFund();
-              var kRemain = Math.max(0, 75000 - reserved - (state.fuka ? 400 : 0));
-              d.textContent = reserved > 0
+              var kRemain = Math.max(0, 75000 - (state.idecoUse && state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? 400 : 0));
+              d.textContent = state.idecoUse && state.idecoLimit != null && state.idecoLimit > 0
                 ? "国民年金基金を使う（月" + fmt(kRemain) + "円まで）"
                 : state.kikin > 0
                 ? "国民年金基金を使う（月" + fmt(state.kikin) + "円）"
@@ -2216,35 +2101,21 @@
             h += '<p class="hint">チェックすると、必要額に応じて上限まで振り分けます（初期値は制度の満額です）。それぞれの任意の上限を下げると、チェック欄の文面もその金額に切り替わります。必要額が小さい場合は上限未満の配分になります。</p>' +
               '<label for="' + prefix + 'IdecoLimit">iDeCoに充てる月額の上限（任意）</label>' +
               '<p class="hint" id="' + prefix + 'IdecoHint">制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? (state.idecoUse ? "" : "0") : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'IdecoLimit" inputmode="numeric" placeholder="自動" value="' + (state.idecoLimit == null ? (state.idecoUse ? fmt(idecoCapMax()) : "0") : fmt(state.idecoLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'IdecoLimitRange" min="0" max="75000" step="1000" value="' + (state.idecoUse ? idecoCapMax() : 0) + '" aria-label="iDeCoに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'IdecoLimitRangeMax"></span></div>';
           }
           h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'NisaUse"' + (state.nisaUse ? " checked" : "") + ' /> <span id="' + prefix + 'NisaUseLabel">' + labels.nisa + '</span></label>';
           if (prefix === "r") {
-            h += '<label for="' + prefix + 'NisaRemaining">NISAの残り非課税保有限度額（任意）</label>' +
-              '<p class="hint">2024年以降のNISAであといくら買い付けられるか、金融機関に表示される残りの総枠を入力します。空欄は1,800万円、枠を使い切った場合は0円です。この入力は新たに積み立てる額の上限に反映します。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaRemaining" inputmode="numeric" placeholder="空欄＝1,800万円" value="' + (state.nisaRemaining == null ? "" : state.nisaRemaining.toLocaleString("ja-JP")) + '" /><span class="unit">円</span></div>' +
-              '<label for="' + prefix + 'NisaAnnualRemaining">NISAの今年の残り年間投資枠（任意）</label>' +
-              '<p class="hint">今月から12月までに使える額を入力します。空欄は月30万円の通常枠で試算します。年内に枠に収まらない分は枠外の積立に回し、翌年1月から通常枠を使います。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaAnnualRemaining" inputmode="numeric" placeholder="空欄＝通常枠" value="' + (state.nisaAnnualRemaining == null ? "" : state.nisaAnnualRemaining.toLocaleString("ja-JP")) + '" /><span class="unit">円</span></div>' +
-              '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
-              '<p class="hint">月30万円（年360万円）と、残りの総枠を65歳までの月数で割った額の小さい方を試算の上限にします。月額の上限を指定すると、積立期間全体に適用します。</p>' +
+            h += '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
+              '<p class="hint">上限額が入っています（年360万円と生涯1,800万円を積立期間で割った額の小さい方）。65歳まで毎月同じ額を積み立てる計算のため、月30万円を続けると生涯枠1,800万円を超えてしまいます。そのため、生涯枠を積立期間で割った額を上限にしています。早めに一括投資して運用益を最大化する手法もありますが、ここでは65歳まで均等に積み立てる前提です。金額を下げると、その額までしかNISAに充てず、残りは制度の枠外へ回ります。上限まで使わなくても使えます。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" max="300000" step="1000" value="' + (state.nisaUse ? nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12) : 0) + '" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
           }
           if (state.household.indexOf("couple") === 0) {
             h += '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseIdeco"' + (state.spouseIdeco ? " checked" : "") + ' /> 配偶者も制度を使う（' + (state.household === "couple_kokumin" ? "iDeCo・小規模企業共済の上限を2人分に" : "iDeCoの上限を2人分に") + '）</label>' +
-              '<p class="hint">節税額は各人の所得で別々に計算します。配偶者の所得は「節税目安を自分の所得で計算する（任意）」で入力できます。夫婦とも国民年金の場合は、小規模企業共済を2人分（月140,000円まで）で試算します。</p>';
-            if (state.household === "couple_both_emp") {
-              h += '<label for="' + prefix + 'SpouseCorpContrib">配偶者の勤務先の企業年金の掛金相当額（月額・任意）</label>' +
-                '<p class="hint">配偶者の勤務先の企業型DCの事業主掛金とDB等の掛金相当額の合計を入力します。空欄は0円として計算します。</p>' +
-                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SpouseCorpContrib" inputmode="numeric" value="' + (state.spouseCorpContrib > 0 ? fmt(state.spouseCorpContrib) : "") + '" /><span class="unit">円／月</span></div>' +
-                '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseCorpMatching"' + (state.spouseCorpMatching ? " checked" : "") + ' /> 配偶者が企業型DCのマッチング拠出を選択している</label>' +
-                '<p class="hint">このチェックは配偶者のiDeCo上限に反映します。マッチング拠出自体の節税試算は本人分が対象です。</p>' +
-                '<p class="hint" id="' + prefix + 'SpouseIdecoCapHint" aria-live="polite"></p>';
-            }
+              '<p class="hint">配偶者のiDeCo上限は世帯タイプで決まります（国民年金 月75,000円／専業主婦・主夫 月23,000円／会社員 月62,000円）。夫婦とも国民年金の場合は、小規模企業共済も2人分（月140,000円まで）になります。節税額は本人分と配偶者分を分け、各人の所得で別々に計算して合計します。配偶者の所得は「節税目安を自分の所得で計算する（任意）」の中で入れられます（初期値0円の間は配偶者分の節税は0円です）。</p>';
           }
           return h;
         }
@@ -2254,19 +2125,18 @@
               '<label class="check-row"><input type="checkbox" id="' + prefix + 'CorpPension"' + (state.corpPension ? " checked" : "") + ' /> 勤務先に企業年金（企業型DC・DB）がある</label>' +
               (state.corpPension
                 ? '<label for="' + prefix + 'CorpContrib">企業年金の掛金相当額（月額）</label>' +
-                  '<p class="hint">企業型DCの事業主掛金とDB等の掛金相当額の合計です。本人のマッチング拠出は下の欄に分けて入力してください。iDeCoと合わせて月' + fmt(IDECO_MAX_K2) + '円が上限の枠です（令和8年12月1日施行）。</p>' +
+                  '<p class="hint">企業型DCの事業主掛金・マッチング拠出、DBの掛金相当額など。iDeCoと合わせて月' + fmt(IDECO_MAX_K2) + '円が上限の枠です（令和8年12月1日施行）。</p>' +
                   '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpContrib" inputmode="numeric" value="' + fmt(state.corpContrib) + '" /><span class="unit">円／月</span></div>' +
                   '<input type="range" id="' + prefix + 'CorpContribRange" min="0" max="62000" step="1000" value="' + Math.min(62000, Math.round(state.corpContrib / 1000) * 1000) + '" aria-label="企業年金の掛金相当額（スライダー）" />' +
                   '<div class="range-scale"><span>0円</span><span>31,000円</span><span>62,000円</span></div>' +
-                  '<label class="check-row"><input type="checkbox" id="' + prefix + 'CorpMatching"' + ((state.corpMatching || state.corpOwn > 0) ? " checked" : "") + ' /> 本人が企業型DCのマッチング拠出を選択している</label>' +
-                  '<label for="' + prefix + 'CorpOwn">企業型DCのマッチング拠出額（月額・本人負担分）</label>' +
-                  '<p class="hint"><a href="https://www.ideco-koushiki.jp/faq/" target="_blank" rel="noopener">本人のiDeCoとマッチング拠出は併用できません</a>。金額が未定でも、選択済みならチェックしてください。DBの本人負担分などはここには入れません。</p>' +
+                  '<label for="' + prefix + 'CorpOwn">企業年金の本人負担分（月額）</label>' +
+                  '<p class="hint">マッチング拠出など本人が払っている分です。所得控除の対象として節税額に反映します。事業主掛金は給与課税されない形で積み立てられますが、ここには入れないでください。</p>' +
                   '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpOwn" inputmode="numeric" value="' + fmt(state.corpOwn) + '" /><span class="unit">円／月</span></div>' +
-                  '<input type="range" id="' + prefix + 'CorpOwnRange" min="0" max="62000" step="1000" value="' + Math.min(62000, Math.round(state.corpOwn / 1000) * 1000) + '" aria-label="企業型DCのマッチング拠出額（スライダー）" />' +
+                  '<input type="range" id="' + prefix + 'CorpOwnRange" min="0" max="62000" step="1000" value="' + Math.min(62000, Math.round(state.corpOwn / 1000) * 1000) + '" aria-label="企業年金の本人負担分（スライダー）" />' +
                   '<div class="range-scale"><span>0円</span><span>31,000円</span><span>62,000円</span></div>'
                 : '<p class="hint">企業年金がない勤務先では、iDeCoの上限 月' + fmt(IDECO_MAX_K2) + '円をそのまま使えます（令和8年12月1日施行）。</p>') +
               idecoCommonHTML(prefix) +
-              '<p class="hint" id="' + prefix + 'CorpCapHint" aria-live="polite">' + capHintText() + '</p></div>';
+              '<p class="hint">' + capHintText() + '</p></div>';
           }
           if (state.attribute === "cat3") {
             return '<div class="field-inner">' +
@@ -2312,17 +2182,9 @@
             syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
-          var cm = $(prefix + "CorpMatching");
-          if (cm) cm.addEventListener("change", function () {
-            state.corpMatching = cm.checked;
-            if (!cm.checked) state.corpOwn = 0;
-            renderCapAdj();
-            calcReverse(); calcForward();
-          });
           var co = $(prefix + "CorpOwn");
           if (co) co.addEventListener("input", function () {
             state.corpOwn = Math.max(0, parseNum(co));
-            if (cm && state.corpOwn > 0) { state.corpMatching = true; cm.checked = true; }
             var cor = $(prefix + "CorpOwnRange");
             if (cor) cor.value = Math.min(62000, Math.round(state.corpOwn / 1000) * 1000);
             syncCapAdjValues(prefix);
@@ -2331,14 +2193,13 @@
           var cor2 = $(prefix + "CorpOwnRange");
           if (cor2) cor2.addEventListener("input", function () {
             state.corpOwn = Number(cor2.value);
-            if (cm && state.corpOwn > 0) { state.corpMatching = true; cm.checked = true; }
             if (co) co.value = fmt(state.corpOwn);
             syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
           var kk = $(prefix + "Kikin");
           if (kk) kk.addEventListener("input", function () {
-            var kikinMax = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
+            var kikinMax = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
             state.kikin = Math.min(kikinMax, Math.max(0, parseNum(kk)));
             if (parseNum(kk) > kikinMax) kk.value = fmt(state.kikin);
             state.kikinMax = state.kikin >= kikinMax && kikinMax > 0;
@@ -2349,7 +2210,7 @@
           });
           var kkr = $(prefix + "KikinRange");
           if (kkr) kkr.addEventListener("input", function () {
-            var kikinMax2 = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
+            var kikinMax2 = Math.max(0, 75000 - (state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
             state.kikin = Math.min(kikinMax2, Number(kkr.value));
             if (Number(kkr.value) > kikinMax2) kkr.value = Math.floor(kikinMax2 / 1000) * 1000;
             if (kk) kk.value = fmt(state.kikin);
@@ -2367,7 +2228,7 @@
             state.kikinMax = km.checked;
             if (!km.checked) { state.kikin = 0; var kk0 = $(prefix + "Kikin"); if (kk0) kk0.value = "0"; var kr0 = $(prefix + "KikinRange"); if (kr0) kr0.value = 0; }
             if (km.checked) {
-              state.kikin = Math.max(0, 75000 - reservedIdecoForFund() - (state.fuka ? FUKA_PREMIUM : 0));
+              state.kikin = Math.max(0, 75000 - (state.idecoUse && state.idecoLimit != null ? state.idecoLimit : 0) - (state.fuka ? FUKA_PREMIUM : 0));
               var kk1 = $(prefix + "Kikin"); if (kk1) kk1.value = fmt(state.kikin);
               var kr1 = $(prefix + "KikinRange"); if (kr1) kr1.value = Math.round(state.kikin / 1000) * 1000;
             }
@@ -2377,7 +2238,7 @@
           var cp = $(prefix + "CorpPension");
           if (cp) cp.addEventListener("change", function () {
             state.corpPension = cp.checked;
-            if (!cp.checked) { state.corpContrib = 0; state.corpOwn = 0; state.corpMatching = false; }
+            if (!cp.checked) state.corpContrib = 0;
             renderCapAdj();
             calcReverse(); calcForward();
           });
@@ -2385,18 +2246,6 @@
           if (sp) sp.addEventListener("change", function () {
             state.spouseIdeco = sp.checked;
             renderCapAdj();
-            calcReverse(); calcForward();
-          });
-          var spouseCorp = $(prefix + "SpouseCorpContrib");
-          if (spouseCorp) spouseCorp.addEventListener("input", function () {
-            state.spouseCorpContrib = Math.max(0, parseNum(spouseCorp));
-            syncCapAdjValues(prefix);
-            calcReverse(); calcForward();
-          });
-          var spouseMatching = $(prefix + "SpouseCorpMatching");
-          if (spouseMatching) spouseMatching.addEventListener("change", function () {
-            state.spouseCorpMatching = spouseMatching.checked;
-            syncCapAdjValues(prefix);
             calcReverse(); calcForward();
           });
           var iu = $(prefix + "IdecoUse");
@@ -2417,6 +2266,11 @@
           var il = $(prefix + "IdecoLimit");
           var ilr = $(prefix + "IdecoLimitRange");
           if (ilr) {
+            var capNow = idecoCapMax();
+            ilr.max = Math.floor(capNow / 1000) * 1000;
+            ilr.value = state.idecoLimit == null ? (state.idecoUse ? Number(ilr.max) : 0) : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+            var ilrMax = $(prefix + "IdecoLimitRangeMax");
+            if (ilrMax) ilrMax.textContent = "上限 月" + fmt(capNow) + "円";
             ilr.addEventListener("input", function () {
               state.idecoLimit = Number(ilr.value);
               if (state.idecoLimit > 0) autoEnableUse("idecoUse");
@@ -2425,24 +2279,23 @@
             });
           }
           if (il) il.addEventListener("input", function () {
-            var amount = parseNum(il);
-            state.idecoLimit = !/[0-9０-９]/.test(il.value) ? null : Math.max(0, Math.floor(amount));
-            if (amount > 0) autoEnableUse("idecoUse");
-            calcReverse();
-          });
-          var nisaRemaining = $(prefix + "NisaRemaining");
-          if (nisaRemaining) nisaRemaining.addEventListener("input", function () {
-            state.nisaRemaining = /[0-9０-９]/.test(nisaRemaining.value) ? Math.max(0, Math.floor(parseNum(nisaRemaining))) : null;
-            calcReverse();
-          });
-          var nisaAnnualRemaining = $(prefix + "NisaAnnualRemaining");
-          if (nisaAnnualRemaining) nisaAnnualRemaining.addEventListener("input", function () {
-            state.nisaAnnualRemaining = /[0-9０-９]/.test(nisaAnnualRemaining.value) ? Math.max(0, Math.floor(parseNum(nisaAnnualRemaining))) : null;
+            state.idecoLimit = il.value.replace(/[^0-9]/g, "") === "" ? null : Math.min(idecoCapMax(), Math.max(5000, Math.round(parseNum(il) / 1000) * 1000));
+            if (parseNum(il) > 0) autoEnableUse("idecoUse");
+            if (state.idecoLimit != null && parseNum(il) > state.idecoLimit) il.value = fmt(state.idecoLimit);
+            if (ilr && document.activeElement !== ilr) {
+              ilr.value = state.idecoLimit == null ? (state.idecoUse ? Number(ilr.max) : 0) : Math.min(Number(ilr.max), Math.round(state.idecoLimit / 1000) * 1000);
+            }
             calcReverse();
           });
           var nl = $(prefix + "NisaLimit");
           var nlr = $(prefix + "NisaLimitRange");
           if (nlr) {
+            var ageEl = document.getElementById("rAge");
+            var ceilNow = nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(ageEl) || 40)))) * 12);
+            nlr.max = Math.floor(ceilNow / 1000) * 1000;
+            nlr.value = state.nisaLimit == null ? (state.nisaUse ? nlr.max : 0) : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
+            var nlrMax = $(prefix + "NisaLimitRangeMax");
+            if (nlrMax) nlrMax.textContent = "上限 月" + fmt(ceilNow) + "円";
             nlr.addEventListener("input", function () {
               state.nisaLimit = Number(nlr.value);
               if (state.nisaLimit > 0) autoEnableUse("nisaUse");
@@ -2451,9 +2304,11 @@
             });
           }
           if (nl) nl.addEventListener("input", function () {
-            var amount = parseNum(nl);
-            state.nisaLimit = !/[0-9０-９]/.test(nl.value) ? null : Math.max(0, Math.floor(amount));
-            if (amount > 0) autoEnableUse("nisaUse");
+            state.nisaLimit = nl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(100, parseNum(nl));
+            if (parseNum(nl) > 0) autoEnableUse("nisaUse");
+            if (nlr && document.activeElement !== nlr) {
+              nlr.value = state.nisaLimit == null ? (state.nisaUse ? nlr.max : 0) : Math.min(Number(nlr.max), Math.round(state.nisaLimit / 1000) * 1000);
+            }
             calcReverse();
           });
           var su = $(prefix + "SmallUse");
@@ -2469,7 +2324,7 @@
           if (slr) {
             var smallCapNow = smallCapTotal();
             slr.max = smallCapNow;
-            slr.value = state.smallLimit == null ? smallCapNow : smallWithinBudget(state.smallLimit);
+            slr.value = state.smallLimit == null ? smallCapNow : Math.min(smallCapNow, Math.round(state.smallLimit / 1000) * 1000);
             var slrMax = $(prefix + "SmallLimitRangeMax");
             if (slrMax) slrMax.textContent = "上限 月" + fmt(smallCapNow) + "円";
             slr.addEventListener("input", function () {
@@ -2480,11 +2335,10 @@
             });
           }
           if (sl) sl.addEventListener("input", function () {
-            var amount = parseNum(sl);
-            state.smallLimit = !/[0-9０-９]/.test(sl.value) ? null : smallWithinBudget(amount);
-            if (amount > 0) autoEnableUse("smallUse");
+            state.smallLimit = sl.value.replace(/[^0-9]/g, "") === "" ? null : Math.max(1000, Math.round(parseNum(sl) / 500) * 500);
+            if (parseNum(sl) > 0) autoEnableUse("smallUse");
             if (slr && document.activeElement !== slr) {
-              slr.value = state.smallLimit == null ? slr.max : state.smallLimit;
+              slr.value = state.smallLimit == null ? slr.max : Math.min(Number(slr.max), Math.round(state.smallLimit / 1000) * 1000);
             }
             calcReverse();
           });
@@ -2500,13 +2354,11 @@
             if (c) bindCapAdj(p, c);
           });
           // 入力中パネルの上限注記も最新化（フォーカスを失わないよう、注記だけ書き換える）
-          var corpHint = $(exceptPrefix + "CorpCapHint");
-          if (corpHint) corpHint.textContent = capHintText();
           var self = $(exceptPrefix + "CapAdj");
           if (self) {
             var hints = self.querySelectorAll(".hint");
             for (var i = 0; i < hints.length; i++) {
-              if (hints[i] !== corpHint && (hints[i].textContent.indexOf("iDeCoの上限は") >= 0 || hints[i].textContent.indexOf("iDeCoを使わない設定") >= 0 || hints[i].textContent.indexOf("最低額（月5,000円）に届かない") >= 0)) {
+              if (hints[i].textContent.indexOf("iDeCoの上限は") >= 0 || hints[i].textContent.indexOf("iDeCoを使わない設定") >= 0 || hints[i].textContent.indexOf("最低額（月5,000円）に届かない") >= 0) {
                 hints[i].textContent = capHintText();
               }
             }
@@ -2597,7 +2449,7 @@
             html += row2("配偶者分の節税額" + (state.spouseIncome <= 0 ? "（配偶者の所得が0円のため0円）" : ""), "約" + fmt(tb.spouseContrib) + "円");
           }
           html += row2("所得税の基礎控除（令和8・9年分）", fmt(basicDeduction(m.total)) + "円");
-          html += row3("試算対象の掛金・保険料の所得控除", "0円", fmt(m.contribution) + "円");
+          html += row3("掛金控除（小規模企業共済等掛金控除）", "0円", fmt(m.contribution) + "円");
           html += row3("所得税の課税所得（千円未満切り捨て）", fmt(m.t0.itaxable) + "円", fmt(m.t1.itaxable) + "円");
           html += row3("所得税額（復興特別所得税を含む）", fmt(m.t0.itax) + "円", fmt(m.t1.itax) + "円");
           html += row3("住民税の課税所得（基礎控除43万円）", fmt(m.t0.rtaxable) + "円", fmt(m.t1.rtaxable) + "円");
@@ -2686,9 +2538,9 @@
           };
         }
         // 本人分と配偶者分を分けて節税額を計算し、合計する
-        // ownMonthly / spouseMonthly は個人で積み立てる掛金。企業型DC本人分はここでだけ加算する。
+        // ownMonthly / spouseMonthly: 掛金の月額（本人分には企業年金の本人負担分を含む）
         function householdTaxBreakdown(ownMonthly, spouseMonthly, income, ownBaseDeduction) {
-          var ownAnnual = Math.round((ownMonthly + matchingMonthly()) * 12);
+          var ownAnnual = Math.round(ownMonthly * 12);
           var spouseAnnual = Math.round(spouseMonthly * 12);
           var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome);
           var spAttr = spouseTaxAttr();
@@ -2746,8 +2598,7 @@
 
           // --- 逆算 ---
           var base = e.pensionCover;
-          var paidTotal = Math.max(0, parseNum($("rPaidTotal")));
-          var shortfall = Math.max(0, target - base - paidTotal);
+          var shortfall = Math.max(0, target - base);
           var months = (65 - age) * 12;
           var factor = fvFactor(months, rRate);
           var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
@@ -2756,52 +2607,38 @@
           // 配分：基金・付加（既払い分）→ iDeCo（属性別の上限）→ 小規模企業共済（自営業のみ）→ 枠外
           var cap = idecoCap();
           var idecoCeil = !state.idecoUse ? 0 : state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
-          idecoCeil = idecoWithinBudget(idecoCeil);
+          if (idecoCeil < 5000) idecoCeil = 0;
           var smallMax = smallCapTotal();
           var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
-            : state.smallLimit != null ? smallWithinBudget(state.smallLimit) : smallMax;
+            : state.smallLimit != null ? Math.min(smallMax, state.smallLimit) : smallMax;
           var kikinMonthly = state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
-          var allocKikin = Math.min(kikinMonthly, shortfall / months);
+          var allocKikin = Math.min(kikinMonthly, factor > 0 ? shortfall / factor : 0);
           var needFV = Math.max(0, shortfall - allocKikin * months);
-          var nisaCap = nisaMonthlyCeil(months);
-          var nisaCeil = !state.nisaUse ? 0 : Math.min(nisaCap, state.nisaLimit == null ? nisaCap : state.nisaLimit);
-          var monthsThisYear = state.nisaAnnualRemaining == null ? 0 : Math.min(months, 12 - new Date().getMonth());
-          var nisaThisYearCeil = monthsThisYear === 0 ? nisaCeil
-            : Math.min(nisaCeil, Math.floor(state.nisaAnnualRemaining / monthsThisYear));
-          var nisaFactorAfterYear = fvFactor(months - monthsThisYear, rRate);
-          var nisaFactorThisYear = factor - nisaFactorAfterYear;
-          var outFactorThisYear = state.outInvest ? nisaFactorThisYear : monthsThisYear;
-          // 年内だけNISAに入らない部分は枠外、翌年以降はNISAとして終価を求める。
-          var mixedFactor = outFactorThisYear + nisaFactorAfterYear;
+          var nisaCeil = !state.nisaUse ? 0 : state.nisaLimit != null ? Math.min(nisaMonthlyCeil(months), state.nisaLimit) : nisaMonthlyCeil(months);
           updateUseLabels(months);
+          var allocIdeco, allocSmall, allocNisa, allocOut;
           // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
-          var allocIdeco = idecoCeil;
-          var allocSmall = smallCeil;
-          var needNisaAndOut = Math.max(0, needFV - allocIdeco * factor - allocSmall * factorSmall);
-          var regularOnlyFV = nisaThisYearCeil * factor;
-          var maxNisaPlanFV = regularOnlyFV + (nisaCeil - nisaThisYearCeil) * mixedFactor;
-          var plannedNisa = needNisaAndOut <= regularOnlyFV ? needNisaAndOut / factor
-            : Math.min(nisaCeil, nisaThisYearCeil + (needNisaAndOut - regularOnlyFV) / mixedFactor);
-          var plannedOut = Math.max(0, needNisaAndOut - maxNisaPlanFV) / factorOut;
-          var plannedShift = Math.max(0, plannedNisa - nisaThisYearCeil);
-          var averageShift = plannedShift * monthsThisYear / months;
-          var allocNisa = plannedNisa - averageShift;
-          var allocOut = plannedOut + averageShift;
-          var plannedNisaFV = plannedNisa * factor - plannedShift * nisaFactorThisYear;
-          var plannedOutFV = plannedOut * factorOut + plannedShift * outFactorThisYear;
+          allocIdeco = idecoCeil;
+          allocSmall = smallCeil;
+          var coveredFV = allocIdeco * factor + allocSmall * factorSmall;
+          if (needFV <= coveredFV) { allocNisa = 0; allocOut = 0; }
+          else if (needFV <= coveredFV + nisaCeil * factor) { allocNisa = factor > 0 ? (needFV - coveredFV) / factor : 0; allocOut = 0; }
+          else { allocNisa = nisaCeil; allocOut = factorOut > 0 ? (needFV - coveredFV - nisaCeil * factor) / factorOut : 0; }
+          // 掛金の単位に合わせる（iDeCoは1,000円単位、小規模企業共済は500円単位）。上限が単位に合わない場合は上限まで
+          if (allocIdeco > 0 && allocIdeco < idecoCeil) allocIdeco = Math.min(idecoCeil, Math.ceil(allocIdeco / 1000) * 1000);
+          if (allocSmall > 0 && allocSmall < smallCeil) allocSmall = Math.min(smallCeil, Math.ceil(allocSmall / 500) * 500);
           var nisaRangeEl = $("rNisaLimitRange");
-          if (nisaRangeEl) {
-            var ceilAll = Math.floor(nisaCap / 1000) * 1000;
+          if (nisaRangeEl && document.activeElement !== nisaRangeEl) {
+            var ceilAll = Math.floor(nisaMonthlyCeil(months) / 1000) * 1000;
             if (Number(nisaRangeEl.max) !== ceilAll) nisaRangeEl.max = ceilAll;
-            if (document.activeElement !== nisaRangeEl) nisaRangeEl.value = Math.floor(nisaCeil / 1000) * 1000;
+            nisaRangeEl.value = state.nisaLimit == null ? ceilAll : Math.min(ceilAll, Math.round(state.nisaLimit / 1000) * 1000);
             var nisaRangeMaxEl = $("rNisaLimitRangeMax");
-            if (nisaRangeMaxEl) nisaRangeMaxEl.textContent = "上限 月" + fmt(nisaCap) + "円";
+            if (nisaRangeMaxEl) nisaRangeMaxEl.textContent = "上限 月" + fmt(nisaMonthlyCeil(months)) + "円";
           }
           var rawMonthly = allocKikin + allocIdeco + allocSmall + allocNisa + allocOut;
           var allocNote = $("rAllocSurplusNote");
           if (allocNote) {
-            var nisaAverageCeil = nisaCeil - (nisaCeil - nisaThisYearCeil) * monthsThisYear / months;
-            var capSum = idecoCeil + smallCeil + nisaAverageCeil;
+            var capSum = idecoCeil + smallCeil + nisaCeil;
             var allocSum = allocIdeco + allocSmall + allocNisa;
             if (state.nisaUse && allocNisa <= 0 && shortfall > 0 && capSum > allocSum) {
               allocNote.hidden = false;
@@ -2814,7 +2651,8 @@
 
           // --- 実際に積み立てられる額（任意入力。空欄は必要月額と同額） ---
           var actualEl = $("rActualMonthly");
-          var hasActual = actualEl && /[0-9０-９]/.test(actualEl.value) && actualEl.dataset.touched === "1";
+          var actualRaw = actualEl ? String(actualEl.value).replace(/[^0-9]/g, "") : "";
+          var hasActual = actualRaw !== "" && actualEl.dataset.touched === "1";
 
           var actualMonthly = hasActual ? Math.max(0, parseNum(actualEl)) : rawMonthly;
           var actualRange = $("rActualRange");
@@ -2822,15 +2660,12 @@
           $("rActualMan").textContent = hasActual
             ? "掛け金の合計は月" + fmt(actualMonthly) + "円です。必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
             : "掛け金の合計は月" + fmt(rawMonthly) + "円（必要月額と同額）です。必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
-          var actKikin = Math.min(hasActual ? kikinMonthly : allocKikin, actualMonthly);
+          var actKikin = Math.min(allocKikin, actualMonthly);
           var actRest = Math.max(0, actualMonthly - actKikin);
-          var actIdeco = idecoWithinBudget(Math.min(idecoCeil, actRest)); actRest -= actIdeco;
-          var actSmall = smallWithinBudget(Math.min(smallCeil, actRest)); actRest -= actSmall;
+          var actIdeco = Math.min(idecoCeil, actRest); actRest -= actIdeco;
+          var actSmall = Math.min(smallCeil, actRest); actRest -= actSmall;
           var actNisa = Math.min(nisaCeil, actRest); actRest -= actNisa;
           var actOut = actRest;
-          var actualShift = Math.max(0, actNisa - nisaThisYearCeil);
-          var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear;
-          var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear;
 
           // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
@@ -2838,32 +2673,24 @@
           var taxSmallMonthly = hasActual ? actSmall : allocSmall;
           var idecoSplit = splitByOwnCap(taxIdecoMonthly, ownIdecoCapMax());
           var smallSplit = splitByOwnCap(taxSmallMonthly, state.attribute === "self" ? SMALL_MAX : 0);
-          var ownMonthlyContrib = idecoSplit.own + smallSplit.own;
+          var ownMonthlyContrib = idecoSplit.own + smallSplit.own + (state.attribute === "employee" && state.corpPension ? state.corpOwn : 0);
           var spouseMonthlyContrib = idecoSplit.spouse + smallSplit.spouse;
-          var tb = householdTaxBreakdown(ownMonthlyContrib + kikinMonthly, spouseMonthlyContrib, income, 0);
-          var deductionAnnual = tb.ownContribution + tb.spouseContribution;
+          var contribution = Math.round((taxIdecoMonthly + taxSmallMonthly + (state.attribute === "employee" && state.corpPension ? state.corpOwn : 0)) * 12);
+          var tb = householdTaxBreakdown(ownMonthlyContrib + (state.attribute === "self" ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0), spouseMonthlyContrib, income, 0);
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
-          var projected = actIdeco * factor + actualNisaFV + actualOutFV + actSmall * factorSmall + actKikin * months + paidTotal;
+          var paidEl0 = $("rPaidTotal"); var paidTotal0 = paidEl0 ? Math.max(0, parseNum(paidEl0)) : 0; var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months + paidTotal0;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
-          var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
-          var joinYearEl = $("rJoinYear");
-          var joinYear = joinYearEl ? parseInt(joinYearDigits(joinYearEl.value), 10) : NaN;
-          var currentYear = new Date().getFullYear();
-          var birthYear = currentYear - age;
-          var joinYears = joinYear >= birthYear + 20 && joinYear <= currentYear
-            ? Math.max(1, currentYear + (65 - age) - joinYear)
-            : Math.max(1, 65 - age);
+          var paidEl = $("rPaidTotal"); var paidTotal = paidEl ? Math.max(0, parseNum(paidEl)) : 0; var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
+          var joinYearEl = $("rJoinYear"); var joinYearRaw = joinYearEl ? String(joinYearEl.value).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-65248); }) : ""; var joinYear = parseInt(joinYearRaw.replace(/[^0-9]/g,""),10); var birthYear = new Date().getFullYear() - age; var joinYears = (!isNaN(joinYear) && joinYear >= birthYear + 20 && joinYear <= new Date().getFullYear()) ? Math.max(1, (new Date().getFullYear() + (65 - age)) - joinYear) : Math.max(1, 65 - age);
           var exitDed = joinYears <= 20 ? 400000 * joinYears : 8000000 + 700000 * (joinYears - 20);
           if (exitDed < 800000) exitDed = 800000;
           var exitMethodEl = document.querySelector('input[name="rExitMethod"]:checked');
           var exitMethod = exitMethodEl ? exitMethodEl.value : "lump";
           var retirementEl = $("rRetirement");
-          var retirementAmt = state.attribute !== "employee" ? 0
-            : retirementEl && retirementEl.dataset.touched ? Math.max(0, parseNum(retirementEl))
-            : e.retirementEst;
+          var retirementAmt = state.attribute === "employee" && retirementEl ? Math.max(0, parseNum(retirementEl)) : 0;
           var exitTax = 0, exitDetail = "";
           function incomeTaxOnly(taxable) {
             var t = floor1000(taxable), rate, ded;
@@ -2874,15 +2701,11 @@
             else if (t < 18000000) { rate = 0.33; ded = 1536000; }
             else if (t < 40000000) { rate = 0.40; ded = 2796000; }
             else { rate = 0.45; ded = 4796000; }
-            return incomeTaxWithSurtax(t * rate - ded);
+            return Math.max(0, Math.floor((t * rate - ded) * 1.021));
           }
           var remainDed = Math.max(0, exitDed - retirementAmt);
           var exitTaxable = Math.max(0, frameAmount - remainDed) / 2;
-          function lumpSumTax(amount, deduction) {
-            var taxable = Math.max(0, amount - deduction) / 2;
-            return incomeTaxOnly(taxable) + Math.floor(taxable * 0.10);
-          }
-          var lumpTax = lumpSumTax(frameAmount, remainDed);
+          var lumpTax = frameAmount <= 0 ? 0 : incomeTaxOnly(exitTaxable) + Math.floor(exitTaxable * 0.10);
           var annuityYears = 20;
           var annualFrame = frameAmount / annuityYears;
           var pensionAnnual = monthly * 12;
@@ -2895,64 +2718,11 @@
           }
           function annuityTax(totalAnnual) {
             var misc = Math.max(0, totalAnnual - pensionDed(totalAnnual));
-            var tax = taxAmounts(misc, 0, 0);
-            return tax.itax + tax.rtax;
+            var it = Math.max(0, misc - 670000);
+            var rt = Math.max(0, misc - 430000);
+            return incomeTaxOnly(it) + Math.floor(rt * 0.10);
           }
-          function annuityTaxIncrease(pension, added) {
-            return added <= 0 ? 0 : Math.max(0, annuityTax(pension + added) - annuityTax(pension));
-          }
-          function readExitAmount(id, total) {
-            var field = $(id);
-            if (field.value.trim() === "") return total === 0 ? 0 : null;
-            if (!/^[0-9０-９]+(?:[,，][0-9０-９]+)*$/.test(field.value.trim())) return null;
-            var share = parseNum(field);
-            return Number.isFinite(share) && share <= total ? share : null;
-          }
-          var separateReceipt = frameAmount > 0 && spouseTaxAttr() !== null;
-          var separateAnnuity = exitMethod === "annuity" && separateReceipt;
-          var separateLump = exitMethod === "lump" && separateReceipt;
-          var spouseBalance = separateReceipt && paidTotal > 0 ? readExitAmount("rAnnuitySpouseBalance", paidTotal) : 0;
-          var spouseFrame = spouseBalance === null ? null
-            : splitByOwnCap(actIdeco, ownIdecoCapMax()).spouse * factor
-              + splitByOwnCap(actSmall, SMALL_MAX).spouse * factorSmall + spouseBalance;
-          $("rSpouseBalanceField").hidden = !separateReceipt || paidTotal <= 0;
-          $("rAnnuityShares").hidden = !separateAnnuity;
-          $("rLumpSpouseInputs").hidden = !separateLump || !(spouseFrame > 0);
-          var receiptShareNote = "";
-          var jointLumpDetail = "";
-          if (separateLump) {
-            var spouseLumpDeduction = spouseFrame > 0 ? readExitAmount("rLumpSpouseDeduction", Infinity) : 0;
-            if (spouseFrame === null || spouseLumpDeduction === null) {
-              lumpTax = null;
-              receiptShareNote = spouseFrame === null
-                ? "世帯の現在の残高のうち、配偶者分を入力すると試算を続けられます。"
-                : "配偶者の退職所得控除の残額を入力すると、一時金の税額を試算できます。";
-            } else {
-              var ownLumpTax = lumpSumTax(frameAmount - spouseFrame, remainDed);
-              var spouseLumpTax = lumpSumTax(spouseFrame, spouseLumpDeduction);
-              lumpTax = ownLumpTax + spouseLumpTax;
-              jointLumpDetail = "【一時金】本人分 約" + fmt(ownLumpTax) + "円、配偶者分 約" + fmt(spouseLumpTax)
-                + "円、合計 約" + fmt(lumpTax) + "円です。本人分の退職金との重複調整は概算です。";
-            }
-          }
-          var annuityTaxTotal = annuityTaxIncrease(pensionAnnual, annualFrame) * annuityYears;
-          var annuityPensionDetail = "公的年金 年" + fmt(pensionAnnual) + "円に合算して計算します。";
-          if (separateAnnuity) {
-            var spousePension = readExitAmount("rAnnuitySpousePension", monthly);
-            if (spousePension === null || spouseBalance === null) {
-              annuityTaxTotal = null;
-              receiptShareNote = "配偶者分の年金月額と現在の残高を、世帯の各合計額の範囲内で入力すると試算できます。";
-            } else {
-              var spouseAnnualFrame = spouseFrame / annuityYears;
-              var spousePensionAnnual = spousePension * 12;
-              var ownAnnuityTax = annuityTaxIncrease(pensionAnnual - spousePensionAnnual, annualFrame - spouseAnnualFrame);
-              var spouseAnnuityTax = annuityTaxIncrease(spousePensionAnnual, spouseAnnualFrame);
-              annuityTaxTotal = (ownAnnuityTax + spouseAnnuityTax) * annuityYears;
-              annuityPensionDetail = "本人と配偶者を別々に計算した税額差は、年あたり本人 約" + fmt(ownAnnuityTax)
-                + "円、配偶者 約" + fmt(spouseAnnuityTax) + "円です。";
-            }
-          }
-          $("rAnnuitySharesNote").textContent = receiptShareNote;
+          var annuityTaxTotal = frameAmount <= 0 ? 0 : Math.max(0, annuityTax(pensionAnnual + annualFrame) - annuityTax(pensionAnnual)) * annuityYears;
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
           document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.disabled = frameAmount <= 0; });
           var exitHintEl = $("rExitDisabledHint");
@@ -2961,16 +2731,11 @@
             exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
           } else {
             var lumpDetail = "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（復興特別所得税込み）＋住民税10%で約" + fmt(lumpTax) + "円です。控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円" + (retirementAmt > 0 ? "から退職金 " + fmt(retirementAmt) + "円で使用済みとして概算" : "") + "。" + (state.attribute === "employee" ? "受取年をずらすと控除枠が回復します。順番で年数が違い、退職金を先に受け取って後でiDeCo一時金を受け取る場合は前年以前19年内（20年ルール）、iDeCo一時金を先に受け取って後で退職金を受け取る場合は2026年以降前年以前9年内（10年ルール）が重複調整の対象です。" : "");
-            if (separateLump) lumpDetail = receiptShareNote || jointLumpDetail;
-            var annuityDetail = receiptShareNote || "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
-              + "円 ÷ 20年）です。" + annuityPensionDetail + "受取による税額差は年あたり約"
-              + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal)
-              + "円です。65歳以上の公的年金等控除と令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。";
+            var annuityDetail = "【年金】年額 " + fmt(annualFrame) + "円（" + fmt(frameAmount) + "円 ÷ 20年）を公的年金 年" + fmt(pensionAnnual) + "円に合算し、公的年金等控除 " + fmt(pensionDed(pensionAnnual + annualFrame)) + "円を引いた増分に課税します。年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal) + "円です。社会保険料への影響は含みません。";
             exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
-          var projectedNet = exitTax === null ? null : projected - exitTax;
-          var difference = outlook - target;
-          var gap = Math.max(0, Math.round(-difference));
+          var projectedNet = projected - exitTax;
+          var gap = Math.max(0, target - outlook);
 
           // --- 表示 ---
           $("rPensionSync").textContent = "月" + fmt(monthly) + "円";
@@ -2979,8 +2744,7 @@
           $("rPeriodSync").textContent = periodYears + "年分";
           animateNum($("rShortfall"), shortfall);
           var sn = $("rShortfallNote"); if (sn) sn.style.display = shortfall <= 0 ? "" : "none";
-          $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
-            + (paidTotal > 0 ? " − 現在の残高 <b>" + fmt(paidTotal) + "円</b>" : "");
+          $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>";
           var san = $("rStartAgeNote");
           if (san) {
             var be = e.startAge === 60 ? "65歳受給に累計で追いつかれるのは概ね81歳です。繰上げは原則取り消せません。"
@@ -3030,13 +2794,13 @@
           animateNum($("rAllocNisa"), allocNisa);
           $("rNisaRow").hidden = !state.nisaUse;
           animateNum($("rAllocOut"), allocOut);
-          var assetNote = function (futureValue, label) { return futureValue > 0 ? "65歳時点で約" + fmt(futureValue) + "円（" + label + "）" : ""; };
-          $("rIdecoAsset").textContent = assetNote(allocIdeco * factor, "運用利回り 年" + (rRate * 100) + "%前提");
-          $("rSmallAsset").textContent = assetNote(allocSmall * factorSmall, "予定利率 年1.0%前提");
-          $("rNisaAsset").textContent = assetNote(plannedNisaFV, "運用利回り 年" + (rRate * 100) + "%前提");
-          $("rOutAsset").textContent = assetNote(plannedOutFV, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
+          var assetNote = function (monthlyAmt, f, label) { return monthlyAmt > 0 ? "65歳時点で約" + fmt(monthlyAmt * f) + "円（" + label + "）" : ""; };
+          $("rIdecoAsset").textContent = assetNote(allocIdeco, factor, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rSmallAsset").textContent = assetNote(allocSmall, factorSmall, "予定利率 年1.0%前提");
+          $("rNisaAsset").textContent = assetNote(allocNisa, factor, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rOutAsset").textContent = assetNote(allocOut, factorOut, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
           $("rSmallRow").hidden = state.attribute !== "self";
-          $("rIdecoCapNote").textContent = usesMatching() ? matchingHint() : !state.idecoUse
+          $("rIdecoCapNote").textContent = !state.idecoUse
             ? "使わない設定です"
             : cap < 5000
             ? "合算枠の残りが最低額（月5,000円）に届かず、充てられません"
@@ -3053,12 +2817,7 @@
             var kr2 = $(pfx + "KikinRange");
             if (kr2) kr2.max = 75000;
             var ilr2 = $(pfx + "IdecoLimitRange");
-            if (ilr2) {
-              ilr2.max = idecoCapMax();
-              if (document.activeElement !== ilr2) ilr2.value = idecoCeil;
-              var ilrMax = $(pfx + "IdecoLimitRangeMax");
-              if (ilrMax) ilrMax.textContent = "上限 月" + fmt(idecoCapMax()) + "円";
-            }
+            if (ilr2) ilr2.max = Math.floor(idecoCapMax() / 1000) * 1000;
             var km2 = $(pfx + "KikinMax");
             if (km2) {
               var kikinBlocked = false;
@@ -3073,7 +2832,7 @@
             }
             var ih = $(pfx + "IdecoHint");
             if (ih) {
-              ih.textContent = usesMatching() ? matchingHint() : state.attribute === "self" && (state.kikin > 0 || state.fuka)
+              ih.textContent = state.attribute === "self" && (state.kikin > 0 || state.fuka)
                 ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
                 : state.attribute === "employee" && state.corpContrib > 0
                 ? "合算枠 月62,000円から企業年金の掛金相当額 月" + fmt(state.corpContrib) + "円を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
@@ -3081,9 +2840,8 @@
             }
             var kh = $(pfx + "KikinHint");
             if (!kh) return;
-            var reserved = reservedIdecoForFund();
-            kh.textContent = reserved > 0
-              ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(reserved) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, 75000 - reserved - (state.fuka ? 400 : 0))) + "円まで入力できます。"
+            kh.textContent = state.idecoLimit != null && state.idecoLimit > 0
+              ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(state.idecoLimit) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, 75000 - state.idecoLimit - (state.fuka ? 400 : 0))) + "円まで入力できます。"
               : "国民年金基金とiDeCoは合算で月75,000円までです（付加保険料も含みます）。先に入れた額を差し引いた残りまでしか入力できません。";
           });
           $("rAllocNote").textContent = state.attribute === "self"
@@ -3091,12 +2849,6 @@
             : state.attribute === "cat3"
             ? "配分は iDeCo（上限は「配分の条件」で変わります）に充てた計算です。第3号被保険者は小規模企業共済に加入できないため、配分先は iDeCo と制度の枠外の積立だけになります。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。"
             : "配分は iDeCo（上限は「配分の条件」で変わります）に充てた計算です。会社員は小規模企業共済に加入できないため、配分先は iDeCo と制度の枠外の積立だけになります。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。";
-          var yearAllocation = $("rNisaYearAllocation");
-          yearAllocation.hidden = plannedShift <= 0;
-          yearAllocation.textContent = plannedShift > 0
-            ? "上のNISAと枠外の配分は積立期間の月平均です。年内の" + monthsThisYear + "か月はNISAに月" + fmt(nisaThisYearCeil) + "円、枠外に月" + fmt(plannedOut + plannedShift) + "円を配分します。"
-              + (monthsThisYear < months ? " 翌年以降はNISAに月" + fmt(plannedNisa) + "円、枠外に月" + fmt(plannedOut) + "円です。" : "")
-            : "";
           $("rOutRow").classList.toggle("out-row", allocOut > 0);
           var barDenom = rawMonthly > 0 ? rawMonthly : 1;
           $("rBarKikin").style.width = (allocKikin / barDenom * 100) + "%";
@@ -3113,7 +2865,7 @@
           $("rTaxSpouseRow").hidden = tb.spouseContribution <= 0;
           animateNum($("rTaxSpouse"), tb.spouseContrib);
           $("rTaxSpouseHint").textContent = spouseSavingHint(tb);
-          $("rTaxContribHint").textContent = deductionAnnual <= 0 ? "iDeCoや小規模企業共済にチェックを入れると増えます" : spouseSavingHint(tb);
+          $("rTaxContribHint").textContent = contribution <= 0 ? "iDeCoや小規模企業共済にチェックを入れると増えます" : spouseSavingHint(tb);
           var spouseExplain = tb.spouseContribution > 0
             ? "配偶者分の掛金控除 年" + fmt(tb.spouseContribution) + "円は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算し、配偶者分の節税は約" + fmt(tb.spouseContrib) + "円です" + (state.spouseIncome <= 0 ? "（配偶者の所得が0円のため0円です。配偶者の所得を入れると反映します）" : "") + "。本人分と合わせた節税の合計は約" + fmt(tb.total) + "円です。"
             : "";
@@ -3122,46 +2874,30 @@
             : "いまの数字：給与収入 " + fmt(income) + "円 − 給与所得控除 " + fmt(tm.salaryDed) + "円 ＝ 給与所得 " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "") + "。ここから社会保険料の概算 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。") + spouseExplain;
           animateNum($("rTaxIncome"), tb.totalIt);
           animateNum($("rTaxResident"), tb.totalRt);
-          animateNum($("rDeduction"), deductionAnnual);
-          animateNum($("rNetMonthly"), Math.max(0, (hasActual ? actualMonthly : rawMonthly) + matchingMonthly() - tb.contrib / 12));
+          animateNum($("rDeduction"), contribution);
+          animateNum($("rNetMonthly"), Math.max(0, (hasActual ? actualMonthly : rawMonthly) - tb.contrib / 12));
           $("rDeductionNote").textContent = (state.attribute === "self"
-            ? "iDeCo・小規模企業共済・国民年金基金・付加保険料の年額"
-            : matchingMonthly() > 0 ? "iDeCoと企業型DCマッチング拠出の掛金の年額" : "枠内の掛金（iDeCo）の年額")
+            ? "枠内の掛金（iDeCo＋小規模企業共済）の年額"
+            : "枠内の掛金（iDeCo）の年額")
             + (tb.spouseContribution > 0 ? "。本人分 年" + fmt(tb.ownContribution) + "円＋配偶者分 年" + fmt(tb.spouseContribution) + "円" : "");
           $("rTaxNote").textContent = (state.attribute === "self"
-            ? "節税の合計は、白色申告で掛金なしの場合と比べた差額です。青色申告特別控除による分と、iDeCo・小規模企業共済・国民年金基金の掛金および付加保険料の所得控除による分を合計しています。実質負担と税制メリットの差し引きは、掛金・保険料による分で計算します。"
-            : "節税の計算には、制度の枠内（iDeCo）の掛金" + (matchingMonthly() > 0 ? "と企業型DCマッチング拠出の本人掛金" : "") + "を含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。社会保険料は本人負担分の概算で計算しています。")
+            ? "節税の合計は、白色申告で掛金なしの場合と比べた差額で、青色申告特別控除による分と、制度の枠内（iDeCo＋小規模企業共済）の掛金の所得控除による分を合計しています。枠では埋めきれない分は所得控除の対象にならないため、含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。"
+            : "節税の計算には、制度の枠内（iDeCo）の掛金だけを含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。社会保険料は本人負担分の概算で計算しています。")
             + (tb.spouseContribution > 0
               ? "配偶者分の掛金は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算しています" + (state.spouseIncome <= 0 ? "。配偶者の所得が0円のため、配偶者分の節税は0円です。配偶者の所得を入れると反映します。" : "。") + (spouseTaxAttr() === "self" ? "青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。" : "")
-              : "") + (usesMatching() ? " " + matchingHint() : "");
+              : "");
 
           animateNum($("rProjected"), projected);
-          var projectionRates = "（iDeCo・NISAは年" + (rRate * 100) + "%、小規模企業共済は年1.0%、枠外は年" + (state.outInvest ? rRate * 100 : 0) + "%）";
           $("rProjectedDetail").textContent = hasActual
-            ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額" + projectionRates + "。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
-            : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額" + projectionRates + "。実際に積み立てられる額を入れると、その額での見込みに変わります。";
-          if (actualShift > 0) $("rProjectedDetail").textContent += " 年内の" + monthsThisYear + "か月は、NISAに月" + fmt(nisaThisYearCeil) + "円、枠外に月" + fmt(actOut + actualShift) + "円を配分します。";
+            ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
+            : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。実際に積み立てられる額を入れると、その額での見込みに変わります。";
           animateNum($("rOutlookTotal"), outlook);
-          animateNum($("rExitTax"), exitTax, "円", "約");
-          $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は未試算です。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
-          animateNum($("rProjectedNet"), projectedNet, "円", "約");
-          var netGapRow = $("rNetGapRow");
-          var netGap = $("rNetGap");
-          netGapRow.hidden = exitTax === 0;
-          if (netGapRow.hidden) {
-            netGap.textContent = "";
-          } else if (projectedNet === null) {
-            netGap.textContent = "未試算";
-          } else {
-            var netDifference = base + projectedNet - target;
-            var netGapAmount = Math.round(Math.abs(netDifference));
-            netGap.textContent = netGapAmount === 0 ? "目標額に届く計算です"
-              : "約" + fmt(netGapAmount) + (netDifference < 0 ? "円 不足" : "円 余り");
-          }
+          animateNum($("rExitTax"), exitTax);
+          $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = "受取時の税金の目安：約" + fmt(exitTax) + "円。" + exitDetail;
+          animateNum($("rProjectedNet"), projectedNet);
           var savingTotal = tb.contrib * (months / 12);
-          animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
-          $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
-            : (matchingMonthly() > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tb.contrib) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
+          animateNum($("rTaxBenefit"), savingTotal - exitTax);
+          $("rTaxBenefitDetail").textContent = "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tb.contrib) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
           var eh = $("rExitHint");
           if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入した年は4桁の年で入れてください。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。";
           var rw = $("rRetirementWrap");
@@ -3170,7 +2906,7 @@
             var retEl = $("rRetirement");
             if (state.attribute === "employee") {
               retEl.disabled = false;
-              if (!retEl.dataset.touched) retEl.value = retirementAmt.toLocaleString("ja-JP");
+              if (!retEl.dataset.touched) retEl.value = Math.max(0, parseNum($("estRetirement"))).toLocaleString("ja-JP");
             } else {
               retEl.disabled = true;
               retEl.value = "0";
@@ -3181,24 +2917,25 @@
               if (document.activeElement !== retRange) retRange.value = Math.min(50000000, Math.round(Math.max(0, parseNum(retEl)) / 100000) * 100000);
             }
           }
-          $("rSavingsRow").hidden = actualOutFV <= 0;
-          if (actualOutFV > 0) animateNum($("rSavingsNeeded"), actualOutFV);
+          $("rSavingsRow").hidden = actOut <= 0;
+          if (actOut > 0) animateNum($("rSavingsNeeded"), actOut * factorOut);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
             $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
           } else if (!hasActual && allocOut > 0) {
-            $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(plannedOutFV) + "円 不足";
+            $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(allocOut * factorOut) + "円 不足";
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
+          var surplus = outlook - target;
           var gs = $("rGapSurplus");
           if (gs) {
-            if (Math.round(difference) > 0) {
+            if (surplus > 0 && gap <= 0) {
               var sumF3 = 0; for (var tj = 0; tj < periodYears; tj++) sumF3 += Math.pow(1 + state.inflation, tj);
-              var headMonthly = sumF3 > 0 ? difference / 12 / sumF3 : 0;
+              var headMonthly = sumF3 > 0 ? surplus / 12 / sumF3 : 0;
               gs.hidden = false;
-              gs.textContent = "余りは約" + fmt(difference) + "円です。生活費に換算すると、受給期間" + periodYears + "年で月約" + fmt(headMonthly) + "円の余裕になります（物価上昇 年" + (state.inflation * 100) + "%前提）。";
+              gs.textContent = "余りは約" + fmt(surplus) + "円です。生活費に換算すると、受給期間" + periodYears + "年で月約" + fmt(headMonthly) + "円の余裕になります（物価上昇 年" + (state.inflation * 100) + "%前提）。";
             } else {
               gs.hidden = true;
               gs.textContent = "";
@@ -3208,13 +2945,13 @@
           var adv = $("rGapAdvice");
           if (adv) {
             if (allocOut > 0 && shortfall > 0) {
-              var outTotal = plannedOutFV;
+              var outTotal = allocOut * factorOut;
               var sumF2 = 0; for (var ti = 0; ti < periodYears; ti++) sumF2 += Math.pow(1 + state.inflation, ti);
               var cutMonthly = sumF2 > 0 ? outTotal / 12 / sumF2 : 0;
               adv.hidden = false;
               adv.innerHTML = "<b>制度の枠では埋めきれない分があります。負担を軽くするには、大きく3つの方法があります。</b><ul>"
                 + "<li>老後の支出を下げる：支出を月約" + fmt(cutMonthly) + "円減らすと、枠外の積立は不要になります（住居費や固定費の見直しが効きます）。</li>"
-                + "<li>積立を増やす：枠外でも月平均約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（枠外の積立見込みは約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
+                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（上限を超えた分を毎月積み立てたときの金額は約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
                 + "<li>年金を増やす：受給開始を繰り下げると年金は1か月あたり0.7%増えます。ねんきんネットの見込額で試算し直すと、不足が縮む場合もあります。</li>"
                 + "</ul>どれか1つで埋める必要はなく、組み合わせで近づけるのが現実的です。";
             } else {
@@ -3250,18 +2987,18 @@
           // iDeCo（属性別の上限に丸め＋注意表示）
           var cap = idecoCap();
           var idecoRaw = parseNum(fIdecoEl);
-          var ideco = idecoWithinBudget(Math.min(cap, idecoRaw));
+          var idecoUnit = idecoRaw <= 0 ? 0 : Math.max(5000, Math.floor(idecoRaw / 1000) * 1000);
+          var ideco = cap >= 5000 ? Math.min(cap, idecoUnit) : 0;
           var fWarn = "";
-          if (usesMatching() && idecoRaw > 0) fWarn = matchingHint();
-          else if (!state.idecoUse && idecoRaw > 0) fWarn = "iDeCoを使わない設定のため、掛金は0円で計算しています。";
+          if (!state.idecoUse && idecoRaw > 0) fWarn = "iDeCoを使わない設定のため、掛金は0円で計算しています。";
           else if (state.idecoUse && cap < 5000 && idecoRaw > 0) fWarn = "合算枠の残りがiDeCoの最低額（月5,000円）に届かないため、掛金は0円で計算しています。";
           else if (idecoRaw > cap) fWarn = "iDeCoの掛金が上限を超えています。上限の月" + fmt(cap) + "円に丸めて計算しています。";
-          else if (ideco !== idecoRaw) fWarn = "iDeCoの掛金は加入者ごとに月5,000円以上・1,000円単位のため、月" + fmt(ideco) + "円で計算しています。";
+          else if (ideco !== idecoRaw) fWarn = "iDeCoの掛金は月5,000円以上・1,000円単位のため、月" + fmt(ideco) + "円に丸めて計算しています。";
           $("fIdecoWarn").textContent = fWarn;
           $("fIdecoWarn").classList.toggle("show", fWarn !== "");
           fIdecoRange.max = cap;
           fIdecoRange.value = ideco;
-          $("fIdecoHint").textContent = usesMatching() ? matchingHint() : !state.idecoUse
+          $("fIdecoHint").textContent = !state.idecoUse
             ? "iDeCoを使わない設定です（「配分の条件」で変更できます）。"
             : state.attribute === "employee"
             ? "上限は企業年金の掛金相当額と合わせて月" + fmt(IDECO_MAX_K2) + "円の枠で、いまの上限は月" + fmt(cap) + "円です（「配分の条件」で変わります）。"
@@ -3272,11 +3009,9 @@
           // 小規模企業共済（自営業のみ。夫婦とも国民年金で配偶者も使う場合は2人分まで、逆算とそろえる）
           var smallMaxF = smallCapTotal();
           var smallRaw = state.attribute === "self" ? parseNum(fSmallEl) : 0;
-          var small = smallWithinBudget(smallRaw);
-          $("fSmallWarn").textContent = smallRaw > smallMaxF
-            ? "小規模企業共済の掛金が上限を超えています。上限の月" + fmt(smallMaxF) + "円に丸めて計算しています。"
-            : "小規模企業共済の掛金は加入者ごとに月1,000円以上・500円単位のため、月" + fmt(small) + "円で計算しています。";
-          $("fSmallWarn").classList.toggle("show", state.attribute === "self" && smallRaw !== small);
+          var small = Math.min(smallMaxF, Math.max(0, smallRaw));
+          $("fSmallWarn").textContent = "小規模企業共済の掛金が上限を超えています。上限の月" + fmt(smallMaxF) + "円に丸めて計算しています。";
+          $("fSmallWarn").classList.toggle("show", state.attribute === "self" && smallRaw > smallMaxF);
           fSmallRange.max = smallMaxF;
           fSmallRange.value = small;
           var fSmallHint = $("fSmallHint");
@@ -3318,14 +3053,13 @@
           if (fTaxNote) fTaxNote.textContent = tb.spouseContribution > 0
             ? "配偶者分の掛金（年" + fmt(tb.spouseContribution) + "円）は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算しています。" + (state.spouseIncome <= 0 ? "配偶者の所得が0円のため、配偶者分の節税は0円です。配偶者の所得を入れると反映します。" : "") + (spouseTaxAttr() === "self" ? "青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。" : "")
             : "";
-          if (fTaxNote && usesMatching()) fTaxNote.textContent += " " + matchingHint();
           $("fYearsLabel1").textContent = years;
           animateNum($("fCumulativeSaving"), totalSaving * years);
           animateNum($("fIncomeTaxSaving"), tb.totalIt);
           animateNum($("fResidentTaxSaving"), tb.totalRt);
-          animateNum($("fDeductionTotal"), tb.ownContribution + tb.spouseContribution);
+          animateNum($("fDeductionTotal"), contribution);
           $("fDeductionLabel").textContent = (state.attribute === "self"
-            ? "iDeCo・小規模企業共済・国民年金基金・付加保険料の年額" : matchingMonthly() > 0 ? "iDeCo年額＋企業型DCマッチング拠出年額" : "iDeCo年額")
+            ? "iDeCo年額＋小規模企業共済年額" : "iDeCo年額")
             + (tb.spouseContribution > 0 ? "。本人分 年" + fmt(tb.ownContribution) + "円＋配偶者分 年" + fmt(tb.spouseContribution) + "円" : "");
           $("fPeriodLabel").textContent = age + "歳から" + years + "年間（65歳まで）";
           animateNum($("fPrincipalTotal"), principalTotal);
@@ -3355,13 +3089,6 @@
         var householdRadios = document.querySelectorAll('input[name="estHousehold"]');
         for (var i = 0; i < householdRadios.length; i++) {
           householdRadios[i].addEventListener("change", function () {
-            if (state.household !== this.value) {
-              state.spouseCorpContrib = 0;
-              state.spouseCorpMatching = false;
-              $("rAnnuitySpousePension").value = "";
-              $("rAnnuitySpouseBalance").value = "";
-              $("rLumpSpouseDeduction").value = "";
-            }
             state.household = this.value;
             resetHousehold();
             refreshAll();
@@ -3392,20 +3119,12 @@
             });
           }
         });
-        estLiving.addEventListener("input", function () {
-          touched.living = true;
-          rentAtLivingInput = Math.max(0, parseNum(estRent));
-          refreshAll();
-        });
+        estLiving.addEventListener("input", function () { touched.living = true; refreshAll(); });
         var housingRadios = document.querySelectorAll('input[name="estHousing"]');
         for (var k = 0; k < housingRadios.length; k++) {
           housingRadios[k].addEventListener("change", function () {
             touched.housing = true;
-            if (!touched.living) {
-              estLiving.value = householdLiving(state.household, this.value === "rented");
-            } else if (this.value === "rented") {
-              rentAtLivingInput = Math.max(0, parseNum(estRent));
-            }
+            if (!touched.living) estLiving.value = householdLiving(state.household, this.value === "rented");
             refreshAll();
           });
         }
@@ -3552,21 +3271,12 @@
         });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
-        var jy = $("rJoinYear");
-        if (jy) jy.addEventListener("input", function () {
-          var digits = joinYearDigits(jy.value);
-          if (jy.value !== digits) jy.value = digits;
-          calcReverse();
-        });
-        var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(10000000, Math.round(parseNum(pt)/10000)*10000); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
+        var jy=$("rJoinYear"); if(jy) jy.addEventListener("input", function(){ var v=String(jy.value).replace(/[^0-9]/g,"").slice(0,4); if(jy.value!==v) jy.value=v; calcReverse(); }); var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(10000000, Math.round(parseNum(pt)/10000)*10000); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
         $("rActualMonthly").addEventListener("input", function () {
-          if (!/[0-9０-９]/.test(this.value)) delete this.dataset.touched;
+          if (String(this.value).replace(/[^0-9]/g, "") === "") delete this.dataset.touched;
           else this.dataset.touched = "1";
         });
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
-        $("rAnnuitySpousePension").addEventListener("input", calcReverse);
-        $("rAnnuitySpouseBalance").addEventListener("input", calcReverse);
-        $("rLumpSpouseDeduction").addEventListener("input", calcReverse);
         document.querySelectorAll("[data-start-age]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var age = btn.getAttribute("data-start-age");
@@ -3592,26 +3302,14 @@
           state[key] = true;
           syncUseCheckboxes();
         }
-        function enableTaxSystems(includeSpouse) {
-          var enableIdeco = !state.idecoUse && state.idecoLimit == null;
-          var enableSmall = state.attribute === "self" && !state.smallUse && state.smallLimit == null;
-          var enableSpouse = includeSpouse && !state.spouseIdeco;
-          if (!enableIdeco && !enableSmall && !enableSpouse) return;
-          if (enableIdeco) state.idecoUse = true;
-          if (enableSmall) state.smallUse = true;
-          if (enableSpouse) state.spouseIdeco = true;
+        function enableTaxSystems() {
+          if (state.idecoUse && (state.attribute !== "self" || state.smallUse)) return;
+          state.idecoUse = true;
+          state.idecoLimit = null;
+          if (state.attribute === "self") { state.smallUse = true; state.smallLimit = null; }
           renderCapAdj();
         }
-        function onIncomeInput(src, dst) {
-          state.incomeTouched = true;
-          if (parseNum(src) > 0) enableTaxSystems();
-          dst.value = src.value;
-          calcReverse(); calcForward();
-        }
-        ["input", "change"].forEach(function (event) {
-          rIncomeEl.addEventListener(event, function () { onIncomeInput(rIncomeEl, fIncomeEl); });
-          fIncomeEl.addEventListener(event, function () { onIncomeInput(fIncomeEl, rIncomeEl); });
-        });
+        rIncomeEl.addEventListener("input", function () { state.incomeTouched = true; if (parseNum(rIncomeEl) > 0) enableTaxSystems(); var f = $("fIncome"); if (f) f.value = rIncomeEl.value; calcForward(); });
         ["rIncomeRange", "fIncomeRange"].forEach(function (id) {
           var el = $(id);
           if (!el) return;
@@ -3626,6 +3324,7 @@
             calcReverse(); calcForward();
           });
         });
+        $("fIncome").addEventListener("input", function () { state.incomeTouched = true; if (parseNum(this) > 0) enableTaxSystems(); rIncomeEl.value = this.value; calcReverse(); });
         // 雑所得は逆算・順算で同期する
         function onMiscInput(src, dst) {
           state.miscIncome = Math.max(0, parseNum(src));
@@ -3655,7 +3354,14 @@
         // 配偶者の所得は逆算・順算で同期する（初期値0円）
         function onSpouseIncomeInput(src, dst) {
           state.spouseIncome = Math.max(0, parseNum(src));
-          if (state.spouseIncome > 0) enableTaxSystems(true);
+          if (state.spouseIncome > 0 && (!state.spouseIdeco || !state.idecoUse)) {
+            // 配偶者の所得を入れたら、配偶者分の配分と節税計算が効くよう自動で有効化する
+            state.spouseIdeco = true;
+            state.idecoUse = true;
+            state.idecoLimit = null;
+            if (state.household === "couple_kokumin") { state.smallUse = true; state.smallLimit = null; }
+            renderCapAdj();
+          }
           if (dst) dst.value = src.value;
           manYen($("rSpouseIncomeMan"), state.spouseIncome);
           manYen($("fSpouseIncomeMan"), state.spouseIncome);
@@ -3678,7 +3384,7 @@
         });
         $("rSpouseIncome").addEventListener("input", function () { onSpouseIncomeInput(this, $("fSpouseIncome")); });
         $("fSpouseIncome").addEventListener("input", function () { onSpouseIncomeInput(this, $("rSpouseIncome")); });
-        [rAgeEl, rTargetEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
+        [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
         var rRetirementRange = $("rRetirementRange");
         if (rRetirementRange) rRetirementRange.addEventListener("input", function () { var a = $("rRetirement"); a.dataset.touched = "1"; a.value = Number(rRetirementRange.value).toLocaleString("ja-JP"); calcReverse(); });
           if (!el) return;
@@ -3698,7 +3404,7 @@
         fSmallRange.addEventListener("input", function () { autoEnableUse("smallUse"); });
         bindRange(fIdecoRange, fIdecoEl, calcForward);
         bindRange(fSmallRange, fSmallEl, calcForward);
-        [fAgeEl, fIdecoEl, fSmallEl].forEach(function (el) {
+        [fAgeEl, fIncomeEl, fIdecoEl, fSmallEl].forEach(function (el) {
           el.addEventListener("input", calcForward);
           el.addEventListener("change", calcForward);
         });
@@ -3767,26 +3473,32 @@
       (function () {
         var title = document.getElementById('step2Title');
         var applyBtn = document.getElementById('estApply');
+        var estTarget = document.getElementById('estTarget');
         if (!applyBtn) return;
         var lastApplied = null;
         var targetTouched = false;
         var rTarget = document.getElementById('rTarget');
         if (rTarget) rTarget.addEventListener('input', function () { targetTouched = true; });
+        // 初期表示でも目安を目標額に反映しておく（必要月額が0円のままにならないように）
+        lastApplied = estTarget ? estTarget.textContent : null;
+        document.body.dataset.autoApply = '1';
+        applyBtn.click();
+        delete document.body.dataset.autoApply;
         var appliedNote = document.getElementById('estApplied');
+        if (appliedNote) appliedNote.hidden = true;
         // ステップ1の設定が変わったら、手動編集していない限り目標額へ自動で再反映する
-        function reapply() {
-          if (targetTouched || !window.__estLast) return;
-          var current = Math.round(window.__estLast.target);
-          if (current === lastApplied) return;
-          lastApplied = current;
-          document.body.dataset.autoApply = '1';
-          applyBtn.click();
-          delete document.body.dataset.autoApply;
-          if (appliedNote) appliedNote.hidden = true;
-        }
-        reapply();
         var estPanel = document.querySelector('.est-panel');
         if (estPanel) {
+          var reapply = function () {
+            if (targetTouched) return;
+            var current = estTarget ? estTarget.textContent : null;
+            if (current !== null && current === lastApplied) return;
+            lastApplied = current;
+            document.body.dataset.autoApply = '1';
+            applyBtn.click();
+            delete document.body.dataset.autoApply;
+            if (appliedNote) appliedNote.hidden = true;
+          };
           estPanel.addEventListener('change', function () { setTimeout(reapply, 0); });
           estPanel.addEventListener('input', function () { setTimeout(reapply, 0); });
           estPanel.addEventListener('click', function () { setTimeout(reapply, 0); });
@@ -3794,7 +3506,13 @@
         if (!title || !('IntersectionObserver' in window)) return;
         var observer = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
-            if (entry.isIntersecting) reapply();
+            if (!entry.isIntersecting || targetTouched) return;
+            var current = estTarget ? estTarget.textContent : null;
+            if (current !== null && current === lastApplied) return;
+            lastApplied = current;
+            document.body.dataset.autoApply = '1';
+            applyBtn.click();
+            delete document.body.dataset.autoApply;
           });
         }, { threshold: 0.1 });
         observer.observe(title);
@@ -3865,11 +3583,7 @@
         })();
 // 結果シート（印刷・PDF保存用に全情報を1枚にまとめる）
         (function () {
-          function txt(id) {
-            var e = document.getElementById(id);
-            if (!e) return '';
-            return (e.dataset.printValue || e.textContent).trim();
-          }
+          function txt(id) { var e = document.getElementById(id); return e ? e.textContent.trim() : ''; }
           function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
           function checkedLabel(name) {
             var r = document.querySelector('input[name="' + name + '"]:checked');
@@ -3885,19 +3599,6 @@
             var now = new Date();
             var date = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
             var infl = document.querySelector('#estInflSeg button.active');
-            var matching = document.getElementById('rCorpMatching');
-            var matchingPrint = matching && matching.checked
-              ? '本人のiDeCoは併用不可。' + txt('rCorpCapHint')
-              : '';
-            var matchingAmount = window.__nenkinV3 ? window.__nenkinV3.state.corpOwn : 0;
-            var contributionSaving = txt('rTaxContrib');
-            var outsideInvestment = document.getElementById('rOutInvest');
-            var outsideRateNote = outsideInvestment && outsideInvestment.checked
-              ? '枠外の積立にも同じ利回りを適用。'
-              : '枠外の積立は運用益なし。';
-            if (matchingPrint && matchingAmount > 0) {
-              matchingPrint = matchingAmount.toLocaleString('ja-JP') + '円／月。' + matchingPrint;
-            }
             var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div>'
               + '<h2>老後資金シミュレーター（逆算式） 結果シート</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
@@ -3930,11 +3631,6 @@
               + row('現在の年齢', val('rAge') ? val('rAge') + '歳' : '')
               + row('積立期間（65歳まで）', txt('rPeriodLabel'))
               + row('配分の条件', [txt('rIdecoUseLabel'), txt('rNisaUseLabel'), txt('rSmallUseLabel')].filter(Boolean).join('／'))
-              + row('NISAの残り非課税保有限度額', val('rNisaRemaining') ? val('rNisaRemaining') + '円' : '')
-              + row('NISAの今年の残り年間投資枠', val('rNisaAnnualRemaining') ? val('rNisaAnnualRemaining') + '円' : '')
-              + row('NISAと枠外の年内配分', txt('rNisaYearAllocation'))
-              + row('企業型DCマッチング拠出', matchingPrint)
-              + row('配偶者のiDeCo上限', txt('rSpouseIdecoCapHint'))
               + row('必要月額（合計）', txt('rMonthlyTotal') ? txt('rMonthlyTotal') + '円' : '', true)
               + row('うち 国民年金基金・付加保険料（既に払っている分）', txt('rAllocKikin') && txt('rAllocKikin') !== '0' ? txt('rAllocKikin') + '円' : '')
               + row('実際に積み立てる額（入力）', txt('rActualTotal') ? '月' + txt('rActualTotal') + '円（' + txt('rActualDiff') + '）' : '')
@@ -3944,7 +3640,7 @@
               + row('うち 制度の枠では埋めきれない分', txt('rAllocOut') && txt('rAllocOut') !== '0' ? '月' + txt('rAllocOut') + '円' + (txt('rOutAsset') ? '／' + txt('rOutAsset') : '') : '')
               + row('年間の節税額の目安', txt('rTaxTotal') ? txt('rTaxTotal') + '円' : '')
               + row('うち 青色申告特別控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxBlue') + '円' : '')
-              + row('うち 掛金の所得控除による分', contributionSaving && contributionSaving !== '0' ? contributionSaving + '円' : '')
+              + row('うち 掛金の所得控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxContrib') + '円' : '')
               + row('うち 配偶者分の節税', txt('rTaxSpouse') ? txt('rTaxSpouse') + '円（' + txt('rTaxSpouseHint') + '）' : '')
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
@@ -3960,18 +3656,17 @@
               + row('積立見込額', txt('rProjected') ? txt('rProjected') + '円' : '')
               + row('年金と合わせた合計見込額', txt('rOutlookTotal') ? txt('rOutlookTotal') + '円' : '')
               + row('上限を超えた分を毎月積み立てたときの金額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
-              + row('受取時の税金の目安', txt('rExitTax'))
-              + row('税制メリットの差し引き目安', txt('rTaxBenefit') + '（' + txt('rTaxBenefitDetail') + '）')
-              + row('制度の受取時の税金を引いた積立見込額', txt('rProjectedNet'))
-              + row('制度の受取時の税金を引いた後の目標額との差', txt('rNetGap'))
-              + row('受取時の税金を引く前の目標額との差', txt('rGapText'))
+              + row('受取時の税金の目安', txt('rExitTax') ? '約' + txt('rExitTax') + '円' : '')
+              + row('税制メリットの差し引き目安', txt('rTaxBenefit') ? '約' + txt('rTaxBenefit') + '円（' + txt('rTaxBenefitDetail') + '）' : '')
+              + row('税引き後の積立見込額', txt('rProjectedNet') ? txt('rProjectedNet') + '円' : '')
+              + row('目標額との差', txt('rGapText'))
               + row('生活費の余裕', txt('rGapSurplus'))
               + row('受取方法の前提', checkedLabel('rExitMethod'))
               + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
               + row('配偶者の所得（入力額）', val('rSpouseIncome') ? val('rSpouseIncome') + '円' : '')
               + row('その他の所得（雑所得・不動産所得など）', val('rMisc') ? val('rMisc') + '円' : '')
-              + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCo・NISAに適用。' + outsideRateNote + '小規模企業共済は年1.0%で固定）' : '')
+              + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCo・NISAに適用。枠外の積立は運用益なし。小規模企業共済は年1.0%で固定）' : '')
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
               + '</table>';
