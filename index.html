@@ -3257,9 +3257,11 @@
             var outsidePension = income.salary + income.other;
             var reduction = outsidePension > 20000000 ? 200000 : outsidePension > 10000000 ? 100000 : 0;
             var deduction = pensionDed(totalAnnual, ageAtReceipt) - reduction;
+            // 給与と年金の所得金額調整控除は、控除合計280万円の上限を適用する前の年金雑所得で計算する。
+            var miscBeforeCap = Math.max(0, totalAnnual - deduction);
+            var salaryAdjustment = Math.max(0, Math.min(income.salary, 100000) + Math.min(miscBeforeCap, 100000) - 100000);
             if (income.salaryDeduction > 0) deduction = Math.min(deduction, 2800000 - income.salaryDeduction);
             var misc = Math.max(0, totalAnnual - deduction);
-            var salaryAdjustment = Math.max(0, Math.min(income.salary, 100000) + Math.min(misc, 100000) - 100000);
             var tax = taxAmounts(outsidePension + misc - salaryAdjustment, 0, 0);
             return tax.itax + tax.rtax;
           }
