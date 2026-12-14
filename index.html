@@ -1219,11 +1219,14 @@
               <div id="rCapAdj"></div>
               <details>
                 <summary>iDeCoの手数料（任意）</summary>
-                <p class="hint">掛金を積み立てる人ごとに同じ額を適用し、掛金から差し引きます。金融機関などの毎月の手数料の合計と、新規加入時などの初回だけの手数料を入力してください。空欄は0円で試算します。</p>
+                <p class="hint">手数料は本人・配偶者それぞれに同じ額を適用します。拠出中の毎月の手数料と初回手数料は掛金から差し引きます。空欄は0円です。</p>
                 <label for="rIdecoMonthlyFee">毎月の手数料（1人分）</label>
                 <div class="input-row"><input type="text" class="money" id="rIdecoMonthlyFee" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
                 <label for="rIdecoInitialFee">初回だけの手数料（1人分）</label>
                 <div class="input-row"><input type="text" class="money" id="rIdecoInitialFee" inputmode="numeric" placeholder="0" /><span class="unit">円</span></div>
+                <label for="rIdecoHoldingFee">拠出終了後の口座管理手数料（1人分）</label>
+                <div class="input-row"><input type="text" class="money" id="rIdecoHoldingFee" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
+                <p class="hint">試算上の拠出が65歳前に終わるとき、その後の口座管理手数料を試算で積み立てた残高から差し引きます。65歳または先に受取を始める年齢まで適用します。入力した現在の残高は65歳時点の額として加算します。</p>
               </details>
             </div>
 
@@ -1721,11 +1724,14 @@
               <div id="fCapAdj"></div>
               <details>
                 <summary>iDeCoの手数料（任意）</summary>
-                <p class="hint">掛金を積み立てる人ごとに同じ額を適用し、掛金から差し引きます。金融機関などの毎月の手数料の合計と、新規加入時などの初回だけの手数料を入力してください。空欄は0円で試算します。</p>
+                <p class="hint">手数料は本人・配偶者それぞれに同じ額を適用します。拠出中の毎月の手数料と初回手数料は掛金から差し引きます。空欄は0円です。</p>
                 <label for="fIdecoMonthlyFee">毎月の手数料（1人分）</label>
                 <div class="input-row"><input type="text" class="money" id="fIdecoMonthlyFee" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
                 <label for="fIdecoInitialFee">初回だけの手数料（1人分）</label>
                 <div class="input-row"><input type="text" class="money" id="fIdecoInitialFee" inputmode="numeric" placeholder="0" /><span class="unit">円</span></div>
+                <label for="fIdecoHoldingFee">拠出終了後の口座管理手数料（1人分）</label>
+                <div class="input-row"><input type="text" class="money" id="fIdecoHoldingFee" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
+                <p class="hint">試算上の拠出が65歳前に終わるとき、その後の口座管理手数料を試算で積み立てた残高から差し引きます。65歳まで適用します。</p>
               </details>
             </div>
 
@@ -3146,15 +3152,22 @@
             rTargetEl = $("rTarget"), rIncomeEl = $("rIncome");
 
         function readIdecoFees() {
-          return { monthly: Math.max(0, parseNum($("rIdecoMonthlyFee"))), initial: Math.max(0, parseNum($("rIdecoInitialFee"))) };
+          return {
+            monthly: Math.max(0, parseNum($("rIdecoMonthlyFee"))),
+            initial: Math.max(0, parseNum($("rIdecoInitialFee"))),
+            holding: Math.max(0, parseNum($("rIdecoHoldingFee")))
+          };
         }
         function idecoFutureValue(amount, months, annualRate, fees, reducedAmount, reducedMonths) {
           if (amount <= 0 || months <= 0) return 0;
           var net = Math.max(0, amount - fees.monthly);
-          var laterNet = Math.max(0, amount - reducedAmount - fees.monthly);
+          var laterContribution = amount - reducedAmount;
+          var laterNet = Math.max(0, laterContribution - fees.monthly);
           var firstFee = Math.min(net, fees.initial);
-          return net * fvFactor(months, annualRate) - (net - laterNet) * fvFactor(reducedMonths, annualRate)
-            - firstFee * Math.pow(1 + annualRate / 12, months - 1);
+          var reducedPeriodFactor = fvFactor(reducedMonths, annualRate);
+          var holdingFees = laterContribution <= 0 ? fees.holding * reducedPeriodFactor : 0;
+          return Math.max(0, net * fvFactor(months, annualRate) - (net - laterNet) * reducedPeriodFactor
+            - firstFee * Math.pow(1 + annualRate / 12, months - 1) - holdingFees);
         }
 
         function calcReverse(keepForwardAge) {
@@ -3848,7 +3861,7 @@
           $("rNisaRow").hidden = !state.nisaUse;
           animateNum($("rAllocOut"), allocOut);
           var assetNote = function (futureValue, label) { return futureValue > 0 ? "65歳時点で約" + fmt(futureValue) + "円（" + label + "）" : ""; };
-          var idecoFeeLabel = idecoFees.monthly > 0 || idecoFees.initial > 0 ? "・入力した手数料を反映" : "・手数料なし";
+          var idecoFeeLabel = idecoFees.monthly > 0 || idecoFees.initial > 0 || (pensionStopMonths > 0 && idecoFees.holding > 0) ? "・入力した手数料を反映" : "・手数料なし";
           $("rIdecoAsset").textContent = assetNote(plannedIdecoFV, "運用利回り 年" + (rRate * 100) + "%前提" + idecoFeeLabel);
           $("rSmallAsset").textContent = assetNote(plannedSmallFV, hasSmallEstimate ? "入力した受取見込みを反映" : "予定利率 年1.0%前提");
           $("rNisaAsset").textContent = assetNote(plannedNisaFV, "運用利回り 年" + (rRate * 100) + "%前提");
@@ -4001,7 +4014,10 @@
           }
           if (pensionStopMonths) $("rProjectedDetail").textContent += " 老齢基礎年金の繰上げ開始（" + e.startAge + "歳）以降のiDeCo掛金は0円です。";
           $("rProjectedDetail").textContent += transferAllocationNote(actualNisaTransfer, actualTransfer - actualNisaTransfer, actualReleasedPremium);
-          if (actIdeco > 0) $("rProjectedDetail").textContent += idecoFees.monthly > 0 || idecoFees.initial > 0 ? " 入力したiDeCoの手数料を差し引いています。" : " iDeCoの手数料は0円で試算しています。";
+          if (actIdeco > 0) {
+            if (idecoFees.monthly > 0 || idecoFees.initial > 0) $("rProjectedDetail").textContent += " 拠出中は入力したiDeCoの手数料を差し引いています。";
+            if (pensionStopMonths > 0 && idecoFees.holding > 0) $("rProjectedDetail").textContent += " 拠出終了後は口座管理手数料を1人月" + fmt(idecoFees.holding) + "円差し引きます。";
+          }
           if (hasSmallEstimate) $("rProjectedDetail").textContent += " 小規模企業共済は入力した受取見込みを反映しています。";
           if (earlyIdeco) $("rProjectedDetail").textContent += " ここではiDeCoを65歳時点で評価します。受取税を引いた見込みには、" + idecoReceiptAge + "歳でのiDeCo受取開始を反映します。";
           animateNum($("rOutlookTotal"), outlook);
@@ -4678,7 +4694,7 @@
           el.addEventListener("change", calcForward);
         });
 
-        ["IdecoMonthlyFee", "IdecoInitialFee"].forEach(function (suffix) {
+        ["IdecoMonthlyFee", "IdecoInitialFee", "IdecoHoldingFee"].forEach(function (suffix) {
           ["r", "f"].forEach(function (prefix) {
             var field = $(prefix + suffix);
             var other = $((prefix === "r" ? "f" : "r") + suffix);
@@ -4935,6 +4951,7 @@
               + row('うち iDeCo', txt('rAllocIdeco') ? '月' + txt('rAllocIdeco') + '円' + (txt('rIdecoAsset') ? '／' + txt('rIdecoAsset') : '') : '')
               + row('iDeCoの手数料（月額・1人分）', val('rIdecoMonthlyFee') ? val('rIdecoMonthlyFee') + '円' : '')
               + row('iDeCoの初回手数料（1人分）', val('rIdecoInitialFee') ? val('rIdecoInitialFee') + '円' : '')
+              + row('iDeCoの拠出終了後の口座管理手数料（月額・1人分）', val('rIdecoHoldingFee') ? val('rIdecoHoldingFee') + '円' : '')
               + row('小規模企業共済の受取見込み（本人）', !document.getElementById('rSmallEstimateFields').hidden && val('rSmallOwnEstimate') ? val('rSmallOwnEstimate') + '円' : '')
               + row('小規模企業共済の受取見込み（配偶者）', !document.getElementById('rSmallSpouseEstimateField').hidden && val('rSmallSpouseEstimate') ? val('rSmallSpouseEstimate') + '円' : '')
               + row('うち 小規模企業共済', txt('rAllocSmall') && txt('rAllocSmall') !== '0' ? '月' + txt('rAllocSmall') + '円' + (txt('rSmallAsset') ? '／' + txt('rSmallAsset') : '') : '')
