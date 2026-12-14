@@ -1412,7 +1412,7 @@
                 <div class="input-row"><input type="text" class="money" id="rAnnuitySpousePension" inputmode="numeric" /><span class="unit">円／月</span></div>
                 <div id="rAnnuitySpouseCorpField" hidden>
                   <label for="rAnnuitySpouseCorp">配偶者の年金月額のうち企業年金分</label>
-                  <p class="hint">公的年金と企業年金の開始年齢が異なる場合に入力します。配偶者の企業年金がなければ0円です。</p>
+                  <p class="hint">受取税の試算で、公的年金と企業年金を受け取る時期が異なるときに使います。配偶者の企業年金がなければ0円です。</p>
                   <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseCorp" inputmode="numeric" /><span class="unit">円／月</span></div>
                 </div>
                 <div id="rAnnuitySpouseFundField" hidden>
@@ -3384,7 +3384,7 @@
           var validAnnuityStart = Number.isInteger(annuityStart) && annuityStart >= 60 && annuityStart >= age && annuityStart <= 74;
           var annuityFirstMonths = exitMethod === "annuity" && canSetAnnuityYears ? readFirstMonths("rAnnuityFirstMonths") : 12;
           var annualFrame = frameAmount / annuityYears;
-          var separatePensionTiming = e.corp > 0 && Math.max(0, e.corpStartAge - 65) !== Math.max(0, e.startAge - 65);
+          var separatePensionTiming = e.corp > 0 && e.corpStartAge !== e.startAge;
           var pensionTimingNote = separatePensionTiming
             ? " 公的年金は" + e.startAge + "歳から、企業年金は" + e.corpStartAge + "歳からの収入として計算します。"
             : e.startAge > 65 ? " 公的年金は" + e.startAge + "歳からの収入として計算します。" : "";
@@ -3455,7 +3455,7 @@
             var fund = e.fund > 0 ? readExitAmount("rAnnuitySpouseFund", Math.min(e.fund, total)) : 0;
             if (fund === null) return null;
             var corporateLimit = Math.min(e.corp, total - fund);
-            var corp = separatePensionTiming ? readExitAmount("rAnnuitySpouseCorp", corporateLimit) : corporateLimit;
+            var corp = needSpouseCorp ? readExitAmount("rAnnuitySpouseCorp", corporateLimit) : corporateLimit;
             if (corp === null || total - fund - corp > e.pensionAdj) return null;
             return { public: total - fund - corp, corp: corp, fund: fund, fukaAnnual: e.spouseFukaAnnual };
           }
@@ -3498,6 +3498,11 @@
           annuityIncomeNote += "社会保険料控除は本人 年" + fmt(ownReceiptIncome.social) + "円"
             + (separateAnnuity ? "、配偶者 年" + fmt(spouseReceiptIncome.social) + "円" : "") + "を使います。";
           var partialPublicPension = annuityPublicMonths.some(function (months) { return months < 12; });
+          var pensionTimingBase = Math.min(annuityStart, 65);
+          var needSpouseCorp = e.corp > 0 && (
+            Math.max(pensionTimingBase, e.corpStartAge) !== Math.max(pensionTimingBase, e.startAge)
+            || (partialPublicPension && e.startAge >= annuityStart)
+          );
           if (partialPublicPension) {
             annuityIncomeNote += "公的年金の開始年は本人 " + ownReceiptIncome.firstPublicMonths + "か月分"
               + (separateAnnuity ? "、配偶者 " + spouseReceiptIncome.firstPublicMonths + "か月分" : "") + "を使い、翌年以降は12か月分とします。";
@@ -3550,7 +3555,7 @@
           $("rLumpOwnInputs").hidden = exitMethod !== "lump" || frameAmount <= 0 || ownFrame === 0;
           $("rSpouseBalanceField").hidden = !needSpouseBalance;
           $("rAnnuityShares").hidden = !separateAnnuity;
-          $("rAnnuitySpouseCorpField").hidden = !separateAnnuity || !separatePensionTiming;
+          $("rAnnuitySpouseCorpField").hidden = !separateAnnuity || !needSpouseCorp;
           $("rAnnuitySpouseFundField").hidden = !separateAnnuity || e.fund <= 0;
           $("rLumpSpouseInputs").hidden = !separateLump || !(spouseFrame > 0);
           var receiptShareNote = "";
