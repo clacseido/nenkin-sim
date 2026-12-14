@@ -758,7 +758,7 @@
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
             <p class="lead"><strong>65歳時点の見込み</strong>では、積立見込額、年金と合わせた合計、受取時の税金の目安、税制メリットの差し引き目安（積立期間の節税総額 − 受取時の税金）、税引き後の積立見込額が出ます。</p>
-            <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（20年、公的年金等雑所得）」から選べます。制度の枠内の積立がない間は、受取方法の選択肢は無効化されます。退職金がある場合は退職所得控除の枠を共有するため、退職金の見込額も反映されます。</p>
+            <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（公的年金等の雑所得）」から選べます。会社員・第3号のiDeCoで年金を選ぶ場合、受取期間は5〜20年で試算できます。制度の枠内の積立がない間は、受取方法の選択肢は無効化されます。退職金がある場合は退職所得控除の枠を共有するため、退職金の見込額も反映されます。</p>
           </div>
           <div class="usage-panel" id="usage-forward" hidden>
             <p class="lead"><strong>順算モード</strong>は、掛金を先に決めて節税額と積立額を出す計算です。開始年齢、iDeCoと小規模企業共済の月額掛金を入れると、節税の目安（年額と累計）、65歳までの積立元本、運用利回り別の参考試算、老齢基礎年金との対比が出ます。</p>
@@ -787,6 +787,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>会社員・第3号のiDeCoの年金受取を5〜20年で試算できるようにしました。一時金の受取時にかかる住民税は、市区町村民税と都道府県民税の端数をそれぞれ切り捨てます。（PEN-0039・0040）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>一時金を受け取るときに、本人の退職所得控除の残額を入力できるようにしました。退職金などとの調整後の残額が分かれば、受取時の税額と手取りの見込みに反映します。（PEN-0037）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>簡単モードの「標準基準消費」の説明を掲載し、NISAの残り枠や受取後の目標額との差を含む直近の試算機能と更新情報を復元しました。（PEN-0038）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>NISAの今年の残り年間投資枠を入力し、年内と翌年以降の積立先を分けて試算できるようにしました。iDeCo・小規模企業共済の受取時の税金を引いた後の目標額との差も確認できます。（PEN-0035・0036）</span></li>
@@ -1180,7 +1181,12 @@
               <p class="hint" id="rExitHint">iDeCo・小規模企業共済の受取時にかかる税金の目安を計算します。加入した年は4桁の年で入れてください。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。</p>
               <div class="radio-group" role="radiogroup" aria-label="受取方法">
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
-                <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
+                <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（公的年金等の雑所得）</label>
+              </div>
+              <div id="rAnnuityYearsWrap" hidden>
+                <label for="rAnnuityYears">iDeCoの年金受取期間</label>
+                <p class="hint">5〜20年の間で入力します。選べる期間は金融機関の取扱いによります。夫婦で試算する場合は同じ受取期間を使います。</p>
+                <div class="input-row"><input type="number" id="rAnnuityYears" min="5" max="20" step="1" value="20" /><span class="unit">年</span></div>
               </div>
               <p class="hint">iDeCo・小規模企業共済の現在の残高は、そのまま65歳時点の見込みに足して受取時の税額を試算します。預貯金やNISAの資産は、ステップ1の「貯蓄の見込み」に65歳時点の金額を入れてください。</p>
               <label for="rPaidTotal">iDeCo・小規模企業共済の現在の残高（任意）</label>
@@ -2874,8 +2880,8 @@
             : retirementEl && retirementEl.dataset.touched ? Math.max(0, parseNum(retirementEl))
             : e.retirementEst;
           var exitTax = 0, exitDetail = "";
-          function incomeTaxOnly(taxable) {
-            var t = floor1000(taxable), rate, ded;
+          function incomeTaxOnly(t) {
+            var rate, ded;
             if (t < 1950000) { rate = 0.05; ded = 0; }
             else if (t < 3300000) { rate = 0.10; ded = 97500; }
             else if (t < 6950000) { rate = 0.20; ded = 427500; }
@@ -2886,10 +2892,17 @@
             return incomeTaxWithSurtax(t * rate - ded);
           }
           function lumpSumTax(amount, deduction) {
-            var taxable = Math.max(0, amount - deduction) / 2;
-            return incomeTaxOnly(taxable) + Math.floor(taxable * 0.10);
+            var taxable = floor1000((amount - deduction) / 2);
+            var municipalTax = Math.floor(taxable * 6 / 10000) * 100;
+            var prefecturalTax = Math.floor(taxable * 4 / 10000) * 100;
+            return incomeTaxOnly(taxable) + municipalTax + prefecturalTax;
           }
-          var annuityYears = 20;
+          var annuityYearsField = $("rAnnuityYears");
+          var canSetAnnuityYears = state.attribute !== "self";
+          $("rAnnuityYearsWrap").hidden = exitMethod !== "annuity" || frameAmount <= 0 || !canSetAnnuityYears;
+          var requestedAnnuityYears = canSetAnnuityYears ? Number(annuityYearsField.value || 20) : 20;
+          var validAnnuityYears = Number.isInteger(requestedAnnuityYears) && requestedAnnuityYears >= 5 && requestedAnnuityYears <= 20;
+          var annuityYears = validAnnuityYears ? requestedAnnuityYears : 20;
           var annualFrame = frameAmount / annuityYears;
           var pensionAnnual = monthly * 12;
           function pensionDed(totalAnnual) {
@@ -2970,6 +2983,10 @@
                 + "円、配偶者 約" + fmt(spouseAnnuityTax) + "円です。";
             }
           }
+          if (exitMethod === "annuity" && frameAmount > 0 && !validAnnuityYears) {
+            annuityTaxTotal = null;
+            receiptShareNote = "iDeCoの年金受取期間は5〜20年の整数で入力してください。";
+          }
           $("rAnnuitySharesNote").textContent = receiptShareNote;
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
           document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.disabled = frameAmount <= 0; });
@@ -2978,13 +2995,14 @@
           if (frameAmount <= 0) {
             exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
           } else {
-            var exitTaxable = Math.max(0, frameAmount - remainDed) / 2;
-            var lumpDetail = receiptShareNote || "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 ＝ 課税退職所得 " + fmt(exitTaxable) + "円。所得税（付加税を含む）＋住民税10%で約" + fmt(lumpTax) + "円です。" + ownDeductionDetail;
+            var exitTaxable = floor1000((frameAmount - remainDed) / 2);
+            var lumpDetail = receiptShareNote || "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 を千円単位で切り捨て、課税退職所得は " + fmt(exitTaxable) + "円です。所得税（付加税を含む）と住民税（市区町村民税6%・都道府県民税4%、それぞれ百円単位で切り捨て）の合計は約" + fmt(lumpTax) + "円です。" + ownDeductionDetail;
             if (separateLump) lumpDetail = receiptShareNote || jointLumpDetail;
             var annuityDetail = receiptShareNote || "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
-              + "円 ÷ 20年）です。" + annuityPensionDetail + "受取による税額差は年あたり約"
-              + fmt(annuityTaxTotal / annuityYears) + "円 × 20年 ＝ 約" + fmt(annuityTaxTotal)
-              + "円です。65歳以上の公的年金等控除と令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。";
+              + "円 ÷ " + annuityYears + "年）です。" + annuityPensionDetail + "受取による税額差は年あたり約"
+              + fmt(annuityTaxTotal / annuityYears) + "円 × " + annuityYears + "年 ＝ 約" + fmt(annuityTaxTotal)
+              + "円です。65歳以上の公的年金等控除と令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。"
+              + (canSetAnnuityYears ? "" : " 自営業の20年は比較用の前提です。小規模企業共済の分割受取は、条件を満たす場合に10年または15年です。");
             exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
           var projectedNet = exitTax === null ? null : projected - exitTax;
@@ -3584,6 +3602,7 @@
           else this.dataset.touched = "1";
         });
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
+        $("rAnnuityYears").addEventListener("input", calcReverse);
         $("rAnnuitySpousePension").addEventListener("input", calcReverse);
         $("rAnnuitySpouseBalance").addEventListener("input", calcReverse);
         $("rLumpSpouseDeduction").addEventListener("input", calcReverse);
@@ -3988,6 +4007,7 @@
               + row('受取時の税金を引く前の目標額との差', txt('rGapText'))
               + row('生活費の余裕', txt('rGapSurplus'))
               + row('受取方法の前提', checkedLabel('rExitMethod'))
+              + row('iDeCoの年金受取期間', !document.getElementById('rAnnuityYearsWrap').hidden ? (val('rAnnuityYears') || '20') + '年' : '')
               + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
               + row('本人の退職所得控除の残額', !document.getElementById('rLumpOwnInputs').hidden && val('rLumpOwnDeduction') ? val('rLumpOwnDeduction') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
