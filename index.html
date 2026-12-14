@@ -787,6 +787,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>60歳で国民年金の納付を終え、iDeCoを第5号として続ける場合に、60歳の前後で掛金・節税額を分けて試算できるようにしました。（PEN-0052）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>60歳以上で国民年金に任意加入していない方が、iDeCoの第5号として掛金と節税額を試算できるようにしました。（PEN-0051）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>納付済みの月数を入力すると、付加年金の受給見込みを老後資金とiDeCoなどの受取税の試算に反映します。（PEN-0050）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金の掛金と付加保険料を同時に選べないようにし、毎月の支払額、所得控除額、iDeCoの上限に反映しました。（PEN-0049）</span></li>
@@ -1117,6 +1118,10 @@
               </div>
               <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
               <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+              <div id="rIdecoFifthAt60Field" hidden>
+                <label class="check-row"><input type="checkbox" id="rIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
+                <p class="hint">60歳以降の任意加入を予定せず、65歳まで老齢基礎年金を受け取らず、iDeCo第5号の条件を満たす場合に選びます。60歳以降の本人のiDeCo上限は月62,000円（企業年金の掛金相当額0円の場合）です。</p>
+              </div>
               <div id="rIdecoFifthField" hidden>
                 <label class="check-row"><input type="checkbox" id="rIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
                 <p class="hint">60歳以上の自営業等の設定です。任意加入中はチェックを外してください。老齢基礎年金やiDeCoの老齢給付金を受給しておらず、加入資格を満たす場合に選んでください。この試算では企業年金の掛金相当額は0円とします。</p>
@@ -1487,6 +1492,10 @@
               </div>
               <input type="range" id="fAgeRange" min="20" max="64" step="1" value="40" aria-label="開始年齢（スライダー）" />
               <div class="warn" id="fAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+              <div id="fIdecoFifthAt60Field" hidden>
+                <label class="check-row"><input type="checkbox" id="fIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
+                <p class="hint">60歳以降の任意加入を予定せず、65歳まで老齢基礎年金を受け取らず、iDeCo第5号の条件を満たす場合に選びます。60歳以降の本人のiDeCo上限は月62,000円（企業年金の掛金相当額0円の場合）です。</p>
+              </div>
               <div id="fIdecoFifthField" hidden>
                 <label class="check-row"><input type="checkbox" id="fIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
                 <p class="hint">60歳以上の自営業等の設定です。任意加入中はチェックを外してください。老齢基礎年金やiDeCoの老齢給付金を受給しておらず、加入資格を満たす場合に選んでください。この試算では企業年金の掛金相当額は0円とします。</p>
@@ -1568,7 +1577,7 @@
               <p class="hero-label">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>）</p>
               <p class="hero-num">約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
               <p class="hero-sub">
-                掛金分の節税が<span id="fYearsLabel1">25</span>年間続くと、累計で約<b id="fCumulativeSaving">—</b>円になります（今の所得・掛金が65歳まで続いた場合）。
+                掛金分の節税は<span id="fYearsLabel1">25</span>年間で、累計約<b id="fCumulativeSaving">—</b>円です（65歳までの試算）。
               </p>
             </div>
 
@@ -1598,6 +1607,7 @@
                 <span class="val"><span id="fDeductionTotal">1,740,000</span>円</span>
               </div>
             </div>
+            <p class="note" id="fFifthDetail" hidden></p>
             <p class="note" id="fTaxNote"></p>
 
             <h3 class="section-title">65歳までの積立 <span class="sub" id="fPeriodLabel">40歳から25年間</span></h3>
@@ -2244,15 +2254,26 @@
         function usesFifthIdeco() {
           return state.attribute === "self" && Math.round(parseNum($("rAge"))) >= 60 && state.idecoFifth;
         }
+        function canModelFutureFifth() {
+          return Math.round(parseNum(estStartAge) || 65) >= 65;
+        }
+        function futureFifthYearsFor(age) {
+          return state.attribute === "self" && state.idecoFifth && age < 60 && canModelFutureFifth() ? 5 : 0;
+        }
         function fundPremiumMonthly() {
           return state.attribute === "self" && !usesFifthIdeco() ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
         }
         function syncFifthIdecoInputs() {
-          var eligibleAge = state.attribute === "self" && Math.round(parseNum($("rAge"))) >= 60;
+          var self = state.attribute === "self";
+          var eligibleAge = self && Math.round(parseNum($("rAge"))) >= 60;
           var fifth = eligibleAge && state.idecoFifth;
           ["r", "f"].forEach(function (prefix) {
             $(prefix + "IdecoFifthField").hidden = !eligibleAge;
             $(prefix + "IdecoFifth").checked = fifth;
+            $(prefix + "IdecoFifthAt60Field").hidden = !self || eligibleAge;
+            var futureFifth = $(prefix + "IdecoFifthAt60");
+            futureFifth.disabled = !canModelFutureFifth();
+            futureFifth.checked = self && !eligibleAge && state.idecoFifth && !futureFifth.disabled;
             ["Kikin", "KikinRange", "KikinMax", "Fuka"].forEach(function (suffix) {
               var el = $(prefix + suffix);
               if (el) el.disabled = fifth || (suffix === "Fuka" && state.kikin > 0);
@@ -2864,10 +2885,10 @@
         }
         // 本人分と配偶者分を分けて節税額を計算し、合計する
         // ownMonthly / spouseMonthly は個人で積み立てる掛金。企業型DC本人分はここでだけ加算する。
-        function householdTaxBreakdown(ownMonthly, spouseMonthly, income, ownBaseDeduction) {
+        function householdTaxBreakdown(ownMonthly, spouseMonthly, income, ownBaseDeduction, futureFifth) {
           var ownAnnual = Math.round((ownMonthly + matchingMonthly()) * 12);
           var spouseAnnual = Math.round(spouseMonthly * 12);
-          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome, { noNationalPensionPremium: usesFifthIdeco() });
+          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome, { noNationalPensionPremium: usesFifthIdeco() || futureFifth });
           var spAttr = spouseTaxAttr();
           var spouse = (spouseAnnual > 0 && spAttr)
             ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, { noBlue: true })
@@ -2930,6 +2951,8 @@
           var paidTotal = Math.max(0, parseNum($("rPaidTotal")));
           var shortfall = Math.max(0, target - base - paidTotal);
           var months = (65 - age) * 12;
+          var futureFifthYears = futureFifthYearsFor(age);
+          var futureFifthMonths = futureFifthYears * 12;
           var factor = fvFactor(months, rRate);
           var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
           var factorOut = state.outInvest ? factor : months; // 枠外は投資チェック時のみ運用益を適用
@@ -2957,7 +2980,11 @@
           // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
           var allocIdeco = idecoCeil;
           var allocSmall = smallCeil;
-          var needNisaAndOut = Math.max(0, shortfall - allocIdeco * factor - allocSmall * factorSmall);
+          var movedPlannedIdeco = futureFifthYears ? Math.max(0, Math.min(allocIdeco, ownIdecoCapMax()) - IDECO_MAX_K5) : 0;
+          var fifthFactor = fvFactor(futureFifthMonths, rRate);
+          var fifthOutsideFactor = state.outInvest ? fifthFactor : futureFifthMonths;
+          var plannedIdecoAndTransferFV = allocIdeco * factor - movedPlannedIdeco * (fifthFactor - fifthOutsideFactor);
+          var needNisaAndOut = Math.max(0, shortfall - plannedIdecoAndTransferFV - allocSmall * factorSmall);
           var regularOnlyFV = nisaThisYearCeil * factor;
           var maxNisaPlanFV = regularOnlyFV + (nisaCeil - nisaThisYearCeil) * mixedFactor;
           var plannedNisa = needNisaAndOut <= regularOnlyFV ? needNisaAndOut / factor
@@ -2968,7 +2995,7 @@
           var allocNisa = plannedNisa - averageShift;
           var allocOut = plannedOut + averageShift;
           var plannedNisaFV = plannedNisa * factor - plannedShift * nisaFactorThisYear;
-          var plannedOutFV = plannedOut * factorOut + plannedShift * outFactorThisYear;
+          var plannedOutFV = plannedOut * factorOut + plannedShift * outFactorThisYear + movedPlannedIdeco * fifthOutsideFactor;
           var nisaRangeEl = $("rNisaLimitRange");
           if (nisaRangeEl) {
             var ceilAll = Math.floor(nisaCap / 1000) * 1000;
@@ -3012,7 +3039,9 @@
           var actOut = actRest;
           var actualShift = Math.max(0, actNisa - nisaThisYearCeil);
           var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear;
-          var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear;
+          var movedActualIdeco = futureFifthYears ? Math.max(0, Math.min(actIdeco, ownIdecoCapMax()) - IDECO_MAX_K5) : 0;
+          var actualIdecoFV = actIdeco * factor - movedActualIdeco * fifthFactor;
+          var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear + movedActualIdeco * fifthOutsideFactor;
 
           // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
@@ -3027,10 +3056,10 @@
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
-          var projected = actIdeco * factor + actualNisaFV + actualOutFV + actSmall * factorSmall + paidTotal;
+          var projected = actualIdecoFV + actualNisaFV + actualOutFV + actSmall * factorSmall + paidTotal;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
-          var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
+          var frameAmount = actualIdecoFV + actSmall * factorSmall + paidTotal;
           var joinYearEl = $("rJoinYear");
           var joinYear = joinYearEl ? parseInt(joinYearDigits(joinYearEl.value), 10) : NaN;
           var currentYear = new Date().getFullYear();
@@ -3312,7 +3341,7 @@
           $("rNisaRow").hidden = !state.nisaUse;
           animateNum($("rAllocOut"), allocOut);
           var assetNote = function (futureValue, label) { return futureValue > 0 ? "65歳時点で約" + fmt(futureValue) + "円（" + label + "）" : ""; };
-          $("rIdecoAsset").textContent = assetNote(allocIdeco * factor, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rIdecoAsset").textContent = assetNote(allocIdeco * factor - movedPlannedIdeco * fifthFactor, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rSmallAsset").textContent = assetNote(allocSmall * factorSmall, "予定利率 年1.0%前提");
           $("rNisaAsset").textContent = assetNote(plannedNisaFV, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rOutAsset").textContent = assetNote(plannedOutFV, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
@@ -3459,6 +3488,10 @@
             ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額" + projectionRates + "。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
             : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額" + projectionRates + "。実際に積み立てられる額を入れると、その額での見込みに変わります。";
           if (actualShift > 0) $("rProjectedDetail").textContent += " 年内の" + monthsThisYear + "か月は、NISAに月" + fmt(nisaThisYearCeil) + "円、枠外に月" + fmt(actOut + actualShift) + "円を配分します。";
+          if (futureFifthYears) {
+            $("rProjectedDetail").textContent += " 60歳以降の月額予算は約" + fmt(Math.max(0, actualMonthly - kikinMonthly)) + "円です。";
+            if (movedActualIdeco > 0) $("rProjectedDetail").textContent += " 本人のiDeCo上限を超える月" + fmt(movedActualIdeco) + "円は枠外に回します。";
+          }
           animateNum($("rOutlookTotal"), outlook);
           animateNum($("rExitTax"), exitTax, "円", "約");
           $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は未試算です。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
@@ -3476,10 +3509,16 @@
             netGap.textContent = netGapAmount === 0 ? "目標額に届く計算です"
               : "約" + fmt(netGapAmount) + (netDifference < 0 ? "円 不足" : "円 余り");
           }
-          var savingTotal = tb.contrib * (months / 12);
+          var savingTotal = tb.contrib * (months / 12 - futureFifthYears);
+          var savingPeriodDetail = "年約" + fmt(tb.contrib) + "円×" + (months / 12 - futureFifthYears) + "年";
+          if (futureFifthYears) {
+            var futureTax = householdTaxBreakdown(ownMonthlyContrib - movedActualIdeco, spouseMonthlyContrib, income, 0, true);
+            savingTotal += futureTax.contrib * futureFifthYears;
+            savingPeriodDetail += "、60歳以降 年約" + fmt(futureTax.contrib) + "円×" + futureFifthYears + "年";
+          }
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
           $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
-            : (matchingMonthly() > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（年約" + fmt(tb.contrib) + "円×" + (months / 12) + "年）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
+            : (matchingMonthly() > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
           var eh = $("rExitHint");
           if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入した年は4桁の年で入れてください。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。";
           var rw = $("rRetirementWrap");
@@ -3605,6 +3644,8 @@
 
           var years = 65 - age;
           var months = years * 12;
+          var futureFifthYears = futureFifthYearsFor(age);
+          var futureFifthMonths = futureFifthYears * 12;
           var contribution = (ideco + small) * 12;
 
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
@@ -3615,13 +3656,14 @@
           var totalSaving = tb.contrib;
 
           var kikinMonthly = fundPremiumMonthly();
-          var idecoPrincipal = ideco * months;
+          var reducedIdeco = futureFifthYears ? Math.max(0, fIdecoSplit.own - IDECO_MAX_K5) : 0;
+          var idecoPrincipal = ideco * months - reducedIdeco * futureFifthMonths;
           var smallPrincipal = small * months;
-          var kikinPaidTotal = kikinMonthly * months;
+          var kikinPaidTotal = kikinMonthly * (months - futureFifthMonths);
           var principalTotal = idecoPrincipal + smallPrincipal;
-          var fv0 = ideco * fvFactor(months, 0);
-          var fv1 = ideco * fvFactor(months, 0.01);
-          var fv3 = ideco * fvFactor(months, 0.03);
+          var fv0 = idecoPrincipal;
+          var fv1 = ideco * fvFactor(months, 0.01) - reducedIdeco * fvFactor(futureFifthMonths, 0.01);
+          var fv3 = ideco * fvFactor(months, 0.03) - reducedIdeco * fvFactor(futureFifthMonths, 0.03);
 
           $("fMonthlyTotal").textContent = "月" + fmt(ideco + small + kikinMonthly) + "円";
           animateNum($("fYearlyTotal"), contribution + kikinMonthly * 12);
@@ -3639,7 +3681,15 @@
             : "";
           if (fTaxNote && usesMatching()) fTaxNote.textContent += " " + matchingHint();
           $("fYearsLabel1").textContent = years;
-          animateNum($("fCumulativeSaving"), totalSaving * years);
+          var cumulativeSaving = totalSaving * (years - futureFifthYears);
+          var forwardFifthDetail = $("fFifthDetail");
+          forwardFifthDetail.hidden = !futureFifthYears;
+          if (futureFifthYears) {
+            var futureTax = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own - reducedIdeco, fIdecoSplit.spouse + fSmallSplit.spouse, income, 0, true);
+            cumulativeSaving += futureTax.contrib * futureFifthYears;
+            forwardFifthDetail.textContent = "60歳以降は本人の基金・付加保険料が終了し、iDeCo等の掛金は月" + fmt(ideco + small - reducedIdeco) + "円、掛金分の節税は年約" + fmt(futureTax.contrib) + "円です。";
+          }
+          animateNum($("fCumulativeSaving"), cumulativeSaving);
           animateNum($("fIncomeTaxSaving"), tb.totalIt);
           animateNum($("fResidentTaxSaving"), tb.totalRt);
           animateNum($("fDeductionTotal"), tb.ownContribution + tb.spouseContribution);
@@ -3837,10 +3887,13 @@
             ? String(parseInt(rRateRange.value, 10)) : rRateRange.value) + "%";
           calcReverse();
         });
-        rAgeRange.addEventListener("input", function () { rAgeEl.value = rAgeRange.value; var fa=$("fAge"), fr=$("fAgeRange"); if(fa) fa.value=rAgeRange.value; if(fr) fr.value=rAgeRange.value; calcReverse(); });
+        rAgeRange.addEventListener("input", function () {
+          rAgeEl.value = rAgeRange.value;
+          refreshAll();
+        });
         rAgeEl.addEventListener("change", function () {
           var v = Math.min(64, Math.max(20, Math.round(parseNum(rAgeEl) || 40)));
-          rAgeEl.value = v; calcReverse();
+          rAgeEl.value = v; refreshAll();
         });
         document.addEventListener("click", function (ev) {
           var a = ev.target && ev.target.closest ? ev.target.closest("[data-jump]") : null;
@@ -4032,7 +4085,7 @@
         bindRange(fAgeRange, fAgeEl, syncAgeFromForward);
         fAgeEl.addEventListener("input", syncAgeFromForward);
         fAgeEl.addEventListener("change", syncAgeFromForward);
-        ["rIdecoFifth", "fIdecoFifth"].forEach(function (id) {
+        ["rIdecoFifth", "fIdecoFifth", "rIdecoFifthAt60", "fIdecoFifthAt60"].forEach(function (id) {
           $(id).addEventListener("change", function () {
             state.idecoFifth = this.checked;
             refreshAll();
@@ -4252,7 +4305,7 @@
             html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
               + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
-              + row('iDeCoの加入区分', document.getElementById('rIdecoFifth').checked ? '本人は第5号（企業年金なし）' : '')
+              + row('iDeCoの加入区分', document.getElementById('rIdecoFifth').checked ? '本人は第5号（企業年金なし）' : document.getElementById('rIdecoFifthAt60').checked ? '本人は60歳から第5号（企業年金なし）' : '')
               + row('老後の支出の目安（月額）', val('estLiving') ? val('estLiving') + '円' : '')
               + row('生活費の根拠', txt('estLivingBasis'))
               + row('年金の見込み月額', val('estPension') ? val('estPension') + '円' : '')
