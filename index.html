@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>NISAの今年の残り年間投資枠を入力し、年内と翌年以降の積立先を分けて試算できるようにしました。iDeCo・小規模企業共済の受取時の税金を引いた後の目標額との差も確認できます。（PEN-0035・0036）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>NISAの残り非課税保有限度額を入力し、65歳までの積立の配分に反映できるようにしました。NISAの月額上限を少額で指定した場合も、指定額を超えないようにしました。（PEN-0033・0034）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>本人・配偶者の所得や雑所得を編集しても、iDeCoと小規模企業共済の設定済みの上限や0円指定を保持するようにしました。所得を変更すると逆算・順算の試算を更新します。（PEN-0032）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoの試算で、入力した掛金や月額上限を超えないようにしました。1人あたり月5,000円未満は0円とし、1,000円単位で切り捨てます。企業年金の設定を変更しても手入力した上限を保持します。（PEN-0031）</span></li>
@@ -1177,10 +1178,10 @@
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（20年、公的年金等雑所得）</label>
               </div>
-              <p class="hint">現在の残高はそのまま65歳時点の見込みに足し、追加で積み立てる必要額を計算します。この残高は、ステップ1の「貯蓄の見込み」から除いて入力してください。加入した年を空欄にすると、現在の年齢から65歳までを加入年数として退職所得控除を試算します。</p>
-              <label for="rPaidTotal">現在の残高（任意）</label>
-              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" placeholder="現在の残高" aria-label="現在の残高" /><span class="unit">円</span></div>
-              <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="現在の残高（スライダー）" />
+              <p class="hint">iDeCo・小規模企業共済の現在の残高は、そのまま65歳時点の見込みに足して受取時の税額を試算します。預貯金やNISAの資産は、ステップ1の「貯蓄の見込み」に65歳時点の金額を入れてください。</p>
+              <label for="rPaidTotal">iDeCo・小規模企業共済の現在の残高（任意）</label>
+              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" /><span class="unit">円</span></div>
+              <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="iDeCo・小規模企業共済の現在の残高（スライダー）" />
               <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
               <div id="rSpouseBalanceField" hidden>
                 <label for="rAnnuitySpouseBalance">現在の残高のうち配偶者分</label>
@@ -1234,7 +1235,7 @@
               <p class="note" id="rShortfallNote" style="display:none">目標額に対する不足額は0円です。iDeCoや小規模企業共済への配分を設定した場合、その積立は見込み額に上乗せされます。</p>
               <p class="hero-sub" id="rPremiseSummary"></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
-              <div class="covered" id="rCovered" hidden>年金でまかなえる額と入力した現在の残高で、目標額に届く計算です。</div>
+              <div class="covered" id="rCovered" hidden>年金でまかなえる額と入力した制度の残高で、受取時の税金を引く前の目標額に届きます。</div>
             </div>
 
             <div class="rows">
@@ -1265,7 +1266,7 @@
 
             <div class="rows">
               <div class="row total-row">
-                <span class="name">必要月額（合計）<small>目標額に届くために必要な額。実際に積み立てられる額を変えてもこの額は変わりません</small></span>
+                <span class="name">必要月額（合計）<small>受取時の税金を引く前の見込みで、目標額に届くために必要な額です</small></span>
                 <span class="val">月<span id="rMonthlyTotal">19,219</span>円</span>
               </div>
               <p class="hint" id="rAllocSurplusNote" hidden></p>
@@ -1296,6 +1297,7 @@
             </div>
             <div class="warn" id="rAffordWarn"></div>
             <p class="note" id="rAllocNote">配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を運用益を入れた積立計算で割り戻して求めています。</p>
+            <p class="note" id="rNisaYearAllocation" hidden></p>
 
             <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span></h3>
             <div class="rows">
@@ -1353,15 +1355,19 @@
                 <span class="val" id="rTaxBenefit">約0円</span>
               </div>
               <div class="row">
-                <span class="name">税引き後の積立見込額<small>積立見込額 − 受取時の税金の目安</small></span>
+                <span class="name">制度の受取時の税金を引いた積立見込額<small>iDeCo・小規模企業共済の受取時の税金が対象です</small></span>
                 <span class="val" id="rProjectedNet">約0円</span>
+              </div>
+              <div class="row" id="rNetGapRow" hidden>
+                <span class="name">制度の受取時の税金を引いた後の目標額との差</span>
+                <span class="val" id="rNetGap"></span>
               </div>
               <div class="row" id="rSavingsRow" hidden>
                 <span class="name">上限を超えた分を毎月積み立てたときの金額（65歳時点）<small>制度の上限を超えて積み立てる分が、65歳時点でいくらになるかです</small></span>
                 <span class="val">約<span id="rSavingsNeeded">0</span>円</span>
               </div>
               <div class="row gap-row">
-                <span class="name">目標額との差</span>
+                <span class="name">受取時の税金を引く前の目標額との差</span>
                 <p class="gap-num" id="rGapText">目標額に届く計算です</p>
                 <p class="hint" id="rGapSurplus" hidden></p>
                 <div id="rGapAdvice" class="gap-advice" hidden></div>
@@ -1850,6 +1856,7 @@
           nisaUse: false,      // NISA枠を使うか
           nisaLimit: null,     // 逆算でNISAに充てる月額の上限（null=制度上限まで自動）
           nisaRemaining: null, // 2024年以降のNISAの残り非課税保有限度額
+          nisaAnnualRemaining: null, // 当年の残り年間投資枠
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
@@ -2218,8 +2225,11 @@
             h += '<label for="' + prefix + 'NisaRemaining">NISAの残り非課税保有限度額（任意）</label>' +
               '<p class="hint">2024年以降のNISAであといくら買い付けられるか、金融機関に表示される残りの総枠を入力します。空欄は1,800万円、枠を使い切った場合は0円です。この入力は新たに積み立てる額の上限に反映します。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaRemaining" inputmode="numeric" placeholder="空欄＝1,800万円" value="' + (state.nisaRemaining == null ? "" : state.nisaRemaining.toLocaleString("ja-JP")) + '" /><span class="unit">円</span></div>' +
+              '<label for="' + prefix + 'NisaAnnualRemaining">NISAの今年の残り年間投資枠（任意）</label>' +
+              '<p class="hint">今月から12月までに使える額を入力します。空欄は月30万円の通常枠で試算します。年内に枠に収まらない分は枠外の積立に回し、翌年1月から通常枠を使います。</p>' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaAnnualRemaining" inputmode="numeric" placeholder="空欄＝通常枠" value="' + (state.nisaAnnualRemaining == null ? "" : state.nisaAnnualRemaining.toLocaleString("ja-JP")) + '" /><span class="unit">円</span></div>' +
               '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
-              '<p class="hint">月30万円（年360万円）と、残りの総枠を65歳までの月数で割った額の小さい方を試算の上限にします。当年の残り投資枠に合わせて調整するときは、月額の上限を指定できます。</p>' +
+              '<p class="hint">月30万円（年360万円）と、残りの総枠を65歳までの月数で割った額の小さい方を試算の上限にします。月額の上限を指定すると、積立期間全体に適用します。</p>' +
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
               '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" max="300000" step="1000" value="' + (state.nisaUse ? nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12) : 0) + '" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
@@ -2423,6 +2433,11 @@
           var nisaRemaining = $(prefix + "NisaRemaining");
           if (nisaRemaining) nisaRemaining.addEventListener("input", function () {
             state.nisaRemaining = /[0-9０-９]/.test(nisaRemaining.value) ? Math.max(0, Math.floor(parseNum(nisaRemaining))) : null;
+            calcReverse();
+          });
+          var nisaAnnualRemaining = $(prefix + "NisaAnnualRemaining");
+          if (nisaAnnualRemaining) nisaAnnualRemaining.addEventListener("input", function () {
+            state.nisaAnnualRemaining = /[0-9０-９]/.test(nisaAnnualRemaining.value) ? Math.max(0, Math.floor(parseNum(nisaAnnualRemaining))) : null;
             calcReverse();
           });
           var nl = $(prefix + "NisaLimit");
@@ -2750,18 +2765,30 @@
           var needFV = Math.max(0, shortfall - allocKikin * months);
           var nisaCap = nisaMonthlyCeil(months);
           var nisaCeil = !state.nisaUse ? 0 : Math.min(nisaCap, state.nisaLimit == null ? nisaCap : state.nisaLimit);
+          var monthsThisYear = state.nisaAnnualRemaining == null ? 0 : Math.min(months, 12 - new Date().getMonth());
+          var nisaThisYearCeil = monthsThisYear === 0 ? nisaCeil
+            : Math.min(nisaCeil, Math.floor(state.nisaAnnualRemaining / monthsThisYear));
+          var nisaFactorAfterYear = fvFactor(months - monthsThisYear, rRate);
+          var nisaFactorThisYear = factor - nisaFactorAfterYear;
+          var outFactorThisYear = state.outInvest ? nisaFactorThisYear : monthsThisYear;
+          // 年内だけNISAに入らない部分は枠外、翌年以降はNISAとして終価を求める。
+          var mixedFactor = outFactorThisYear + nisaFactorAfterYear;
           updateUseLabels(months);
-          var allocIdeco, allocSmall, allocNisa, allocOut;
           // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
-          allocIdeco = idecoCeil;
-          allocSmall = smallCeil;
-          var coveredFV = allocIdeco * factor + allocSmall * factorSmall;
-          if (needFV <= coveredFV) { allocNisa = 0; allocOut = 0; }
-          else if (needFV <= coveredFV + nisaCeil * factor) { allocNisa = factor > 0 ? (needFV - coveredFV) / factor : 0; allocOut = 0; }
-          else { allocNisa = nisaCeil; allocOut = factorOut > 0 ? (needFV - coveredFV - nisaCeil * factor) / factorOut : 0; }
-          // 掛金の単位に合わせる（iDeCoは1,000円単位、小規模企業共済は500円単位）。上限が単位に合わない場合は上限まで
-          if (allocIdeco > 0 && allocIdeco < idecoCeil) allocIdeco = Math.min(idecoCeil, Math.ceil(allocIdeco / 1000) * 1000);
-          if (allocSmall > 0 && allocSmall < smallCeil) allocSmall = Math.min(smallCeil, Math.ceil(allocSmall / 500) * 500);
+          var allocIdeco = idecoCeil;
+          var allocSmall = smallCeil;
+          var needNisaAndOut = Math.max(0, needFV - allocIdeco * factor - allocSmall * factorSmall);
+          var regularOnlyFV = nisaThisYearCeil * factor;
+          var maxNisaPlanFV = regularOnlyFV + (nisaCeil - nisaThisYearCeil) * mixedFactor;
+          var plannedNisa = needNisaAndOut <= regularOnlyFV ? needNisaAndOut / factor
+            : Math.min(nisaCeil, nisaThisYearCeil + (needNisaAndOut - regularOnlyFV) / mixedFactor);
+          var plannedOut = Math.max(0, needNisaAndOut - maxNisaPlanFV) / factorOut;
+          var plannedShift = Math.max(0, plannedNisa - nisaThisYearCeil);
+          var averageShift = plannedShift * monthsThisYear / months;
+          var allocNisa = plannedNisa - averageShift;
+          var allocOut = plannedOut + averageShift;
+          var plannedNisaFV = plannedNisa * factor - plannedShift * nisaFactorThisYear;
+          var plannedOutFV = plannedOut * factorOut + plannedShift * outFactorThisYear;
           var nisaRangeEl = $("rNisaLimitRange");
           if (nisaRangeEl) {
             var ceilAll = Math.floor(nisaCap / 1000) * 1000;
@@ -2773,7 +2800,8 @@
           var rawMonthly = allocKikin + allocIdeco + allocSmall + allocNisa + allocOut;
           var allocNote = $("rAllocSurplusNote");
           if (allocNote) {
-            var capSum = idecoCeil + smallCeil + nisaCeil;
+            var nisaAverageCeil = nisaCeil - (nisaCeil - nisaThisYearCeil) * monthsThisYear / months;
+            var capSum = idecoCeil + smallCeil + nisaAverageCeil;
             var allocSum = allocIdeco + allocSmall + allocNisa;
             if (state.nisaUse && allocNisa <= 0 && shortfall > 0 && capSum > allocSum) {
               allocNote.hidden = false;
@@ -2800,6 +2828,9 @@
           var actSmall = smallWithinBudget(Math.min(smallCeil, actRest)); actRest -= actSmall;
           var actNisa = Math.min(nisaCeil, actRest); actRest -= actNisa;
           var actOut = actRest;
+          var actualShift = Math.max(0, actNisa - nisaThisYearCeil);
+          var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear;
+          var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear;
 
           // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
@@ -2814,7 +2845,7 @@
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
-          var projected = (actIdeco + actNisa) * factor + actOut * factorOut + actSmall * factorSmall + actKikin * months + paidTotal;
+          var projected = actIdeco * factor + actualNisaFV + actualOutFV + actSmall * factorSmall + actKikin * months + paidTotal;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
           var frameAmount = actIdeco * factor + actSmall * factorSmall + paidTotal;
@@ -2999,11 +3030,11 @@
           animateNum($("rAllocNisa"), allocNisa);
           $("rNisaRow").hidden = !state.nisaUse;
           animateNum($("rAllocOut"), allocOut);
-          var assetNote = function (monthlyAmt, f, label) { return monthlyAmt > 0 ? "65歳時点で約" + fmt(monthlyAmt * f) + "円（" + label + "）" : ""; };
-          $("rIdecoAsset").textContent = assetNote(allocIdeco, factor, "運用利回り 年" + (rRate * 100) + "%前提");
-          $("rSmallAsset").textContent = assetNote(allocSmall, factorSmall, "予定利率 年1.0%前提");
-          $("rNisaAsset").textContent = assetNote(allocNisa, factor, "運用利回り 年" + (rRate * 100) + "%前提");
-          $("rOutAsset").textContent = assetNote(allocOut, factorOut, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
+          var assetNote = function (futureValue, label) { return futureValue > 0 ? "65歳時点で約" + fmt(futureValue) + "円（" + label + "）" : ""; };
+          $("rIdecoAsset").textContent = assetNote(allocIdeco * factor, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rSmallAsset").textContent = assetNote(allocSmall * factorSmall, "予定利率 年1.0%前提");
+          $("rNisaAsset").textContent = assetNote(plannedNisaFV, "運用利回り 年" + (rRate * 100) + "%前提");
+          $("rOutAsset").textContent = assetNote(plannedOutFV, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
           $("rSmallRow").hidden = state.attribute !== "self";
           $("rIdecoCapNote").textContent = usesMatching() ? matchingHint() : !state.idecoUse
             ? "使わない設定です"
@@ -3060,6 +3091,12 @@
             : state.attribute === "cat3"
             ? "配分は iDeCo（上限は「配分の条件」で変わります）に充てた計算です。第3号被保険者は小規模企業共済に加入できないため、配分先は iDeCo と制度の枠外の積立だけになります。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。"
             : "配分は iDeCo（上限は「配分の条件」で変わります）に充てた計算です。会社員は小規模企業共済に加入できないため、配分先は iDeCo と制度の枠外の積立だけになります。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。";
+          var yearAllocation = $("rNisaYearAllocation");
+          yearAllocation.hidden = plannedShift <= 0;
+          yearAllocation.textContent = plannedShift > 0
+            ? "上のNISAと枠外の配分は積立期間の月平均です。年内の" + monthsThisYear + "か月はNISAに月" + fmt(nisaThisYearCeil) + "円、枠外に月" + fmt(plannedOut + plannedShift) + "円を配分します。"
+              + (monthsThisYear < months ? " 翌年以降はNISAに月" + fmt(plannedNisa) + "円、枠外に月" + fmt(plannedOut) + "円です。" : "")
+            : "";
           $("rOutRow").classList.toggle("out-row", allocOut > 0);
           var barDenom = rawMonthly > 0 ? rawMonthly : 1;
           $("rBarKikin").style.width = (allocKikin / barDenom * 100) + "%";
@@ -3099,13 +3136,28 @@
               : "") + (usesMatching() ? " " + matchingHint() : "");
 
           animateNum($("rProjected"), projected);
+          var projectionRates = "（iDeCo・NISAは年" + (rRate * 100) + "%、小規模企業共済は年1.0%、枠外は年" + (state.outInvest ? rRate * 100 : 0) + "%）";
           $("rProjectedDetail").textContent = hasActual
-            ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
-            : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額（iDeCoと上限を超えた分は運用の前提 年" + (rRate * 100) + "%、小規模企業共済は予定利率 年1.0%）。実際に積み立てられる額を入れると、その額での見込みに変わります。";
+            ? "実際に出せる月" + fmt(actualMonthly) + "円を" + months + "か月積み立てた額" + projectionRates + "。必要月額との差は月" + fmt(Math.abs(rawMonthly - actualMonthly)) + "円です。"
+            : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額" + projectionRates + "。実際に積み立てられる額を入れると、その額での見込みに変わります。";
+          if (actualShift > 0) $("rProjectedDetail").textContent += " 年内の" + monthsThisYear + "か月は、NISAに月" + fmt(nisaThisYearCeil) + "円、枠外に月" + fmt(actOut + actualShift) + "円を配分します。";
           animateNum($("rOutlookTotal"), outlook);
           animateNum($("rExitTax"), exitTax, "円", "約");
           $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は未試算です。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
+          var netGapRow = $("rNetGapRow");
+          var netGap = $("rNetGap");
+          netGapRow.hidden = exitTax === 0;
+          if (netGapRow.hidden) {
+            netGap.textContent = "";
+          } else if (projectedNet === null) {
+            netGap.textContent = "未試算";
+          } else {
+            var netDifference = base + projectedNet - target;
+            var netGapAmount = Math.round(Math.abs(netDifference));
+            netGap.textContent = netGapAmount === 0 ? "目標額に届く計算です"
+              : "約" + fmt(netGapAmount) + (netDifference < 0 ? "円 不足" : "円 余り");
+          }
           var savingTotal = tb.contrib * (months / 12);
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
           $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
@@ -3129,14 +3181,14 @@
               if (document.activeElement !== retRange) retRange.value = Math.min(50000000, Math.round(Math.max(0, parseNum(retEl)) / 100000) * 100000);
             }
           }
-          $("rSavingsRow").hidden = actOut <= 0;
-          if (actOut > 0) animateNum($("rSavingsNeeded"), actOut * factorOut);
+          $("rSavingsRow").hidden = actualOutFV <= 0;
+          if (actualOutFV > 0) animateNum($("rSavingsNeeded"), actualOutFV);
           if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (gap > 0) {
             $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
           } else if (!hasActual && allocOut > 0) {
-            $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(allocOut * factorOut) + "円 不足";
+            $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(plannedOutFV) + "円 不足";
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
@@ -3156,13 +3208,13 @@
           var adv = $("rGapAdvice");
           if (adv) {
             if (allocOut > 0 && shortfall > 0) {
-              var outTotal = allocOut * factorOut;
+              var outTotal = plannedOutFV;
               var sumF2 = 0; for (var ti = 0; ti < periodYears; ti++) sumF2 += Math.pow(1 + state.inflation, ti);
               var cutMonthly = sumF2 > 0 ? outTotal / 12 / sumF2 : 0;
               adv.hidden = false;
               adv.innerHTML = "<b>制度の枠では埋めきれない分があります。負担を軽くするには、大きく3つの方法があります。</b><ul>"
                 + "<li>老後の支出を下げる：支出を月約" + fmt(cutMonthly) + "円減らすと、枠外の積立は不要になります（住居費や固定費の見直しが効きます）。</li>"
-                + "<li>積立を増やす：枠外でも月約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（上限を超えた分を毎月積み立てたときの金額は約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
+                + "<li>積立を増やす：枠外でも月平均約" + fmt(allocOut) + "円を積み立てれば、65歳時点で目標額に届きます（枠外の積立見込みは約" + fmt(outTotal) + "円）。収入を増やして原資を作るのも同じ効果です。</li>"
                 + "<li>年金を増やす：受給開始を繰り下げると年金は1か月あたり0.7%増えます。ねんきんネットの見込額で試算し直すと、不足が縮む場合もあります。</li>"
                 + "</ul>どれか1つで埋める必要はなく、組み合わせで近づけるのが現実的です。";
             } else {
@@ -3879,6 +3931,8 @@
               + row('積立期間（65歳まで）', txt('rPeriodLabel'))
               + row('配分の条件', [txt('rIdecoUseLabel'), txt('rNisaUseLabel'), txt('rSmallUseLabel')].filter(Boolean).join('／'))
               + row('NISAの残り非課税保有限度額', val('rNisaRemaining') ? val('rNisaRemaining') + '円' : '')
+              + row('NISAの今年の残り年間投資枠', val('rNisaAnnualRemaining') ? val('rNisaAnnualRemaining') + '円' : '')
+              + row('NISAと枠外の年内配分', txt('rNisaYearAllocation'))
               + row('企業型DCマッチング拠出', matchingPrint)
               + row('配偶者のiDeCo上限', txt('rSpouseIdecoCapHint'))
               + row('必要月額（合計）', txt('rMonthlyTotal') ? txt('rMonthlyTotal') + '円' : '', true)
@@ -3908,8 +3962,9 @@
               + row('上限を超えた分を毎月積み立てたときの金額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
               + row('受取時の税金の目安', txt('rExitTax'))
               + row('税制メリットの差し引き目安', txt('rTaxBenefit') + '（' + txt('rTaxBenefitDetail') + '）')
-              + row('税引き後の積立見込額', txt('rProjectedNet'))
-              + row('目標額との差', txt('rGapText'))
+              + row('制度の受取時の税金を引いた積立見込額', txt('rProjectedNet'))
+              + row('制度の受取時の税金を引いた後の目標額との差', txt('rNetGap'))
+              + row('受取時の税金を引く前の目標額との差', txt('rGapText'))
               + row('生活費の余裕', txt('rGapSurplus'))
               + row('受取方法の前提', checkedLabel('rExitMethod'))
               + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
