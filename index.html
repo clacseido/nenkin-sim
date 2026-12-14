@@ -753,7 +753,7 @@
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
             <p class="lead"><strong>節税目安</strong>は、白色申告で掛金なしの場合と比べた差額です。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。配偶者も制度を使う場合は、掛金を本人分と配偶者分に分け、節税額は各人の所得で別々に計算して合計します（掛金の所得控除は加入者本人の所得に対してだけ使えるためです）。</p>
-            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、「iDeCoを使う」（自営業の場合は小規模企業共済も）が自動で有効になり、節税額に反映します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（令和9年分以降の体系で、青色申告の特別控除75万円／65万円／10万円、白色申告）を入れられます。所得はスライダー（0〜3,000万円、10万円刻み）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円、1,000円刻み）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
+            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、未設定のiDeCo（自営業の場合は小規模企業共済も）が自動で有効になります。設定済みの上限や0円指定は保持します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（令和9年分以降の体系で、青色申告の特別控除75万円／65万円／10万円、白色申告）を入れられます。所得はスライダー（0〜3,000万円、10万円刻み）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円、1,000円刻み）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
             <p class="lead"><strong>65歳時点の見込み</strong>では、積立見込額、年金と合わせた合計、受取時の税金の目安、税制メリットの差し引き目安（積立期間の節税総額 − 受取時の税金）、税引き後の積立見込額が出ます。</p>
@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>本人・配偶者の所得や雑所得を編集しても、iDeCoと小規模企業共済の設定済みの上限や0円指定を保持するようにしました。所得を変更すると逆算・順算の試算を更新します。（PEN-0032）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoの試算で、入力した掛金や月額上限を超えないようにしました。1人あたり月5,000円未満は0円とし、1,000円単位で切り捨てます。企業年金の設定を変更しても手入力した上限を保持します。（PEN-0031）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>夫婦とも会社員の場合に、配偶者の勤務先の企業年金の掛金相当額とマッチング拠出の選択を入力できるようにしました。配偶者のiDeCo上限を本人と別に算定し、逆算・順算の見込み額と所得控除に反映します。（PEN-0030）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>逆算で実際の積立月額を入力した場合、国民年金基金・付加保険料の分を先に差し引いてから、残額を他の積立先へ配分するようにしました。目標額との差が円単位で0円のときは「0円不足」や「0円余り」を表示しないようにしました。（PEN-0028・0029）</span></li>
@@ -1155,7 +1156,7 @@
               </div>
                             <div id="rSpouseIncomeField" hidden>
                 <label for="rSpouseIncome">配偶者の所得（年額・任意）<span class="income-label-sub" id="rSpouseIncomeLabel">配偶者本人の収入</span></label>
-                <p class="hint" id="rSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と「iDeCoを使う」が自動で有効になり、節税額に反映します。</p>
+                <p class="hint" id="rSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と未設定のiDeCoが自動で有効になります。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="rSpouseIncome" inputmode="numeric" min="0" step="10000" value="0" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
@@ -1421,7 +1422,7 @@
               </div>
               <div id="fSpouseIncomeField" hidden>
                 <label for="fSpouseIncome">配偶者の所得（年額・任意）<span class="income-label-sub" id="fSpouseIncomeLabel">配偶者本人の収入</span></label>
-                <p class="hint" id="fSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と「iDeCoを使う」が自動で有効になり、節税額に反映します。</p>
+                <p class="hint" id="fSpouseIncomeHint">配偶者分の掛金の節税額は、配偶者本人の所得で計算します。0円の間は配偶者分の節税は0円です。配偶者の所得を入れると、「配偶者も制度を使う」と未設定のiDeCoが自動で有効になります。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="fSpouseIncome" inputmode="numeric" min="0" step="10000" value="0" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
@@ -3537,14 +3538,26 @@
           state[key] = true;
           syncUseCheckboxes();
         }
-        function enableTaxSystems() {
-          if (state.idecoUse && (state.attribute !== "self" || state.smallUse)) return;
-          state.idecoUse = true;
-          state.idecoLimit = null;
-          if (state.attribute === "self") { state.smallUse = true; state.smallLimit = null; }
+        function enableTaxSystems(includeSpouse) {
+          var enableIdeco = !state.idecoUse && state.idecoLimit == null;
+          var enableSmall = state.attribute === "self" && !state.smallUse && state.smallLimit == null;
+          var enableSpouse = includeSpouse && !state.spouseIdeco;
+          if (!enableIdeco && !enableSmall && !enableSpouse) return;
+          if (enableIdeco) state.idecoUse = true;
+          if (enableSmall) state.smallUse = true;
+          if (enableSpouse) state.spouseIdeco = true;
           renderCapAdj();
         }
-        rIncomeEl.addEventListener("input", function () { state.incomeTouched = true; if (parseNum(rIncomeEl) > 0) enableTaxSystems(); var f = $("fIncome"); if (f) f.value = rIncomeEl.value; calcForward(); });
+        function onIncomeInput(src, dst) {
+          state.incomeTouched = true;
+          if (parseNum(src) > 0) enableTaxSystems();
+          dst.value = src.value;
+          calcReverse(); calcForward();
+        }
+        ["input", "change"].forEach(function (event) {
+          rIncomeEl.addEventListener(event, function () { onIncomeInput(rIncomeEl, fIncomeEl); });
+          fIncomeEl.addEventListener(event, function () { onIncomeInput(fIncomeEl, rIncomeEl); });
+        });
         ["rIncomeRange", "fIncomeRange"].forEach(function (id) {
           var el = $(id);
           if (!el) return;
@@ -3559,7 +3572,6 @@
             calcReverse(); calcForward();
           });
         });
-        $("fIncome").addEventListener("input", function () { state.incomeTouched = true; if (parseNum(this) > 0) enableTaxSystems(); rIncomeEl.value = this.value; calcReverse(); });
         // 雑所得は逆算・順算で同期する
         function onMiscInput(src, dst) {
           state.miscIncome = Math.max(0, parseNum(src));
@@ -3589,14 +3601,7 @@
         // 配偶者の所得は逆算・順算で同期する（初期値0円）
         function onSpouseIncomeInput(src, dst) {
           state.spouseIncome = Math.max(0, parseNum(src));
-          if (state.spouseIncome > 0 && (!state.spouseIdeco || !state.idecoUse)) {
-            // 配偶者の所得を入れたら、配偶者分の配分と節税計算が効くよう自動で有効化する
-            state.spouseIdeco = true;
-            state.idecoUse = true;
-            state.idecoLimit = null;
-            if (state.household === "couple_kokumin") { state.smallUse = true; state.smallLimit = null; }
-            renderCapAdj();
-          }
+          if (state.spouseIncome > 0) enableTaxSystems(true);
           if (dst) dst.value = src.value;
           manYen($("rSpouseIncomeMan"), state.spouseIncome);
           manYen($("fSpouseIncomeMan"), state.spouseIncome);
@@ -3619,7 +3624,7 @@
         });
         $("rSpouseIncome").addEventListener("input", function () { onSpouseIncomeInput(this, $("fSpouseIncome")); });
         $("fSpouseIncome").addEventListener("input", function () { onSpouseIncomeInput(this, $("rSpouseIncome")); });
-        [rAgeEl, rTargetEl, rIncomeEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
+        [rAgeEl, rTargetEl, $("rActualMonthly"), $("rRetirement")].forEach(function (el) { if (el && el.id === "rRetirement") el.addEventListener("input", function () { el.dataset.touched = "1"; });
         var rRetirementRange = $("rRetirementRange");
         if (rRetirementRange) rRetirementRange.addEventListener("input", function () { var a = $("rRetirement"); a.dataset.touched = "1"; a.value = Number(rRetirementRange.value).toLocaleString("ja-JP"); calcReverse(); });
           if (!el) return;
@@ -3639,7 +3644,7 @@
         fSmallRange.addEventListener("input", function () { autoEnableUse("smallUse"); });
         bindRange(fIdecoRange, fIdecoEl, calcForward);
         bindRange(fSmallRange, fSmallEl, calcForward);
-        [fAgeEl, fIncomeEl, fIdecoEl, fSmallEl].forEach(function (el) {
+        [fAgeEl, fIdecoEl, fSmallEl].forEach(function (el) {
           el.addEventListener("input", calcForward);
           el.addEventListener("change", calcForward);
         });
