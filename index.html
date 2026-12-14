@@ -3225,13 +3225,15 @@
           function transferToNisa(transfer, monthlyNisa) {
             return Math.min(transfer, Math.max(0, nisaCeil - monthlyNisa));
           }
-          function transferAllocationNote(monthlyNisa, monthlyOutside) {
+          function transferAllocationNote(monthlyNisa, monthlyOutside, releasedPremium) {
             if (monthlyNisa + monthlyOutside <= 0) return "";
             var destinations = [];
             if (monthlyNisa > 0) destinations.push("NISAに月" + fmt(monthlyNisa) + "円");
             if (monthlyOutside > 0) destinations.push("枠外に月" + fmt(monthlyOutside) + "円");
+            var source = monthlyNisa + monthlyOutside > releasedPremium ? "減ったiDeCo掛金" : "";
+            if (releasedPremium > 0) source += (source ? "と" : "") + "終了した国民年金基金・付加保険料の予算";
             return " " + (pensionStopMonths ? "老齢基礎年金の繰上げ開始（" + e.startAge + "歳）" : "60歳")
-              + "以降は、減ったiDeCo掛金を" + destinations.join("、") + "回します。";
+              + "以降は、" + source + "を" + destinations.join("、") + "回します。";
           }
           var idecoFees = readIdecoFees();
           var plannedIdecoSplit = splitByOwnCap(allocIdeco, ownIdecoCapMax());
@@ -3240,7 +3242,8 @@
           var reducedPlannedSpouse = pensionStopMonths ? plannedIdecoSplit.spouse : 0;
           var plannedIdecoFV = idecoFutureValue(plannedIdecoSplit.own, months, rRate, idecoFees, reducedPlannedOwn, changedIdecoMonths)
             + idecoFutureValue(plannedIdecoSplit.spouse, months, rRate, idecoFees, reducedPlannedSpouse, pensionStopMonths);
-          var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse;
+          var plannedReleasedPremium = futureFifthMonths > 0 ? kikinMonthly : 0;
+          var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse + plannedReleasedPremium;
           var showSmallEstimate = state.attribute === "self";
           var showSpouseSmallEstimate = spouseTaxAttr() === "self";
           $("rSmallEstimateFields").hidden = !showSmallEstimate;
@@ -3328,7 +3331,8 @@
             ? "掛け金の合計は月" + fmt(actualMonthly) + "円です。必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
             : "掛け金の合計は月" + fmt(rawMonthly) + "円（必要月額と同額）です。必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
           if (actualMonthly < kikinMonthly) {
-            $("rActualMan").textContent += " 国民年金基金・付加保険料だけで月" + fmt(kikinMonthly) + "円かかるため、他の積立に回せる額は0円です。";
+            $("rActualMan").textContent += (futureFifthMonths > 0 ? " 60歳までは、" : " ")
+              + "国民年金基金・付加保険料だけで月" + fmt(kikinMonthly) + "円かかるため、他の積立に回せる額は0円です。";
           }
           var actRest = Math.max(0, actualMonthly - kikinMonthly);
           var actIdeco = idecoWithinBudget(Math.min(idecoCeil, actRest)); actRest -= actIdeco;
@@ -3342,7 +3346,8 @@
           var reducedActualSpouse = pensionStopMonths ? actualIdecoSplit.spouse : 0;
           var spouseIdecoFV = idecoFutureValue(actualIdecoSplit.spouse, months, rRate, idecoFees, reducedActualSpouse, pensionStopMonths);
           var actualIdecoFV = idecoFutureValue(actualIdecoSplit.own, months, rRate, idecoFees, reducedActualOwn, changedIdecoMonths) + spouseIdecoFV;
-          var actualTransfer = reducedActualOwn + reducedActualSpouse;
+          var actualReleasedPremium = Math.min(actualMonthly, plannedReleasedPremium);
+          var actualTransfer = reducedActualOwn + reducedActualSpouse + actualReleasedPremium;
           var actualNisaTransfer = transferToNisa(actualTransfer, actNisa);
           var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear + actualNisaTransfer * changedNisaFactor;
           var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear
@@ -3901,7 +3906,7 @@
           var allocationOrder = state.attribute === "self" ? "iDeCo → 小規模企業共済" : "iDeCo";
           if (state.nisaUse) allocationOrder += " → NISA";
           $("rAllocNote").textContent = "配分順は" + allocationOrder + " → 枠外の積立です。必要月額は積立の運用益を含めて計算します。"
-            + (plannedTransfer > 0 ? " 以下は必要月額で積み立てる場合です。" + transferAllocationNote(plannedNisaTransfer, plannedTransfer - plannedNisaTransfer) : "");
+            + (plannedTransfer > 0 ? " 以下は必要月額で積み立てる場合です。" + transferAllocationNote(plannedNisaTransfer, plannedTransfer - plannedNisaTransfer, plannedReleasedPremium) : "");
           var yearAllocation = $("rNisaYearAllocation");
           yearAllocation.hidden = plannedShift <= 0;
           yearAllocation.textContent = plannedShift > 0
@@ -3990,10 +3995,10 @@
             : "必要月額（月" + fmt(rawMonthly) + "円）を" + months + "か月積み立てた額" + projectionRates + "。実際に積み立てられる額を入れると、その額での見込みに変わります。";
           if (actualShift > 0) $("rProjectedDetail").textContent += " 年内の" + monthsThisYear + "か月は、NISAに月" + fmt(nisaThisYearCeil) + "円、枠外に月" + fmt(actOut + actualShift) + "円を配分します。";
           if (futureFifthYears) {
-            $("rProjectedDetail").textContent += " 60歳以降の月額予算は約" + fmt(Math.max(0, actualMonthly - kikinMonthly)) + "円です。";
+            $("rProjectedDetail").textContent += " 60歳以降の月額予算は約" + fmt(actualMonthly) + "円です。";
           }
           if (pensionStopMonths) $("rProjectedDetail").textContent += " 老齢基礎年金の繰上げ開始（" + e.startAge + "歳）以降のiDeCo掛金は0円です。";
-          $("rProjectedDetail").textContent += transferAllocationNote(actualNisaTransfer, actualTransfer - actualNisaTransfer);
+          $("rProjectedDetail").textContent += transferAllocationNote(actualNisaTransfer, actualTransfer - actualNisaTransfer, actualReleasedPremium);
           if (actIdeco > 0) $("rProjectedDetail").textContent += idecoFees.monthly > 0 || idecoFees.initial > 0 ? " 入力したiDeCoの手数料を差し引いています。" : " iDeCoの手数料は0円で試算しています。";
           if (hasSmallEstimate) $("rProjectedDetail").textContent += " 小規模企業共済は入力した受取見込みを反映しています。";
           if (earlyIdeco) $("rProjectedDetail").textContent += " ここではiDeCoを65歳時点で評価します。受取税を引いた見込みには、" + idecoReceiptAge + "歳でのiDeCo受取開始を反映します。";
