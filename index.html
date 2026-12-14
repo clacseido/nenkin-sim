@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、新しい順に記録します。</p>
             <ul class="changelog">
+              <li><span>令和9年分の年金受取税を選ぶと、給与所得控除と公的年金等控除の合計上限280万円をiDeCoや小規模企業共済の手取りの試算に反映します。</span> <time datetime="2026-12-14T23:55:03+09:00">2026-12-14 23:55:03</time><span class="changelog-ref"> c99652b</span></li>
               <li><span>iDeCoと小規模企業共済の年金受取期間中に給与所得などがある場合、その所得を受取時の税額と手取りの試算に反映できます。</span> <time datetime="2026-12-14T23:27:20+09:00">2026-12-14 23:27:20</time><span class="changelog-ref"> a020c40</span></li>
               <li><span>iDeCoと小規模企業共済の年金受取を60歳から試算し、受取年ごとに65歳未満と65歳以上の公的年金等控除を適用できるようにしました。</span> <time datetime="2026-12-14T22:55:07+09:00">2026-12-14 22:55:07</time><span class="changelog-ref"> ebbe3bd</span></li>
               <li><span>iDeCoと小規模企業共済の受取開始年齢を別々に指定し、同じ年に受け取る年金収入に応じて受取税を試算できるようにしました。</span> <time datetime="2026-12-14T22:24:35+09:00">2026-12-14 22:24:35</time><span class="changelog-ref"> 45d8d68</span></li>
@@ -1249,14 +1250,28 @@
               </div>
               <details id="rAnnuityIncomeWrap" hidden>
                 <summary>受取期間中の給与所得などを入力する（任意）</summary>
+                <label for="rAnnuityTaxYear">受取税の試算に使う制度</label>
+                <select id="rAnnuityTaxYear">
+                  <option value="2026">令和8年分の所得税・令和9年度の住民税</option>
+                  <option value="2027">令和9年分の所得税・令和10年度の住民税</option>
+                </select>
+                <p class="hint">選んだ制度を各受取年に使います。令和9年分を選んで給与所得を入力する場合は、給与収入から給与所得控除後の金額を引いた「給与所得控除額」も入力してください。</p>
                 <p class="hint">給与所得は、給与所得控除後で年金併給による所得金額調整控除を引く前の金額を入力します。その他の所得は事業所得など、必要経費を引いた後の総合課税分です。空欄は0円とし、各受取年に同じ金額を使います。</p>
                 <label for="rAnnuityOwnSalaryIncome">本人の給与所得（給与所得控除後）</label>
                 <div class="input-row"><input type="text" class="money" id="rAnnuityOwnSalaryIncome" inputmode="numeric" placeholder="0" /><span class="unit">円／年</span></div>
+                <div id="rAnnuityOwnSalaryDeductionField" hidden>
+                  <label for="rAnnuityOwnSalaryDeduction">本人の給与所得控除額</label>
+                  <div class="input-row"><input type="text" class="money" id="rAnnuityOwnSalaryDeduction" inputmode="numeric" /><span class="unit">円／年</span></div>
+                </div>
                 <label for="rAnnuityOwnOtherIncome">本人のその他の所得</label>
                 <div class="input-row"><input type="text" class="money" id="rAnnuityOwnOtherIncome" inputmode="numeric" placeholder="0" /><span class="unit">円／年</span></div>
                 <div id="rAnnuitySpouseIncomeFields" hidden>
                   <label for="rAnnuitySpouseSalaryIncome">配偶者の給与所得（給与所得控除後）</label>
                   <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseSalaryIncome" inputmode="numeric" placeholder="0" /><span class="unit">円／年</span></div>
+                  <div id="rAnnuitySpouseSalaryDeductionField" hidden>
+                    <label for="rAnnuitySpouseSalaryDeduction">配偶者の給与所得控除額</label>
+                    <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseSalaryDeduction" inputmode="numeric" /><span class="unit">円／年</span></div>
+                  </div>
                   <label for="rAnnuitySpouseOtherIncome">配偶者のその他の所得</label>
                   <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseOtherIncome" inputmode="numeric" placeholder="0" /><span class="unit">円／年</span></div>
                 </div>
@@ -2384,6 +2399,7 @@
         }
         var cashFlowAmountIds = ["rCashFlowIdecoAnnual", "rCashFlowSmallAnnual", "rCashFlowSpouseIdecoAnnual", "rCashFlowSpouseSmallAnnual"];
         var annuityIncomeIds = ["rAnnuityOwnSalaryIncome", "rAnnuityOwnOtherIncome", "rAnnuitySpouseSalaryIncome", "rAnnuitySpouseOtherIncome"];
+        var annuitySalaryDeductionIds = ["rAnnuityOwnSalaryDeduction", "rAnnuitySpouseSalaryDeduction"];
         function syncSpouseIncomeInputs() {
           ["r", "f"].forEach(function (pfx) {
             var el = $(pfx + "SpouseIncome");
@@ -3223,7 +3239,9 @@
           function annuityTax(totalAnnual, ageAtReceipt, income) {
             var outsidePension = income.salary + income.other;
             var reduction = outsidePension > 20000000 ? 200000 : outsidePension > 10000000 ? 100000 : 0;
-            var misc = Math.max(0, totalAnnual - (pensionDed(totalAnnual, ageAtReceipt) - reduction));
+            var deduction = pensionDed(totalAnnual, ageAtReceipt) - reduction;
+            if (income.salaryDeduction > 0) deduction = Math.min(deduction, 2800000 - income.salaryDeduction);
+            var misc = Math.max(0, totalAnnual - deduction);
             var salaryAdjustment = Math.max(0, Math.min(income.salary, 100000) + Math.min(misc, 100000) - 100000);
             var tax = taxAmounts(outsidePension + misc - salaryAdjustment, 0, 0);
             return tax.itax + tax.rtax;
@@ -3270,13 +3288,26 @@
             if (exitMethod !== "annuity" || (index >= 2 && !separateAnnuity) || $(id).value.trim() === "") return 0;
             return readExitAmount(id, Number.MAX_SAFE_INTEGER);
           });
-          var ownReceiptIncome = { salary: annuityIncomes[0], other: annuityIncomes[1] };
-          var spouseReceiptIncome = { salary: annuityIncomes[2], other: annuityIncomes[3] };
+          var useAnnuityDeductionCap = exitMethod === "annuity" && $("rAnnuityTaxYear").value === "2027";
+          var annuitySalaryDeductions = annuitySalaryDeductionIds.map(function (id, index) {
+            var required = useAnnuityDeductionCap && annuityIncomes[index * 2] > 0;
+            $(id + "Field").hidden = !required;
+            return required ? (readExitAmount(id, 1950000) || null) : 0;
+          });
+          var ownReceiptIncome = { salary: annuityIncomes[0], other: annuityIncomes[1], salaryDeduction: annuitySalaryDeductions[0] };
+          var spouseReceiptIncome = { salary: annuityIncomes[2], other: annuityIncomes[3], salaryDeduction: annuitySalaryDeductions[1] };
           var annuityIncomeNote = annuityIncomes.some(function (amount) { return amount > 0; })
             ? "受取期間中の入力所得は、本人の給与所得 年" + fmt(ownReceiptIncome.salary) + "円、その他の所得 年" + fmt(ownReceiptIncome.other) + "円"
               + (separateAnnuity ? "、配偶者の給与所得 年" + fmt(spouseReceiptIncome.salary) + "円、その他の所得 年" + fmt(spouseReceiptIncome.other) + "円" : "") + "です。"
             : "給与所得などの入力は0円として試算しています。";
-          annuityIncomeNote += "令和8年分の所得税と令和9年度の住民税所得割を基に、基礎控除と給与・年金の所得金額調整控除を適用した概算です。社会保険料控除や扶養控除などは反映していません。";
+          if (useAnnuityDeductionCap && (ownReceiptIncome.salary > 0 || spouseReceiptIncome.salary > 0)) {
+            annuityIncomeNote += "給与所得控除額は本人 年" + fmt(ownReceiptIncome.salaryDeduction) + "円"
+              + (separateAnnuity ? "、配偶者 年" + fmt(spouseReceiptIncome.salaryDeduction) + "円" : "") + "です。";
+          }
+          annuityIncomeNote += useAnnuityDeductionCap
+            ? "令和9年分の所得税と令和10年度の住民税所得割で概算します。給与所得控除と公的年金等控除の合計上限は280万円です。"
+            : "令和8年分の所得税と令和9年度の住民税所得割で概算します。";
+          annuityIncomeNote += "基礎控除と給与・年金の所得金額調整控除を適用します。社会保険料控除や扶養控除などは反映していません。";
           var separateLump = exitMethod === "lump" && separateReceipt;
           var cashFlowWrap = $("rCashFlowWrap");
           cashFlowWrap.hidden = exitMethod !== "annuity" || canSetAnnuityYears || frameAmount <= 0;
@@ -3439,6 +3470,9 @@
           if (exitMethod === "annuity" && annuityIncomes.includes(null)) {
             annuityTaxTotal = null;
             receiptShareNote = "年金受取期間中の給与所得とその他の所得は、0円以上の整数で入力してください。";
+          } else if (annuitySalaryDeductions.includes(null)) {
+            annuityTaxTotal = null;
+            receiptShareNote = "令和9年分の試算で給与所得がある場合は、給与所得控除額を1円以上195万円以下の整数で入力してください。";
           }
           $("rAnnuitySharesNote").textContent = receiptShareNote;
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
@@ -3927,7 +3961,7 @@
               $("rAnnuitySpouseBalance").value = "";
               $("rLumpSpouseDeduction").value = "";
               $("rLumpOwnDeduction").value = "";
-              cashFlowAmountIds.concat(annuityIncomeIds, "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance", "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
+              cashFlowAmountIds.concat(annuityIncomeIds, annuitySalaryDeductionIds, "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance", "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
             }
             state.household = this.value;
             resetHousehold();
@@ -4140,7 +4174,8 @@
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
         $("rAnnuityYears").addEventListener("input", calcReverse);
         $("rAnnuityStartAge").addEventListener("input", calcReverse);
-        cashFlowAmountIds.concat(annuityIncomeIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance").forEach(function (id) {
+        $("rAnnuityTaxYear").addEventListener("change", calcReverse);
+        cashFlowAmountIds.concat(annuityIncomeIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance").forEach(function (id) {
           $(id).addEventListener("input", calcReverse);
         });
         $("rCashFlowSmallYears").addEventListener("change", calcReverse);
