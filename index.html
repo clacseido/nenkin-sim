@@ -2449,7 +2449,7 @@
             ideco: state.idecoLimit != null
               ? "iDeCoを使う（月" + fmt(idecoWithinBudget(Math.min(cap, state.idecoLimit))) + "円まで）"
               : state.kikin > 0 || state.fuka
-              ? "iDeCoを使う（月" + fmt(Math.max(0, 75000 - state.kikin - (state.fuka ? 400 : 0))) + "円まで）"
+              ? "iDeCoを使う（月" + fmt(idecoCapMax()) + "円まで）"
               : "iDeCoを上限（満額）まで使う",
             nisa: state.nisaLimit != null && state.nisaLimit < ceil
               ? "NISA枠を使う（月" + fmt(state.nisaLimit) + "円まで／年360万円・生涯1,800万円、掛金控除なし・運用益非課税）"
