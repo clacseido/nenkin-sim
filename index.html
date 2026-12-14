@@ -787,6 +787,8 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>小規模企業共済の受取見込みが分かる場合、その額を入力して、必要月額や受取税の試算に反映できるようにしました。（PEN-0054）</span></li>
+              <li><time datetime="2026-12-14">2026-12-14</time><span>iDeCoの毎月・初回の手数料を入力すると、逆算の積立見込みや受取税、順算の評価額に反映します。（PEN-0053）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>60歳で国民年金の納付を終え、iDeCoを第5号として続ける場合に、60歳の前後で掛金・節税額を分けて試算できるようにしました。（PEN-0052）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>60歳以上で国民年金に任意加入していない方が、iDeCoの第5号として掛金と節税額を試算できるようにしました。（PEN-0051）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>納付済みの月数を入力すると、付加年金の受給見込みを老後資金とiDeCoなどの受取税の試算に反映します。（PEN-0050）</span></li>
@@ -1155,6 +1157,14 @@
             <div class="field">
               <span class="flabel">掛金の振り分けの条件（制度の上限の調整）</span>
               <div id="rCapAdj"></div>
+              <details>
+                <summary>iDeCoの手数料（任意）</summary>
+                <p class="hint">掛金を積み立てる人ごとに同じ額を適用し、掛金から差し引きます。金融機関などの毎月の手数料の合計と、新規加入時などの初回だけの手数料を入力してください。空欄は0円で試算します。</p>
+                <label for="rIdecoMonthlyFee">毎月の手数料（1人分）</label>
+                <div class="input-row"><input type="text" class="money" id="rIdecoMonthlyFee" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
+                <label for="rIdecoInitialFee">初回だけの手数料（1人分）</label>
+                <div class="input-row"><input type="text" class="money" id="rIdecoInitialFee" inputmode="numeric" placeholder="0" /><span class="unit">円</span></div>
+              </details>
             </div>
 
             <div class="field">
@@ -1248,6 +1258,16 @@
                 </div>
               </details>
               <p class="hint">iDeCo・小規模企業共済の現在の残高は、そのまま65歳時点の見込みに足して受取時の税額を試算します。預貯金やNISAの資産は、ステップ1の「貯蓄の見込み」に65歳時点の金額を入れてください。</p>
+              <div id="rSmallEstimateFields" hidden>
+                <label for="rSmallOwnEstimate">本人の65歳時点の共済金見込み（任意）</label>
+                <p class="hint">中小機構などで確認した税引前の共済金を入力できます。この欄の金額に含まれる現在の残高は、下の「現在の残高」に入れないでください。掛金や請求事由を変えた場合は、受取見込みを確認し直してください。</p>
+                <div class="input-row"><input type="text" class="money" id="rSmallOwnEstimate" inputmode="numeric" placeholder="空欄なら掛金から概算" /><span class="unit">円</span></div>
+                <div id="rSmallSpouseEstimateField" hidden>
+                  <label for="rSmallSpouseEstimate">配偶者の65歳時点の共済金見込み（任意）</label>
+                  <div class="input-row"><input type="text" class="money" id="rSmallSpouseEstimate" inputmode="numeric" placeholder="空欄なら掛金から概算" /><span class="unit">円</span></div>
+                </div>
+                <p class="hint" id="rSmallEstimateNote" aria-live="polite"></p>
+              </div>
               <label for="rPaidTotal">iDeCo・小規模企業共済の現在の残高（任意）</label>
               <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" /><span class="unit">円</span></div>
               <input type="range" id="rPaidRange" min="0" max="10000000" step="10000" value="0" aria-label="iDeCo・小規模企業共済の現在の残高（スライダー）" />
@@ -1553,6 +1573,14 @@
             <div class="field">
               <span class="flabel">配分の条件（制度の上限の調整）</span>
               <div id="fCapAdj"></div>
+              <details>
+                <summary>iDeCoの手数料（任意）</summary>
+                <p class="hint">掛金を積み立てる人ごとに同じ額を適用し、掛金から差し引きます。金融機関などの毎月の手数料の合計と、新規加入時などの初回だけの手数料を入力してください。空欄は0円で試算します。</p>
+                <label for="fIdecoMonthlyFee">毎月の手数料（1人分）</label>
+                <div class="input-row"><input type="text" class="money" id="fIdecoMonthlyFee" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
+                <label for="fIdecoInitialFee">初回だけの手数料（1人分）</label>
+                <div class="input-row"><input type="text" class="money" id="fIdecoInitialFee" inputmode="numeric" placeholder="0" /><span class="unit">円</span></div>
+              </details>
             </div>
 
             <div class="field" id="fSmallField">
@@ -1643,15 +1671,15 @@
 
             <table class="fv-table" aria-label="iDeCo運用の参考試算">
               <thead>
-                <tr><th>iDeCo 運用利回り（年）</th><th>65歳時点の評価額</th><th>うち運用益</th></tr>
+                <tr><th>iDeCo 運用利回り（年）</th><th>65歳時点の評価額</th><th>元本との差</th></tr>
               </thead>
               <tbody>
-                <tr><td>0%（元本のみ）</td><td id="fv0">22,500,000円</td><td id="fv0gain">0円</td></tr>
+                <tr><td>0%</td><td id="fv0">22,500,000円</td><td id="fv0gain">0円</td></tr>
                 <tr><td>1%</td><td id="fv1">25,550,257円</td><td class="gain" id="fv1gain">+3,050,257円</td></tr>
                 <tr><td>3%</td><td id="fv3">33,450,587円</td><td class="gain" id="fv3gain">+10,950,587円</td></tr>
               </tbody>
             </table>
-            <p class="note">運用の参考試算は、逆算モードと同じ終価係数（毎月積立・月複利、月利＝年率÷12）で計算しています。運用成果を保証するものではありません。</p>
+            <p class="note">運用の参考試算は、掛金から入力した手数料を差し引いた額を積み立て、月複利で計算します。運用成果を保証するものではありません。</p>
 
             <h3 class="section-title">老齢基礎年金（国民年金）との対比</h3>
             <div class="pension-box">
@@ -2919,6 +2947,18 @@
         var rAgeEl = $("rAge"), rAgeRange = $("rAgeRange"),
             rTargetEl = $("rTarget"), rIncomeEl = $("rIncome");
 
+        function readIdecoFees() {
+          return { monthly: Math.max(0, parseNum($("rIdecoMonthlyFee"))), initial: Math.max(0, parseNum($("rIdecoInitialFee"))) };
+        }
+        function idecoFutureValue(amount, months, annualRate, fees, reducedAmount, reducedMonths) {
+          if (amount <= 0 || months <= 0) return 0;
+          var net = Math.max(0, amount - fees.monthly);
+          var laterNet = Math.max(0, amount - reducedAmount - fees.monthly);
+          var firstFee = Math.min(net, fees.initial);
+          return net * fvFactor(months, annualRate) - (net - laterNet) * fvFactor(reducedMonths, annualRate)
+            - firstFee * Math.pow(1 + annualRate / 12, months - 1);
+        }
+
         function calcReverse(keepForwardAge) {
           var ageRaw = parseNum(rAgeEl);
           var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
@@ -2983,8 +3023,29 @@
           var movedPlannedIdeco = futureFifthYears ? Math.max(0, Math.min(allocIdeco, ownIdecoCapMax()) - IDECO_MAX_K5) : 0;
           var fifthFactor = fvFactor(futureFifthMonths, rRate);
           var fifthOutsideFactor = state.outInvest ? fifthFactor : futureFifthMonths;
-          var plannedIdecoAndTransferFV = allocIdeco * factor - movedPlannedIdeco * (fifthFactor - fifthOutsideFactor);
-          var needNisaAndOut = Math.max(0, shortfall - plannedIdecoAndTransferFV - allocSmall * factorSmall);
+          var idecoFees = readIdecoFees();
+          var plannedIdecoSplit = splitByOwnCap(allocIdeco, ownIdecoCapMax());
+          var plannedIdecoFV = idecoFutureValue(plannedIdecoSplit.own, months, rRate, idecoFees, movedPlannedIdeco, futureFifthMonths)
+            + idecoFutureValue(plannedIdecoSplit.spouse, months, rRate, idecoFees, 0, 0);
+          var plannedIdecoAndTransferFV = plannedIdecoFV + movedPlannedIdeco * fifthOutsideFactor;
+          var showSmallEstimate = state.attribute === "self";
+          var showSpouseSmallEstimate = spouseTaxAttr() === "self";
+          $("rSmallEstimateFields").hidden = !showSmallEstimate;
+          $("rSmallSpouseEstimateField").hidden = !showSpouseSmallEstimate;
+          var expectedOwnSmall = showSmallEstimate ? readExitAmount("rSmallOwnEstimate", Infinity) : null;
+          var expectedSpouseSmall = showSpouseSmallEstimate ? readExitAmount("rSmallSpouseEstimate", Infinity) : null;
+          var hasSmallEstimate = expectedOwnSmall !== null || expectedSpouseSmall !== null;
+          var invalidSmallEstimate = (showSmallEstimate && expectedOwnSmall === null && $("rSmallOwnEstimate").value.trim() !== "")
+            || (showSpouseSmallEstimate && expectedSpouseSmall === null && $("rSmallSpouseEstimate").value.trim() !== "");
+          $("rSmallEstimateNote").textContent = invalidSmallEstimate
+            ? "共済金の見込み額は0円以上の整数で入力してください。入力を確認できない欄は、掛金から概算します。"
+            : hasSmallEstimate ? "入力した共済金見込みを使用します。空欄の人は掛金から概算します。" : "";
+          function smallBenefit(monthly, override) {
+            return override === null ? monthly * factorSmall : override;
+          }
+          var plannedSmallSplit = splitByOwnCap(allocSmall, SMALL_MAX);
+          var plannedSmallFV = smallBenefit(plannedSmallSplit.own, expectedOwnSmall) + smallBenefit(plannedSmallSplit.spouse, expectedSpouseSmall);
+          var needNisaAndOut = Math.max(0, shortfall - plannedIdecoAndTransferFV - plannedSmallFV);
           var regularOnlyFV = nisaThisYearCeil * factor;
           var maxNisaPlanFV = regularOnlyFV + (nisaCeil - nisaThisYearCeil) * mixedFactor;
           var plannedNisa = needNisaAndOut <= regularOnlyFV ? needNisaAndOut / factor
@@ -3040,7 +3101,9 @@
           var actualShift = Math.max(0, actNisa - nisaThisYearCeil);
           var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear;
           var movedActualIdeco = futureFifthYears ? Math.max(0, Math.min(actIdeco, ownIdecoCapMax()) - IDECO_MAX_K5) : 0;
-          var actualIdecoFV = actIdeco * factor - movedActualIdeco * fifthFactor;
+          var actualIdecoSplit = splitByOwnCap(actIdeco, ownIdecoCapMax());
+          var spouseIdecoFV = idecoFutureValue(actualIdecoSplit.spouse, months, rRate, idecoFees, 0, 0);
+          var actualIdecoFV = idecoFutureValue(actualIdecoSplit.own, months, rRate, idecoFees, movedActualIdeco, futureFifthMonths) + spouseIdecoFV;
           var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear + movedActualIdeco * fifthOutsideFactor;
 
           // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
@@ -3056,10 +3119,14 @@
           var tm = tb.tm;
 
           // --- 65歳時点の見込み ---
-          var projected = actualIdecoFV + actualNisaFV + actualOutFV + actSmall * factorSmall + paidTotal;
+          var actualSmallSplit = splitByOwnCap(actSmall, SMALL_MAX);
+          var ownSmallFV = smallBenefit(actualSmallSplit.own, expectedOwnSmall);
+          var spouseSmallFV = smallBenefit(actualSmallSplit.spouse, expectedSpouseSmall);
+          var actualSmallFV = ownSmallFV + spouseSmallFV;
+          var projected = actualIdecoFV + actualNisaFV + actualOutFV + actualSmallFV + paidTotal;
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
-          var frameAmount = actualIdecoFV + actSmall * factorSmall + paidTotal;
+          var frameAmount = actualIdecoFV + actualSmallFV + paidTotal;
           var joinYearEl = $("rJoinYear");
           var joinYear = joinYearEl ? parseInt(joinYearDigits(joinYearEl.value), 10) : NaN;
           var currentYear = new Date().getFullYear();
@@ -3159,10 +3226,9 @@
           var cashFlowIds = separateAnnuity ? cashFlowAmountIds : cashFlowAmountIds.slice(0, 2);
           var useCashFlow = !cashFlowWrap.hidden && cashFlowIds.some(function (id) { return $(id).value.trim() !== ""; });
           var spouseBalance = separateReceipt && paidTotal > 0 ? readExitAmount("rAnnuitySpouseBalance", paidTotal) : 0;
-          var actualSmallSplit = splitByOwnCap(actSmall, SMALL_MAX);
           var spouseFrame = spouseBalance === null ? null
-            : splitByOwnCap(actIdeco, ownIdecoCapMax()).spouse * factor
-              + actualSmallSplit.spouse * factorSmall + spouseBalance;
+            : spouseIdecoFV
+              + spouseSmallFV + spouseBalance;
           var ownFrame = spouseFrame === null ? null : Math.max(0, frameAmount - spouseFrame);
           var ownInput = $("rLumpOwnDeduction");
           var ownDeductionEntered = ownInput.value.trim() !== "";
@@ -3220,14 +3286,14 @@
             annuityTaxTotal = null;
             receiptShareNote = "iDeCoの年金受取期間は5〜20年の整数で入力してください。";
           }
-          if (exitMethod === "annuity" && !useCashFlow && annuityTaxTotal !== null && actSmall > 0) {
+          if (exitMethod === "annuity" && !useCashFlow && annuityTaxTotal !== null && actualSmallFV > 0) {
             // 内訳不明の現在残高をすべて加えても、試算上の分割要件を満たせない場合を判定する。
-            var ownSmallUpper = actualSmallSplit.own * factorSmall + (paidTotal - spouseBalance);
-            var spouseSmallUpper = actualSmallSplit.spouse * factorSmall + spouseBalance;
-            if (actualSmallSplit.own > 0 && ownSmallUpper < 3000000) {
+            var ownSmallUpper = ownSmallFV + (expectedOwnSmall === null ? paidTotal - spouseBalance : 0);
+            var spouseSmallUpper = spouseSmallFV + (expectedSpouseSmall === null ? spouseBalance : 0);
+            if (ownSmallFV > 0 && ownSmallUpper < 3000000) {
               annuityTaxTotal = null;
               receiptShareNote = "本人の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は未試算です。";
-            } else if (actualSmallSplit.spouse > 0 && spouseSmallUpper < 3000000) {
+            } else if (spouseSmallFV > 0 && spouseSmallUpper < 3000000) {
               annuityTaxTotal = null;
               receiptShareNote = "配偶者の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は未試算です。";
             }
@@ -3341,8 +3407,9 @@
           $("rNisaRow").hidden = !state.nisaUse;
           animateNum($("rAllocOut"), allocOut);
           var assetNote = function (futureValue, label) { return futureValue > 0 ? "65歳時点で約" + fmt(futureValue) + "円（" + label + "）" : ""; };
-          $("rIdecoAsset").textContent = assetNote(allocIdeco * factor - movedPlannedIdeco * fifthFactor, "運用利回り 年" + (rRate * 100) + "%前提");
-          $("rSmallAsset").textContent = assetNote(allocSmall * factorSmall, "予定利率 年1.0%前提");
+          var idecoFeeLabel = idecoFees.monthly > 0 || idecoFees.initial > 0 ? "・入力した手数料を反映" : "・手数料なし";
+          $("rIdecoAsset").textContent = assetNote(plannedIdecoFV, "運用利回り 年" + (rRate * 100) + "%前提" + idecoFeeLabel);
+          $("rSmallAsset").textContent = assetNote(plannedSmallFV, hasSmallEstimate ? "入力した受取見込みを反映" : "予定利率 年1.0%前提");
           $("rNisaAsset").textContent = assetNote(plannedNisaFV, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rOutAsset").textContent = assetNote(plannedOutFV, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
           $("rSmallRow").hidden = state.attribute !== "self";
@@ -3492,6 +3559,8 @@
             $("rProjectedDetail").textContent += " 60歳以降の月額予算は約" + fmt(Math.max(0, actualMonthly - kikinMonthly)) + "円です。";
             if (movedActualIdeco > 0) $("rProjectedDetail").textContent += " 本人のiDeCo上限を超える月" + fmt(movedActualIdeco) + "円は枠外に回します。";
           }
+          if (actIdeco > 0) $("rProjectedDetail").textContent += idecoFees.monthly > 0 || idecoFees.initial > 0 ? " 入力したiDeCoの手数料を差し引いています。" : " iDeCoの手数料は0円で試算しています。";
+          if (hasSmallEstimate) $("rProjectedDetail").textContent += " 小規模企業共済は入力した受取見込みを反映しています。";
           animateNum($("rOutlookTotal"), outlook);
           animateNum($("rExitTax"), exitTax, "円", "約");
           $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は未試算です。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
@@ -3589,6 +3658,11 @@
             fIdecoEl = $("fIdeco"), fIdecoRange = $("fIdecoRange"),
             fSmallEl = $("fSmall"), fSmallRange = $("fSmallRange");
 
+        function idecoValueDifference(value, principal) {
+          var difference = Math.round(value - principal);
+          return (difference > 0 ? "+" : difference < 0 ? "−" : "") + fmt(Math.abs(difference)) + "円";
+        }
+
         function calcForward() {
           var ageRaw = parseNum(fAgeEl);
           var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
@@ -3661,9 +3735,14 @@
           var smallPrincipal = small * months;
           var kikinPaidTotal = kikinMonthly * (months - futureFifthMonths);
           var principalTotal = idecoPrincipal + smallPrincipal;
-          var fv0 = idecoPrincipal;
-          var fv1 = ideco * fvFactor(months, 0.01) - reducedIdeco * fvFactor(futureFifthMonths, 0.01);
-          var fv3 = ideco * fvFactor(months, 0.03) - reducedIdeco * fvFactor(futureFifthMonths, 0.03);
+          var idecoFees = readIdecoFees();
+          function forwardIdecoValue(rate) {
+            return idecoFutureValue(fIdecoSplit.own, months, rate, idecoFees, reducedIdeco, futureFifthMonths)
+              + idecoFutureValue(fIdecoSplit.spouse, months, rate, idecoFees, 0, 0);
+          }
+          var fv0 = forwardIdecoValue(0);
+          var fv1 = forwardIdecoValue(0.01);
+          var fv3 = forwardIdecoValue(0.03);
 
           $("fMonthlyTotal").textContent = "月" + fmt(ideco + small + kikinMonthly) + "円";
           animateNum($("fYearlyTotal"), contribution + kikinMonthly * 12);
@@ -3703,11 +3782,11 @@
           animateNum($("fKikinPrincipal"), kikinPaidTotal);
           $("fKikinRow").hidden = kikinMonthly <= 0;
           animateNum($("fv0"), fv0, "円");
-          $("fv0gain").textContent = "0円";
+          $("fv0gain").textContent = idecoValueDifference(fv0, idecoPrincipal);
           animateNum($("fv1"), fv1, "円");
-          $("fv1gain").textContent = "+" + fmt(fv1 - idecoPrincipal) + "円";
+          $("fv1gain").textContent = idecoValueDifference(fv1, idecoPrincipal);
           animateNum($("fv3"), fv3, "円");
-          $("fv3gain").textContent = "+" + fmt(fv3 - idecoPrincipal) + "円";
+          $("fv3gain").textContent = idecoValueDifference(fv3, idecoPrincipal);
           $("fPensionYears").textContent = principalTotal > 0 ? (principalTotal / PENSION_FULL_YEAR).toFixed(1) : "0.0";
 
           var barTotal = principalTotal > 0 ? principalTotal : 1;
@@ -3948,6 +4027,9 @@
         cashFlowAmountIds.concat("rCashFlowIdecoYears", "rCashFlowSmallYears").forEach(function (id) {
           $(id).addEventListener("input", calcReverse);
         });
+        ["rSmallOwnEstimate", "rSmallSpouseEstimate"].forEach(function (id) {
+          $(id).addEventListener("input", calcReverse);
+        });
         $("rAnnuitySpousePension").addEventListener("input", calcReverse);
         $("rAnnuitySpouseFund").addEventListener("input", calcReverse);
         $("rAnnuitySpouseCorp").addEventListener("input", calcReverse);
@@ -4101,6 +4183,18 @@
         [fIdecoEl, fSmallEl].forEach(function (el) {
           el.addEventListener("input", calcForward);
           el.addEventListener("change", calcForward);
+        });
+
+        ["IdecoMonthlyFee", "IdecoInitialFee"].forEach(function (suffix) {
+          ["r", "f"].forEach(function (prefix) {
+            var field = $(prefix + suffix);
+            var other = $((prefix === "r" ? "f" : "r") + suffix);
+            field.addEventListener("input", function () {
+              other.value = field.value;
+              calcReverse();
+              calcForward();
+            });
+          });
         });
 
         /* ================= モード切替 ================= */
@@ -4346,6 +4440,10 @@
               + row('うち 国民年金基金・付加保険料（既に払っている分）', txt('rAllocKikin') && txt('rAllocKikin') !== '0' ? txt('rAllocKikin') + '円' : '')
               + row('実際に積み立てる額（入力）', txt('rActualTotal') ? '月' + txt('rActualTotal') + '円（' + txt('rActualDiff') + '）' : '')
               + row('うち iDeCo', txt('rAllocIdeco') ? '月' + txt('rAllocIdeco') + '円' + (txt('rIdecoAsset') ? '／' + txt('rIdecoAsset') : '') : '')
+              + row('iDeCoの手数料（月額・1人分）', val('rIdecoMonthlyFee') ? val('rIdecoMonthlyFee') + '円' : '')
+              + row('iDeCoの初回手数料（1人分）', val('rIdecoInitialFee') ? val('rIdecoInitialFee') + '円' : '')
+              + row('小規模企業共済の受取見込み（本人）', !document.getElementById('rSmallEstimateFields').hidden && val('rSmallOwnEstimate') ? val('rSmallOwnEstimate') + '円' : '')
+              + row('小規模企業共済の受取見込み（配偶者）', !document.getElementById('rSmallSpouseEstimateField').hidden && val('rSmallSpouseEstimate') ? val('rSmallSpouseEstimate') + '円' : '')
               + row('うち 小規模企業共済', txt('rAllocSmall') && txt('rAllocSmall') !== '0' ? '月' + txt('rAllocSmall') + '円' + (txt('rSmallAsset') ? '／' + txt('rSmallAsset') : '') : '')
               + row('うち NISA', txt('rAllocNisa') && txt('rAllocNisa') !== '0' ? '月' + txt('rAllocNisa') + '円' + (txt('rNisaAsset') ? '／' + txt('rNisaAsset') : '') : '')
               + row('うち 制度の枠では埋めきれない分', txt('rAllocOut') && txt('rAllocOut') !== '0' ? '月' + txt('rAllocOut') + '円' + (txt('rOutAsset') ? '／' + txt('rOutAsset') : '') : '')
