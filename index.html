@@ -787,6 +787,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金の受給見込みを別に入力できるようにしました。老後の資金見込みとiDeCoなどの受取税は、基金と公的年金それぞれの受給期間を使って計算します。（PEN-0048）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>国民年金基金・付加保険料は毎月の支払額と所得控除に反映し、積立見込額や積立元本には加算しないようにしました。（PEN-0047）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>物価上昇を見込む場合、生活費・年金・住宅ローンの実質額を各年の金額から同じ65歳時点の価値に換算するようにしました。（PEN-0046）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>住宅ローンは公的年金の受給期間に重なる返済分を計上し、印刷用の年齢別比較も各ケースの住宅ローンと企業年金の期間を使って再計算するようにしました。（PEN-0045）</span></li>
@@ -1061,6 +1062,16 @@
               <label for="estCorpStartAge">企業年金の受給開始年齢（任意）</label>
               <div class="input-row"><input type="number" id="estCorpStartAge" min="50" max="75" step="1" placeholder="公的年金と同じ" /><span class="unit">歳</span></div>
             </div>
+            <div class="field">
+              <label for="estFundPension">国民年金基金の受給見込み（月額・任意）</label>
+              <p class="hint">基金の通知などにある月額（年額の場合は12で割った額）を入力します。基金の分は上の年金見込み月額から除いてください。試算では受給期間中の月額を固定します。</p>
+              <div class="input-row"><input type="text" class="money" id="estFundPension" inputmode="numeric" placeholder="0" /><span class="unit">円／月</span></div>
+              <label for="estFundStartAge">基金の受給開始年齢（任意）</label>
+              <div class="input-row"><input type="number" id="estFundStartAge" min="60" max="65" step="1" placeholder="65" /><span class="unit">歳</span></div>
+              <label for="estFundEndAge">基金の受給が終わる年齢（任意）</label>
+              <p class="hint">終身は空欄。終了年齢に達する前までを計算します。複数の給付で月額が変わる場合は、ここでは月額が一定の給付を指定してください。</p>
+              <div class="input-row"><input type="number" id="estFundEndAge" min="61" max="110" step="1" placeholder="終身" /><span class="unit">歳</span></div>
+            </div>
           </div>
         </details>
       </section>
@@ -1226,12 +1237,17 @@
               <div id="rAnnuityShares" hidden>
                 <p class="hint">夫婦の年金受取は、受け取る人ごとに税額を試算します。該当する金額がない場合は0円を入力してください。</p>
                 <label for="rAnnuitySpousePension">年金月額のうち配偶者分</label>
-                <p class="hint">受給開始年齢による増減と企業年金を含めた、ステップ1の年金月額の内訳です。</p>
+                <p class="hint">受給開始年齢による増減と企業年金・国民年金基金を含めた、ステップ1の年金月額の内訳です。</p>
                 <div class="input-row"><input type="text" class="money" id="rAnnuitySpousePension" inputmode="numeric" /><span class="unit">円／月</span></div>
                 <div id="rAnnuitySpouseCorpField" hidden>
                   <label for="rAnnuitySpouseCorp">配偶者の年金月額のうち企業年金分</label>
                   <p class="hint">公的年金と企業年金の開始年齢が異なる場合に入力します。配偶者の企業年金がなければ0円です。</p>
                   <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseCorp" inputmode="numeric" /><span class="unit">円／月</span></div>
+                </div>
+                <div id="rAnnuitySpouseFundField" hidden>
+                  <label for="rAnnuitySpouseFund">配偶者の年金月額のうち国民年金基金分</label>
+                  <p class="hint">配偶者に基金の受給額がなければ0円を入力します。</p>
+                  <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseFund" inputmode="numeric" /><span class="unit">円／月</span></div>
                 </div>
               </div>
               <div id="rLumpOwnInputs" hidden>
@@ -1938,13 +1954,18 @@
           var savings = Math.max(0, parseNum(estSavings)) + retirementEst;
           var corp = isEmpHousehold() ? Math.max(0, parseNum(estCorp)) : 0;
           var corpStartAge = corp > 0 ? Math.max(50, Math.min(75, Math.round(parseNum($("estCorpStartAge")) || startAge))) : startAge;
+          var fund = Math.max(0, parseNum($("estFundPension")));
+          var fundStartAge = Math.min(65, Math.max(60, Math.round(parseNum($("estFundStartAge")) || 65)));
+          var fundEndInput = parseNum($("estFundEndAge"));
+          var fundEndAge = fundEndInput > 0 ? Math.min(110, Math.max(fundStartAge + 1, Math.round(fundEndInput))) : Infinity;
+          var fundYears = Math.max(0, Math.min(fundEndAge, startAge + period) - Math.max(fundStartAge, startAge));
           var corpDelay = Math.max(0, corpStartAge - startAge);
 
           // 受給開始年齢による増減率の補正（公的年金分のみ）
           var diffM = (startAge - 65) * 12;
           var adjRate = diffM < 0 ? diffM * 0.004 : diffM * 0.007;
           var pensionAdj = Math.round(pensionBase * (1 + adjRate));
-          var pensionMonthly = pensionAdj + corp;
+          var pensionMonthly = pensionAdj + corp + fund;
 
           // 総支出（物価上昇率は幾何級数で積み上げ）
           var infl = state.inflation;
@@ -1974,17 +1995,20 @@
             sumP += pensionFactor;
             if (t2 >= corpDelay) sumCorpP += pensionFactor;
           }
-          var pensionCover = pensionMonthly * 12 * sumP - corp * 12 * (sumP - sumCorpP);
+          var pensionCover = (pensionAdj * sumP + corp * sumCorpP + fund * fundYears) * 12;
           var target = Math.max(0, gross - savings);
           var own = Math.max(0, gross - pensionCover - savings);
           // 実質換算（65歳時点の価値）：各年の生活費と年金を物価上昇率で割り戻す
-          var sumRealP = 0, sumRealCorpP = 0;
+          var sumRealP = 0, sumRealCorpP = 0, sumRealFund = 0;
           for (var t3 = 0; t3 < period; t3++) {
-            var realPensionFactor = Math.pow(1 + pensionGrowth, t3) / Math.pow(1 + infl, t3);
+            var age = startAge + t3;
+            var priceFactor = Math.pow(1 + infl, t3);
+            var realPensionFactor = Math.pow(1 + pensionGrowth, t3) / priceFactor;
+            if (age >= fundStartAge && age < fundEndAge) sumRealFund += 1 / priceFactor;
             sumRealP += realPensionFactor;
             if (t3 >= corpDelay) sumRealCorpP += realPensionFactor;
           }
-          var pensionCoverReal = pensionMonthly * 12 * sumRealP - corp * 12 * (sumRealP - sumRealCorpP);
+          var pensionCoverReal = (pensionAdj * sumRealP + corp * sumRealCorpP + fund * sumRealFund) * 12;
           var inflationToStart = Math.pow(1 + infl, startAge - 65);
           var livingAndPensionReal = (living * 12 * period - pensionCoverReal) / inflationToStart;
           var ownReal = Math.max(0, livingAndPensionReal + loanReal + careAdd - savings);
@@ -1992,11 +2016,24 @@
           return {
             living: living, pensionBase: pensionBase, pensionAdj: pensionAdj,
             pensionMonthly: pensionMonthly, corp: corp, startAge: startAge, corpStartAge: corpStartAge,
+            fund: fund, fundStartAge: fundStartAge, fundEndAge: fundEndAge, fundYears: fundYears,
             corpYears: Math.max(0, period - corpDelay),
             adjRate: adjRate, period: period, savings: savings, retirementEst: retirementEst,
             totalSpend: totalSpend, loanAdd: loanAdd, careAdd: careAdd, pensionGrowth: pensionGrowth,
             gross: gross, pensionCover: pensionCover, target: target, own: own, ownReal: ownReal
           };
+        }
+
+        function pensionCoverDetail(e) {
+          var detail = e.fund > 0 || (e.corp > 0 && e.corpStartAge !== e.startAge)
+            ? "公的年金 月" + fmt(e.pensionAdj) + "円を" + e.period + "年"
+            : "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年分";
+          if (e.corp > 0 && (e.fund > 0 || e.corpStartAge !== e.startAge)) {
+            detail += "、企業年金 月" + fmt(e.corp) + "円を" + e.corpYears + "年分";
+          }
+          if (e.fund > 0) detail += "、国民年金基金 月" + fmt(e.fund) + "円を" + e.fundYears + "年分（固定額）";
+          if (e.pensionGrowth > 0) detail += "（公的年金・企業年金は年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ）";
+          return detail;
         }
 
         function renderEst() {
@@ -2016,10 +2053,7 @@
           if (e.careAdd > 0) gDetail += " ＋ 介護 " + fmt(e.careAdd) + "円";
           $("estGrossDetail").textContent = gDetail;
           animateNum($("estPensionCover"), e.pensionCover);
-          $("estPensionDetail").textContent = (e.corp > 0 && e.corpStartAge !== e.startAge
-            ? "公的年金 月" + fmt(e.pensionAdj) + "円を" + e.period + "年、企業年金 月" + fmt(e.corp) + "円を" + e.corpYears + "年分"
-            : "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年") +
-            (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ）" : "");
+          $("estPensionDetail").textContent = pensionCoverDetail(e);
           animateNum($("estSavingsCover"), e.savings);
           var erb = $("estRetirementBlock"); if (erb) erb.style.display = state.attribute === "employee" ? "" : "none";
           var er = $("estRetirement"), err = $("estRetirementRange");
@@ -2101,7 +2135,7 @@
           updateAttrWarn();
           var bw = $("bridgeWarn");
           if (e.startAge > 65) {
-            bw.textContent = "受給開始を" + e.startAge + "歳に繰り下げていますが、65歳から" + e.startAge + "歳までの生活費・住宅ローンと企業年金は、老後の不足額に入っていません。その期間に必要な資金は、支出から収入を差し引いて別に見積もってください。";
+            bw.textContent = "受給開始を" + e.startAge + "歳に繰り下げていますが、65歳から" + e.startAge + "歳までの生活費・住宅ローンや企業年金・国民年金基金の収入は、老後の不足額に入っていません。その期間に必要な資金は、支出から収入を差し引いて別に見積もってください。";
             bw.classList.add("show");
           } else {
             bw.classList.remove("show");
@@ -2957,14 +2991,12 @@
           var validAnnuityYears = Number.isInteger(requestedAnnuityYears) && requestedAnnuityYears >= 5 && requestedAnnuityYears <= 20;
           var annuityYears = validAnnuityYears ? requestedAnnuityYears : 20;
           var annualFrame = frameAmount / annuityYears;
-          var pensionAnnual = monthly * 12;
-          var pensionWaitYears = Math.max(0, e.startAge - 65);
-          var corporateWaitYears = Math.max(0, e.corpStartAge - 65);
-          var corporatePensionAnnual = e.corp * 12;
-          var separatePensionTiming = e.corp > 0 && corporateWaitYears !== pensionWaitYears;
+          var separatePensionTiming = e.corp > 0 && Math.max(0, e.corpStartAge - 65) !== Math.max(0, e.startAge - 65);
           var pensionTimingNote = separatePensionTiming
             ? " 公的年金は" + e.startAge + "歳から、企業年金は" + e.corpStartAge + "歳からの収入として計算します。"
-            : pensionWaitYears > 0 ? " ステップ1の年金は" + e.startAge + "歳から受け取る前提で、それ以前の年は年金額0円として計算します。" : "";
+            : e.startAge > 65 ? " 公的年金は" + e.startAge + "歳からの収入として計算します。" : "";
+          if (e.fund > 0) pensionTimingNote += " 国民年金基金は" + e.fundStartAge + "歳から" +
+            (e.fundEndAge !== Infinity ? e.fundEndAge + "歳になる前まで" : "終身") + "の収入として計算します。";
           function pensionDed(totalAnnual) {
             if (totalAnnual <= 3300000) return 1100000;
             if (totalAnnual <= 4100000) return totalAnnual * 0.25 + 275000;
@@ -2980,12 +3012,14 @@
           function annuityTaxIncrease(pension, added) {
             return added <= 0 ? 0 : Math.max(0, annuityTax(pension + added) - annuityTax(pension));
           }
-          function annuityTaxOverYears(pension, corporatePension, added, firstYear, endYear) {
+          function annuityTaxOverYears(pension, added, firstYear, endYear) {
             var totalTax = 0;
             for (var year = firstYear; year < endYear; year++) {
-              var pensionReceived = year >= pensionWaitYears ? pension - corporatePension : 0;
-              if (year >= corporateWaitYears) pensionReceived += corporatePension;
-              totalTax += annuityTaxIncrease(pensionReceived, added);
+              var ageAtReceipt = 65 + year;
+              var pensionReceived = ageAtReceipt >= e.startAge ? pension.public : 0;
+              if (ageAtReceipt >= e.corpStartAge) pensionReceived += pension.corp;
+              if (ageAtReceipt >= e.fundStartAge && ageAtReceipt < e.fundEndAge) pensionReceived += pension.fund;
+              totalTax += annuityTaxIncrease(pensionReceived * 12, added);
             }
             return totalTax;
           }
@@ -2995,6 +3029,16 @@
             if (!/^[0-9０-９]+(?:[,，][0-9０-９]+)*$/.test(field.value.trim())) return null;
             var share = parseNum(field);
             return Number.isFinite(share) && share <= total ? share : null;
+          }
+          function readSpousePension() {
+            var total = readExitAmount("rAnnuitySpousePension", monthly);
+            if (total === null) return null;
+            var fund = e.fund > 0 ? readExitAmount("rAnnuitySpouseFund", Math.min(e.fund, total)) : 0;
+            if (fund === null) return null;
+            var corporateLimit = Math.min(e.corp, total - fund);
+            var corp = separatePensionTiming ? readExitAmount("rAnnuitySpouseCorp", corporateLimit) : corporateLimit;
+            if (corp === null || total - fund - corp > e.pensionAdj) return null;
+            return { public: total - fund - corp, corp: corp, fund: fund };
           }
           var separateReceipt = frameAmount > 0 && spouseTaxAttr() !== null;
           var separateAnnuity = exitMethod === "annuity" && separateReceipt;
@@ -3017,6 +3061,7 @@
           $("rSpouseBalanceField").hidden = !separateReceipt || paidTotal <= 0 || useCashFlow;
           $("rAnnuityShares").hidden = !separateAnnuity;
           $("rAnnuitySpouseCorpField").hidden = !separateAnnuity || !separatePensionTiming;
+          $("rAnnuitySpouseFundField").hidden = !separateAnnuity || e.fund <= 0;
           $("rLumpSpouseInputs").hidden = !separateLump || !(spouseFrame > 0);
           var receiptShareNote = "";
           var ownDeductionDetail = ownDeductionEntered ? "本人は入力した控除残額を使用。"
@@ -3042,29 +3087,23 @@
               }
             }
           }
-          var annuityTaxTotal = annuityTaxOverYears(pensionAnnual, corporatePensionAnnual, annualFrame, 0, annuityYears);
-          var annuityPensionDetail = "ステップ1の年金 年" + fmt(pensionAnnual) + "円を、受給開始後の年に合算します。";
+          var householdPension = { public: e.pensionAdj, corp: e.corp, fund: e.fund };
+          var spousePension = separateAnnuity ? readSpousePension() : { public: 0, corp: 0, fund: 0 };
+          var ownPension = spousePension && { public: e.pensionAdj - spousePension.public,
+            corp: e.corp - spousePension.corp, fund: e.fund - spousePension.fund };
+          var annuityTaxTotal = annuityTaxOverYears(householdPension, annualFrame, 0, annuityYears);
+          var annuityPensionDetail = "ステップ1の年金を、各年の受給状況に応じて合算します。";
           if (separateAnnuity && !useCashFlow) {
-            var spousePension = readExitAmount("rAnnuitySpousePension", monthly);
-            if (spousePension === null || spouseBalance === null) {
+            if (!spousePension || spouseBalance === null) {
               annuityTaxTotal = null;
-              receiptShareNote = "配偶者分の年金月額と現在の残高を、世帯の各合計額の範囲内で入力すると試算できます。";
+              receiptShareNote = "配偶者分の年金月額・内訳と現在の残高を、それぞれ世帯の合計額の範囲内で入力してください。";
             } else {
-              var spouseCorpLimit = Math.min(e.corp, spousePension);
-              var spouseCorp = separatePensionTiming ? readExitAmount("rAnnuitySpouseCorp", spouseCorpLimit) : spouseCorpLimit;
-              if (spouseCorp === null || (separatePensionTiming && spousePension - spouseCorp > e.pensionAdj)) {
-                annuityTaxTotal = null;
-                receiptShareNote = "配偶者分の企業年金月額を入力してください。配偶者分の公的年金・企業年金は、世帯の各合計額の範囲内で指定します。";
-              } else {
-                var spouseAnnualFrame = spouseFrame / annuityYears;
-                var spousePensionAnnual = spousePension * 12;
-                var spouseCorpAnnual = spouseCorp * 12;
-                var ownAnnuityTax = annuityTaxOverYears(pensionAnnual - spousePensionAnnual, corporatePensionAnnual - spouseCorpAnnual, annualFrame - spouseAnnualFrame, 0, annuityYears);
-                var spouseAnnuityTax = annuityTaxOverYears(spousePensionAnnual, spouseCorpAnnual, spouseAnnualFrame, 0, annuityYears);
-                annuityTaxTotal = ownAnnuityTax + spouseAnnuityTax;
-                annuityPensionDetail = "受取期間全体の税額差は、本人 約" + fmt(ownAnnuityTax)
-                  + "円、配偶者 約" + fmt(spouseAnnuityTax) + "円です。";
-              }
+              var spouseAnnualFrame = spouseFrame / annuityYears;
+              var ownAnnuityTax = annuityTaxOverYears(ownPension, annualFrame - spouseAnnualFrame, 0, annuityYears);
+              var spouseAnnuityTax = annuityTaxOverYears(spousePension, spouseAnnualFrame, 0, annuityYears);
+              annuityTaxTotal = ownAnnuityTax + spouseAnnuityTax;
+              annuityPensionDetail = "受取期間全体の税額差は、本人 約" + fmt(ownAnnuityTax)
+                + "円、配偶者 約" + fmt(spouseAnnuityTax) + "円です。";
             }
           }
           if (exitMethod === "annuity" && frameAmount > 0 && !validAnnuityYears) {
@@ -3091,25 +3130,23 @@
             });
             var idecoYears = Number($("rCashFlowIdecoYears").value || 20);
             var smallYears = Number($("rCashFlowSmallYears").value || 10);
-            var spousePensionMonth = separateAnnuity ? readExitAmount("rAnnuitySpousePension", monthly) : 0;
-            if (cashFlow.includes(null) || spousePensionMonth === null || !Number.isInteger(idecoYears) || idecoYears < 5 || idecoYears > 20 || (smallYears !== 10 && smallYears !== 15)) {
+            if (cashFlow.includes(null) || !spousePension || !Number.isInteger(idecoYears) || idecoYears < 5 || idecoYears > 20 || (smallYears !== 10 && smallYears !== 15)) {
               annuityTaxTotal = null;
-              receiptShareNote = "受取年額は0円以上の整数、iDeCoの受取期間は5〜20年で入力してください。夫婦の場合は配偶者の公的年金月額も入力してください。";
+              receiptShareNote = "受取年額は0円以上の整数、iDeCoの受取期間は5〜20年で入力してください。夫婦の場合は配偶者の年金月額と内訳も入力してください。";
             } else {
               function cashFlowTax(pension, idecoAnnual, smallAnnual) {
                 var overlap = Math.min(idecoYears, smallYears);
-                return annuityTaxOverYears(pension, 0, idecoAnnual + smallAnnual, 0, overlap)
-                  + annuityTaxOverYears(pension, 0, idecoAnnual, overlap, idecoYears)
-                  + annuityTaxOverYears(pension, 0, smallAnnual, overlap, smallYears);
+                return annuityTaxOverYears(pension, idecoAnnual + smallAnnual, 0, overlap)
+                  + annuityTaxOverYears(pension, idecoAnnual, overlap, idecoYears)
+                  + annuityTaxOverYears(pension, smallAnnual, overlap, smallYears);
               }
               var spouseIdecoAnnual = cashFlow[2] || 0;
               var spouseSmallAnnual = cashFlow[3] || 0;
-              var spousePensionYear = spousePensionMonth * 12;
-              annuityTaxTotal = cashFlowTax(pensionAnnual - spousePensionYear, cashFlow[0], cashFlow[1])
-                + cashFlowTax(spousePensionYear, spouseIdecoAnnual, spouseSmallAnnual);
+              annuityTaxTotal = cashFlowTax(ownPension, cashFlow[0], cashFlow[1])
+                + cashFlowTax(spousePension, spouseIdecoAnnual, spouseSmallAnnual);
               cashFlowTotal = (cashFlow[0] + spouseIdecoAnnual) * idecoYears + (cashFlow[1] + spouseSmallAnnual) * smallYears;
               cashFlowDetail = "【受取年額を入力した試算】iDeCo " + idecoYears + "年、小規模企業共済 " + smallYears + "年。受取総額は約" + fmt(cashFlowTotal)
-                + "円、各年の受取額を公的年金に合算した税額差の合計は約" + fmt(annuityTaxTotal) + "円です。";
+                + "円、各年の受取額をその年の年金収入に合算した税額差の合計は約" + fmt(annuityTaxTotal) + "円です。";
             }
           }
           $("rAnnuitySharesNote").textContent = receiptShareNote;
@@ -3123,7 +3160,7 @@
             var exitTaxable = floor1000((frameAmount - remainDed) / 2);
             var lumpDetail = receiptShareNote || "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 を千円単位で切り捨て、課税退職所得は " + fmt(exitTaxable) + "円です。所得税（付加税を含む）と住民税（市区町村民税6%・都道府県民税4%、それぞれ百円単位で切り捨て）の合計は約" + fmt(lumpTax) + "円です。" + ownDeductionDetail;
             if (separateLump) lumpDetail = receiptShareNote || jointLumpDetail;
-            var annuityTaxSummary = pensionWaitYears > 0 || corporateWaitYears > 0 ? "受取期間全体の税額差は約" + fmt(annuityTaxTotal) + "円です。"
+            var annuityTaxSummary = e.startAge > 65 || e.corpStartAge > 65 || e.fund > 0 ? "受取期間全体の税額差は約" + fmt(annuityTaxTotal) + "円です。"
               : "受取による税額差は年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × " + annuityYears + "年 ＝ 約" + fmt(annuityTaxTotal) + "円です。";
             var annuityDetail = receiptShareNote || (cashFlowDetail ? cashFlowDetail + pensionTimingNote
               : "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
@@ -3175,10 +3212,7 @@
             aw.classList.remove("show");
           }
           animateNum($("rBaseAmount"), base);
-          $("rBaseDetail").textContent = (e.corp > 0 && e.corpStartAge !== e.startAge
-            ? "公的年金 月" + fmt(e.pensionAdj) + "円を" + periodYears + "年、企業年金 月" + fmt(e.corp) + "円を" + e.corpYears + "年分"
-            : "年金 月" + fmt(monthly) + "円 × 12か月 × " + periodYears + "年分") +
-            (e.pensionGrowth > 0 ? "（年金改定 年" + (e.pensionGrowth * 100).toFixed(1) + "%で積み上げ）" : "");
+          $("rBaseDetail").textContent = pensionCoverDetail(e);
           $("rPeriodLabel").textContent = "あと" + (65 - age) + "年（" + months + "か月）";
 
           animateNum($("rMonthlyTotal"), rawMonthly);
@@ -3525,6 +3559,7 @@
               state.spouseCorpContrib = 0;
               state.spouseCorpMatching = false;
               $("rAnnuitySpousePension").value = "";
+              $("rAnnuitySpouseFund").value = "";
               $("rAnnuitySpouseCorp").value = "";
               $("rAnnuitySpouseBalance").value = "";
               $("rLumpSpouseDeduction").value = "";
@@ -3611,6 +3646,9 @@
         var estRetirementRangeEl = $("estRetirementRange");
         if (estRetirementRangeEl) estRetirementRangeEl.addEventListener("input", function () { var e2 = $("estRetirement"); e2.value = Number(estRetirementRangeEl.value).toLocaleString("ja-JP"); var r = $("rRetirement"); if (r) delete r.dataset.touched; refreshAll(); });
         estCorp.addEventListener("input", function () { touched.corp = true; refreshAll(); });
+        ["estFundPension", "estFundStartAge", "estFundEndAge"].forEach(function (id) {
+          $(id).addEventListener("input", refreshAll);
+        });
         $("estCorpStartAge").addEventListener("input", refreshAll);
         // 追加スライダー（年金額・ローン・企業年金受給・目標額）の双方向同期
         [["estPension","estPensionRange",500000],["estLoanMonthly","estLoanMonthlyRange",300000],["estLoanEndAge","estLoanEndAgeRange",100],["estCorp","estCorpRange",300000],["rTarget","rTargetRange",200000000]].forEach(function (pair) {
@@ -3739,6 +3777,7 @@
           $(id).addEventListener("input", calcReverse);
         });
         $("rAnnuitySpousePension").addEventListener("input", calcReverse);
+        $("rAnnuitySpouseFund").addEventListener("input", calcReverse);
         $("rAnnuitySpouseCorp").addEventListener("input", calcReverse);
         $("rAnnuitySpouseBalance").addEventListener("input", calcReverse);
         $("rLumpSpouseDeduction").addEventListener("input", calcReverse);
@@ -4086,6 +4125,8 @@
               + row('年金の見込み月額', val('estPension') ? val('estPension') + '円' : '')
               + row('企業年金の見込み月額', val('estCorp') && val('estCorp') !== '0' ? val('estCorp') + '円' : '')
               + row('企業年金の受給開始年齢', val('estCorpStartAge') && val('estCorp') && val('estCorp') !== '0' ? val('estCorpStartAge') + '歳' : '')
+              + row('国民年金基金の月額と受給期間', window.__estLast && window.__estLast.fund > 0
+                ? window.__estLast.fund.toLocaleString('ja-JP') + '円／月、' + window.__estLast.fundStartAge + '歳から' + (window.__estLast.fundEndAge !== Infinity ? window.__estLast.fundEndAge + '歳の手前まで' : '終身') : '')
               + row('受給期間', val('estPeriod') ? val('estPeriod') + '年' : '')
               + row('年金受給開始年齢', val('estStartAge') ? val('estStartAge') + '歳' : '')
               + row('物価上昇率の想定', infl ? infl.textContent.trim() : '')
@@ -4145,6 +4186,7 @@
               + row('生活費の余裕', txt('rGapSurplus'))
               + row('受取方法の前提', checkedLabel('rExitMethod'))
               + row('配偶者の企業年金月額', !document.getElementById('rAnnuitySpouseCorpField').hidden && val('rAnnuitySpouseCorp') ? val('rAnnuitySpouseCorp') + '円' : '')
+              + row('配偶者の国民年金基金月額', !document.getElementById('rAnnuitySpouseFundField').hidden && val('rAnnuitySpouseFund') ? val('rAnnuitySpouseFund') + '円' : '')
               + row('iDeCoの年金受取期間', !document.getElementById('rAnnuityYearsWrap').hidden ? (val('rAnnuityYears') || '20') + '年' : '')
               + row('受取年額を入力した試算', txt('rExitDetail').includes('受取年額を入力した試算') ? txt('rExitDetail') : '')
               + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
