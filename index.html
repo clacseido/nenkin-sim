@@ -787,6 +787,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、日付順に記録します。</p>
             <ul class="changelog">
+              <li><time datetime="2026-12-14">2026-12-14</time><span>公的年金を繰り下げる場合、iDeCoなどの年金受取時の税額を、ステップ1で設定した年金の受給開始前と開始後に分けて試算するようにしました。（PEN-0043）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>自営業のiDeCoと小規模企業共済について、受取年額と期間を入力すると、受取が重なる年と片方だけを受け取る年を分けて税額を試算します。共済の分割受取が試算上300万円に届かない場合は、分割時の税額を「未試算」とします。（PEN-0041・0042）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>会社員・第3号のiDeCoの年金受取を5〜20年で試算できるようにしました。一時金の受取時にかかる住民税は、市区町村民税と都道府県民税の端数をそれぞれ切り捨てます。（PEN-0039・0040）</span></li>
               <li><time datetime="2026-12-14">2026-12-14</time><span>一時金を受け取るときに、本人の退職所得控除の残額を入力できるようにしました。退職金などとの調整後の残額が分かれば、受取時の税額と手取りの見込みに反映します。（PEN-0037）</span></li>
@@ -2925,6 +2926,10 @@
           var annuityYears = validAnnuityYears ? requestedAnnuityYears : 20;
           var annualFrame = frameAmount / annuityYears;
           var pensionAnnual = monthly * 12;
+          var pensionWaitYears = Math.max(0, e.startAge - 65);
+          var pensionTimingNote = pensionWaitYears > 0
+            ? " ステップ1の年金は" + e.startAge + "歳から受け取る前提で、それ以前の年は年金額0円として計算します。"
+            : "";
           function pensionDed(totalAnnual) {
             if (totalAnnual <= 3300000) return 1100000;
             if (totalAnnual <= 4100000) return totalAnnual * 0.25 + 275000;
@@ -2939,6 +2944,12 @@
           }
           function annuityTaxIncrease(pension, added) {
             return added <= 0 ? 0 : Math.max(0, annuityTax(pension + added) - annuityTax(pension));
+          }
+          function annuityTaxOverYears(pension, added, firstYear, endYear) {
+            if (endYear <= firstYear) return 0;
+            var yearsBeforePension = Math.max(0, Math.min(endYear, pensionWaitYears) - firstYear);
+            return annuityTaxIncrease(0, added) * yearsBeforePension
+              + annuityTaxIncrease(pension, added) * (endYear - firstYear - yearsBeforePension);
           }
           function readExitAmount(id, total) {
             var field = $(id);
@@ -2992,8 +3003,8 @@
               }
             }
           }
-          var annuityTaxTotal = annuityTaxIncrease(pensionAnnual, annualFrame) * annuityYears;
-          var annuityPensionDetail = "公的年金 年" + fmt(pensionAnnual) + "円に合算して計算します。";
+          var annuityTaxTotal = annuityTaxOverYears(pensionAnnual, annualFrame, 0, annuityYears);
+          var annuityPensionDetail = "ステップ1の年金 年" + fmt(pensionAnnual) + "円を、受給開始後の年に合算します。";
           if (separateAnnuity && !useCashFlow) {
             var spousePension = readExitAmount("rAnnuitySpousePension", monthly);
             if (spousePension === null || spouseBalance === null) {
@@ -3002,10 +3013,10 @@
             } else {
               var spouseAnnualFrame = spouseFrame / annuityYears;
               var spousePensionAnnual = spousePension * 12;
-              var ownAnnuityTax = annuityTaxIncrease(pensionAnnual - spousePensionAnnual, annualFrame - spouseAnnualFrame);
-              var spouseAnnuityTax = annuityTaxIncrease(spousePensionAnnual, spouseAnnualFrame);
-              annuityTaxTotal = (ownAnnuityTax + spouseAnnuityTax) * annuityYears;
-              annuityPensionDetail = "本人と配偶者を別々に計算した税額差は、年あたり本人 約" + fmt(ownAnnuityTax)
+              var ownAnnuityTax = annuityTaxOverYears(pensionAnnual - spousePensionAnnual, annualFrame - spouseAnnualFrame, 0, annuityYears);
+              var spouseAnnuityTax = annuityTaxOverYears(spousePensionAnnual, spouseAnnualFrame, 0, annuityYears);
+              annuityTaxTotal = ownAnnuityTax + spouseAnnuityTax;
+              annuityPensionDetail = "受取期間全体の税額差は、本人 約" + fmt(ownAnnuityTax)
                 + "円、配偶者 約" + fmt(spouseAnnuityTax) + "円です。";
             }
           }
@@ -3040,9 +3051,9 @@
             } else {
               function cashFlowTax(pension, idecoAnnual, smallAnnual) {
                 var overlap = Math.min(idecoYears, smallYears);
-                return annuityTaxIncrease(pension, idecoAnnual + smallAnnual) * overlap
-                  + annuityTaxIncrease(pension, idecoAnnual) * (idecoYears - overlap)
-                  + annuityTaxIncrease(pension, smallAnnual) * (smallYears - overlap);
+                return annuityTaxOverYears(pension, idecoAnnual + smallAnnual, 0, overlap)
+                  + annuityTaxOverYears(pension, idecoAnnual, overlap, idecoYears)
+                  + annuityTaxOverYears(pension, smallAnnual, overlap, smallYears);
               }
               var spouseIdecoAnnual = cashFlow[2] || 0;
               var spouseSmallAnnual = cashFlow[3] || 0;
@@ -3065,11 +3076,13 @@
             var exitTaxable = floor1000((frameAmount - remainDed) / 2);
             var lumpDetail = receiptShareNote || "【一時金】（一時金 " + fmt(frameAmount) + "円 − 退職所得控除の残り " + fmt(remainDed) + "円）÷ 2 を千円単位で切り捨て、課税退職所得は " + fmt(exitTaxable) + "円です。所得税（付加税を含む）と住民税（市区町村民税6%・都道府県民税4%、それぞれ百円単位で切り捨て）の合計は約" + fmt(lumpTax) + "円です。" + ownDeductionDetail;
             if (separateLump) lumpDetail = receiptShareNote || jointLumpDetail;
-            var annuityDetail = receiptShareNote || cashFlowDetail || "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
-              + "円 ÷ " + annuityYears + "年）です。" + annuityPensionDetail + "受取による税額差は年あたり約"
-              + fmt(annuityTaxTotal / annuityYears) + "円 × " + annuityYears + "年 ＝ 約" + fmt(annuityTaxTotal)
-              + "円です。65歳以上の公的年金等控除と令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。"
-              + (canSetAnnuityYears ? "" : " 自営業の20年は比較用の前提です。小規模企業共済の分割受取は、条件を満たす場合に10年または15年です。");
+            var annuityTaxSummary = pensionWaitYears > 0 ? "受取期間全体の税額差は約" + fmt(annuityTaxTotal) + "円です。"
+              : "受取による税額差は年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × " + annuityYears + "年 ＝ 約" + fmt(annuityTaxTotal) + "円です。";
+            var annuityDetail = receiptShareNote || (cashFlowDetail ? cashFlowDetail + pensionTimingNote
+              : "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
+                + "円 ÷ " + annuityYears + "年）です。" + annuityPensionDetail + pensionTimingNote + annuityTaxSummary
+                + "65歳以上の公的年金等控除と令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。"
+                + (canSetAnnuityYears ? "" : " 自営業の20年は比較用の前提です。小規模企業共済の分割受取は、条件を満たす場合に10年または15年です。"));
             exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
           var projectedNet = exitTax === null ? null : (cashFlowTotal === null ? projected : projected - frameAmount + cashFlowTotal) - exitTax;
