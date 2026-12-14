@@ -142,7 +142,7 @@
       .field label, .field .flabel { display: block; font-weight: 700; font-size: 15.5px; margin-bottom: 3px; letter-spacing: -.01em; }
       .field .hint { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.65; }
       .input-row { display: flex; align-items: center; gap: 12px; }
-      .input-row input[type="number"], .input-row input.money {
+      .input-row input[type="number"], .input-row input:is(.money, .premium-input) {
         flex: 1; min-width: 0; min-height: 56px;
         font: inherit; font-size: 20px; font-weight: 700; text-align: right;
         font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
@@ -150,7 +150,7 @@
         border: 1.5px solid transparent; border-radius: 14px; padding: 10px 14px;
         transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
       }
-      .input-row input[type="number"]:focus, .input-row input.money:focus {
+      .input-row input[type="number"]:focus, .input-row input:is(.money, .premium-input):focus {
         outline: none; border-color: var(--accent); background: var(--surface);
         box-shadow: 0 0 0 4px var(--accent-soft);
       }
@@ -407,7 +407,7 @@
       @media (prefers-reduced-motion: reduce) {
         #modeReverse, #modeForward { animation: none; }
         .bar > div, .mode-tab, .seg-btn, .radio-row,
-        .input-row input[type="number"], .input-row input.money, .radio-row .custom-amt input[type="number"] { transition: none; }
+        .input-row input[type="number"], .input-row input:is(.money, .premium-input), .radio-row .custom-amt input[type="number"] { transition: none; }
       }
 
     
@@ -487,7 +487,7 @@
         border-radius: 2px; padding: 3px 10px; background: var(--surface);
       }
       .field { border-bottom: 1px solid var(--line); }
-      .input-row input[type="number"], .input-row input.money, .input-select {
+      .input-row input[type="number"], .input-row input:is(.money, .premium-input), .input-select {
         background: #fffdf6; border: 1.5px solid var(--line-strong);
         border-radius: 4px;
       }
@@ -821,6 +821,8 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>会社員の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm">社会保険料控除</a>の年額を本人・配偶者別に入力し、逆算・順算の節税額に反映できるようにしました。</span> <time datetime="2026-12-15T04:30:16+09:00">2026-12-15 04:30:16</time><span class="changelog-ref"> 1495abe</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.city.fujisawa.kanagawa.jp/siminzei1/kurashi/zekin/shimin/shurui/chose.html">住民税の調整控除</a>のうち、所得税と住民税の基礎控除の差による分を、掛金の節税額と年金受取税に反映しました。</span> <time datetime="2026-12-15T03:59:21+09:00">2026-12-15 03:59:21</time><span class="changelog-ref"> c2eb3ca</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>住民税は<a href="https://www.tax.metro.tokyo.lg.jp/kazei/life/kojin_ju">所得割の標準税率</a>を使う概算であることを、試算結果と印刷用の結果シートに明記しました。</span> <time datetime="2026-12-15T03:53:18+09:00">2026-12-15 03:53:18</time><span class="changelog-ref"> 209df10</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>扶養親族等がいない場合の<a href="https://www.city.kita.lg.jp/living/tax/1001899/1001900/1001904.html">住民税所得割の非課税限度額45万円</a>と、<a href="https://www.city.kita.lg.jp/living/tax/1001899/1001911/1026301.html">限度額直上の軽減</a>を節税額・年金受取税に反映しました。</span> <time datetime="2026-12-15T03:25:26+09:00">2026-12-15 03:25:26</time><span class="changelog-ref"> 4207e85</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm">給与所得の計算</a>を令和8・9年分の金額表に合わせ、<a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_03.pdf">給与収入660万円未満の端数処理</a>などを逆算・順算の節税額に反映しました。</span> <time datetime="2026-12-15T02:54:18+09:00">2026-12-15 02:54:18</time><span class="changelog-ref"> 03af661</span></li>
@@ -1252,6 +1254,12 @@
               <div class="man-yen" id="rIncomeMan"></div>
               <input type="range" id="rIncomeRange" min="0" max="30000000" step="100000" value="6000000" aria-label="節税計算用の所得（スライダー）" />
               <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
+                <div id="rOwnSocialPremiumField" hidden>
+                  <label for="rOwnSocialPremium">本人の社会保険料控除（年額・任意）</label>
+                  <p class="hint" id="rOwnSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="rOwnSocialPremium" inputmode="numeric" aria-describedby="rOwnSocialPremiumHint rOwnSocialPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="rOwnSocialPremiumError" aria-live="polite"></p>
+                </div>
               <div id="rMiscField">
                 <label for="rMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
                 <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて75万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
@@ -1271,6 +1279,12 @@
                   <span class="unit">円</span>
                 </div>
                 <div class="man-yen" id="rSpouseIncomeMan"></div>
+                <div id="rSpouseSocialPremiumField" hidden>
+                  <label for="rSpouseSocialPremium">配偶者の社会保険料控除（年額・任意）</label>
+                  <p class="hint" id="rSpouseSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="rSpouseSocialPremium" inputmode="numeric" aria-describedby="rSpouseSocialPremiumHint rSpouseSocialPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="rSpouseSocialPremiumError" aria-live="polite"></p>
+                </div>
                 <input type="range" id="rSpouseIncomeRange" min="0" max="30000000" step="100000" value="0" aria-label="配偶者の所得（スライダー）" />
                 <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
               </div>
@@ -1629,6 +1643,12 @@
               <div class="man-yen" id="fIncomeMan"></div>
               <input type="range" id="fIncomeRange" min="0" max="30000000" step="100000" value="6000000" aria-label="節税計算用の所得（スライダー）" />
               <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
+                <div id="fOwnSocialPremiumField" hidden>
+                  <label for="fOwnSocialPremium">本人の社会保険料控除（年額・任意）</label>
+                  <p class="hint" id="fOwnSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="fOwnSocialPremium" inputmode="numeric" aria-describedby="fOwnSocialPremiumHint fOwnSocialPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="fOwnSocialPremiumError" aria-live="polite"></p>
+                </div>
               <div id="fMiscField">
                 <label for="fMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
                 <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて75万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
@@ -1648,6 +1668,12 @@
                   <span class="unit">円</span>
                 </div>
                 <div class="man-yen" id="fSpouseIncomeMan"></div>
+                <div id="fSpouseSocialPremiumField" hidden>
+                  <label for="fSpouseSocialPremium">配偶者の社会保険料控除（年額・任意）</label>
+                  <p class="hint" id="fSpouseSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="fSpouseSocialPremium" inputmode="numeric" aria-describedby="fSpouseSocialPremiumHint fSpouseSocialPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="fSpouseSocialPremiumError" aria-live="polite"></p>
+                </div>
                 <input type="range" id="fSpouseIncomeRange" min="0" max="30000000" step="100000" value="0" aria-label="配偶者の所得（スライダー）" />
                 <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
               </div>
@@ -1812,8 +1838,8 @@
           <li>配分と iDeCo の上限は、年金の種類で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
           <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は国民年金保険料215,040円（2026年度 月17,920円×12か月）で計算します。本人がiDeCo第5号で任意加入していない設定の場合、本人の国民年金保険料は0円で計算します。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
-          <li>会社員の節税計算：給与所得は令和8・9年分の給与所得控除後の金額表に基づきます。給与収入220万円未満では所定の段階を使い、220万円以上660万円未満では収入の4,000円未満の端数を切り捨てます。社会保険料控除は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
-          <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円と、限度額直上の軽減を反映します。扶養親族等による限度額の加算、人的控除の差に対する調整控除、均等割は含みません。</li>
+          <li>会社員の節税計算：給与所得は令和8・9年分の給与所得控除後の金額表に基づきます。給与収入220万円未満では所定の段階を使い、220万円以上660万円未満では収入の4,000円未満の端数を切り捨てます。社会保険料控除は入力した年額を使います。空欄の場合は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
+          <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円、限度額直上の軽減、基礎控除の差に対する調整控除を反映します。扶養親族等による限度額の加算や調整控除の加算、均等割は含みません。</li>
           <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
           <li>配偶者も制度を使う場合、掛金は本人上限までを本人分、超過分を配偶者分として分け、節税額は本人分を本人の所得で、配偶者分を配偶者の所得（初期値0円）で別々に計算して合計します。配偶者の所得が0円の間は配偶者分の節税は0円です。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません（配偶者分の社会保険料控除は国民年金保険料215,040円で固定します）。</li>
           <li>配偶者控除・扶養控除など、他の所得控除は考慮していません。所得は事業所得または給与所得のみとしています。</li>
@@ -2022,10 +2048,13 @@
           var rt = floor1000(total - social - residentBasicDeduction(total) - contribution);
           // 扶養親族等がいない場合は45万円以下を非課税とし、限度額の直上では超過分を上限とする。
           var excessOverExemption = Math.max(0, total - 450000);
+          // 調整控除は基礎控除の差5万円分のみ。課税所得200万円超でもこの前提では2,500円。
+          var residentAdjustment = excessOverExemption > 0 && total <= 25000000 ? Math.min(rt, 50000) / 20 : 0;
+          var residentTax = Math.min(rt * RESIDENT_STANDARD_TOTAL_PERCENT / 100 - residentAdjustment, excessOverExemption);
           return {
             // 付加税2.1%：令和8年分は復興特別所得税2.1%、令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%（合計は同じ2.1%）
             itaxable: it, itax: incomeTaxWithSurtax(tax),
-            rtaxable: rt, rtax: Math.min(rt * RESIDENT_STANDARD_TOTAL_PERCENT / 100, Math.floor(excessOverExemption / 100) * 100)
+            rtaxable: rt, residentAdjustment: residentAdjustment, rtax: Math.floor(residentTax / 100) * 100
           };
         }
         // 令和8・9年分の給与所得控除後の金額を用い、給与収入との差を控除額として返す。
@@ -2105,6 +2134,8 @@
           incomeTouched: false, // 節税計算用の所得をユーザーが実際に触ったか（未入力時は仮の600万円）
           miscIncome: 0,        // 雑所得・不動産所得などその他の所得（年額、全属性。必要経費・特別控除後）
           spouseIncome: 0,      // 配偶者の所得（年額、初期値0円。配偶者分の節税計算用）
+          ownSocialPremium: null,
+          spouseSocialPremium: null,
           inflation: 0.02      // 物価上昇率（年率）
         };
         var currentMode = "reverse";
@@ -2349,6 +2380,7 @@
           state.cat3Selected = state.household === "couple_one_emp";
           state.spouseIdeco = state.cat3Selected;
           state.spouseIncome = 0;
+          resetSocialPremiumInputs();
           syncSpouseIncomeInputs();
           onAttributeChange();
         }
@@ -2474,6 +2506,18 @@
             if (man) manYen(man, state.spouseIncome);
           });
         }
+        function resetSocialPremiumInputs() {
+          state.ownSocialPremium = null;
+          state.spouseSocialPremium = null;
+          ["r", "f"].forEach(function (prefix) {
+            ["Own", "Spouse"].forEach(function (person) {
+              var id = prefix + person + "SocialPremium";
+              $(id).value = "";
+              $(id).setAttribute("aria-invalid", "false");
+              $(id + "Error").textContent = "";
+            });
+          });
+        }
         function updateSpouseIncomeUI() {
           var attr = spouseTaxAttr();
           var label = attr === "cat3" ? "配偶者本人の収入（第3号）" : attr === "employee" ? "配偶者の給与収入" : "配偶者の事業所得";
@@ -2485,6 +2529,8 @@
           ["r", "f"].forEach(function (pfx) {
             var field = $(pfx + "SpouseIncomeField");
             if (field) field.hidden = !attr;
+            $(pfx + "OwnSocialPremiumField").hidden = state.attribute !== "employee";
+            $(pfx + "SpouseSocialPremiumField").hidden = attr !== "employee";
             var lab = $(pfx + "SpouseIncomeLabel");
             if (lab) lab.textContent = label;
             var h = $(pfx + "SpouseIncomeHint");
@@ -2931,7 +2977,7 @@
               html += row2("雑所得・不動産所得など", fmt(m.misc) + "円");
               html += row2("合計所得金額", fmt(m.total) + "円");
             }
-            html += row2("社会保険料控除（本人負担の概算）", fmt(m.social) + "円");
+            html += row2(m.socialFromInput ? "社会保険料控除（入力額）" : "社会保険料控除（本人負担の概算）", fmt(m.social) + "円");
           }
           if (tb && tb.spouseContribution > 0) {
             html += row2("配偶者の所得（配偶者分の節税計算用）", fmt(state.spouseIncome) + "円");
@@ -2944,6 +2990,7 @@
           html += row3("所得税額（復興特別所得税を含む）", fmt(m.t0.itax) + "円", fmt(m.t1.itax) + "円");
           html += row2("住民税の基礎控除", fmt(residentBasicDeduction(m.total)) + "円");
           html += row3("住民税の課税所得（千円未満切り捨て）", fmt(m.t0.rtaxable) + "円", fmt(m.t1.rtaxable) + "円");
+          html += row3("住民税の調整控除（基礎控除の差）", fmt(m.t0.residentAdjustment) + "円", fmt(m.t1.residentAdjustment) + "円");
           html += row3("住民税額（所得割の標準税率 " + RESIDENT_STANDARD_TOTAL_PERCENT + "%で概算）", fmt(m.t0.rtax) + "円", fmt(m.t1.rtax) + "円");
           $("detailBody").innerHTML = html;
           var spousePart = tb && tb.spouseContribution > 0
@@ -2951,7 +2998,10 @@
             : "";
           $("dIntro").textContent = (m.attr === "self"
             ? "いま表示中のモードの入力条件（事業所得と掛金控除額）で計算した、税額の内訳です。"
-            : "いま表示中のモードの入力条件（給与収入と掛金控除額）で計算した、税額の内訳です。社会保険料は本人負担分の概算（給与収入の約15.4%）で、実際の額は標準報酬月額と加入する健康保険で決まります。") + spousePart;
+            : "いま表示中のモードの入力条件（給与収入と掛金控除額）で計算した、税額の内訳です。"
+              + (m.socialFromInput ? "入力した社会保険料控除を使います。"
+                : m.attr === "cat3" ? "第3号被保険者本人の社会保険料控除は0円です。"
+                  : "社会保険料控除は給与収入の約15.4%で概算しています。")) + spousePart;
         }
         // 青色申告特別控除額は令和9年分（2027年分）以降の体系（75万円／65万円／10万円）
         function filingDeduction() {
@@ -2982,8 +3032,9 @@
           if (fp) fp.textContent = incomePremiseText(income);
         }
         // 属性ごとの税額モデル（total=合計所得金額, social=社会保険料控除）
-        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride, noNationalPensionPremium) {
+        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride, noNationalPensionPremium, socialPremium) {
           var total, social, salaryDed = 0;
+          var socialFromInput = attr === "employee" && socialPremium != null;
           if (attr === "self") {
             total = Math.max(0, incomeRaw - (filingDedOverride != null ? filingDedOverride : filingDeduction()));
             social = noNationalPensionPremium ? 0 : NP_PREMIUM;
@@ -2994,7 +3045,7 @@
           } else {
             salaryDed = salaryDeduction(incomeRaw);
             total = Math.max(0, incomeRaw - salaryDed);
-            social = Math.round(incomeRaw * SOCIAL_RATE_EMP);
+            social = socialFromInput ? socialPremium : Math.round(incomeRaw * SOCIAL_RATE_EMP);
           }
           var misc = Math.max(0, miscIncome || 0);
           total += misc;
@@ -3002,7 +3053,7 @@
           var t0 = taxAmounts(total, social, base);
           var t1 = taxAmounts(total, social, base + contribution);
           return {
-            attr: attr, incomeRaw: incomeRaw, salaryDed: salaryDed, total: total, misc: misc, social: social,
+            attr: attr, incomeRaw: incomeRaw, salaryDed: salaryDed, total: total, misc: misc, social: social, socialFromInput: socialFromInput,
             contribution: contribution, t0: t0, t1: t1,
             itSaving: t0.itax - t1.itax, rtSaving: t0.rtax - t1.rtax
           };
@@ -3011,7 +3062,8 @@
         // 節税額の内訳：青色申告特別控除分（白色・掛金なしとの差）＋掛金控除分（青色・掛金なしとの差）
         function taxSavingBreakdown(attr, incomeRaw, contribution, baseDeduction, miscIncome, opts) {
           var noBlue = !!(opts && opts.noBlue);
-          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null, opts && opts.noNationalPensionPremium);
+          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null,
+            opts && opts.noNationalPensionPremium, opts && opts.socialPremium);
           var blueIt = 0, blueRt = 0;
           if (attr === "self" && !noBlue && filingDeduction() > 0) {
             var misc = Math.max(0, miscIncome || 0);
@@ -3033,10 +3085,11 @@
         function householdTaxBreakdown(ownMonthly, spouseMonthly, income, ownBaseDeduction, futureFifth) {
           var ownAnnual = Math.round((ownMonthly + matchingMonthly()) * 12);
           var spouseAnnual = Math.round(spouseMonthly * 12);
-          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome, { noNationalPensionPremium: usesFifthIdeco() || futureFifth });
+          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome,
+            { noNationalPensionPremium: usesFifthIdeco() || futureFifth, socialPremium: state.ownSocialPremium });
           var spAttr = spouseTaxAttr();
           var spouse = (spouseAnnual > 0 && spAttr)
-            ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, { noBlue: true })
+            ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, { noBlue: true, socialPremium: state.spouseSocialPremium })
             : null;
           var spContrib = spouse ? spouse.contrib : 0;
           var spIt = spouse ? spouse.contribIt : 0;
@@ -3789,7 +3842,7 @@
             : "";
           $("rIncomeExplain").textContent = (state.attribute === "self"
             ? "いまの数字：事業所得 " + fmt(income) + "円 − " + filingLabel() + " ＝ " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "（合計所得）") + "。ここから国民年金保険料 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がり、青色申告特別控除による分と合わせた本人分の節税は約" + fmt(tb.blue + tb.ownContrib) + "円です。申告の種類を変えると合計所得が変わり、節税額も動きます。"
-            : "いまの数字：給与収入 " + fmt(income) + "円 − 給与所得控除 " + fmt(tm.salaryDed) + "円 ＝ 給与所得 " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "") + "。ここから社会保険料の概算 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。") + spouseExplain;
+            : "いまの数字：給与収入 " + fmt(income) + "円 − 給与所得控除 " + fmt(tm.salaryDed) + "円 ＝ 給与所得 " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "") + "。ここから" + (tm.socialFromInput ? "入力した社会保険料" : tm.attr === "cat3" ? "社会保険料" : "社会保険料の概算") + " " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。") + spouseExplain;
           animateNum($("rTaxIncome"), tb.totalIt);
           animateNum($("rTaxResident"), tb.totalRt);
           animateNum($("rDeduction"), deductionAnnual);
@@ -4111,7 +4164,9 @@
             for (var k = 0; k < attrRadios.length; k++) if (attrRadios[k].checked) checked.push(attrRadios[k].value);
             if (!checked.length) { this.checked = true; checked = [this.value]; }
             state.cat3Selected = checked.indexOf("cat3") >= 0 && checked.length > 1;
-            state.attribute = checked.indexOf("employee") >= 0 ? "employee" : checked[0];
+            var nextAttribute = checked.indexOf("employee") >= 0 ? "employee" : checked[0];
+            if (state.attribute !== nextAttribute) resetSocialPremiumInputs();
+            state.attribute = nextAttribute;
             if (state.household === "couple_one_emp") state.spouseIdeco = state.cat3Selected;
             state.spouseIncome = 0;
             syncSpouseIncomeInputs();
@@ -4368,6 +4423,25 @@
         ["input", "change"].forEach(function (event) {
           rIncomeEl.addEventListener(event, function () { onIncomeInput(rIncomeEl, fIncomeEl); });
           fIncomeEl.addEventListener(event, function () { onIncomeInput(fIncomeEl, rIncomeEl); });
+        });
+        ["Own", "Spouse"].forEach(function (person) {
+          var suffix = person + "SocialPremium";
+          var inputs = [$("r" + suffix), $("f" + suffix)];
+          inputs.forEach(function (source, index) {
+            source.addEventListener("input", function () {
+              var value = source.value.trim();
+              var amount = parseNum(source);
+              var valid = value === "" || (/^[0-9０-９]+(?:[,，][0-9０-９]{3})*$/.test(value) && Number.isSafeInteger(amount));
+              state[person === "Own" ? "ownSocialPremium" : "spouseSocialPremium"] = value !== "" && valid ? amount : null;
+              inputs[1 - index].value = source.value;
+              inputs.forEach(function (field) {
+                field.setAttribute("aria-invalid", String(!valid));
+                $(field.id + "Error").textContent = valid ? "" : "0円以上の整数で入力してください。入力を確認できない間は給与収入から概算します。";
+              });
+              calcReverse();
+              calcForward();
+            });
+          });
         });
         ["rIncomeRange", "fIncomeRange"].forEach(function (id) {
           var el = $(id);
@@ -4768,6 +4842,8 @@
               + row('本人の退職所得控除の残額', !document.getElementById('rLumpOwnInputs').hidden && val('rLumpOwnDeduction') ? val('rLumpOwnDeduction') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
               + row('配偶者の所得（入力額）', val('rSpouseIncome') ? val('rSpouseIncome') + '円' : '')
+              + row('本人の社会保険料控除（入力年額）', !document.getElementById('rOwnSocialPremiumField').hidden && document.getElementById('rOwnSocialPremium').getAttribute('aria-invalid') !== 'true' && val('rOwnSocialPremium') ? val('rOwnSocialPremium') + '円' : '')
+              + row('配偶者の社会保険料控除（入力年額）', !document.getElementById('rSpouseSocialPremiumField').hidden && document.getElementById('rSpouseSocialPremium').getAttribute('aria-invalid') !== 'true' && val('rSpouseSocialPremium') ? val('rSpouseSocialPremium') + '円' : '')
               + row('その他の所得（雑所得・不動産所得など）', val('rMisc') ? val('rMisc') + '円' : '')
               + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCo・NISAに適用。' + outsideRateNote + '小規模企業共済は年1.0%で固定）' : '')
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
