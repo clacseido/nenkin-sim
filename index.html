@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、新しい順に記録します。</p>
             <ul class="changelog">
+              <li><span>老齢基礎年金の繰上げでiDeCoの拠出を止める場合、一時金の退職所得控除を拠出終了までの期間で試算します。</span> <time datetime="2026-12-15T02:25:01+09:00">2026-12-15 02:25:01</time><span class="changelog-ref"> 3d4c612</span></li>
               <li><span>老齢基礎年金を繰上げ受給する設定では、iDeCoの掛金とその節税額を受給開始までに限り、逆算・順算の見込みに反映します。</span> <time datetime="2026-12-15T01:56:55+09:00">2026-12-15 01:56:55</time><span class="changelog-ref"> 101d1fb</span></li>
               <li><span>合計所得が2,400万円を超える場合に、住民税の基礎控除の減額を掛金による節税額と年金受取税の試算に反映しました。</span> <time datetime="2026-12-15T01:24:00+09:00">2026-12-15 01:24:00</time><span class="changelog-ref"> 5214693</span></li>
               <li><span>令和9年分に給与と年金を受け取る場合の所得金額調整控除の順序を修正し、iDeCoや小規模企業共済の受取税と手取りに反映しました。</span> <time datetime="2026-12-15T00:53:38+09:00">2026-12-15 00:53:38</time><span class="changelog-ref"> 872282c</span></li>
@@ -1239,7 +1240,7 @@
 
             <div class="field">
               <label>受取時の税金（出口）の前提</label>
-              <p class="hint" id="rExitHint">iDeCo・小規模企業共済の受取時にかかる税金の目安を計算します。加入した年は4桁の年で入れてください。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。</p>
+              <p class="hint" id="rExitHint">iDeCo・小規模企業共済を受け取るときの税額の目安を計算します。加入した年は西暦4桁で入力します。</p>
               <div class="radio-group" role="radiogroup" aria-label="受取方法">
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（公的年金等の雑所得）</label>
@@ -3203,11 +3204,6 @@
           var joinYear = joinYearEl ? parseInt(joinYearDigits(joinYearEl.value), 10) : NaN;
           var currentYear = new Date().getFullYear();
           var birthYear = currentYear - age;
-          var joinYears = joinYear >= birthYear + 20 && joinYear <= currentYear
-            ? Math.max(1, currentYear + (65 - age) - joinYear)
-            : Math.max(1, 65 - age);
-          var exitDed = joinYears <= 20 ? 400000 * joinYears : 8000000 + 700000 * (joinYears - 20);
-          if (exitDed < 800000) exitDed = 800000;
           var exitMethodEl = document.querySelector('input[name="rExitMethod"]:checked');
           var exitMethod = exitMethodEl ? exitMethodEl.value : "lump";
           var canSetAnnuityYears = state.attribute !== "self";
@@ -3376,6 +3372,20 @@
           var ownFrame = spouseFrame === null ? null : Math.max(0, frameAmount - spouseFrame);
           var ownInput = $("rLumpOwnDeduction");
           var ownDeductionEntered = ownInput.value.trim() !== "";
+          // 自営業の現在残高はiDeCoと共済の合計。早期停止の影響を切り分けられる場合だけ期間を短縮する。
+          var ownSmallPossible = state.attribute === "self"
+            && (ownSmallFV > 0 || (ownBalance > 0 && expectedOwnSmall === null));
+          var ownIdecoPossible = ownBalance > 0 || actualIdecoFV > spouseIdecoFV;
+          var earlyMixedDeduction = pensionStopMonths > 0 && ownSmallPossible && ownIdecoPossible;
+          var earlyIdecoDeduction = pensionStopMonths > 0 && !ownSmallPossible;
+          var endContributionAge = earlyIdecoDeduction
+            ? Math.min(e.startAge, actualIdecoSplit.own > 0 ? 65 : age) : 65;
+          var endContributionYear = birthYear + endContributionAge;
+          var validJoinYear = joinYear >= birthYear + 20 && joinYear <= Math.min(currentYear, endContributionYear);
+          var joinYears = Math.max(1, endContributionYear - (validJoinYear ? joinYear : currentYear));
+          var exitDed = joinYears <= 20 ? Math.max(800000, 400000 * joinYears) : 8000000 + 700000 * (joinYears - 20);
+          var missingEarlyJoinYear = earlyIdecoDeduction && !validJoinYear
+            && (endContributionAge <= age || joinYearEl.value.trim() !== "");
           var remainDed = ownDeductionEntered ? readExitAmount("rLumpOwnDeduction", Infinity) : Math.max(0, exitDed - retirementAmt);
           $("rLumpOwnInputs").hidden = exitMethod !== "lump" || frameAmount <= 0 || ownFrame === 0;
           $("rSpouseBalanceField").hidden = !needSpouseBalance;
@@ -3386,7 +3396,8 @@
           var receiptShareNote = "";
           var ownDeductionDetail = ownDeductionEntered ? "本人は入力した控除残額を使用。"
             : "本人の控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円"
-              + (retirementAmt > 0 ? "から退職金の見込額 " + fmt(retirementAmt) + "円を差し引いて概算。" : "を使用。");
+              + (retirementAmt > 0 ? "から退職金の見込額 " + fmt(retirementAmt) + "円を差し引いて概算。" : "を使用。")
+              + (earlyIdecoDeduction ? " iDeCoは" + endContributionAge + "歳までの拠出期間を使います。" : "");
           var jointLumpDetail = "";
           var lumpTax = null;
           if (exitMethod === "lump") {
@@ -3395,6 +3406,10 @@
               receiptShareNote = "世帯の現在の残高のうち、配偶者分を入力すると試算を続けられます。";
             } else if (ownFrame > 0 && remainDed === null) {
               receiptShareNote = "本人の退職所得控除の残額を0円以上の整数で入力してください。";
+            } else if (ownFrame > 0 && !ownDeductionEntered && earlyMixedDeduction) {
+              receiptShareNote = "iDeCoと小規模企業共済の拠出期間が異なる可能性があるため、本人の一時金に使える退職所得控除の残額を入力してください。";
+            } else if (ownFrame > 0 && !ownDeductionEntered && missingEarlyJoinYear) {
+              receiptShareNote = "iDeCoに加入した年を拠出終了年以前の西暦4桁で入力するか、本人の退職所得控除の残額を入力してください。";
             } else if (spouseLumpDeduction === null) {
               receiptShareNote = "配偶者の退職所得控除の残額を入力すると、一時金の税額を試算できます。";
             } else {
@@ -3789,7 +3804,10 @@
           $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
             : (matchingMonthly() > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
           var eh = $("rExitHint");
-          if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取時にかかる税金の目安を計算します。加入した年は4桁の年で入れてください。加入した年を入れると、65歳までの加入年数で退職所得控除を計算します。空欄の場合は現在の年齢から65歳までで計算します。";
+          if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取税の目安を表示します。加入した年は西暦4桁で入力します。"
+            + (earlyMixedDeduction ? "繰上げ受給を設定し、本人の一時金にiDeCoと共済が含まれる場合は、本人の退職所得控除の残額を入力してください。"
+              : earlyIdecoDeduction ? "iDeCoの退職所得控除は" + endContributionAge + "歳までの拠出期間で概算します。拠出しなかった期間や移換した期間がある場合は、使える控除残額を入力してください。"
+              : "退職所得控除は65歳までの加入期間で概算します。加入した年が空欄の場合は現在の年齢から65歳までの期間を使います。");
           var rw = $("rRetirementWrap");
           if (rw) {
             rw.style.display = state.attribute === "employee" ? "" : "none";
