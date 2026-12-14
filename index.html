@@ -683,6 +683,26 @@
       .usage-btn.active { background: var(--accent); color: #fbf7ec; border-color: var(--accent); }
       .usage-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .usage-panel { margin-top: 6px; }
+      .changelog-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0 4px; }
+      .changelog-controls[hidden], .changelog li[hidden] { display: none; }
+      .changelog-filter { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 8px; color: var(--ink); font-size: 0.875rem; }
+      .changelog-controls button, .changelog-controls select { color: var(--accent-strong); background: var(--surface); max-width: 100%; min-height: 36px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 0.875rem; }
+      .changelog-controls button { cursor: pointer; font-weight: 700; }
+      .changelog-status { flex: 1 0 100%; margin: 0; font-size: 0.82rem; color: var(--muted); }
+      .changelog-category { display: inline-block; color: var(--accent-strong); border: 1px solid var(--line); border-radius: 5px; margin-inline-end: .25em; padding: 0 .4em; font-size: .79em; line-height: 1.6; white-space: nowrap; vertical-align: .08em; }
+      .changelog a, .usage-last-updated { color: var(--accent-strong); text-decoration: underline; text-underline-offset: .16em; }
+      .usage-fold-row { position: relative; margin: 14px 0; }
+      .usage-fold-row > details.fold { margin: 0; }
+      .usage-fold-row #usageFold > summary { box-sizing: border-box; min-height: 32px; padding-inline-end: 51%; }
+      .usage-last-updated { position: absolute; inset-block-start: 12px; inset-inline-end: 18px; display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0 .4em; max-width: calc(51% - 18px); min-height: 28px; text-align: right; font-size: .75rem; line-height: 1.4; }
+      .usage-last-updated time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      @media (max-width: 520px) {
+        .usage-last-updated .changelog-stamp-year { display: none; }
+      }
+      @media (max-width: 360px) {
+        .usage-last-updated { display: block; inset-inline-end: 12px; max-width: calc(51% - 12px); }
+        .usage-last-updated time { display: block; }
+      }
       .changelog { list-style: none; margin: 10px 0 4px; padding: 0; }
       .changelog li { padding: 10px 2px; border-top: 1px solid var(--line); line-height: 1.7; font-size: 14px; text-align: left; }
       .changelog-ref { font-size: 0.8em; margin-inline-start: 0.35em; white-space: nowrap; }
@@ -718,6 +738,7 @@
       <header>
         <a class="kicker" href="https://note.com/clacseido" target="_blank" rel="noopener">くらしの制度メモ</a>
         <h1>老後資金シミュレーター<wbr /><span class="h1-paren">（逆算式）</span><br /><span class="h1-sub">必要額から、毎月必要な掛金と貯蓄を逆算し、節税効果まで計算する。</span></h1>
+        <div class="usage-fold-row">
         <details class="fold" id="usageFold">
           <summary>使い方・解説・更新情報</summary>
           <nav class="usage-nav" aria-label="使い方の項目">
@@ -785,72 +806,88 @@
           </div>
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、新しい順に記録します。</p>
-            <ul class="changelog">
-              <li><span>扶養親族等がいない場合の住民税所得割の非課税限度額45万円と、限度額直上の軽減を節税額・年金受取税に反映しました。</span> <time datetime="2026-12-15T03:25:26+09:00">2026-12-15 03:25:26</time><span class="changelog-ref"> 4207e85</span></li>
-              <li><span>給与所得の計算を令和8・9年分の金額表に合わせ、給与収入660万円未満の端数処理などを逆算・順算の節税額に反映しました。</span> <time datetime="2026-12-15T02:54:18+09:00">2026-12-15 02:54:18</time><span class="changelog-ref"> 03af661</span></li>
-              <li><span>老齢基礎年金の繰上げでiDeCoの拠出を止める場合、一時金の退職所得控除を拠出終了までの期間で試算します。</span> <time datetime="2026-12-15T02:25:01+09:00">2026-12-15 02:25:01</time><span class="changelog-ref"> 3d4c612</span></li>
-              <li><span>老齢基礎年金を繰上げ受給する設定では、iDeCoの掛金とその節税額を受給開始までに限り、逆算・順算の見込みに反映します。</span> <time datetime="2026-12-15T01:56:55+09:00">2026-12-15 01:56:55</time><span class="changelog-ref"> 101d1fb</span></li>
-              <li><span>合計所得が2,400万円を超える場合に、住民税の基礎控除の減額を掛金による節税額と年金受取税の試算に反映しました。</span> <time datetime="2026-12-15T01:24:00+09:00">2026-12-15 01:24:00</time><span class="changelog-ref"> 5214693</span></li>
-              <li><span>令和9年分に給与と年金を受け取る場合の所得金額調整控除の順序を修正し、iDeCoや小規模企業共済の受取税と手取りに反映しました。</span> <time datetime="2026-12-15T00:53:38+09:00">2026-12-15 00:53:38</time><span class="changelog-ref"> 872282c</span></li>
-              <li><span>iDeCoを65歳前に年金で受け取る場合、受取開始までの掛金を、受取時の税額・手取り・積立期間の節税額に反映できるようにしました。</span> <time datetime="2026-12-15T00:26:01+09:00">2026-12-15 00:26:01</time><span class="changelog-ref"> 4471f29</span></li>
-              <li><span>令和9年分の年金受取税を選ぶと、給与所得控除と公的年金等控除の合計上限280万円をiDeCoや小規模企業共済の手取りの試算に反映します。</span> <time datetime="2026-12-14T23:55:03+09:00">2026-12-14 23:55:03</time><span class="changelog-ref"> c99652b</span></li>
-              <li><span>iDeCoと小規模企業共済の年金受取期間中に給与所得などがある場合、その所得を受取時の税額と手取りの試算に反映できます。</span> <time datetime="2026-12-14T23:27:20+09:00">2026-12-14 23:27:20</time><span class="changelog-ref"> a020c40</span></li>
-              <li><span>iDeCoと小規模企業共済の年金受取を60歳から試算し、受取年ごとに65歳未満と65歳以上の公的年金等控除を適用できるようにしました。</span> <time datetime="2026-12-14T22:55:07+09:00">2026-12-14 22:55:07</time><span class="changelog-ref"> ebbe3bd</span></li>
-              <li><span>iDeCoと小規模企業共済の受取開始年齢を別々に指定し、同じ年に受け取る年金収入に応じて受取税を試算できるようにしました。</span> <time datetime="2026-12-14T22:24:35+09:00">2026-12-14 22:24:35</time><span class="changelog-ref"> 45d8d68</span></li>
-              <li><span>iDeCoと小規模企業共済の受取年額が空欄でも、指定した受取期間を年ごとの受取額と税額の試算に反映します。</span> <time datetime="2026-12-14T21:54:48+09:00">2026-12-14 21:54:48</time><span class="changelog-ref"> 9c860d4</span></li>
-              <li><span>iDeCoと小規模企業共済のうち、一部の受取年額だけを入力した場合も、空欄の制度の見込み額を受取税と税引き後の試算に反映します。</span> <time datetime="2026-12-14T21:27:03+09:00">2026-12-14 21:27:03</time><span class="changelog-ref"> 065faee</span></li>
-              <li><span>小規模企業共済の受取見込みが分かる場合、その額を入力して、必要月額や受取税の試算に反映できるようにしました。</span> <time datetime="2026-12-14T20:55:56+09:00">2026-12-14 20:55:56</time><span class="changelog-ref"> 80a76fb</span></li>
-              <li><span>iDeCoの毎月・初回の手数料を入力すると、逆算の積立見込みや受取税、順算の評価額に反映します。</span> <time datetime="2026-12-14T20:55:56+09:00">2026-12-14 20:55:56</time><span class="changelog-ref"> 80a76fb</span></li>
-              <li><span>60歳で国民年金の納付を終え、iDeCoを第5号として続ける場合に、60歳の前後で掛金・節税額を分けて試算できるようにしました。</span> <time datetime="2026-12-14T19:56:48+09:00">2026-12-14 19:56:48</time><span class="changelog-ref"> 1ba4203</span></li>
-              <li><span>60歳以上で国民年金に任意加入していない方が、iDeCoの第5号として掛金と節税額を試算できるようにしました。</span> <time datetime="2026-12-14T19:27:24+09:00">2026-12-14 19:27:24</time><span class="changelog-ref"> 1607acd</span></li>
-              <li><span>納付済みの月数を入力すると、付加年金の受給見込みを老後資金とiDeCoなどの受取税の試算に反映します。</span> <time datetime="2026-12-14T18:55:49+09:00">2026-12-14 18:55:49</time><span class="changelog-ref"> 1675d1e</span></li>
-              <li><span>国民年金基金の掛金と付加保険料を同時に選べないようにし、毎月の支払額、所得控除額、iDeCoの上限に反映しました。</span> <time datetime="2026-12-14T18:55:49+09:00">2026-12-14 18:55:49</time><span class="changelog-ref"> 1675d1e</span></li>
-              <li><span>国民年金基金の受給見込みを別に入力できるようにしました。老後の資金見込みとiDeCoなどの受取税は、基金と公的年金それぞれの受給期間を使って計算します。</span> <time datetime="2026-12-14T17:57:04+09:00">2026-12-14 17:57:04</time><span class="changelog-ref"> 0361424</span></li>
-              <li><span>国民年金基金・付加保険料は毎月の支払額と所得控除に反映し、積立見込額や積立元本には加算しないようにしました。</span> <time datetime="2026-12-14T17:27:11+09:00">2026-12-14 17:27:11</time><span class="changelog-ref"> af3e510</span></li>
-              <li><span>物価上昇を見込む場合、生活費・年金・住宅ローンの実質額を各年の金額から同じ65歳時点の価値に換算するようにしました。</span> <time datetime="2026-12-14T16:55:07+09:00">2026-12-14 16:55:07</time><span class="changelog-ref"> 212bae4</span></li>
-              <li><span>住宅ローンは公的年金の受給期間に重なる返済分を計上し、印刷用の年齢別比較も各ケースの住宅ローンと企業年金の期間を使って再計算するようにしました。</span> <time datetime="2026-12-14T16:26:09+09:00">2026-12-14 16:26:09</time><span class="changelog-ref"> 1e84eac</span></li>
-              <li><span>企業年金の受給開始年齢を公的年金と別に設定できるようにしました。試算期間に入る企業年金を老後資金の見込みに加え、iDeCoなどの受取税は各年の年金収入に応じて計算します。</span> <time datetime="2026-12-14T15:57:42+09:00">2026-12-14 15:57:42</time><span class="changelog-ref"> c97669d</span></li>
-              <li><span>公的年金を繰り下げる場合、iDeCoなどの年金受取時の税額を、ステップ1で設定した年金の受給開始前と開始後に分けて試算するようにしました。</span> <time datetime="2026-12-14T15:25:39+09:00">2026-12-14 15:25:39</time><span class="changelog-ref"> 408c498</span></li>
-              <li><span>自営業のiDeCoと小規模企業共済について、受取年額と期間を入力すると、受取が重なる年と片方だけを受け取る年を分けて税額を試算します。共済の分割受取が試算上300万円に届かない場合は、分割時の税額を「未試算」とします。</span> <time datetime="2026-12-14T14:56:25+09:00">2026-12-14 14:56:25</time><span class="changelog-ref"> 9e98909</span></li>
-              <li><span>会社員・第3号のiDeCoの年金受取を5〜20年で試算できるようにしました。一時金の受取時にかかる住民税は、市区町村民税と都道府県民税の端数をそれぞれ切り捨てます。</span> <time datetime="2026-12-14T13:56:29+09:00">2026-12-14 13:56:29</time><span class="changelog-ref"> 9be2eb3</span></li>
-              <li><span>一時金を受け取るときに、本人の退職所得控除の残額を入力できるようにしました。退職金などとの調整後の残額が分かれば、受取時の税額と手取りの見込みに反映します。</span> <time datetime="2026-12-14T12:54:24+09:00">2026-12-14 12:54:24</time><span class="changelog-ref"> 67019ed</span></li>
-              <li><span>簡単モードの「標準基準消費」の説明を掲載し、NISAの残り枠や受取後の目標額との差を含む直近の試算機能と更新情報を復元しました。</span> <time datetime="2026-12-14T12:25:16+09:00">2026-12-14 12:25:16</time><span class="changelog-ref"> 84773fe</span></li>
-              <li><span>NISAの今年の残り年間投資枠を入力し、年内と翌年以降の積立先を分けて試算できるようにしました。iDeCo・小規模企業共済の受取時の税金を引いた後の目標額との差も確認できます。</span> <time datetime="2026-12-14T11:25:57+09:00">2026-12-14 11:25:57</time><span class="changelog-ref"> e449bf3</span></li>
-              <li><span>NISAの残り非課税保有限度額を入力し、65歳までの積立の配分に反映できるようにしました。NISAの月額上限を少額で指定した場合も、指定額を超えないようにしました。</span> <time datetime="2026-12-14T10:25:46+09:00">2026-12-14 10:25:46</time><span class="changelog-ref"> 903e8a8</span></li>
-              <li><span>本人・配偶者の所得や雑所得を編集しても、iDeCoと小規模企業共済の設定済みの上限や0円指定を保持するようにしました。所得を変更すると逆算・順算の試算を更新します。</span> <time datetime="2026-12-14T09:25:30+09:00">2026-12-14 09:25:30</time><span class="changelog-ref"> 1122843</span></li>
-              <li><span>iDeCoの試算で、入力した掛金や月額上限を超えないようにしました。1人あたり月5,000円未満は0円とし、1,000円単位で切り捨てます。企業年金の設定を変更しても手入力した上限を保持します。</span> <time datetime="2026-12-14T09:00:57+09:00">2026-12-14 09:00:57</time><span class="changelog-ref"> 1b833ea</span></li>
-              <li><span>夫婦とも会社員の場合に、配偶者の勤務先の企業年金の掛金相当額とマッチング拠出の選択を入力できるようにしました。配偶者のiDeCo上限を本人と別に算定し、逆算・順算の見込み額と所得控除に反映します。</span> <time datetime="2026-12-14T08:26:00+09:00">2026-12-14 08:26:00</time><span class="changelog-ref"> 386b93e</span></li>
-              <li><span>逆算で実際の積立月額を入力した場合、国民年金基金・付加保険料の分を先に差し引いてから、残額を他の積立先へ配分するようにしました。目標額との差が円単位で0円のときは「0円不足」や「0円余り」を表示しないようにしました。</span> <time datetime="2026-12-14T07:54:44+09:00">2026-12-14 07:54:44</time><span class="changelog-ref"> 73e3884</span></li>
-              <li><span>家賃込みの生活費を入力したときに、その金額をそのまま使うようにしました。ステップ1で条件を変更したときに、逆算の目標額と必要月額も更新するようにしました。</span> <time datetime="2026-12-14T07:20:14+09:00">2026-12-14 07:20:14</time><span class="changelog-ref"> 91070cd</span></li>
-              <li><span>夫婦が一時金で受け取る場合に、配偶者分の残高と退職所得控除の残額を使い、本人と配偶者の税額を別々に試算するようにしました。</span> <time datetime="2026-12-14T06:25:03+09:00">2026-12-14 06:25:03</time><span class="changelog-ref"> b626600</span></li>
-              <li><span>夫婦が年金で受け取る場合は、配偶者分の年金月額と残高を入力し、本人・配偶者ごとに受取時の税額を試算するようにしました。付加税の端数処理も修正しました。</span> <time datetime="2026-12-14T05:59:14+09:00">2026-12-14 05:59:14</time><span class="changelog-ref"> d6bdbd6</span></li>
-              <li><span>iDeCoなどを年金で受け取る場合の試算に、所得に応じた所得税の基礎控除を反映しました。</span> <time datetime="2026-12-14T04:28:03+09:00">2026-12-14 04:28:03</time><span class="changelog-ref"> 2c3d8a4</span></li>
-              <li><span>ステップ1で退職金の見込額を変更すると、逆算モードの受取時の税額も同時に更新されるよう修正しました。</span> <time datetime="2026-12-14T03:24:42+09:00">2026-12-14 03:24:42</time><span class="changelog-ref"> 0020f57</span></li>
-              <li><span>全角で入力した加入年を保持し、半角と同じ年数で受取時の退職所得控除を試算するようにしました。</span> <time datetime="2026-12-14T02:54:13+09:00">2026-12-14 02:54:13</time><span class="changelog-ref"> 3cf90cb</span></li>
-              <li><span>現在のiDeCo・小規模企業共済の残高を逆算の不足額から差し引き、必要月額に反映しました。NISAの月額上限は円未満を切り捨て、表示された月額で積み立てても総枠を超えないようにしました。</span> <time datetime="2026-12-14T01:35:09+09:00">2026-12-14 01:35:09</time><span class="changelog-ref"> a86cdd8</span></li>
-              <li><span>小規模企業共済の掛金を加入者ごとに月1,000円以上・500円単位で試算します。逆算では、国民年金基金・付加保険料の配分に投資の利回りを適用せず、積立見込額と同じ前提で計算します。</span> <time datetime="2026-12-14T01:23:35+09:00">2026-12-14 01:23:35</time><span class="changelog-ref"> d01d739</span></li>
-              <li><span>iDeCoは加入者ごとに月5,000円以上・1,000円単位で試算し、実際の積立予算から拠出できない端数は次の配分先へ回すよう修正しました。また、年間の所得控除額に国民年金基金・付加保険料の年額を反映しました。</span> <time datetime="2026-12-14T01:03:08+09:00">2026-12-14 01:03:08</time><span class="changelog-ref"> 47a85e8</span></li>
-              <li><span>逆算の新しい配分ルールに、企業型DCのマッチング拠出、全角で入力した積立額、手入力した配分上限0円の扱いを統合しました。印刷用シートの修正も反映しています。</span> <time datetime="2026-12-14T00:40:06+09:00">2026-12-14 00:40:06</time><span class="changelog-ref"> 270a325</span></li>
-              <li><span>逆算モードでiDeCo・NISA・小規模企業共済の配分上限に0円を手入力すると、その制度への配分を0円として試算します。空欄の場合は制度上限までの自動配分です。</span> <time datetime="2026-12-14T00:13:33+09:00">2026-12-14 00:13:33</time><span class="changelog-ref"> 6f062e2</span></li>
-              <li><span>逆算モードの「実際に毎月積み立てられる額」を全角数字で入力しても、半角入力と同じ金額で試算するよう修正しました。</span> <time datetime="2026-12-14T00:00:05+09:00">2026-12-14 00:00:05</time><span class="changelog-ref"> ac1cded</span></li>
-              <li><span>オフライン時に、このシミュレーターが保存した正常なページを使用するようにしました。キャッシュの保存処理も見直し、保存に失敗した場合でもオンラインで取得したページは表示されます。</span> <time datetime="2026-12-13T23:53:25+09:00">2026-12-13 23:53:25</time><span class="changelog-ref"> f4fed98</span></li>
-              <li><span>制度の枠を超える積立に運用利回りを適用するかどうかを、設定欄の直下で説明し、印刷用の結果シートにもチェックの状態を反映しました。</span> <time datetime="2026-12-13T23:21:02+09:00">2026-12-13 23:21:02</time><span class="changelog-ref"> ec62607</span></li>
-              <li><span>青色申告特別控除による節税額が0円でも、掛金の所得控除による節税額があれば印刷用の結果シートに内訳を表示するよう修正しました。</span> <time datetime="2026-12-13T23:13:55+09:00">2026-12-13 23:13:55</time><span class="changelog-ref"> 0cf6dc8</span></li>
-              <li><span>再計算直後に印刷しても、結果シートに最新の金額が表示されるよう修正しました。また、一時的な通信先のエラーでオフライン用のページが上書きされないようにし、古いオフラインデータの整理対象をこのシミュレーターに限定しました。</span> <time datetime="2026-12-13T22:55:22+09:00">2026-12-13 22:55:22</time><span class="changelog-ref"> 6612c45</span></li>
-              <li><span>企業型DCのマッチング拠出額を全角数字で入力した場合も、印刷用の結果シートに金額が表示されるよう修正しました。</span> <time datetime="2026-12-13T22:07:10+09:00">2026-12-13 22:07:10</time><span class="changelog-ref"> e5420a1</span></li>
-              <li><span>企業型DCのマッチング拠出を選択した場合は、本人のiDeCo掛金を0円として試算します。マッチング拠出額は所得控除・節税額と逆算の実質負担に反映し、印刷用の結果シートにも表示します。</span> <time datetime="2026-12-13T21:43:58+09:00">2026-12-13 21:43:58</time><span class="changelog-ref"> aa53980</span></li>
-              <li><span>国民年金基金・付加保険料の掛金を節税額に含めるようにしました。</span> <time datetime="2026-12-13T18:45:30+09:00">2026-12-13 18:45:30</time><span class="changelog-ref"> df327af</span></li>
-              <li><span>所得や上限額、順算の掛金額を入力すると、対応する制度のチェックが自動で有効になり、配分と節税額に反映されるよう修正しました。</span> <time datetime="2026-12-13T16:12:20+09:00">2026-12-13 16:12:20</time><span class="changelog-ref"> d28f564</span></li>
-              <li><span>配偶者のiDeCo・小規模企業共済の掛金について、節税額を本人分と配偶者分に分けて計算するよう修正しました。配偶者に所得がない場合、配偶者分の節税額は0円になります。配偶者の所得を入力すると、その分の節税額も反映されます。</span> <time datetime="2026-12-13T11:55:05+09:00">2026-12-13 11:55:05</time><span class="changelog-ref"> 2ddc637</span></li>
-              <li><span>現在の残高を、65歳時点の見込み額にも反映するよう修正しました。</span> <time datetime="2026-12-13T07:51:58+09:00">2026-12-13 07:51:58</time><span class="changelog-ref"> 2e901b4</span></li>
-              <li><span>「加入した年」と「これまでの掛金総額」の入力を、受取時（一時金）の退職所得控除と税金計算に反映しました。</span> <time datetime="2026-12-13T07:45:57+09:00">2026-12-13 07:45:57</time><span class="changelog-ref"> 997fb23</span></li>
-              <li><span>「実際に毎月積み立てられる額」が空欄のとき、必要月額を入力欄へ書き戻してしまう処理を取り除きました。</span> <time datetime="2026-12-13T07:30:14+09:00">2026-12-13 07:30:14</time><span class="changelog-ref"> d43af94</span></li>
-              <li><span>国民年金基金を満額まで使った場合、合算枠の残りがないためiDeCoを使えない扱いにしました。</span> <time datetime="2026-12-13T00:46:57+09:00">2026-12-13 00:46:57</time><span class="changelog-ref"> 4bc7b5a</span></li>
-              <li><span>節税額の合計に、青色申告特別控除分の節税額を含めるようにしました。</span> <time datetime="2026-12-12T17:42:02+09:00">2026-12-12 17:42:02</time><span class="changelog-ref"> 1ce0e68</span></li>
-              <li><span>iDeCo・小規模企業共済のチェックを入れた場合は満額、外した場合は0円として配分する仕様に統一しました。国民年金基金・付加保険料・iDeCoの合算枠（月75,000円）と企業年金・iDeCoの合算枠（月62,000円）は双方向に調整します。</span> <time datetime="2026-12-12">2026-12-12</time></li>
+            <div class="changelog-controls" hidden>
+              <div class="changelog-filter"><label for="changelog-category">分類</label>
+                <select id="changelog-category" aria-controls="changelog-list">
+                  <option value="">すべての分類</option>
+                  <option value="tax">税金・控除</option>
+                  <option value="benefits">年金・受取</option>
+                  <option value="contrib">掛金・積立配分</option>
+                  <option value="model">試算の前提・計算</option>
+                  <option value="ui">画面・印刷・その他</option>
+                </select>
+              </div>
+              <button type="button" id="changelog-all" aria-controls="changelog-list">全一覧を表示</button>
+              <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
+            </div>
+            <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>扶養親族等がいない場合の<a href="https://www.city.kita.lg.jp/living/tax/1001899/1001900/1001904.html">住民税所得割の非課税限度額45万円</a>と、<a href="https://www.city.kita.lg.jp/living/tax/1001899/1001911/1026301.html">限度額直上の軽減</a>を節税額・年金受取税に反映しました。</span> <time datetime="2026-12-15T03:25:26+09:00">2026-12-15 03:25:26</time><span class="changelog-ref"> 4207e85</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm">給与所得の計算</a>を令和8・9年分の金額表に合わせ、<a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_03.pdf">給与収入660万円未満の端数処理</a>などを逆算・順算の節税額に反映しました。</span> <time datetime="2026-12-15T02:54:18+09:00">2026-12-15 02:54:18</time><span class="changelog-ref"> 03af661</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span><a href="https://www.ideco-koushiki.jp/guide/structure.html">老齢基礎年金の繰上げでiDeCoの拠出を止める</a>場合、一時金の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm">退職所得控除</a>を拠出終了までの期間で試算します。</span> <time datetime="2026-12-15T02:25:01+09:00">2026-12-15 02:25:01</time><span class="changelog-ref"> 3d4c612</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.ideco-koushiki.jp/guide/structure.html">老齢基礎年金を繰上げ受給する設定</a>では、iDeCoの掛金とその節税額を受給開始までに限り、逆算・順算の見込みに反映します。</span> <time datetime="2026-12-15T01:56:55+09:00">2026-12-15 01:56:55</time><span class="changelog-ref"> 101d1fb</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>合計所得が2,400万円を超える場合に、<a href="https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/shotokukoujoR8.html">住民税の基礎控除の減額</a>を掛金による節税額と年金受取税の試算に反映しました。</span> <time datetime="2026-12-15T01:24:00+09:00">2026-12-15 01:24:00</time><span class="changelog-ref"> 5214693</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>令和9年分に給与と年金を受け取る場合の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm">所得金額調整控除</a>の順序を修正し、iDeCoや小規模企業共済の受取税と手取りに反映しました。</span> <time datetime="2026-12-15T00:53:38+09:00">2026-12-15 00:53:38</time><span class="changelog-ref"> 872282c</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span><a href="https://www.ideco-koushiki.jp/guide/structure.html">iDeCoを65歳前に年金で受け取る</a>場合、受取開始までの掛金を、受取時の税額・手取り・積立期間の節税額に反映できるようにしました。</span> <time datetime="2026-12-15T00:26:01+09:00">2026-12-15 00:26:01</time><span class="changelog-ref"> 4471f29</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>令和9年分の年金受取税を選ぶと、<a href="https://www.mof.go.jp/about_mof/bills/221diet/st080220y.html">給与所得控除と公的年金等控除の合計上限280万円</a>をiDeCoや小規模企業共済の手取りの試算に反映します。</span> <time datetime="2026-12-14T23:55:03+09:00">2026-12-14 23:55:03</time><span class="changelog-ref"> c99652b</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>iDeCoと小規模企業共済の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm">年金受取期間中に給与所得などがある場合</a>、その所得を受取時の税額と手取りの試算に反映できます。</span> <time datetime="2026-12-14T23:27:20+09:00">2026-12-14 23:27:20</time><span class="changelog-ref"> a020c40</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>iDeCoと小規模企業共済の年金受取を60歳から試算し、受取年ごとに<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm">65歳未満と65歳以上の公的年金等控除</a>を適用できるようにしました。</span> <time datetime="2026-12-14T22:55:07+09:00">2026-12-14 22:55:07</time><span class="changelog-ref"> ebbe3bd</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>iDeCoと小規模企業共済の受取開始年齢を別々に指定し、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm">同じ年に受け取る年金収入</a>に応じて受取税を試算できるようにしました。</span> <time datetime="2026-12-14T22:24:35+09:00">2026-12-14 22:24:35</time><span class="changelog-ref"> 45d8d68</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>iDeCoと小規模企業共済の受取年額が空欄でも、指定した受取期間を年ごとの受取額と税額の試算に反映します。</span> <time datetime="2026-12-14T21:54:48+09:00">2026-12-14 21:54:48</time><span class="changelog-ref"> 9c860d4</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>iDeCoと小規模企業共済のうち、一部の受取年額だけを入力した場合も、空欄の制度の見込み額を受取税と税引き後の試算に反映します。</span> <time datetime="2026-12-14T21:27:03+09:00">2026-12-14 21:27:03</time><span class="changelog-ref"> 065faee</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span><a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/index_02.html">小規模企業共済の受取見込み</a>が分かる場合、その額を入力して、必要月額や受取税の試算に反映できるようにしました。</span> <time datetime="2026-12-14T20:55:56+09:00">2026-12-14 20:55:56</time><span class="changelog-ref"> 80a76fb</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.ideco-koushiki.jp/guide/structure.html">iDeCoの毎月・初回の手数料</a>を入力すると、逆算の積立見込みや受取税、順算の評価額に反映します。</span> <time datetime="2026-12-14T20:55:56+09:00">2026-12-14 20:55:56</time><span class="changelog-ref"> 80a76fb</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>60歳で国民年金の納付を終え、<a href="https://www.ideco-koushiki.jp/guide/structure.html">iDeCoを第5号として続ける</a>場合に、60歳の前後で掛金・節税額を分けて試算できるようにしました。</span> <time datetime="2026-12-14T19:56:48+09:00">2026-12-14 19:56:48</time><span class="changelog-ref"> 1ba4203</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>60歳以上で国民年金に任意加入していない方が、<a href="https://www.ideco-koushiki.jp/guide/structure.html">iDeCoの第5号</a>として掛金と節税額を試算できるようにしました。</span> <time datetime="2026-12-14T19:27:24+09:00">2026-12-14 19:27:24</time><span class="changelog-ref"> 1607acd</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>納付済みの月数を入力すると、<a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/fukanofu.html">付加年金の受給見込み</a>を老後資金とiDeCoなどの受取税の試算に反映します。</span> <time datetime="2026-12-14T18:55:49+09:00">2026-12-14 18:55:49</time><span class="changelog-ref"> 1675d1e</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/fukanofu.html">国民年金基金の掛金と付加保険料を同時に選べない</a>ようにし、毎月の支払額、所得控除額、<a href="https://www.mhlw.go.jp/content/12500000/001597082.pdf">iDeCoの上限</a>に反映しました。</span> <time datetime="2026-12-14T18:55:49+09:00">2026-12-14 18:55:49</time><span class="changelog-ref"> 1675d1e</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span><a href="https://www.npfa.or.jp/system/faq_kyufu.html">国民年金基金の受給見込み</a>を別に入力できるようにしました。老後の資金見込みとiDeCoなどの受取税は、基金と公的年金それぞれの受給期間を使って計算します。</span> <time datetime="2026-12-14T17:57:04+09:00">2026-12-14 17:57:04</time><span class="changelog-ref"> 0361424</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>国民年金基金・付加保険料は毎月の支払額と<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm">所得控除</a>に反映し、積立見込額や積立元本には加算しないようにしました。</span> <time datetime="2026-12-14T17:27:11+09:00">2026-12-14 17:27:11</time><span class="changelog-ref"> af3e510</span></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>物価上昇を見込む場合、生活費・年金・住宅ローンの実質額を各年の金額から同じ65歳時点の価値に換算するようにしました。</span> <time datetime="2026-12-14T16:55:07+09:00">2026-12-14 16:55:07</time><span class="changelog-ref"> 212bae4</span></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>住宅ローンは公的年金の受給期間に重なる返済分を計上し、印刷用の年齢別比較も各ケースの住宅ローンと企業年金の期間を使って再計算するようにしました。</span> <time datetime="2026-12-14T16:26:09+09:00">2026-12-14 16:26:09</time><span class="changelog-ref"> 1e84eac</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>企業年金の受給開始年齢を公的年金と別に設定できるようにしました。試算期間に入る企業年金を老後資金の見込みに加え、iDeCoなどの受取税は<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm">各年の年金収入</a>に応じて計算します。</span> <time datetime="2026-12-14T15:57:42+09:00">2026-12-14 15:57:42</time><span class="changelog-ref"> c97669d</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span><a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.html">公的年金を繰り下げる</a>場合、iDeCoなどの年金受取時の税額を、ステップ1で設定した年金の受給開始前と開始後に分けて試算するようにしました。</span> <time datetime="2026-12-14T15:25:39+09:00">2026-12-14 15:25:39</time><span class="changelog-ref"> 408c498</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>自営業のiDeCoと小規模企業共済について、受取年額と期間を入力すると、受取が重なる年と片方だけを受け取る年を分けて税額を試算します。<a href="https://kyosai-web.smrj.go.jp/content/s_200_202311_shiori.pdf#page=13">共済の分割受取が試算上300万円に届かない</a>場合は、分割時の税額を「未試算」とします。</span> <time datetime="2026-12-14T14:56:25+09:00">2026-12-14 14:56:25</time><span class="changelog-ref"> 9e98909</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>会社員・第3号の<a href="https://www.ideco-koushiki.jp/guide/structure.html">iDeCoの年金受取を5〜20年</a>で試算できるようにしました。一時金の受取時にかかる住民税は、<a href="https://www.city.fukuoka.lg.jp/zaisei/zeisei/life/kojinshiminkenminzei/027_2.html">市区町村民税と都道府県民税の端数</a>をそれぞれ切り捨てます。</span> <time datetime="2026-12-14T13:56:29+09:00">2026-12-14 13:56:29</time><span class="changelog-ref"> 9be2eb3</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>一時金を受け取るときに、本人の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm">退職所得控除の残額</a>を入力できるようにしました。退職金などとの調整後の残額が分かれば、受取時の税額と手取りの見込みに反映します。</span> <time datetime="2026-12-14T12:54:24+09:00">2026-12-14 12:54:24</time><span class="changelog-ref"> 67019ed</span></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>簡単モードの「<a href="https://www.stat.go.jp/data/kakei/sokuhou/tsuki/pdf/fies_gaikyo2025.pdf#page=20">標準基準消費</a>」の説明を掲載し、<a href="https://www.fsa.go.jp/policy/nisa2/know/">NISAの残り枠</a>や受取後の目標額との差を含む直近の試算機能と更新情報を復元しました。</span> <time datetime="2026-12-14T12:25:16+09:00">2026-12-14 12:25:16</time><span class="changelog-ref"> 84773fe</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.fsa.go.jp/policy/nisa2/know/">NISAの今年の残り年間投資枠</a>を入力し、年内と翌年以降の積立先を分けて試算できるようにしました。iDeCo・小規模企業共済の受取時の税金を引いた後の目標額との差も確認できます。</span> <time datetime="2026-12-14T11:25:57+09:00">2026-12-14 11:25:57</time><span class="changelog-ref"> e449bf3</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.fsa.go.jp/policy/nisa2/know/">NISAの残り非課税保有限度額</a>を入力し、65歳までの積立の配分に反映できるようにしました。NISAの月額上限を少額で指定した場合も、指定額を超えないようにしました。</span> <time datetime="2026-12-14T10:25:46+09:00">2026-12-14 10:25:46</time><span class="changelog-ref"> 903e8a8</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>本人・配偶者の所得や雑所得を編集しても、iDeCoと小規模企業共済の設定済みの上限や0円指定を保持するようにしました。所得を変更すると逆算・順算の試算を更新します。</span> <time datetime="2026-12-14T09:25:30+09:00">2026-12-14 09:25:30</time><span class="changelog-ref"> 1122843</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>iDeCoの試算で、入力した掛金や月額上限を超えないようにしました。1人あたり月5,000円未満は0円とし、<a href="https://www.ideco-koushiki.jp/guide/structure.html">1,000円単位</a>で切り捨てます。企業年金の設定を変更しても手入力した上限を保持します。</span> <time datetime="2026-12-14T09:00:57+09:00">2026-12-14 09:00:57</time><span class="changelog-ref"> 1b833ea</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>夫婦とも会社員の場合に、配偶者の勤務先の<a href="https://www.ideco-koushiki.jp/guide/structure.html">企業年金の掛金相当額とマッチング拠出</a>の選択を入力できるようにしました。配偶者のiDeCo上限を本人と別に算定し、逆算・順算の見込み額と所得控除に反映します。</span> <time datetime="2026-12-14T08:26:00+09:00">2026-12-14 08:26:00</time><span class="changelog-ref"> 386b93e</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>逆算で実際の積立月額を入力した場合、国民年金基金・付加保険料の分を先に差し引いてから、残額を他の積立先へ配分するようにしました。目標額との差が円単位で0円のときは「0円不足」や「0円余り」を表示しないようにしました。</span> <time datetime="2026-12-14T07:54:44+09:00">2026-12-14 07:54:44</time><span class="changelog-ref"> 73e3884</span></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>家賃込みの生活費を入力したときに、その金額をそのまま使うようにしました。ステップ1で条件を変更したときに、逆算の目標額と必要月額も更新するようにしました。</span> <time datetime="2026-12-14T07:20:14+09:00">2026-12-14 07:20:14</time><span class="changelog-ref"> 91070cd</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>夫婦が一時金で受け取る場合に、配偶者分の残高と<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm">退職所得控除の残額</a>を使い、本人と配偶者の税額を別々に試算するようにしました。</span> <time datetime="2026-12-14T06:25:03+09:00">2026-12-14 06:25:03</time><span class="changelog-ref"> b626600</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>夫婦が年金で受け取る場合は、配偶者分の年金月額と残高を入力し、本人・配偶者ごとに受取時の税額を試算するようにしました。付加税の端数処理も修正しました。</span> <time datetime="2026-12-14T05:59:14+09:00">2026-12-14 05:59:14</time><span class="changelog-ref"> d6bdbd6</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>iDeCoなどを年金で受け取る場合の試算に、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm">所得に応じた所得税の基礎控除</a>を反映しました。</span> <time datetime="2026-12-14T04:28:03+09:00">2026-12-14 04:28:03</time><span class="changelog-ref"> 2c3d8a4</span></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>ステップ1で退職金の見込額を変更すると、逆算モードの受取時の税額も同時に更新されるよう修正しました。</span> <time datetime="2026-12-14T03:24:42+09:00">2026-12-14 03:24:42</time><span class="changelog-ref"> 0020f57</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>全角で入力した加入年を保持し、半角と同じ年数で受取時の退職所得控除を試算するようにしました。</span> <time datetime="2026-12-14T02:54:13+09:00">2026-12-14 02:54:13</time><span class="changelog-ref"> 3cf90cb</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>現在のiDeCo・小規模企業共済の残高を逆算の不足額から差し引き、必要月額に反映しました。<a href="https://www.fsa.go.jp/policy/nisa2/know/">NISAの月額上限</a>は円未満を切り捨て、表示された月額で積み立てても総枠を超えないようにしました。</span> <time datetime="2026-12-14T01:35:09+09:00">2026-12-14 01:35:09</time><span class="changelog-ref"> a86cdd8</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>小規模企業共済の掛金を加入者ごとに<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/installment/">月1,000円以上・500円単位</a>で試算します。逆算では、国民年金基金・付加保険料の配分に投資の利回りを適用せず、積立見込額と同じ前提で計算します。</span> <time datetime="2026-12-14T01:23:35+09:00">2026-12-14 01:23:35</time><span class="changelog-ref"> d01d739</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>iDeCoは加入者ごとに<a href="https://www.ideco-koushiki.jp/guide/structure.html">月5,000円以上・1,000円単位</a>で試算し、実際の積立予算から拠出できない端数は次の配分先へ回すよう修正しました。また、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm">年間の所得控除額に国民年金基金・付加保険料の年額</a>を反映しました。</span> <time datetime="2026-12-14T01:03:08+09:00">2026-12-14 01:03:08</time><span class="changelog-ref"> 47a85e8</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>逆算の新しい配分ルールに、企業型DCのマッチング拠出、全角で入力した積立額、手入力した配分上限0円の扱いを統合しました。印刷用シートの修正も反映しています。</span> <time datetime="2026-12-14T00:40:06+09:00">2026-12-14 00:40:06</time><span class="changelog-ref"> 270a325</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>逆算モードでiDeCo・NISA・小規模企業共済の配分上限に0円を手入力すると、その制度への配分を0円として試算します。空欄の場合は制度上限までの自動配分です。</span> <time datetime="2026-12-14T00:13:33+09:00">2026-12-14 00:13:33</time><span class="changelog-ref"> 6f062e2</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>逆算モードの「実際に毎月積み立てられる額」を全角数字で入力しても、半角入力と同じ金額で試算するよう修正しました。</span> <time datetime="2026-12-14T00:00:05+09:00">2026-12-14 00:00:05</time><span class="changelog-ref"> ac1cded</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>オフライン時に、このシミュレーターが保存した正常なページを使用するようにしました。キャッシュの保存処理も見直し、保存に失敗した場合でもオンラインで取得したページは表示されます。</span> <time datetime="2026-12-13T23:53:25+09:00">2026-12-13 23:53:25</time><span class="changelog-ref"> f4fed98</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>制度の枠を超える積立に運用利回りを適用するかどうかを、設定欄の直下で説明し、印刷用の結果シートにもチェックの状態を反映しました。</span> <time datetime="2026-12-13T23:21:02+09:00">2026-12-13 23:21:02</time><span class="changelog-ref"> ec62607</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>による節税額が0円でも、掛金の所得控除による節税額があれば印刷用の結果シートに内訳を表示するよう修正しました。</span> <time datetime="2026-12-13T23:13:55+09:00">2026-12-13 23:13:55</time><span class="changelog-ref"> 0cf6dc8</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>再計算直後に印刷しても、結果シートに最新の金額が表示されるよう修正しました。また、一時的な通信先のエラーでオフライン用のページが上書きされないようにし、古いオフラインデータの整理対象をこのシミュレーターに限定しました。</span> <time datetime="2026-12-13T22:55:22+09:00">2026-12-13 22:55:22</time><span class="changelog-ref"> 6612c45</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>企業型DCのマッチング拠出額を全角数字で入力した場合も、印刷用の結果シートに金額が表示されるよう修正しました。</span> <time datetime="2026-12-13T22:07:10+09:00">2026-12-13 22:07:10</time><span class="changelog-ref"> e5420a1</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.ideco-koushiki.jp/guide/structure.html">企業型DCのマッチング拠出を選択した場合</a>は、本人のiDeCo掛金を0円として試算します。マッチング拠出額は所得控除・節税額と逆算の実質負担に反映し、印刷用の結果シートにも表示します。</span> <time datetime="2026-12-13T21:43:58+09:00">2026-12-13 21:43:58</time><span class="changelog-ref"> aa53980</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm">国民年金基金・付加保険料の掛金</a>を節税額に含めるようにしました。</span> <time datetime="2026-12-13T18:45:30+09:00">2026-12-13 18:45:30</time><span class="changelog-ref"> df327af</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>所得や上限額、順算の掛金額を入力すると、対応する制度のチェックが自動で有効になり、配分と節税額に反映されるよう修正しました。</span> <time datetime="2026-12-13T16:12:20+09:00">2026-12-13 16:12:20</time><span class="changelog-ref"> d28f564</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1135.htm">配偶者のiDeCo・小規模企業共済の掛金</a>について、節税額を本人分と配偶者分に分けて計算するよう修正しました。配偶者に所得がない場合、配偶者分の節税額は0円になります。配偶者の所得を入力すると、その分の節税額も反映されます。</span> <time datetime="2026-12-13T11:55:05+09:00">2026-12-13 11:55:05</time><span class="changelog-ref"> 2ddc637</span></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>現在の残高を、65歳時点の見込み額にも反映するよう修正しました。</span> <time datetime="2026-12-13T07:51:58+09:00">2026-12-13 07:51:58</time><span class="changelog-ref"> 2e901b4</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>「加入した年」と「これまでの掛金総額」の入力を、受取時（一時金）の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm">退職所得控除</a>と税金計算に反映しました。</span> <time datetime="2026-12-13T07:45:57+09:00">2026-12-13 07:45:57</time><span class="changelog-ref"> 997fb23</span></li>
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>「実際に毎月積み立てられる額」が空欄のとき、必要月額を入力欄へ書き戻してしまう処理を取り除きました。</span> <time datetime="2026-12-13T07:30:14+09:00">2026-12-13 07:30:14</time><span class="changelog-ref"> d43af94</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>国民年金基金を満額まで使った場合、<a href="https://www.mhlw.go.jp/content/12500000/001597082.pdf">合算枠の残りがないためiDeCoを使えない</a>扱いにしました。</span> <time datetime="2026-12-13T00:46:57+09:00">2026-12-13 00:46:57</time><span class="changelog-ref"> 4bc7b5a</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>節税額の合計に、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>分の節税額を含めるようにしました。</span> <time datetime="2026-12-12T17:42:02+09:00">2026-12-12 17:42:02</time><span class="changelog-ref"> 1ce0e68</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>iDeCo・小規模企業共済のチェックを入れた場合は満額、外した場合は0円として配分する仕様に統一しました。<a href="https://www.mhlw.go.jp/content/12500000/001597082.pdf">国民年金基金・付加保険料・iDeCoの合算枠（月75,000円）と企業年金・iDeCoの合算枠（月62,000円）</a>は双方向に調整します。</span> <time datetime="2026-12-12">2026-12-12</time></li>
             </ul>
           </div>
         </details>
+        <a class="usage-last-updated" id="usage-last-updated" href="#usage-changelog" aria-label="更新履歴を開く。最終更新 2026-12-15 03:25:26 日本時間"><span>最終更新</span> <time datetime="2026-12-15T03:25:26+09:00"><span class="changelog-stamp-year">2026-</span>12-15 03:25:26</time></a>
+        </div>
       <p class="privacy-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong><br />
               ヘルプチャットを使うと、質問文はAIサービスに送信されます。個人情報は書かないでください。</p>
             <button class="help-fab" id="helpFab" type="button" aria-expanded="false"><img src="icon-192.png" alt="" />AIチャット</button>
@@ -5171,10 +5208,69 @@
             panel.scrollIntoView({ block: 'start' });
           });
         }
+        var lastUpdated = document.getElementById('usage-last-updated');
+        if (lastUpdated) lastUpdated.addEventListener('click', function () {
+          if (window.location.hash === '#usage-changelog') openChangelogFromHash();
+        });
         window.addEventListener('hashchange', openChangelogFromHash);
         if (document.readyState === 'complete') openChangelogFromHash();
         else window.addEventListener('load', openChangelogFromHash, { once: true });
       })();
+    </script>
+    <script>
+        (function () {
+          var list = document.getElementById('changelog-list');
+          if (!list) return;
+          var rows = Array.from(list.children);
+          var latest = 10;
+          var filter = document.getElementById('changelog-category');
+          var button = document.getElementById('changelog-all');
+          var controls = list.previousElementSibling;
+          var status = controls.querySelector('.changelog-status');
+          var showAll = false;
+          var fullTime = rows[0] && rows[0].querySelector('time');
+          var updated = document.getElementById('usage-last-updated');
+          if (fullTime && updated) {
+            var time = updated.querySelector('time');
+            var shown = fullTime.textContent.trim();
+            updated.setAttribute('aria-label', '更新履歴を開く。最終更新 ' + shown + ' 日本時間');
+            time.setAttribute('datetime', fullTime.getAttribute('datetime'));
+            time.replaceChildren();
+            var parts = shown.match(/^(\d{4}-)(.*)$/);
+            if (parts) {
+              var year = document.createElement('span');
+              year.className = 'changelog-stamp-year';
+              year.textContent = parts[1];
+              time.append(year, parts[2]);
+            } else {
+              time.textContent = shown;
+            }
+          }
+          function render() {
+            var category = filter.value;
+            var n = 0;
+            rows.forEach(function (row, idx) {
+              row.hidden = category ? row.dataset.changelogCategory !== category : (!showAll && idx >= latest);
+              if (!row.hidden) n++;
+            });
+            var label = category ? filter.options[filter.selectedIndex].textContent : '';
+            status.textContent = category ? (label + '：' + n + '件') :
+              (showAll ? ('全' + n + '件') : ('最新' + n + '件／全' + rows.length + '件'));
+            button.textContent = showAll && !category ? '最新' + Math.min(rows.length, latest) + '件に戻る' : '全一覧を表示（' + rows.length + '件）';
+            button.hidden = !category && rows.length <= latest;
+          }
+          filter.addEventListener('change', function () {
+            showAll = false;
+            render();
+          });
+          button.addEventListener('click', function () {
+            showAll = filter.value !== '' || !showAll;
+            filter.value = '';
+            render();
+          });
+          render();
+          controls.hidden = false;
+        })();
     </script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
         // ヘルプチャット（質問文だけを中継へ送る。入力金額は送らない）
