@@ -1240,14 +1240,21 @@
                 <label for="rAnnuityYears">iDeCoの年金受取期間</label>
                 <p class="hint">5〜20年の間で入力します。選べる期間は金融機関の取扱いによります。夫婦で試算する場合は同じ受取期間を使います。</p>
                 <div class="input-row"><input type="number" id="rAnnuityYears" min="5" max="20" step="1" value="20" /><span class="unit">年</span></div>
+                <label for="rAnnuityStartAge">iDeCoの年金受取開始年齢（夫婦共通・任意）</label>
+                <div class="input-row"><input type="number" id="rAnnuityStartAge" min="65" max="74" step="1" placeholder="65" /><span class="unit">歳</span></div>
+                <p class="hint">65歳以上の税制で試算します。実際に指定できる開始時期は、受給資格や金融機関の取扱いを確認してください。</p>
               </div>
               <details id="rCashFlowWrap" hidden>
                 <summary>iDeCoと小規模企業共済の受取期間・年額を指定する（任意）</summary>
-                <p class="hint">受取期間だけでも指定できます。両制度とも65歳から受け取る前提で、年額が空欄なら見込み額を受取期間で割ります。受取りがない場合は0円を入力してください。詳細試算で期間を指定しない場合はiDeCoを20年、共済を10年とします。共済の分割受取には所定の要件があります。</p>
+                <p class="hint">受取期間だけでも指定できます。開始年齢の空欄は65歳。年額が空欄なら見込み額を受取期間で割ります。65歳以上の税制で年単位の試算を行います。受取りがない場合は0円を入力してください。詳細試算で期間を指定しない場合はiDeCoを20年、共済を10年とします。共済の分割受取には所定の要件があります。</p>
                 <label for="rCashFlowIdecoYears">iDeCoの受取期間（夫婦共通）</label>
                 <div class="input-row"><input type="number" id="rCashFlowIdecoYears" min="5" max="20" step="1" placeholder="未指定" /><span class="unit">年</span></div>
                 <label for="rCashFlowSmallYears">小規模企業共済の分割受取期間（夫婦共通）</label>
                 <select id="rCashFlowSmallYears"><option value="">未指定</option><option value="10">10年</option><option value="15">15年</option></select>
+                <label for="rCashFlowIdecoStartAge">iDeCoの受取開始年齢（夫婦共通・任意）</label>
+                <div class="input-row"><input type="number" id="rCashFlowIdecoStartAge" min="65" max="74" step="1" placeholder="65" /><span class="unit">歳</span></div>
+                <label for="rCashFlowSmallStartAge">小規模企業共済の分割受取開始年齢（夫婦共通・任意）</label>
+                <div class="input-row"><input type="number" id="rCashFlowSmallStartAge" min="65" max="110" step="1" placeholder="65" /><span class="unit">歳</span></div>
                 <label for="rCashFlowIdecoAnnual">本人のiDeCo受取年額</label>
                 <div class="input-row"><input type="text" class="money" id="rCashFlowIdecoAnnual" inputmode="numeric" placeholder="空欄＝見込みから試算" /><span class="unit">円／年</span></div>
                 <label for="rCashFlowSmallAnnual">本人の小規模企業共済の分割受取年額</label>
@@ -3176,6 +3183,9 @@
           var requestedAnnuityYears = canSetAnnuityYears ? Number(annuityYearsField.value || 20) : 20;
           var validAnnuityYears = Number.isInteger(requestedAnnuityYears) && requestedAnnuityYears >= 5 && requestedAnnuityYears <= 20;
           var annuityYears = validAnnuityYears ? requestedAnnuityYears : 20;
+          var annuityStart = canSetAnnuityYears ? Number($("rAnnuityStartAge").value || 65) : 65;
+          var validAnnuityStart = Number.isInteger(annuityStart) && annuityStart >= 65 && annuityStart <= 74;
+          var annuityOffset = validAnnuityStart ? annuityStart - 65 : 0;
           var annualFrame = frameAmount / annuityYears;
           var separatePensionTiming = e.corp > 0 && Math.max(0, e.corpStartAge - 65) !== Math.max(0, e.startAge - 65);
           var pensionTimingNote = separatePensionTiming
@@ -3198,15 +3208,17 @@
           function annuityTaxIncrease(pension, added) {
             return added <= 0 ? 0 : Math.max(0, annuityTax(pension + added) - annuityTax(pension));
           }
+          function pensionIncomeAtAge(pension, ageAtReceipt) {
+            var pensionReceived = ageAtReceipt >= e.startAge ? pension.public : 0;
+            if (ageAtReceipt >= e.corpStartAge) pensionReceived += pension.corp;
+            if (ageAtReceipt >= e.fundStartAge && ageAtReceipt < e.fundEndAge) pensionReceived += pension.fund;
+            var fukaReceived = ageAtReceipt >= e.startAge ? pension.fukaAnnual : 0;
+            return pensionReceived * 12 + fukaReceived;
+          }
           function annuityTaxOverYears(pension, added, firstYear, endYear) {
             var totalTax = 0;
             for (var year = firstYear; year < endYear; year++) {
-              var ageAtReceipt = 65 + year;
-              var pensionReceived = ageAtReceipt >= e.startAge ? pension.public : 0;
-              if (ageAtReceipt >= e.corpStartAge) pensionReceived += pension.corp;
-              if (ageAtReceipt >= e.fundStartAge && ageAtReceipt < e.fundEndAge) pensionReceived += pension.fund;
-              var fukaReceived = ageAtReceipt >= e.startAge ? pension.fukaAnnual : 0;
-              totalTax += annuityTaxIncrease(pensionReceived * 12 + fukaReceived, added);
+              totalTax += annuityTaxIncrease(pensionIncomeAtAge(pension, 65 + year), added);
             }
             return totalTax;
           }
@@ -3238,7 +3250,10 @@
           var cashFlowYearsInput = $("rCashFlowIdecoYears").value;
           var cashFlowSmallYearsInput = $("rCashFlowSmallYears").value;
           var hasCashFlowAmount = cashFlowBlank.includes(false);
-          var useCashFlow = !cashFlowWrap.hidden && (hasCashFlowAmount || cashFlowYearsInput !== "" || cashFlowSmallYearsInput !== "");
+          var cashFlowIdecoStartInput = $("rCashFlowIdecoStartAge").value;
+          var cashFlowSmallStartInput = $("rCashFlowSmallStartAge").value;
+          var useCashFlow = !cashFlowWrap.hidden && (hasCashFlowAmount || cashFlowYearsInput !== "" || cashFlowSmallYearsInput !== ""
+            || cashFlowIdecoStartInput !== "" || cashFlowSmallStartInput !== "");
           var ownCashFlowFallback = useCashFlow && (cashFlowBlank[0] || cashFlowBlank[1]);
           var spouseCashFlowFallback = useCashFlow && separateAnnuity && (cashFlowBlank[2] || cashFlowBlank[3]);
           var needSpouseBalance = separateReceipt && paidTotal > 0 && (!useCashFlow || ownCashFlowFallback || spouseCashFlowFallback);
@@ -3289,7 +3304,7 @@
           var spousePension = separateAnnuity ? readSpousePension() : { public: 0, corp: 0, fund: 0, fukaAnnual: 0 };
           var ownPension = spousePension && { public: e.pensionAdj - spousePension.public,
             corp: e.corp - spousePension.corp, fund: e.fund - spousePension.fund, fukaAnnual: e.fukaAnnual - spousePension.fukaAnnual };
-          var annuityTaxTotal = annuityTaxOverYears(householdPension, annualFrame, 0, annuityYears);
+          var annuityTaxTotal = annuityTaxOverYears(householdPension, annualFrame, annuityOffset, annuityOffset + annuityYears);
           var annuityPensionDetail = "ステップ1の年金を、各年の受給状況に応じて合算します。";
           if (separateAnnuity && !useCashFlow) {
             if (!spousePension || spouseBalance === null) {
@@ -3297,8 +3312,8 @@
               receiptShareNote = "配偶者分の年金月額・内訳と現在の残高を、それぞれ世帯の合計額の範囲内で入力してください。";
             } else {
               var spouseAnnualFrame = spouseFrame / annuityYears;
-              var ownAnnuityTax = annuityTaxOverYears(ownPension, annualFrame - spouseAnnualFrame, 0, annuityYears);
-              var spouseAnnuityTax = annuityTaxOverYears(spousePension, spouseAnnualFrame, 0, annuityYears);
+              var ownAnnuityTax = annuityTaxOverYears(ownPension, annualFrame - spouseAnnualFrame, annuityOffset, annuityOffset + annuityYears);
+              var spouseAnnuityTax = annuityTaxOverYears(spousePension, spouseAnnualFrame, annuityOffset, annuityOffset + annuityYears);
               annuityTaxTotal = ownAnnuityTax + spouseAnnuityTax;
               annuityPensionDetail = "受取期間全体の税額差は、本人 約" + fmt(ownAnnuityTax)
                 + "円、配偶者 約" + fmt(spouseAnnuityTax) + "円です。";
@@ -3307,6 +3322,10 @@
           if (exitMethod === "annuity" && frameAmount > 0 && !validAnnuityYears) {
             annuityTaxTotal = null;
             receiptShareNote = "iDeCoの年金受取期間は5〜20年の整数で入力してください。";
+          }
+          if (exitMethod === "annuity" && frameAmount > 0 && !validAnnuityStart) {
+            annuityTaxTotal = null;
+            receiptShareNote = "iDeCoの受取開始年齢は65〜74歳の整数で入力してください。";
           }
           if (exitMethod === "annuity" && !useCashFlow && annuityTaxTotal !== null && actualSmallFV > 0) {
             // 内訳不明の現在残高をすべて加えても、試算上の分割要件を満たせない場合を判定する。
@@ -3328,11 +3347,15 @@
             });
             var idecoYears = Number(cashFlowYearsInput || 20);
             var smallYears = Number(cashFlowSmallYearsInput || 10);
+            var idecoStart = Number(cashFlowIdecoStartInput || 65);
+            var smallStart = Number(cashFlowSmallStartInput || 65);
             var ownSmallBalance = needOwnSmallBalance ? readExitAmount("rCashFlowOwnSmallBalance", ownBalance) : 0;
             var spouseSmallBalance = needSpouseSmallBalance ? readExitAmount("rCashFlowSpouseSmallBalance", spouseBalance) : 0;
             var ownSmallEstimate = ownSmallFV + ownSmallBalance;
             var spouseSmallEstimate = spouseSmallFV + spouseSmallBalance;
-            if (cashFlow.includes(null) || !spousePension || !Number.isInteger(idecoYears) || idecoYears < 5 || idecoYears > 20 || (smallYears !== 10 && smallYears !== 15)) {
+            if (!Number.isInteger(idecoStart) || idecoStart < 65 || idecoStart > 74 || !Number.isInteger(smallStart) || smallStart < 65 || smallStart > 110) {
+              receiptShareNote = "受取開始年齢はiDeCoが65〜74歳、共済が65〜110歳の整数で入力してください。";
+            } else if (cashFlow.includes(null) || !spousePension || !Number.isInteger(idecoYears) || idecoYears < 5 || idecoYears > 20 || (smallYears !== 10 && smallYears !== 15)) {
               receiptShareNote = "受取年額は0円以上の整数、iDeCoの受取期間は5〜20年で入力してください。夫婦の場合は配偶者の年金月額と内訳も入力してください。";
             } else if (spouseBalance === null || ownSmallBalance === null || spouseSmallBalance === null) {
               receiptShareNote = "空欄の受取年額を試算するため、現在の残高の配偶者分や小規模企業共済分を、表示された欄に入力してください。該当する残高がなければ0円です。";
@@ -3344,10 +3367,15 @@
               annuityTaxTotal = null;
             } else {
               function cashFlowTax(pension, idecoAnnual, smallAnnual) {
-                var overlap = Math.min(idecoYears, smallYears);
-                return annuityTaxOverYears(pension, idecoAnnual + smallAnnual, 0, overlap)
-                  + annuityTaxOverYears(pension, idecoAnnual, overlap, idecoYears)
-                  + annuityTaxOverYears(pension, smallAnnual, overlap, smallYears);
+                var totalTax = 0;
+                var idecoEnd = idecoStart + idecoYears;
+                var smallEnd = smallStart + smallYears;
+                for (var ageAtReceipt = Math.min(idecoStart, smallStart); ageAtReceipt < Math.max(idecoEnd, smallEnd); ageAtReceipt++) {
+                  var added = ageAtReceipt >= idecoStart && ageAtReceipt < idecoEnd ? idecoAnnual : 0;
+                  if (ageAtReceipt >= smallStart && ageAtReceipt < smallEnd) added += smallAnnual;
+                  totalTax += annuityTaxIncrease(pensionIncomeAtAge(pension, ageAtReceipt), added);
+                }
+                return totalTax;
               }
               var ownIdecoAnnual = cashFlowBlank[0] ? (actualIdecoFV - spouseIdecoFV + ownBalance - ownSmallBalance) / idecoYears : cashFlow[0];
               var ownSmallAnnual = cashFlowBlank[1] ? ownSmallEstimate / smallYears : cashFlow[1];
@@ -3356,7 +3384,10 @@
               annuityTaxTotal = cashFlowTax(ownPension, ownIdecoAnnual, ownSmallAnnual)
                 + cashFlowTax(spousePension, spouseIdecoAnnual, spouseSmallAnnual);
               cashFlowTotal = (ownIdecoAnnual + spouseIdecoAnnual) * idecoYears + (ownSmallAnnual + spouseSmallAnnual) * smallYears;
-              cashFlowDetail = (hasCashFlowAmount ? "【受取年額を入力した試算】" : "【受取期間を指定した試算】") + "iDeCo " + idecoYears + "年、小規模企業共済 " + smallYears + "年。受取総額は約" + fmt(cashFlowTotal)
+              var showStartAges = idecoStart !== 65 || smallStart !== 65;
+              cashFlowDetail = (hasCashFlowAmount ? "【受取年額を入力した試算】" : "【受取期間を指定した試算】") + "iDeCo " + idecoYears + "年"
+                + (showStartAges ? "（" + idecoStart + "歳開始）" : "") + "、小規模企業共済 " + smallYears + "年"
+                + (showStartAges ? "（" + smallStart + "歳開始）" : "") + "。受取総額は約" + fmt(cashFlowTotal)
                 + "円、各年の受取額をその年の年金収入に合算した税額差の合計は約" + fmt(annuityTaxTotal) + "円です。";
               if (ownCashFlowFallback || spouseCashFlowFallback) cashFlowDetail += " 空欄の年額は見込み額から計算しています。";
             }
@@ -3375,7 +3406,7 @@
             var annuityTaxSummary = e.startAge > 65 || e.corpStartAge > 65 || e.fund > 0 ? "受取期間全体の税額差は約" + fmt(annuityTaxTotal) + "円です。"
               : "受取による税額差は年あたり約" + fmt(annuityTaxTotal / annuityYears) + "円 × " + annuityYears + "年 ＝ 約" + fmt(annuityTaxTotal) + "円です。";
             var annuityDetail = receiptShareNote || (cashFlowDetail ? cashFlowDetail + pensionTimingNote
-              : "【年金】受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
+              : "【年金】" + annuityStart + "歳からの受取額は年" + fmt(annualFrame) + "円（" + fmt(frameAmount)
                 + "円 ÷ " + annuityYears + "年）です。" + annuityPensionDetail + pensionTimingNote + annuityTaxSummary
                 + "65歳以上の公的年金等控除と令和8・9年分の税制を全期間に当てはめた概算で、社会保険料への影響は含みません。"
                 + (canSetAnnuityYears ? "" : " 自営業の20年は比較用の前提です。小規模企業共済の分割受取は、条件を満たす場合に10年または15年です。"));
@@ -3848,7 +3879,7 @@
               $("rAnnuitySpouseBalance").value = "";
               $("rLumpSpouseDeduction").value = "";
               $("rLumpOwnDeduction").value = "";
-              cashFlowAmountIds.concat("rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance", "rCashFlowIdecoYears", "rCashFlowSmallYears").forEach(function (id) { $(id).value = ""; });
+              cashFlowAmountIds.concat("rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance", "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
             }
             state.household = this.value;
             resetHousehold();
@@ -4060,7 +4091,8 @@
         });
         document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.addEventListener("change", calcReverse); });
         $("rAnnuityYears").addEventListener("input", calcReverse);
-        cashFlowAmountIds.concat("rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance").forEach(function (id) {
+        $("rAnnuityStartAge").addEventListener("input", calcReverse);
+        cashFlowAmountIds.concat("rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance").forEach(function (id) {
           $(id).addEventListener("input", calcReverse);
         });
         $("rCashFlowSmallYears").addEventListener("change", calcReverse);
