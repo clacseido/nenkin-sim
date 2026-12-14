@@ -3219,7 +3219,20 @@
           // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
           var allocIdeco = idecoCeil;
           var allocSmall = smallCeil;
-          var changedOutsideFactor = state.outInvest ? fvFactor(changedIdecoMonths, rRate) : changedIdecoMonths;
+          // 切り替えは少なくとも12か月先。現在の暦年のNISA残枠は切り替え前の積立にだけ適用する。
+          var changedNisaFactor = fvFactor(changedIdecoMonths, rRate);
+          var changedOutsideFactor = state.outInvest ? changedNisaFactor : changedIdecoMonths;
+          function transferToNisa(transfer, monthlyNisa) {
+            return Math.min(transfer, Math.max(0, nisaCeil - monthlyNisa));
+          }
+          function transferAllocationNote(monthlyNisa, monthlyOutside) {
+            if (monthlyNisa + monthlyOutside <= 0) return "";
+            var destinations = [];
+            if (monthlyNisa > 0) destinations.push("NISAに月" + fmt(monthlyNisa) + "円");
+            if (monthlyOutside > 0) destinations.push("枠外に月" + fmt(monthlyOutside) + "円");
+            return " " + (pensionStopMonths ? "老齢基礎年金の繰上げ開始（" + e.startAge + "歳）" : "60歳")
+              + "以降は、減ったiDeCo掛金を" + destinations.join("、") + "回します。";
+          }
           var idecoFees = readIdecoFees();
           var plannedIdecoSplit = splitByOwnCap(allocIdeco, ownIdecoCapMax());
           var reducedPlannedOwn = pensionStopMonths ? plannedIdecoSplit.own
@@ -3227,8 +3240,7 @@
           var reducedPlannedSpouse = pensionStopMonths ? plannedIdecoSplit.spouse : 0;
           var plannedIdecoFV = idecoFutureValue(plannedIdecoSplit.own, months, rRate, idecoFees, reducedPlannedOwn, changedIdecoMonths)
             + idecoFutureValue(plannedIdecoSplit.spouse, months, rRate, idecoFees, reducedPlannedSpouse, pensionStopMonths);
-          var plannedTransferFV = (reducedPlannedOwn + reducedPlannedSpouse) * changedOutsideFactor;
-          var plannedIdecoAndTransferFV = plannedIdecoFV + plannedTransferFV;
+          var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse;
           var showSmallEstimate = state.attribute === "self";
           var showSpouseSmallEstimate = spouseTaxAttr() === "self";
           $("rSmallEstimateFields").hidden = !showSmallEstimate;
@@ -3246,18 +3258,42 @@
           }
           var plannedSmallSplit = splitByOwnCap(allocSmall, SMALL_MAX);
           var plannedSmallFV = smallBenefit(plannedSmallSplit.own, expectedOwnSmall) + smallBenefit(plannedSmallSplit.spouse, expectedSpouseSmall);
-          var needNisaAndOut = Math.max(0, shortfall - plannedIdecoAndTransferFV - plannedSmallFV);
+          var remainingFV = shortfall - plannedIdecoFV - plannedSmallFV;
+          var needNisaAndOut = Math.max(0, remainingFV - plannedTransfer * changedOutsideFactor);
           var regularOnlyFV = nisaThisYearCeil * factor;
           var maxNisaPlanFV = regularOnlyFV + (nisaCeil - nisaThisYearCeil) * mixedFactor;
           var plannedNisa = needNisaAndOut <= regularOnlyFV ? needNisaAndOut / factor
             : Math.min(nisaCeil, nisaThisYearCeil + (needNisaAndOut - regularOnlyFV) / mixedFactor);
           var plannedOut = Math.max(0, needNisaAndOut - maxNisaPlanFV) / factorOut;
+          var transferGrowthDifference = changedNisaFactor - changedOutsideFactor;
+          if (needNisaAndOut <= transferToNisa(plannedTransfer, 0) * transferGrowthDifference) {
+            plannedNisa = 0;
+            plannedOut = 0;
+          } else if (plannedTransfer > 0 && nisaCeil > 0 && transferGrowthDifference > 0) {
+            // NISAを先に使うと必要月額と、切り替え後に残るNISAの余裕が連動する。
+            var least = 0;
+            var most = plannedNisa + plannedOut;
+            for (var iteration = 0; iteration < 48; iteration++) {
+              var candidate = (least + most) / 2;
+              var monthlyNisa = Math.min(nisaCeil, candidate);
+              var firstYearShift = Math.max(0, monthlyNisa - nisaThisYearCeil);
+              var futureValue = monthlyNisa * factor + (candidate - monthlyNisa) * factorOut
+                - firstYearShift * (nisaFactorThisYear - outFactorThisYear)
+                + plannedTransfer * changedOutsideFactor + transferToNisa(plannedTransfer, monthlyNisa) * transferGrowthDifference;
+              if (futureValue >= remainingFV) most = candidate;
+              else least = candidate;
+            }
+            plannedNisa = Math.min(nisaCeil, most);
+            plannedOut = Math.max(0, most - plannedNisa);
+          }
           var plannedShift = Math.max(0, plannedNisa - nisaThisYearCeil);
           var averageShift = plannedShift * monthsThisYear / months;
           var allocNisa = plannedNisa - averageShift;
           var allocOut = plannedOut + averageShift;
-          var plannedNisaFV = plannedNisa * factor - plannedShift * nisaFactorThisYear;
-          var plannedOutFV = plannedOut * factorOut + plannedShift * outFactorThisYear + plannedTransferFV;
+          var plannedNisaTransfer = transferToNisa(plannedTransfer, plannedNisa);
+          var plannedNisaFV = plannedNisa * factor - plannedShift * nisaFactorThisYear + plannedNisaTransfer * changedNisaFactor;
+          var plannedOutFV = plannedOut * factorOut + plannedShift * outFactorThisYear
+            + (plannedTransfer - plannedNisaTransfer) * changedOutsideFactor;
           var nisaRangeEl = $("rNisaLimitRange");
           if (nisaRangeEl) {
             var ceilAll = Math.floor(nisaCap / 1000) * 1000;
@@ -3300,14 +3336,17 @@
           var actNisa = Math.min(nisaCeil, actRest); actRest -= actNisa;
           var actOut = actRest;
           var actualShift = Math.max(0, actNisa - nisaThisYearCeil);
-          var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear;
           var actualIdecoSplit = splitByOwnCap(actIdeco, ownIdecoCapMax());
           var reducedActualOwn = pensionStopMonths ? actualIdecoSplit.own
             : futureFifthMonths ? Math.max(0, actualIdecoSplit.own - IDECO_MAX_K5) : 0;
           var reducedActualSpouse = pensionStopMonths ? actualIdecoSplit.spouse : 0;
           var spouseIdecoFV = idecoFutureValue(actualIdecoSplit.spouse, months, rRate, idecoFees, reducedActualSpouse, pensionStopMonths);
           var actualIdecoFV = idecoFutureValue(actualIdecoSplit.own, months, rRate, idecoFees, reducedActualOwn, changedIdecoMonths) + spouseIdecoFV;
-          var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear + (reducedActualOwn + reducedActualSpouse) * changedOutsideFactor;
+          var actualTransfer = reducedActualOwn + reducedActualSpouse;
+          var actualNisaTransfer = transferToNisa(actualTransfer, actNisa);
+          var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear + actualNisaTransfer * changedNisaFactor;
+          var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear
+            + (actualTransfer - actualNisaTransfer) * changedOutsideFactor;
 
           // --- 税額（枠内の掛金のみ所得控除。実際額の入力があればそちらで計算） ---
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
@@ -3859,11 +3898,10 @@
               ? "国民年金基金とiDeCoは合算で月75,000円までです。iDeCoの上限 月" + fmt(reserved) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、月" + fmt(Math.max(0, IDECO_MAX_K1 - reserved)) + "円まで入力できます。"
               : "国民年金基金とiDeCoは合算で月75,000円までです。先に入れた額を差し引いた残りまでしか入力できません。";
           });
-          $("rAllocNote").textContent = state.attribute === "self"
-            ? "配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。"
-            : state.attribute === "cat3"
-            ? "配分は iDeCo（上限は「配分の条件」で変わります）に充てた計算です。第3号被保険者は小規模企業共済に加入できないため、配分先は iDeCo と制度の枠外の積立だけになります。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。"
-            : "配分は iDeCo（上限は「配分の条件」で変わります）に充てた計算です。会社員は小規模企業共済に加入できないため、配分先は iDeCo と制度の枠外の積立だけになります。必要月額は、不足分を終価係数（毎月積立・月複利）で割り戻して求めています。";
+          var allocationOrder = state.attribute === "self" ? "iDeCo → 小規模企業共済" : "iDeCo";
+          if (state.nisaUse) allocationOrder += " → NISA";
+          $("rAllocNote").textContent = "配分順は" + allocationOrder + " → 枠外の積立です。必要月額は積立の運用益を含めて計算します。"
+            + (plannedTransfer > 0 ? " 以下は必要月額で積み立てる場合です。" + transferAllocationNote(plannedNisaTransfer, plannedTransfer - plannedNisaTransfer) : "");
           var yearAllocation = $("rNisaYearAllocation");
           yearAllocation.hidden = plannedShift <= 0;
           yearAllocation.textContent = plannedShift > 0
@@ -3953,10 +3991,9 @@
           if (actualShift > 0) $("rProjectedDetail").textContent += " 年内の" + monthsThisYear + "か月は、NISAに月" + fmt(nisaThisYearCeil) + "円、枠外に月" + fmt(actOut + actualShift) + "円を配分します。";
           if (futureFifthYears) {
             $("rProjectedDetail").textContent += " 60歳以降の月額予算は約" + fmt(Math.max(0, actualMonthly - kikinMonthly)) + "円です。";
-            if (reducedActualOwn > 0) $("rProjectedDetail").textContent += " 本人のiDeCo上限を超える月" + fmt(reducedActualOwn) + "円は枠外に回します。";
           }
-          if (pensionStopMonths) $("rProjectedDetail").textContent += " 老齢基礎年金の繰上げ開始（" + e.startAge
-            + "歳）以降はiDeCo掛金を0円とし、その分の積立予算は枠外などに配分します。";
+          if (pensionStopMonths) $("rProjectedDetail").textContent += " 老齢基礎年金の繰上げ開始（" + e.startAge + "歳）以降のiDeCo掛金は0円です。";
+          $("rProjectedDetail").textContent += transferAllocationNote(actualNisaTransfer, actualTransfer - actualNisaTransfer);
           if (actIdeco > 0) $("rProjectedDetail").textContent += idecoFees.monthly > 0 || idecoFees.initial > 0 ? " 入力したiDeCoの手数料を差し引いています。" : " iDeCoの手数料は0円で試算しています。";
           if (hasSmallEstimate) $("rProjectedDetail").textContent += " 小規模企業共済は入力した受取見込みを反映しています。";
           if (earlyIdeco) $("rProjectedDetail").textContent += " ここではiDeCoを65歳時点で評価します。受取税を引いた見込みには、" + idecoReceiptAge + "歳でのiDeCo受取開始を反映します。";
@@ -4964,6 +5001,7 @@
               + '<p>' + txt('rPremiseSummary') + '</p>'
               + '<p>' + txt('rStartAgeNote') + '</p>'
               + '<p>' + txt('rIncomeExplain') + '</p>'
+              + '<p>' + txt('rProjectedDetail') + '</p>'
               + '<p>' + txt('rExitDetail') + '</p>'
               + '<p>' + txt('rAllocNote') + '</p></div></div>';
             html += '<div class="ps-sec"><h3>解説（計算の根拠）</h3><div class="ps-advice">'
