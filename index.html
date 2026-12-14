@@ -786,6 +786,7 @@
           <div class="usage-panel" id="usage-changelog" hidden>
             <p class="lead"><strong>更新情報</strong>：計算ロジックの修正や機能の追加を、新しい順に記録します。</p>
             <ul class="changelog">
+              <li><span>合計所得が2,400万円を超える場合に、住民税の基礎控除の減額を掛金による節税額と年金受取税の試算に反映しました。</span> <time datetime="2026-12-15T01:24:00+09:00">2026-12-15 01:24:00</time><span class="changelog-ref"> 5214693</span></li>
               <li><span>令和9年分に給与と年金を受け取る場合の所得金額調整控除の順序を修正し、iDeCoや小規模企業共済の受取税と手取りに反映しました。</span> <time datetime="2026-12-15T00:53:38+09:00">2026-12-15 00:53:38</time><span class="changelog-ref"> 872282c</span></li>
               <li><span>iDeCoを65歳前に年金で受け取る場合、受取開始までの掛金を、受取時の税額・手取り・積立期間の節税額に反映できるようにしました。</span> <time datetime="2026-12-15T00:26:01+09:00">2026-12-15 00:26:01</time><span class="changelog-ref"> 4471f29</span></li>
               <li><span>令和9年分の年金受取税を選ぶと、給与所得控除と公的年金等控除の合計上限280万円をiDeCoや小規模企業共済の手取りの試算に反映します。</span> <time datetime="2026-12-14T23:55:03+09:00">2026-12-14 23:55:03</time><span class="changelog-ref"> c99652b</span></li>
@@ -1798,7 +1799,6 @@
         /* ================= 定数 ================= */
         var NP_PREMIUM = 215040;        // 国民年金保険料（2026年度 月17,920円×12）
         var BLUE_DEDUCTION = 650000;    // 青色申告特別控除
-        var RESIDENT_BASIC = 430000;    // 住民税の基礎控除
         var SMALL_MAX = 70000;          // 小規模企業共済の上限（月額）
         var PENSION_FULL_YEAR = 847296; // 老齢基礎年金 満額（2026年度・年額）
         var PENSION_FULL_MONTH = 70608; // 老齢基礎年金 満額（2026年度・月額）
@@ -1949,6 +1949,13 @@
           if (total <= 25000000) return 160000;
           return 0;
         }
+        // 住民税の基礎控除（前年の合計所得金額）
+        function residentBasicDeduction(total) {
+          if (total <= 24000000) return 430000;
+          if (total <= 24500000) return 290000;
+          if (total <= 25000000) return 150000;
+          return 0;
+        }
         function floor1000(n) { return Math.floor(Math.max(n, 0) / 1000) * 1000; }
         function incomeTaxWithSurtax(tax) {
           // 千円単位の課税所得と整数％の税率から求めた本税は円単位の整数。
@@ -1967,7 +1974,7 @@
           else { rate = 0.45; ded = 4796000; }
           var tax = it * rate - ded;
           if (tax < 0) tax = 0;
-          var rt = floor1000(total - social - RESIDENT_BASIC - contribution);
+          var rt = floor1000(total - social - residentBasicDeduction(total) - contribution);
           return {
             // 付加税2.1%：令和8年分は復興特別所得税2.1%、令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%（合計は同じ2.1%）
             itaxable: it, itax: incomeTaxWithSurtax(tax),
