@@ -1361,6 +1361,12 @@
             <p class="note" id="rAllocNote">配分は iDeCo（上限は「配分の条件」で変わります）→ 小規模企業共済（月70,000円上限）の順に充てた計算です。必要月額は、不足分を運用益を入れた積立計算で割り戻して求めています。</p>
             <p class="note" id="rNisaYearAllocation" hidden></p>
 
+            <div class="rows" id="rActualTaxAllocation">
+              <div class="row"><span class="name"><strong>節税計算に使った積立の配分</strong><small id="rActualTaxBasis"></small></span></div>
+              <ul id="rActualTaxShares" hidden></ul>
+              <p class="note" id="rActualTaxNote" hidden></p>
+            </div>
+
             <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span></h3>
             <div class="rows">
               <div class="row total-row">
@@ -3303,6 +3309,43 @@
           $("rBarIdeco").style.width = (allocIdeco / barDenom * 100) + "%";
           $("rBarSmall").style.width = (allocSmall / barDenom * 100) + "%";
           $("rBarOut").style.width = (allocOut / barDenom * 100) + "%";
+
+          // Presentation only. Reuse the amounts already calculated above.
+          renderActualTaxAllocation({hasActual: hasActual, budget: actualMonthly, ideco: actIdeco,
+            small: actSmall, nisa: actNisa, outside: actOut, shift: actualShift, kikin: kikinMonthly,
+            matching: matchingMonthly(), deduction: deductionAnnual, saving: tb.contrib});
+          function renderActualTaxAllocation(x) {
+            var basis = $("rActualTaxBasis"), list = $("rActualTaxShares"), note = $("rActualTaxNote");
+            basis.textContent = x.hasActual ? "実際の積立予算：月" + fmt(x.budget) + "円" : "実際の積立額が空欄のため、必要月額で試算中です。";
+            list.textContent = "";
+            list.hidden = true;
+            note.hidden = !x.hasActual;
+            note.textContent = "";
+            if (!x.hasActual) return;
+            function add(label, amount, suffix, showZero) {
+              if (amount <= 0 && !showZero) return;
+              var li = document.createElement("li");
+              li.textContent = label + "：月" + fmt(amount) + "円" + suffix;
+              list.appendChild(li);
+              list.hidden = false;
+            }
+            var deductible = "（所得控除の対象）", noDeduction = "（掛金の所得控除なし）";
+            add("国民年金基金・付加保険料", x.kikin, "（社会保険料控除の対象）");
+            add("iDeCo", x.ideco, deductible);
+            add("小規模企業共済", x.small, deductible);
+            add("企業型DCマッチング拠出（予算とは別枠）", x.matching, deductible);
+            if (x.shift > 0) {
+              add("NISA（年内）", x.nisa - x.shift, noDeduction, true);
+              add("枠外の積立（年内）", x.outside + x.shift, noDeduction);
+              add("NISA（翌年以降）", x.nisa, noDeduction);
+              add("枠外の積立（翌年以降）", x.outside, noDeduction, true);
+            } else {
+              add("NISA", x.nisa, noDeduction);
+              add("枠外の積立", x.outside, noDeduction);
+            }
+            note.textContent = "年間の所得控除：" + fmt(x.deduction) + "円。掛金・保険料による節税の目安：年" + fmt(x.saving) + "円。"
+              + (x.kikin > x.budget ? " 設定済みの国民年金基金・付加保険料が積立予算を超えています。" : "");
+          }
 
           animateNum($("rTaxTotal"), tb.total);
           $("rTaxTotal").dataset.contribSaving = tb.contrib;
