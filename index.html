@@ -1390,12 +1390,28 @@
               </details>
               <p class="hint">入力した残高は65歳時点の見込みとして扱います。今のiDeCo残高を運用する場合は、下の任意欄で指定できます。預貯金やNISAの資産は、ステップ1の「貯蓄の見込み」に65歳時点の金額を入れてください。</p>
               <div id="rSmallEstimateFields" hidden>
-                <label for="rSmallOwnEstimate">本人の65歳時点の共済金見込み（任意）</label>
-                <p class="hint">中小機構などで確認した税引前の共済金を入力できます。この欄の金額に含まれる現在の残高は、下の「現在の残高」に入れないでください。掛金や請求事由を変えた場合は、受取見込みを確認し直してください。</p>
+                <label for="rSmallOwnEstimate">本人の65歳時点の共済金・解約手当金見込み（任意）</label>
+                <p class="hint">中小機構などで確認した税引前の共済金や解約手当金を入力できます。この欄の金額に含まれる現在の残高は、下の「現在の残高」に入れないでください。掛金や請求事由を変えた場合は、受取見込みを確認し直してください。</p>
                 <div class="input-row"><input type="text" class="money" id="rSmallOwnEstimate" inputmode="numeric" placeholder="空欄なら掛金から概算" /><span class="unit">円</span></div>
+                <label class="check-row"><input type="checkbox" id="rSmallOwnCancellation" /> 本人は65歳で任意解約する</label>
+                <div id="rSmallOwnCancellationFields" hidden>
+                  <p class="hint">受取見込みが空欄の場合は、2004年4月以降に加入し、掛金額が一定だった場合を試算できます。掛金額を変更した場合などは、中小機構で確認した解約手当金を上の欄に入力してください。65歳未満の任意解約は一時所得として扱われます。</p>
+                  <label for="rSmallOwnCancellationMonthly">掛金月額（解約まで一定の場合）</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="rSmallOwnCancellationMonthly" inputmode="numeric" /><span class="unit">円／月</span></div>
+                  <label for="rSmallOwnCancellationMonths">解約時までの掛金納付月数</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="rSmallOwnCancellationMonths" inputmode="numeric" /><span class="unit">か月</span></div>
+                </div>
                 <div id="rSmallSpouseEstimateField" hidden>
-                  <label for="rSmallSpouseEstimate">配偶者の65歳時点の共済金見込み（任意）</label>
+                  <label for="rSmallSpouseEstimate">配偶者の65歳時点の共済金・解約手当金見込み（任意）</label>
                   <div class="input-row"><input type="text" class="money" id="rSmallSpouseEstimate" inputmode="numeric" placeholder="空欄なら掛金から概算" /><span class="unit">円</span></div>
+                  <label class="check-row"><input type="checkbox" id="rSmallSpouseCancellation" /> 配偶者は65歳で任意解約する</label>
+                  <div id="rSmallSpouseCancellationFields" hidden>
+                    <p class="hint">受取見込みが空欄の場合は、2004年4月以降に加入し、掛金額が一定だった場合を試算できます。掛金額を変更した場合などは、中小機構で確認した解約手当金を上の欄に入力してください。65歳未満の任意解約は一時所得として扱われます。</p>
+                    <label for="rSmallSpouseCancellationMonthly">掛金月額（解約まで一定の場合）</label>
+                    <div class="input-row"><input type="text" class="premium-input" id="rSmallSpouseCancellationMonthly" inputmode="numeric" /><span class="unit">円／月</span></div>
+                    <label for="rSmallSpouseCancellationMonths">解約時までの掛金納付月数</label>
+                    <div class="input-row"><input type="text" class="premium-input" id="rSmallSpouseCancellationMonths" inputmode="numeric" /><span class="unit">か月</span></div>
+                  </div>
                 </div>
                 <p class="hint" id="rSmallEstimateNote" aria-live="polite"></p>
               </div>
@@ -3291,14 +3307,43 @@
           var showSpouseSmallEstimate = spouseTaxAttr() === "self";
           $("rSmallEstimateFields").hidden = !showSmallEstimate;
           $("rSmallSpouseEstimateField").hidden = !showSpouseSmallEstimate;
-          var expectedOwnSmall = showSmallEstimate ? readExitAmount("rSmallOwnEstimate", Infinity) : null;
-          var expectedSpouseSmall = showSpouseSmallEstimate ? readExitAmount("rSmallSpouseEstimate", Infinity) : null;
+          function readSmallEstimate(prefix, label, visible) {
+            var cancellationId = prefix + "Cancellation";
+            var estimateId = prefix + "Estimate";
+            var cancellation = visible && $(cancellationId).checked;
+            $(cancellationId + "Fields").hidden = !cancellation;
+            var amount = visible ? readExitAmount(estimateId, Infinity) : null;
+            if (!cancellation) return { amount: amount, cancellation: false, note: "", invalid: visible && amount === null && $(estimateId).value.trim() !== "" };
+            if (amount !== null) return { amount: amount, cancellation: true, note: label + "の任意解約は入力した解約手当金を使います。", invalid: false };
+
+            var monthly = readExitAmount(cancellationId + "Monthly", SMALL_MAX);
+            var paidMonths = readExitAmount(cancellationId + "Months", 65 * 12);
+            if ($(estimateId).value.trim() !== "" || monthly === null || monthly < 1000 || monthly % 500 !== 0 || paidMonths === null) {
+              return { amount: 0, cancellation: true, note: label + "の任意解約は、解約手当金を入力するか、掛金月額（1,000〜70,000円、500円単位）と納付月数を確認してください。", invalid: true };
+            }
+            // 2004年4月以降の掛金に対する小規模企業共済法施行令別表第二の支給率。単位は0.01%。
+            var basisPoints = 0;
+            if (paidMonths >= 240) basisPoints = Math.min(12000, 10000 + Math.floor((paidMonths - 240) / 6) * 25);
+            else if (paidMonths >= 84) basisPoints = 8050 + Math.floor((paidMonths - 84) / 6) * 75;
+            else if (paidMonths >= 12) basisPoints = 8000;
+            var payout = Math.round(monthly * paidMonths * basisPoints / 10000);
+            return { amount: payout, cancellation: true, note: label + "の任意解約は支給率" + basisPoints / 100 + "%、税引前約" + fmt(payout) + "円です。", invalid: false };
+          }
+          var ownSmallEstimate = readSmallEstimate("rSmallOwn", "本人", showSmallEstimate);
+          var spouseSmallEstimateInput = readSmallEstimate("rSmallSpouse", "配偶者", showSpouseSmallEstimate);
+          var expectedOwnSmall = ownSmallEstimate.amount;
+          var expectedSpouseSmall = spouseSmallEstimateInput.amount;
           var hasSmallEstimate = expectedOwnSmall !== null || expectedSpouseSmall !== null;
-          var invalidSmallEstimate = (showSmallEstimate && expectedOwnSmall === null && $("rSmallOwnEstimate").value.trim() !== "")
-            || (showSpouseSmallEstimate && expectedSpouseSmall === null && $("rSmallSpouseEstimate").value.trim() !== "");
-          $("rSmallEstimateNote").textContent = invalidSmallEstimate
-            ? "共済金の見込み額は0円以上の整数で入力してください。入力を確認できない欄は、掛金から概算します。"
-            : hasSmallEstimate ? "入力した共済金見込みを使用します。空欄の人は掛金から概算します。" : "";
+          var invalidCancellation = (ownSmallEstimate.cancellation && ownSmallEstimate.invalid)
+            || (spouseSmallEstimateInput.cancellation && spouseSmallEstimateInput.invalid);
+          var hasCancellationPayout = (ownSmallEstimate.cancellation && expectedOwnSmall > 0)
+            || (spouseSmallEstimateInput.cancellation && expectedSpouseSmall > 0);
+          var smallEstimateNote = [ownSmallEstimate.note, spouseSmallEstimateInput.note].filter(Boolean).join(" ");
+          if (invalidCancellation) smallEstimateNote += " 入力を確認できない解約手当金は0円で表示しています。";
+          if ((ownSmallEstimate.invalid && !ownSmallEstimate.cancellation) || (spouseSmallEstimateInput.invalid && !spouseSmallEstimateInput.cancellation)) {
+            smallEstimateNote += " 共済金の見込み額は0円以上の整数で入力してください。入力を確認できない欄は、掛金から概算します。";
+          }
+          $("rSmallEstimateNote").textContent = smallEstimateNote || (hasSmallEstimate ? "入力した共済金見込みを使用します。空欄の人は掛金から概算します。" : "");
           function smallBenefit(monthly, override) {
             return override === null ? monthly * factorSmall : override;
           }
@@ -3667,6 +3712,8 @@
               receiptShareNote = "世帯の現在の残高のうち、配偶者分を入力すると試算を続けられます。";
             } else if (ownFrame > 0 && remainDed === null) {
               receiptShareNote = "本人の退職所得控除の残額を0円以上の整数で入力してください。";
+            } else if (ownSmallEstimate.cancellation && expectedOwnSmall > 0 && !ownDeductionEntered) {
+              receiptShareNote = "任意解約の手当金を含む一時金に使える、本人の退職所得控除の残額を入力してください。";
             } else if (ownFrame > 0 && !ownDeductionEntered && earlyMixedDeduction) {
               receiptShareNote = "iDeCoと小規模企業共済の拠出期間が異なる可能性があるため、本人の一時金に使える退職所得控除の残額を入力してください。";
             } else if (ownFrame > 0 && !ownDeductionEntered && missingEarlyJoinYear) {
@@ -3806,7 +3853,13 @@
             receiptShareNote = "令和9年分の試算で給与所得がある場合は、給与所得控除額を1円以上195万円以下の整数で入力してください。";
           }
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
-          if (growthBalanceInvalid) {
+          if (invalidCancellation) {
+            exitTax = null;
+            receiptShareNote = "任意解約の解約手当金を試算するため、受取見込みの入力を確認してください。";
+          } else if (exitMethod === "annuity" && hasCancellationPayout) {
+            exitTax = null;
+            receiptShareNote = "任意解約の解約手当金は一括で受け取ります。受取方法を一時金にすると税額を試算できます。";
+          } else if (growthBalanceInvalid) {
             exitTax = null;
             receiptShareNote = "運用に回すiDeCo残高の入力を確認してください。";
           } else if (needSpouseBalance && spouseBalance !== null && (spouseGrowthBalance > spouseBalance || ownGrowthBalance > ownBalance)) {
@@ -4566,8 +4619,11 @@
           $(id).addEventListener("input", calcReverse);
         });
         $("rCashFlowSmallYears").addEventListener("change", calcReverse);
-        ["rSmallOwnEstimate", "rSmallSpouseEstimate"].forEach(function (id) {
-          $(id).addEventListener("input", calcReverse);
+        ["rSmallOwn", "rSmallSpouse"].forEach(function (prefix) {
+          $(prefix + "Estimate").addEventListener("input", calcReverse);
+          $(prefix + "Cancellation").addEventListener("change", calcReverse);
+          $(prefix + "CancellationMonthly").addEventListener("input", calcReverse);
+          $(prefix + "CancellationMonths").addEventListener("input", calcReverse);
         });
         $("rAnnuitySpousePension").addEventListener("input", calcReverse);
         $("rAnnuitySpouseFund").addEventListener("input", calcReverse);
@@ -5003,6 +5059,7 @@
               + row('iDeCoの手数料（月額・1人分）', val('rIdecoMonthlyFee') ? val('rIdecoMonthlyFee') + '円' : '')
               + row('iDeCoの初回手数料（1人分）', val('rIdecoInitialFee') ? val('rIdecoInitialFee') + '円' : '')
               + row('iDeCoの拠出終了後の口座管理手数料（月額・1人分）', val('rIdecoHoldingFee') ? val('rIdecoHoldingFee') + '円' : '')
+              + row('小規模企業共済の受取額の前提', txt('rSmallEstimateNote'))
               + row('小規模企業共済の受取見込み（本人）', !document.getElementById('rSmallEstimateFields').hidden && val('rSmallOwnEstimate') ? val('rSmallOwnEstimate') + '円' : '')
               + row('小規模企業共済の受取見込み（配偶者）', !document.getElementById('rSmallSpouseEstimateField').hidden && val('rSmallSpouseEstimate') ? val('rSmallSpouseEstimate') + '円' : '')
               + row('うち 小規模企業共済', txt('rAllocSmall') && txt('rAllocSmall') !== '0' ? '月' + txt('rAllocSmall') + '円' + (txt('rSmallAsset') ? '／' + txt('rSmallAsset') : '') : '')
