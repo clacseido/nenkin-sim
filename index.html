@@ -787,7 +787,7 @@
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
             <p class="lead"><strong>節税目安</strong>は、白色申告で掛金なしの場合と比べた差額です。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。配偶者も制度を使う場合は、掛金を本人分と配偶者分に分け、節税額は各人の所得で別々に計算して合計します（掛金の所得控除は加入者本人の所得に対してだけ使えるためです）。</p>
-            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、未設定のiDeCo（自営業の場合は小規模企業共済も）が自動で有効になります。設定済みの上限や0円指定は保持します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は申告の種類（令和9年分以降の体系で、青色申告の特別控除75万円／65万円／10万円、白色申告）を入れられます。所得はスライダー（0〜3,000万円）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
+            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、未設定のiDeCo（自営業の場合は小規模企業共済も）が自動で有効になります。設定済みの上限や0円指定は保持します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は税金の試算年と申告の種類（青色申告・白色申告）を入れられます。所得はスライダー（0〜3,000万円）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
             <p class="lead"><strong>65歳時点の見込み</strong>では、積立見込額、年金と合わせた合計、受取時の税金の目安、税制メリットの差し引き目安（積立期間の節税総額 − 受取時の税金）、税引き後の積立見込額が出ます。</p>
@@ -805,7 +805,7 @@
             <p class="lead"><strong>計算の根拠</strong>は、大きく4つです。</p>
             <p class="lead-note">①老後の不足額：受給期間の支出（生活費を物価上昇率で年ごとに積み上げ、家賃も同じ率で上がる前提。住宅ローン返済は固定額）から、年金でまかなえる額（年金月額を物価上昇率−0.3ポイントの改定率で積み上げ）と貯蓄・退職金の見込みを引いた額です。生活費と年金額の初期値は、総務省「家計調査報告」2025年平均、総務省「令和5年住宅・土地統計調査」（民営借家平均家賃65,496円）、老齢基礎年金の満額（月70,608円、2026年度）、厚生労働省の標準モデルと厚生年金の平均受給額をもとにしています。</p>
             <p class="lead-note">②必要月額：不足額を終価係数で割り戻します。終価係数＝((1＋年率/12)^積立月数−1)÷(年率/12)で、毎月積立・月複利です（年率0%のときは係数＝積立月数）。小規模企業共済は予定利率年1.0%で別に計算します。</p>
-            <p class="lead-note">③節税目安：白色申告で掛金なしの場合の税額との差額です。所得税は令和8・9年分の基礎控除と給与所得控除、付加税2.1%（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）、住民税所得割は標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。基礎控除は所得に応じた額を使い、扶養親族等がいない場合の非課税限度額は45万円とします。青色申告特別控除は令和9年分以降の体系（75万円／65万円／10万円）です。国民健康保険料と配偶者控除・扶養控除は含みません。</p>
+            <p class="lead-note">③節税目安：白色申告で掛金なしの場合の税額との差額です。所得税は令和8・9年分の基礎控除と給与所得控除、付加税2.1%（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）、住民税所得割は標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。基礎控除は所得に応じた額を使い、扶養親族等がいない場合の非課税限度額は45万円とします。本人の青色申告特別控除は2026年分が65・55・10万円、2027年分が75・65・10万円です。国民健康保険料と配偶者控除・扶養控除は含みません。</p>
             <p class="lead-note">④受取時の税金：一時金は退職所得（加入年数に応じた退職所得控除を引いて2分の1に課税、退職金と枠を共有）、年金は20年受取として公的年金等控除を引いた増分に課税する概算です。詳しい前提はページ下部の「計算の前提」にまとめています。</p>
           </div>
           <div class="usage-panel" id="usage-notes" hidden>
@@ -1302,7 +1302,22 @@
               <details class="income-fold" id="rIncomeFold">
               <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="rIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
               <label for="rIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="rIncomeLabel">事業所得</span></label>
-              <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="rFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="rFiling" value="blue75" /> 青色申告（特別控除75万円・e-Tax＋優良な電子帳簿など、令和9年分から）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue65" checked /> 青色申告（特別控除65万円・e-Tax申告、令和9年分から）</label><label class="radio-row"><input type="radio" name="rFiling" value="blue10" /> 青色申告（特別控除10万円・書面申告、簡易簿記など）</label><label class="radio-row"><input type="radio" name="rFiling" value="white" /> 白色申告（特別控除なし）</label></div><p class="hint">控除額は令和9年分（2027年分）以降の体系です。</p>
+              <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p>
+              <div id="rFilingGroup">
+                <label for="rTaxYear">税金の試算年（本人の青色申告特別控除）</label>
+                <select id="rTaxYear"><option value="2026">2026年分</option><option value="2027" selected>2027年分</option></select>
+                <p class="hint">国民年金保険料の試算年は別に設定します。申告の種類は年ごとに選んでください。初期値は2027年分が青色65万円、2026年分が白色です。</p>
+                <div class="radio-group" role="radiogroup" aria-label="申告の種類">
+                  <label class="radio-row" id="rFiling75"><input type="radio" name="rFiling" value="blue75" /> 青色申告（特別控除75万円）</label>
+                  <label class="radio-row"><input type="radio" name="rFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label>
+                  <label class="radio-row" id="rFiling55" hidden><input type="radio" name="rFiling" value="blue55" /> 青色申告（特別控除55万円）</label>
+                  <label class="radio-row"><input type="radio" name="rFiling" value="blue10" /> 青色申告（特別控除10万円）</label>
+                  <label class="radio-row"><input type="radio" name="rFiling" value="white" /> 白色申告（特別控除なし）</label>
+                </div>
+                <p class="hint">適用要件はご自身で確認してください。55万円以上は原則として複式簿記で記帳し、貸借対照表・損益計算書などを添付して期限内に申告する場合です（現金主義の特例は対象外）。</p>
+                <p class="hint" id="rFiling2026" hidden>2026年分は上記で55万円。さらに決算書を含めてe-Taxで期限内に申告するか、優良な電子帳簿の保存・届出要件を満たすと65万円。その他の青色申告は10万円です。</p>
+                <p class="hint" id="rFiling2027">2027年分は上記に加え、決算書を含む期限内のe-Tax申告で65万円。さらに優良な電子帳簿保存またはデジタルシームレス保存の要件を満たし、届出をすると75万円。書面申告などは10万円で、簡易簿記の場合は2025年の事業・不動産の収入がそれぞれ1,000万円以下の場合に限ります。</p>
+              </div>
               <div class="input-row">
                 <input type="text" class="money" id="rIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
                 <span class="unit">円</span>
@@ -1337,7 +1352,7 @@
                 </div>
               <div id="rMiscField">
                 <label for="rMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
-                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて75万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
+                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて選択した控除額が上限です。不動産所得で既に一部を使った場合は重複分を自動調整しません）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="rMisc" inputmode="numeric" min="0" step="10000" value="" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
@@ -1829,7 +1844,22 @@
               <details class="income-fold" id="fIncomeFold">
               <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="fIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
               <label for="fIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="fIncomeLabel">事業所得</span></label>
-              <p class="hint" id="fIncomeHint">申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p><div class="radio-group" id="fFilingGroup" role="radiogroup" aria-label="申告の種類"><label class="radio-row"><input type="radio" name="fFiling" value="blue75" /> 青色申告（特別控除75万円・e-Tax＋優良な電子帳簿など、令和9年分から）</label><label class="radio-row"><input type="radio" name="fFiling" value="blue65" checked /> 青色申告（特別控除65万円・e-Tax申告、令和9年分から）</label><label class="radio-row"><input type="radio" name="fFiling" value="blue10" /> 青色申告（特別控除10万円・書面申告、簡易簿記など）</label><label class="radio-row"><input type="radio" name="fFiling" value="white" /> 白色申告（特別控除なし）</label></div><p class="hint">控除額は令和9年分（2027年分）以降の体系です。</p>
+              <p class="hint" id="fIncomeHint">申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p>
+              <div id="fFilingGroup">
+                <label for="fTaxYear">税金の試算年（本人の青色申告特別控除）</label>
+                <select id="fTaxYear"><option value="2026">2026年分</option><option value="2027" selected>2027年分</option></select>
+                <p class="hint">国民年金保険料の試算年は別に設定します。申告の種類は年ごとに選んでください。初期値は2027年分が青色65万円、2026年分が白色です。</p>
+                <div class="radio-group" role="radiogroup" aria-label="申告の種類">
+                  <label class="radio-row" id="fFiling75"><input type="radio" name="fFiling" value="blue75" /> 青色申告（特別控除75万円）</label>
+                  <label class="radio-row"><input type="radio" name="fFiling" value="blue65" checked /> 青色申告（特別控除65万円）</label>
+                  <label class="radio-row" id="fFiling55" hidden><input type="radio" name="fFiling" value="blue55" /> 青色申告（特別控除55万円）</label>
+                  <label class="radio-row"><input type="radio" name="fFiling" value="blue10" /> 青色申告（特別控除10万円）</label>
+                  <label class="radio-row"><input type="radio" name="fFiling" value="white" /> 白色申告（特別控除なし）</label>
+                </div>
+                <p class="hint">適用要件はご自身で確認してください。55万円以上は原則として複式簿記で記帳し、貸借対照表・損益計算書などを添付して期限内に申告する場合です（現金主義の特例は対象外）。</p>
+                <p class="hint" id="fFiling2026" hidden>2026年分は上記で55万円。さらに決算書を含めてe-Taxで期限内に申告するか、優良な電子帳簿の保存・届出要件を満たすと65万円。その他の青色申告は10万円です。</p>
+                <p class="hint" id="fFiling2027">2027年分は上記に加え、決算書を含む期限内のe-Tax申告で65万円。さらに優良な電子帳簿保存またはデジタルシームレス保存の要件を満たし、届出をすると75万円。書面申告などは10万円で、簡易簿記の場合は2025年の事業・不動産の収入がそれぞれ1,000万円以下の場合に限ります。</p>
+              </div>
               <div class="input-row">
                 <input type="text" class="money" id="fIncome" inputmode="numeric" min="0" step="10000" value="6000000" />
                 <span class="unit">円</span>
@@ -1864,7 +1894,7 @@
                 </div>
               <div id="fMiscField">
                 <label for="fMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
-                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて75万円まで）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
+                <p class="hint">副業や家賃収入がある人だけ入れてください。雑所得・不動産所得を、必要経費と特別控除を引いた後の金額で合算します（青色申告特別控除は事業所得と不動産所得を合わせて選択した控除額が上限です。不動産所得で既に一部を使った場合は重複分を自動調整しません）。給与収入は上の欄に含め、配当所得・一時所得・申告分離課税の所得は含めません。全額申告する前提で、赤字の場合は空欄にしてください（その場合、節税額は実際より大きく出ます）。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="fMisc" inputmode="numeric" min="0" step="10000" value="" placeholder="空欄＝0円" />
                   <span class="unit">円</span>
@@ -2064,7 +2094,7 @@
           <li>必要月額は、不足分を終価係数で割り戻して求めます。終価係数は毎月積立・月複利（月利＝年率÷12）で、係数 ＝ ((1＋年率/12)<sup>積立月数</sup> − 1) ÷ (年率/12)（年率0%のときは係数＝積立月数）です。順算モードの運用試算も同じ終価係数で計算します。</li>
           <li>配分と iDeCo の上限は、年金の種類で切り替えます。第1号（自営業）は上限 月75,000円（国民年金基金の掛金・付加保険料との合算枠）で、残りを小規模企業共済（月70,000円上限）に充てます。第2号（会社員）は企業年金の掛金相当額と合わせて月62,000円の枠で、小規模企業共済には加入できません。第3号は上限 月23,000円です（いずれも令和8年12月1日施行の上限）。上限を使っても届かない分は「制度の枠では埋めきれない分」として別枠で表示します。</li>
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
-          <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は、選んだ暦年の1〜12月分の国民年金保険料を合計して概算します。前納・免除・実際の納付時期によって控除額は異なります。本人がiDeCo第5号で任意加入していない場合や、老齢基礎年金の繰上げ受給を開始した後は、本人の国民年金保険料を0円として節税額を試算します。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
+          <li>自営業の節税計算：税金の試算年は本人の青色申告特別控除の選択肢に反映します。適用要件は自動判定せず、選んだ特別控除を事業所得から差し引きます。社会保険料控除は、選んだ暦年の1〜12月分の国民年金保険料を合計して概算します。前納・免除・実際の納付時期によって控除額は異なります。本人がiDeCo第5号で任意加入していない場合や、老齢基礎年金の繰上げ受給を開始した後は、本人の国民年金保険料を0円として節税額を試算します。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
           <li>会社員の節税計算：給与所得は令和8・9年分の給与所得控除後の金額表に基づきます。給与収入220万円未満では所定の段階を使い、220万円以上660万円未満では収入の4,000円未満の端数を切り捨てます。社会保険料控除は入力した年額を使います。空欄の場合は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
           <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算し、それぞれ百円未満を切り捨てます。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円、限度額直上の軽減、基礎控除の差に対する調整控除を反映します。扶養親族等による限度額の加算や調整控除の加算、均等割は含みません。</li>
           <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
@@ -2328,7 +2358,9 @@
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
           smallLimit: null,    // 逆算で小規模企業共済に充てる月額の上限（null=制度上限まで自動）
-          filing: "blue65",    // 申告の種類（blue75/blue65/blue10/white、令和9年分体系）
+          taxYear: 2027,
+          filing: "blue65",
+          filingByYear: { 2026: "white", 2027: "blue65" },
           incomeTouched: false, // 節税計算用の所得をユーザーが実際に触ったか（未入力時は仮の600万円）
           miscIncome: 0,        // 雑所得・不動産所得などその他の所得（年額、全属性。必要経費・特別控除後）
           spouseIncome: 0,      // 配偶者の所得（年額、初期値0円。配偶者分の節税計算用）
@@ -3330,14 +3362,14 @@
                 : m.attr === "cat3" ? "第3号被保険者本人の社会保険料控除は0円です。"
                   : "社会保険料控除は給与収入の約15.4%で概算しています。")) + spousePart;
         }
-        // 青色申告特別控除額は令和9年分（2027年分）以降の体系（75万円／65万円／10万円）
         function filingDeduction() {
-          return state.filing === "blue75" ? 750000 : state.filing === "blue65" ? 650000 : state.filing === "blue10" ? 100000 : 0;
+          if (state.filing === "blue75" && state.taxYear === 2027) return 750000;
+          if (state.filing === "blue55" && state.taxYear === 2026) return 550000;
+          return state.filing === "blue65" ? 650000 : state.filing === "blue10" ? 100000 : 0;
         }
         function filingLabel() {
-          return state.filing === "blue75" ? "青色申告特別控除75万円"
-            : state.filing === "blue65" ? "青色申告特別控除65万円"
-            : state.filing === "blue10" ? "青色申告特別控除10万円" : "特別控除なし（白色申告）";
+          var deduction = filingDeduction();
+          return (deduction ? "青色申告特別控除" + deduction / 10000 + "万円" : "特別控除なし（白色申告）") + "［" + state.taxYear + "年分］";
         }
         function incomePremiseText(income) {
           var filingPart = (state.attribute === "self" ? "・" + filingLabel() : "")
@@ -5034,6 +5066,20 @@
             onAttributeChange();
           });
         }
+        ["r", "f"].forEach(function (prefix) {
+          $(prefix + "TaxYear").addEventListener("change", function () {
+            state.filingByYear[state.taxYear] = state.filing;
+            state.taxYear = Number(this.value);
+            state.filing = state.filingByYear[state.taxYear];
+            ["r", "f"].forEach(function (p) {
+              $(p + "TaxYear").value = String(state.taxYear);
+              $(p + "Filing55").hidden = $(p + "Filing2026").hidden = state.taxYear !== 2026;
+              $(p + "Filing75").hidden = $(p + "Filing2027").hidden = state.taxYear !== 2027;
+              setRadio(p + "Filing", state.filing);
+            });
+            calcReverse(); calcForward();
+          });
+        });
         ["rFiling", "fFiling"].forEach(function (name) {
           var radios = document.querySelectorAll('input[name="' + name + '"]');
           for (var fi = 0; fi < radios.length; fi++) {
@@ -5676,6 +5722,7 @@
               : '';
             var matchingAmount = window.__nenkinV3 ? window.__nenkinV3.state.corpOwn : 0;
             var contributionSaving = txt('rTaxContrib');
+            var filingGroup = document.getElementById('rFilingGroup');
             var pensionYearField = document.getElementById('rNationalPensionYearField');
             var payerField = document.getElementById('rNationalPensionPayerField');
             var payer = window.__nenkinV3 && window.__nenkinV3.state.nationalPensionPayer;
@@ -5790,7 +5837,8 @@
               + row('その他の所得（雑所得・不動産所得など）', val('rMisc') ? val('rMisc') + '円' : '')
               + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCo・NISAに適用。' + outsideRateNote + '小規模企業共済は年1.0%で固定）' : '')
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
-              + row('申告の種類', checkedLabel('rFiling'))
+              + row('税金の試算年', filingGroup && !filingGroup.hidden ? val('rTaxYear') + '年分' : '')
+              + row('申告の種類', filingGroup && !filingGroup.hidden ? checkedLabel('rFiling') : '')
               + row('国民年金保険料の試算年', pensionYearField && !pensionYearField.hidden && window.__nenkinV3 ? window.__nenkinV3.state.nationalPensionYear + '年' : '')
               + row('国民年金保険料を支払う人', payerField && !payerField.hidden
                 ? (payer === 'own' ? '本人が2人分を支払う' : payer === 'spouse' ? '配偶者が2人分を支払う' : '各自が支払う') : '')
@@ -5831,7 +5879,7 @@
             html += '<div class="ps-sec"><h3>解説（計算の根拠）</h3><div class="ps-advice">'
               + '<p>①老後の不足額は、受給期間の支出（生活費を物価上昇率で年ごとに積み上げ、家賃も同じ率で上がる前提。住宅ローン返済は固定額）から、年金でまかなえる額（年金月額を物価上昇率−0.3ポイントの改定率で積み上げ）と貯蓄・退職金の見込みを引いた額です。生活費と年金額の初期値は、総務省「家計調査報告」2025年平均、総務省「令和5年住宅・土地統計調査」（民営借家平均家賃65,496円）、老齢基礎年金の満額（月70,608円、2026年度）、厚生労働省の標準モデルと厚生年金の平均受給額をもとにしています。</p>'
               + '<p>②必要月額は、不足額を終価係数で割り戻した額です。終価係数＝((1＋年率/12)^積立月数−1)÷(年率/12)で、毎月積立・月複利です（年率0%のときは係数＝積立月数）。小規模企業共済は予定利率年1.0%で別に計算します。</p>'
-              + '<p>③節税目安は、白色申告で掛金なしの場合の税額との差額です。所得税は令和8・9年分の基礎控除と給与所得控除、付加税2.1%（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）、住民税所得割は標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。基礎控除は所得に応じた額を使い、扶養親族等がいない場合の非課税限度額は45万円とします。青色申告特別控除は令和9年分以降の体系（75万円／65万円／10万円）です。配偶者分の掛金は配偶者の所得で別に計算し、配偶者の所得が0円の間は配偶者分の節税は0円です。青色申告特別控除は本人分にだけ適用します。国民健康保険料と配偶者控除・扶養控除は含みません。</p>'
+              + '<p>③節税目安は、白色申告で掛金なしの場合の税額との差額です。所得税は令和8・9年分の基礎控除と給与所得控除、付加税2.1%（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）、住民税所得割は標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。基礎控除は所得に応じた額を使い、扶養親族等がいない場合の非課税限度額は45万円とします。本人の青色申告特別控除は2026年分が65・55・10万円、2027年分が75・65・10万円です。配偶者分の掛金は配偶者の所得で別に計算し、配偶者の所得が0円の間は配偶者分の節税は0円です。青色申告特別控除は本人分にだけ適用します。国民健康保険料と配偶者控除・扶養控除は含みません。</p>'
               + '<p>④受取時の税金は、一時金は退職所得（加入年数に応じた退職所得控除を引いて2分の1に課税、退職金と枠を共有）、年金は20年受取として公的年金等控除を引いた増分に課税する概算です。</p>'
               + '</div></div>';
             html += '<p class="ps-note">※ このシートは平均値をもとにした目安です。実際の年金額・支出・税額は、加入歴や収入、制度改正により変わります。'
@@ -6347,6 +6395,7 @@
           if (/^Ideco(MonthlyFee|InitialFee|HoldingFee)$/.test(n)) return '手数料を入力すると、iDeCoで将来受け取れるお金の見込みに反映します。';
           if (/^(Paid|OwnIdecoGrowth|SpouseIdecoGrowth)/.test(n)) return '今あるお金と、そのうち運用する分を、65歳のお金の見込みに入れます。';
           if (/^(Annuity|CashFlow|ExitMethod|Lump|JoinYear|Retirement$|Small(?:Own|Spouse))/.test(n)) return 'いつ、どう受け取るかなどをもとに、受け取るお金と税金を見積もります。';
+          if (n === 'TaxYear') return '本人の青色申告特別控除の選択肢が変わります。国民年金保険料の試算年は変わりません。';
           if (/NationalPensionPayer$/.test(n)) return '国民年金の保険料は、払った人の税金がどれくらい減るかの計算に入れます。';
           if (/^(Filing|Income$|Misc$|SpouseIncome$)|(?:NationalPension|SocialPremium)/.test(n)) return '所得や控除を、積み立てている間に税金がどれくらい減るかの計算に使います。';
           if (/Kikin|^Fuka$/.test(n)) return '国民年金基金や付加保険料は、毎月の支払いと税金の計算に入れます。貯金には足しません。';
