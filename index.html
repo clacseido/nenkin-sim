@@ -845,6 +845,7 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホ下部に、実際に試算した目標額を表示します。積立額が未入力か0円か、制度の枠外で用意する額かを区別し、夫婦別の試算ではフクロウが不足額を先に伝えます。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホで夫婦それぞれの年金の受け取り開始や年金額を変えると、画面下の試算結果も変わり、フクロウのコメントで変更前後の金額を確認できます。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るか、ボタンやスライダーで別々に試せます。預貯金で備える場合に必要な毎月の積立額と、老後に足りない金額が結果欄でも分かります。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>の選択肢を令和8年分と令和9年分で切り替えられるようにしました。</span> <time datetime="2026-12-16T02:35:30+09:00">2026-12-16 02:35:30</time><span class="changelog-ref"> 392985f</span></li>
@@ -1672,7 +1673,7 @@
               <dl id="rCoupleRightValues" hidden>
                 <div><dt>65歳までに毎月貯める目安</dt><dd><strong id="rCoupleRightMonthly"></strong></dd></div>
                 <div><dt>老後の不足額</dt><dd><strong id="rCoupleRightShortage"></strong></dd></div>
-                <div><dt>2人分がそろった後の年金</dt><dd><strong id="rCoupleRightPension"></strong></dd></div>
+                <div><dt id="rCoupleRightPensionLabel">2人分の年金（税引前）</dt><dd><strong id="rCoupleRightPension"></strong></dd></div>
               </dl>
             </section>
             <p class="hint" id="rCoupleNormalHint" hidden>以下は今までの通常試算です。夫婦別の受け取り開始年齢は、上の「夫婦それぞれの受け取り開始を変えた結果」に反映します。</p>
@@ -4822,6 +4823,15 @@
           } else {
             $("rGapText").textContent = "目標額に届く計算です";
           }
+          $("rGapText").dataset.reverseSummary = JSON.stringify({
+            target:targetValid ? target : null,
+            actual:hasActual ? actualMonthly : null,
+            kind:!targetValid ? "invalid" : shortfall <= 0 ? "covered"
+              : difference < 0 ? (hasActual ? "actual-short" : "assumed-short")
+              : !hasActual && allocOut > 0 ? "outside" : "reaches",
+            gap:!targetValid || shortfall <= 0 ? null : difference < 0 ? Math.max(1, gap)
+              : !hasActual && allocOut > 0 ? plannedOutFV : null
+          });
           var gs = $("rGapSurplus");
           if (gs) {
             if (targetValid && Math.round(difference) > 0) {
@@ -5587,17 +5597,17 @@
         <div class="ms-row" id="msCoupleResults" aria-label="夫婦別の試算（預貯金のみ・年金は税引前）" hidden>
           <div class="ms-item"><span class="ms-label">夫婦別｜必要な積立</span><span class="ms-val" id="msCoupleMonthly">—</span></div>
           <div class="ms-item"><span class="ms-label">老後の不足額</span><span class="ms-val" id="msCoupleShortage">—</span></div>
-          <div class="ms-item"><span class="ms-label">2人分の年金（税引前）</span><span class="ms-val" id="msCouplePension">—</span></div>
+          <div class="ms-item"><span class="ms-label" id="msCouplePensionLabel">2人分の年金（税引前）</span><span class="ms-val" id="msCouplePension">—</span></div>
         </div>
         <div class="ms-row">
-          <div class="ms-item"><span class="ms-label">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
+          <div class="ms-item"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
           <div class="ms-item"><span class="ms-label">節税効果（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
           <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
         </div>
         <div class="ms-row" id="msOwnRow">
           <div class="ms-item" id="msOwnCell"><span class="ms-label">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
           <div class="ms-item" id="msActualCell"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
-          <div class="ms-item" id="msGapCell"><span class="ms-label">老後の目標額との差</span><span class="ms-val" id="msGap">—</span></div>
+          <div class="ms-item" id="msGapCell"><span class="ms-label" id="msGapLabel">老後の目標額との差</span><span class="ms-val" id="msGap">—</span></div>
         </div>
       </div>
     <script>
@@ -6071,6 +6081,30 @@
           var own = document.getElementById('msOwnCell');
           if (own) own.style.gridColumn = isForward ? '1 / -1' : '';
         }
+        function setSummaryText(el, value) {
+          if (el && el.textContent !== value) el.textContent = value;
+        }
+        function summaryYen(v) {
+          var n = Math.round(v);
+          if (n < 1000000) return n.toLocaleString('ja-JP') + '円';
+          var oku = Math.floor(n / 100000000), man = Math.floor((n % 100000000) / 10000), rest = n % 10000;
+          return (oku ? oku.toLocaleString('ja-JP') + '億' : '') + (man ? man.toLocaleString('ja-JP') + '万' : '')
+            + (rest ? '<span class="amt-sub">' + rest.toLocaleString('ja-JP') + '</span>' : '') + '円';
+        }
+        function reverseSummaryAmounts(source) {
+          return source && source.dataset.reverseSummary ? JSON.parse(source.dataset.reverseSummary) : null;
+        }
+        function reverseGapDisplay(result) {
+          if (!result) return {label:'老後の目標額との差',text:'—'};
+          switch (result.kind) {
+            case 'invalid': return {label:'老後の目標額との差',text:'目標額を確認'};
+            case 'outside': return {label:'制度の枠外で用意',gap:result.gap};
+            case 'actual-short': return {label:'老後の不足額',gap:result.gap};
+            case 'assumed-short': return {label:'仮の積立での不足額',gap:result.gap};
+            case 'covered': return {label:'老後の不足額',text:'不足なし'};
+            default: return {label:result.actual === null ? '必要額を積み立てた場合' : '老後の目標額との差',text:'届く計算'};
+          }
+        }
         function reverseSummaryTax(tax) {
           if (!tax || tax.dataset.cumulativeContribSaving == null) return null;
           var n = Number(tax.dataset.cumulativeContribSaving);
@@ -6082,9 +6116,16 @@
           var mx = document.getElementById('msTax');
           var mm = document.getElementById('msMonthly');
           var ml = document.getElementById('msMonthlyLabel');
-          if (t && mt) renderSummaryAmount(mt, parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
           var fwd = document.getElementById('modeForward');
           var isForward = Boolean(fwd && !fwd.hidden);
+          var source = document.getElementById('rGapText');
+          var reverse = reverseSummaryAmounts(source);
+          setSummaryText(document.getElementById('msTargetLabel'), isForward ? 'ステップ1の目標額' : '老後の目標額');
+          if (isForward && t && mt) renderSummaryAmount(mt, parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
+          if (!isForward && mt) {
+            if (reverse && Number.isFinite(reverse.target)) renderSummaryAmount(mt, reverse.target, summaryYen);
+            else setSummaryText(mt, reverse ? '入力を確認' : '—');
+          }
           syncModeSummary(isForward);
           if (isForward) {
             // 順算モード：設定月額と累計節税額を表示
@@ -6108,16 +6149,16 @@
               if (mo.textContent !== '入力を確認') mo.textContent = '入力を確認';
             } else renderSummaryAmount(mo, parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           }
-          var act = document.getElementById('rActualTotal');
-          var ma = document.getElementById('msActual');
-          if (!isForward && act && ma) renderSummaryAmount(ma, parseAmt(act.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
-          var gapEl = document.getElementById('rGapText');
-          var mg = document.getElementById('msGap');
-          if (!isForward && gapEl && mg) {
-            var gt = gapEl.textContent.replace(/\s+/g, ' ').trim();
-            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/);
-            var gapHtml = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : gt === '目標額を入力してください' ? '目標額を確認' : '届く計算';
-            if (mg.innerHTML !== gapHtml) mg.innerHTML = gapHtml;
+          if (!isForward) {
+            var ma = document.getElementById('msActual');
+            if (reverse && Number.isFinite(reverse.actual)) {
+              renderSummaryAmount(ma, reverse.actual, function (v) { return '月' + summaryYen(v); });
+            } else setSummaryText(ma, '未入力');
+            var display = reverseGapDisplay(reverse);
+            setSummaryText(document.getElementById('msGapLabel'), display.label);
+            var mg = document.getElementById('msGap');
+            if (Number.isFinite(display.gap)) renderSummaryAmount(mg, display.gap, function (v) { return '約' + summaryYen(v); });
+            else setSummaryText(mg, display.text);
           }
         }
         sync();
@@ -6129,6 +6170,8 @@
           });
           var summaryMode = document.getElementById('modeForward');
           var summaryTax = document.getElementById('rTaxTotal');
+          var summaryAmounts = document.getElementById('rGapText');
+          if (summaryAmounts) obs.observe(summaryAmounts, {attributes:true,attributeFilter:['data-reverse-summary']});
           if (summaryMode) obs.observe(summaryMode, {attributes:true,attributeFilter:['hidden']});
           if (summaryTax) obs.observe(summaryTax, {attributes:true,attributeFilter:['data-cumulative-contrib-saving']});
         }
@@ -6338,9 +6381,7 @@
           if (!forward || !reverse) return '';
           var coupleResults = document.getElementById('msCoupleResults');
           if (forward.hidden && coupleResults && !coupleResults.hidden) {
-            var values = document.getElementById('rCoupleRightValues');
-            return values && values.hidden ? document.getElementById('rCoupleRightStatus').textContent
-              : '夫婦別の試算です。年齢を変えると、預貯金だけで備える場合の金額が動きます。';
+            return coupleHost?.dataset.coupleSummary || '';
           }
           var mode = forward.hidden ? 'reverse' : 'forward';
           var stamp = moneyStamp(mode);
@@ -6481,7 +6522,10 @@
           if (message && last.moneyBefore && last.moneyAfter === moneyStamp(last.mode)) {
             message = moneyChangeNote(last, last.moneyAfter) || message;
           }
-          if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
+          var comparison = document.getElementById('msCoupleResults');
+          if (comparison && !comparison.hidden) {
+            if (canShow && !(message && last?.coupleHost)) message = coupleHost?.dataset.coupleSummary || '';
+          } else if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
           if (output.textContent !== message) output.textContent = message;
           row.hidden = !message;
           document.body.classList.toggle('has-mobile-actual-feedback', !!message);
@@ -7019,12 +7063,25 @@
             firstShort, shortage:options.monthly === null ? null : Math.max(0, peak - cash),
             bothMonthly:pair.reduce((n, p) => n + p.amount, 0)};
         }
+        function coupleConclusion(value, yen) {
+          if (value.shortage === null) return '夫婦別の試算：不足額を見るには毎月の積立額を入れてください。積み立てないなら0円です。';
+          if (Math.round(value.shortage) > 0) return '夫婦別の試算：この受け取り方だと、老後にあと'+yen(value.shortage)+'足りません。';
+          return '夫婦別の試算：この受け取り方なら、老後の生活費をまかなえる見込みです。';
+        }
+        function couplePensionTiming(pair, horizonMonths) {
+          const paid = pair.filter(person=>person.amount>0);
+          if(paid.length<2) return {label:'年金月額（税引前）',summary:''};
+          const month=Math.max(...paid.map(person=>person.start));
+          const age=ageText(sixtyFive+month);
+          return {label:month>=horizonMonths ? '2人分の年金（期間外）' : '2人分の年金（税引前）',
+            summary:'2人分がそろうのは本人'+age+'から'+(month>=horizonMonths?'（この試算期間の外）':'')+'です。'};
+        }
         function coupleFeedback(before, after, note, yen) {
           if (!after) return note || '夫婦別の試算に使う入力を確認してください。';
           const fields=[
             ['additionalMonthly','65歳までに貯める目安','月'],
             ['shortage','老後の不足額',''],
-            ['bothMonthly','2人分がそろった後の年金','月']
+            ['bothMonthly',after.pensionLabel || '2人分がそろった後の年金','月']
           ];
           const current=(n, prefix)=>prefix+yen(n);
           const deltas=fields.flatMap(([key,label,prefix])=>{
@@ -7035,9 +7092,10 @@
             if(Number.isFinite(a)&&Math.round(a)===Math.round(b))return [];
             return [label+'：'+(Number.isFinite(a)?current(a,prefix)+' → ':'')+current(b,prefix)+'。'];
           });
-          if(deltas.length)return '夫婦別の試算（預貯金のみ・年金は税引前）\n'+deltas.join('\n');
+          const intro=[coupleConclusion(after,yen),'預貯金のみ・年金は税引前。',after.timing].filter(Boolean).join('\n');
+          if(deltas.length)return intro+'\n'+deltas.join('\n');
           const stable=fields.filter(([key])=>Number.isFinite(after[key])).slice(0,2);
-          return 'この操作では、'+stable.map(([,label])=>label).join('と')+'は変わりません（夫婦別の試算）。';
+          return intro+'\nこの操作では、'+stable.map(([,label])=>label).join('と')+'は変わりません（夫婦別の試算）。';
         }
         const host = document.getElementById('couplePensionComparison');
         if (!host?.attachShadow) return;
@@ -7123,6 +7181,7 @@
             main('rCoupleRightStatus').textContent='';
             latestPlan=null;
             latestReason='';
+            delete host.dataset.coupleSummary;
             coupleGesture=null;
             cancelledCoupleRange=null;
             if(host.dataset.coupleFeedbackStamp){
@@ -7131,18 +7190,21 @@
             }
           }
         }
-        function rightPlan(value,message){
-          latestPlan=value ? {additionalMonthly:value.additionalMonthly,shortage:value.shortage,bothMonthly:value.bothMonthly} : null;
+        function rightPlan(value,message,timing){
+          latestPlan=value ? {additionalMonthly:value.additionalMonthly,shortage:value.shortage,bothMonthly:value.bothMonthly,timing:timing.summary,pensionLabel:timing.label} : null;
           latestReason=value ? '' : message;
+          host.dataset.coupleSummary=value ? [coupleConclusion(value,yen),'預貯金のみ・年金は税引前。',timing.summary].filter(Boolean).join('\n') : message;
           const stamp=JSON.stringify([latestPlan,message]);
           if(host.dataset.coupleFeedbackStamp!==stamp)host.dataset.coupleFeedbackStamp=stamp;
           main('rCoupleRightStatus').textContent=message;
           main('rCoupleRightValues').hidden=!value;
           main('rCoupleRightMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'試算できません';
           main('rCoupleRightShortage').textContent=value && value.shortage!==null ? yen(value.shortage):'実際の積立額を入力すると表示';
+          main('rCoupleRightPensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
           main('rCoupleRightPension').textContent=value ? '月'+yen(value.bothMonthly)+'（物価調整前）':'';
           main('msCoupleMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'—';
-          main('msCoupleShortage').textContent=value && value.shortage!==null ? yen(value.shortage):'—';
+          main('msCoupleShortage').textContent=value ? (value.shortage!==null ? yen(value.shortage):'積立額 未入力') : '—';
+          main('msCouplePensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
           main('msCouplePension').textContent=value ? '月'+yen(value.bothMonthly):'—';
         }
         function render() {
@@ -7189,18 +7251,21 @@
             pensionGrowth:e.pensionGrowth,care:e.careAdd,loan:e.loanAdd>0?money(main('estLoanMonthly').value)||0:0,
             loanMonths:e.loanAdd>0?Math.max(0,+main('estLoanEndAge').value-65)*12:0,
             monthly,accumulationMonths:(65-selfAge)*12};
-          const old=cashPlan(options,pensionAt65Anchor(total,spouse,gapYears,[sixtyFive,sixtyFive],.004));
-          const now=cashPlan(options,pensionAt65Anchor(total,spouse,gapYears,ages,.004));
-          const row=(t,v)=>'<article><strong>'+t+'</strong><p>65歳までに貯める目安：月'+yen(v.additionalMonthly)+'</p>'
+          const oldPair=pensionAt65Anchor(total,spouse,gapYears,[sixtyFive,sixtyFive],.004);
+          const nowPair=pensionAt65Anchor(total,spouse,gapYears,ages,.004);
+          const old=cashPlan(options,oldPair), now=cashPlan(options,nowPair);
+          const oldTiming=couplePensionTiming(oldPair,options.horizonMonths), nowTiming=couplePensionTiming(nowPair,options.horizonMonths);
+          const row=(t,v,timing)=>'<article><strong>'+t+'</strong><p>65歳までに貯める目安：月'+yen(v.additionalMonthly)+'</p>'
             +(v.shortage===null?'':'<p>入力した積立額での不足：'+yen(v.shortage)+(v.firstShort===null?'':'（最初の不足：65歳から'+(v.firstShort+1)+'か月目）')+'</p>')
-            +'<p>2人分がそろった後の年金：月'+yen(v.bothMonthly)+'（物価調整前）</p></article>';
+            +'<p>'+timing.label+'：月'+yen(v.bothMonthly)+'（物価調整前）</p>'
+            +(timing.summary?'<p>'+timing.summary+'</p>':'')+'</article>';
           get('status').textContent='月の生活費 '+yen(e.living)+'、65歳時点の貯蓄・退職金 '+yen(retirementMoney)
             +'。貯蓄の見込みには、これからここで計算する積立分を含めないでください。'
             +(monthly===null?' 不足額も見るには、上の「実際に毎月積み立てられる額」を入れてください。':' 実際の積立：月'+yen(monthly)+'。');
-          get('results').innerHTML='<h4>預貯金だけで備える場合（年金は税引前）</h4><div class="grid">'+row('それぞれ65歳',old)+row('今回の選択',now)+'</div>'
+          get('results').innerHTML='<h4>預貯金だけで備える場合（年金は税引前）</h4><div class="grid">'+row('それぞれ65歳',old,oldTiming)+row('今回の選択',now,nowTiming)+'</div>'
             +(selfAge+gapYears>65?'<p class="note">配偶者は65歳を過ぎているため、「それぞれ65歳」は比較用の仮定です。</p>':'');
           get('results').hidden=false;
-          rightPlan(now,'本人 '+ageText(ages[0])+' ／ 配偶者 '+ageText(ages[1])+(now.firstShort===null ? '' : '。最初に足りなくなるのは、本人65歳から'+(now.firstShort+1)+'か月目です。'));
+          rightPlan(now,'本人 '+ageText(ages[0])+' ／ 配偶者 '+ageText(ages[1])+(now.firstShort===null ? '' : '。最初に足りなくなるのは、本人65歳から'+(now.firstShort+1)+'か月目です。')+(nowTiming.summary?' '+nowTiming.summary:''),nowTiming);
         }
         root.addEventListener('click',event=>{
           event.stopPropagation();

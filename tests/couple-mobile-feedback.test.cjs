@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {test}=require('node:test');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const script=html.match(/<script id="couplePensionComparisonScript">([\s\S]*?)<\/script>/)[1];
-const {coupleFeedback}=vm.runInNewContext(script.replace("const host = document.getElementById('couplePensionComparison');",'return {coupleFeedback};'));
+const {coupleFeedback,couplePensionTiming}=vm.runInNewContext(script.replace("const host = document.getElementById('couplePensionComparison');",'return {coupleFeedback,couplePensionTiming};'));
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
 const before={additionalMonthly:40000,shortage:2400000,bothMonthly:180000};
 const after={additionalMonthly:60000,shortage:7200000,bothMonthly:213600};
@@ -26,7 +26,7 @@ test('mobile mini results update from the same rightPlan, and restore the origin
  assert.match(html,/id="msCoupleResults"[^>]*hidden/);
  assert.match(html,/#mobileSummary\[data-couple-preview\] > \.ms-row:not\(#msCoupleResults\)/);
  assert.match(script,/main\('msCoupleResults'\)\.hidden=!active/);
- assert.match(script,/main\('msCoupleShortage'\)\.textContent=value && value.shortage!==null \? yen\(value.shortage\):'—'/);
+ assert.ok(script.includes("main('msCoupleShortage').textContent=value ? (value.shortage!==null ? yen(value.shortage):'積立額 未入力') : '—'"));
 });
 
 const start=html.indexOf('(function mobileCalculatorFeedback()');
@@ -76,4 +76,18 @@ test('generic iDeCo feedback explains a new zero tax saving without presenting t
  const b={need:20000,projected:300000,saving:1000,gap:-300000,ideco:5000,idecoSaving:1000,blue:0};
  const a={...b,saving:0,ideco:6000,idecoSaving:0};
  assert.match(generic.moneyChangeNote({...info,moneyValid:true,moneyBefore:JSON.stringify(b)},JSON.stringify(a)),/今払う税金は減りません/);
+});
+
+test('owl puts the current shortfall first, including unchanged, blank or no shortfall',()=>{
+ assert.match(coupleFeedback(before,after,'',yen),/^夫婦別の試算：この受け取り方だと、老後にあと7,200,000円足りません。/);
+ assert.match(coupleFeedback(after,after,'',yen),/^夫婦別の試算：.*7,200,000円足りません。/);
+ assert.match(coupleFeedback(after,{...after,shortage:0},'',yen),/^夫婦別の試算：.*まかなえる見込み/);
+ assert.match(coupleFeedback(null,{...after,shortage:null},'',yen),/^夫婦別の試算：.*積み立てないなら0円/);
+});
+test('both pensions at the first month after the horizon are labelled outside, not inside',()=>{
+ const pair=[{amount:100000,start:0},{amount:113600,start:96}];
+ assert.match(couplePensionTiming(pair,96).summary,/本人73歳から（この試算期間の外）/);
+ assert.doesNotMatch(couplePensionTiming(pair,97).summary,/試算期間の外/);
+ assert.equal(couplePensionTiming([pair[0],{amount:0,start:96}],96).label,'年金月額（税引前）');
+ assert.match(couplePensionTiming([{...pair[0],start:-6},{...pair[1],start:-1}],96).summary,/64歳11か月/);
 });
