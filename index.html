@@ -1909,6 +1909,7 @@
 
             <div class="monthly-total">
               掛金の合計は <b id="fMonthlyTotal">月145,000円</b>（年<span id="fYearlyTotal">1,740,000</span>円）です。全額が所得控除の対象になります。
+              <p class="hint" id="fMatchingTotalNote" hidden></p>
             </div>
           </section>
 
@@ -4722,7 +4723,6 @@
 
           var futureFifthYears = futureFifthYearsFor(age);
           var futureFifthMonths = futureFifthYears * 12;
-          var contribution = (ideco + small) * 12;
 
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
           var fIdecoSplit = splitByOwnCap(ideco, ownIdecoCapMax());
@@ -4748,8 +4748,15 @@
           var fv1 = forwardIdecoValue(0.01);
           var fv3 = forwardIdecoValue(0.03);
 
-          $("fMonthlyTotal").textContent = "月" + fmt(ideco + small + kikinMonthly) + "円";
-          animateNum($("fYearlyTotal"), contribution + kikinMonthly * 12);
+          var annualContribution = tb.ownContribution + tb.spouseContribution;
+          $("fMonthlyTotal").textContent = "月" + fmt(annualContribution / 12) + "円";
+          animateNum($("fYearlyTotal"), annualContribution);
+          var matchingTotal = matchingMonthly() + spouseMatchingMonthly();
+          var matchingNote = $("fMatchingTotalNote");
+          matchingNote.hidden = matchingTotal <= 0;
+          matchingNote.textContent = matchingTotal > 0
+            ? "このうち企業型DCのマッチング拠出は月" + fmt(matchingTotal) + "円です。掛金と節税額に反映し、下の将来残高はiDeCo・小規模企業共済などの積立分を表示します。"
+            : "";
           animateNum($("fTotalSaving"), tb.total);
           $("fTaxBlueRow").hidden = tb.blue <= 0;
           $("fTaxContribRow").hidden = tb.blue <= 0;
@@ -4787,7 +4794,7 @@
           animateNum($("fCumulativeSaving"), cumulativeSaving);
           animateNum($("fIncomeTaxSaving"), tb.totalIt);
           animateNum($("fResidentTaxSaving"), tb.totalRt);
-          animateNum($("fDeductionTotal"), tb.ownContribution + tb.spouseContribution);
+          animateNum($("fDeductionTotal"), annualContribution);
           $("fDeductionLabel").textContent = (state.attribute === "self"
             ? "iDeCo・小規模企業共済・国民年金基金・付加保険料の年額" : matchingMonthly() + spouseMatchingMonthly() > 0 ? "iDeCo年額＋企業型DCマッチング拠出年額" : "iDeCo年額")
             + (tb.spouseContribution > 0 ? "。本人分 年" + fmt(tb.ownContribution) + "円＋配偶者分 年" + fmt(tb.spouseContribution) + "円" : "");
