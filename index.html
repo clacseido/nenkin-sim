@@ -821,6 +821,7 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span><a href="https://www.ideco-koushiki.jp/join/benefits.html">iDeCoの年金受取</a>を65歳より遅らせる場合、運用対象に指定した現在残高と新規積立分に受取開始までの利回りを反映します。</span> <time datetime="2026-12-15T22:00:30+09:00">2026-12-15 22:00:30</time><span class="changelog-ref"> 4012f08</span></li>
               <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>iDeCoの拠出終了後に設定した<a href="https://www.bk.mufg.jp/tameru/ideco/tesuuryou/index.html">口座管理手数料</a>が新規積立分を上回る場合は、同じ人の既存iDeCo残高から差額を差し引きます。</span> <time datetime="2026-12-15T21:30:19+09:00">2026-12-15 21:30:19</time><span class="changelog-ref"> 0d0c8c1</span></li>
               <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>企業型DCのマッチング拠出や老齢基礎年金の繰上げ受給でiDeCoの拠出が止まっている場合に、<a href="https://www.ideco-koushiki.jp/start/procedure.html">口座管理手数料</a>を入力済みのiDeCo残高から差し引きます。</span> <time datetime="2026-12-15T21:00:31+09:00">2026-12-15 21:00:31</time><span class="changelog-ref"> 295090e</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>住民税の所得割は<a href="https://laws.e-gov.go.jp/law/325AC0000000226">標準税率</a>（市区町村民税6%・都道府県民税4%）で概算し、それぞれ百円未満を切り捨ててから合計します。</span> <time datetime="2026-12-15T20:31:36+09:00">2026-12-15 20:31:36</time><span class="changelog-ref"> 28a4bf5</span></li>
@@ -1529,7 +1530,7 @@
               <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
               <details>
                 <summary>現在のiDeCo残高を運用する（任意）</summary>
-                <p class="hint">上の残高に含まれるiDeCoのうち、今から設定利回りで運用する額を入力します。残りは65歳時点の見込み額として足します。指定した残高は月複利で運用します。マッチング拠出の選択や老齢基礎年金の繰上げ受給でiDeCoの拠出が止まる場合は、設定した口座管理手数料を65歳または先に受取を始める年齢まで反映します。</p>
+                <p class="hint">上の残高に含まれるiDeCoのうち、今から設定利回りで運用する額を入力します。指定した残高は受取開始まで月複利で運用し、残りは65歳時点の額で固定します。入力欄がすべて空欄の場合は、65歳以降に限り、受取試算でiDeCoとして扱う残高の全額を運用します。マッチング拠出の選択や老齢基礎年金の繰上げ受給でiDeCoの拠出が止まる場合は、設定した口座管理手数料を65歳または先に受取を始める年齢まで反映します。</p>
                 <label for="rOwnIdecoGrowthBalance">運用する本人のiDeCo現在残高</label>
                 <div class="input-row"><input type="text" class="premium-input" id="rOwnIdecoGrowthBalance" inputmode="numeric" placeholder="0" /><span class="unit">円</span></div>
                 <div id="rSpouseIdecoGrowthField" hidden>
@@ -3503,9 +3504,11 @@
           var months = (65 - age) * 12;
           var spouseHasSeparateTax = spouseTaxAttr() !== null;
           $("rSpouseIdecoGrowthField").hidden = !spouseHasSeparateTax;
-          var ownGrowthBalance = $("rOwnIdecoGrowthBalance").value.trim() === "" ? 0 : readExitAmount("rOwnIdecoGrowthBalance", paidTotal);
-          var spouseGrowthBalance = !spouseHasSeparateTax || $("rSpouseIdecoGrowthBalance").value.trim() === ""
-            ? 0 : readExitAmount("rSpouseIdecoGrowthBalance", paidTotal);
+          var hasOwnGrowthInput = $("rOwnIdecoGrowthBalance").value.trim() !== "";
+          var hasSpouseGrowthInput = spouseHasSeparateTax && $("rSpouseIdecoGrowthBalance").value.trim() !== "";
+          var hasGrowthInput = hasOwnGrowthInput || hasSpouseGrowthInput;
+          var ownGrowthBalance = hasOwnGrowthInput ? readExitAmount("rOwnIdecoGrowthBalance", paidTotal) : 0;
+          var spouseGrowthBalance = hasSpouseGrowthInput ? readExitAmount("rSpouseIdecoGrowthBalance", paidTotal) : 0;
           var growthBalanceInvalid = ownGrowthBalance === null || spouseGrowthBalance === null || ownGrowthBalance + spouseGrowthBalance > paidTotal;
           if (growthBalanceInvalid) ownGrowthBalance = spouseGrowthBalance = 0;
           var growthBalance = ownGrowthBalance + spouseGrowthBalance;
@@ -3822,12 +3825,18 @@
           var idecoAtReceipt = ownAtReceipt.newSavings + spouseIdecoAtReceipt;
           var idecoWaitGrowth = exitMethod === "annuity" && Number.isInteger(idecoReceiptAge) && idecoReceiptAge > 65 && idecoReceiptAge <= 74
             ? Math.pow(1 + rRate / 12, (idecoReceiptAge - 65) * 12) : 1;
-          var basicReceiptGrowth = canSetAnnuityYears ? idecoWaitGrowth : 1;
           var ownChangeAtReceipt = ownAtReceipt.existingChange;
           var spouseChangeAtReceipt = spouseAtReceipt.existingChange;
+          var ownDesignatedAtReceipt = ownGrowthBalance + ownChangeAtReceipt;
+          var spouseDesignatedAtReceipt = spouseGrowthBalance + spouseChangeAtReceipt;
           var paidAtReceipt = paidTotal + ownChangeAtReceipt + spouseChangeAtReceipt;
-          var usedIdecoWaitGrowth = basicReceiptGrowth !== 1 && idecoAtReceipt + paidAtReceipt > 0;
-          var frameAmount = (idecoAtReceipt + paidAtReceipt) * basicReceiptGrowth + actualSmallFV;
+          function idecoWaitGain(newSavings, existing, designated) {
+            return (newSavings + (hasGrowthInput ? designated : existing)) * (idecoWaitGrowth - 1);
+          }
+          var basicWaitGain = canSetAnnuityYears
+            ? idecoWaitGain(idecoAtReceipt, paidAtReceipt, ownDesignatedAtReceipt + spouseDesignatedAtReceipt) : 0;
+          var usedIdecoWaitGrowth = basicWaitGain > 0;
+          var frameAmount = idecoAtReceipt + paidAtReceipt + basicWaitGain + actualSmallFV;
           var idecoReceiptNote = !earlyIdeco ? "" : actIdeco <= 0
             ? " 入力したiDeCo残高の運用を" + idecoReceiptAge + "歳の受取開始まで反映します。" : pensionStopMonths
             ? " iDeCoは" + idecoReceiptAge + "歳で受け取る時点の残高を使い、拠出は老齢基礎年金の繰上げ開始とiDeCoの受取開始の早い方までです。"
@@ -4012,8 +4021,10 @@
           var needSpouseSmallBalance = spouseCashFlowFallback && spouseBalance > 0 && expectedSpouseSmall === null;
           $("rCashFlowOwnSmallBalanceField").hidden = !needOwnSmallBalance;
           $("rCashFlowSpouseSmallBalanceField").hidden = !needSpouseSmallBalance;
+          var spouseExistingAtReceipt = spouseBalance + spouseChangeAtReceipt;
+          var spouseWaitGain = canSetAnnuityYears ? idecoWaitGain(spouseIdecoAtReceipt, spouseExistingAtReceipt, spouseDesignatedAtReceipt) : 0;
           var spouseFrame = spouseBalance === null ? null
-            : (spouseIdecoAtReceipt + spouseBalance + spouseChangeAtReceipt) * basicReceiptGrowth + spouseSmallFV;
+            : spouseIdecoAtReceipt + spouseExistingAtReceipt + spouseWaitGain + spouseSmallFV;
           var ownFrame = spouseFrame === null ? null : Math.max(0, frameAmount - spouseFrame);
           var ownInput = $("rLumpOwnDeduction");
           var ownDeductionEntered = ownInput.value.trim() !== "";
@@ -4233,11 +4244,16 @@
                 }
                 return totalTax;
               }
-              var ownIdecoAnnual = cashFlowBlank[0] ? (idecoAtReceipt - spouseIdecoAtReceipt + ownBalance - ownSmallBalance + ownChangeAtReceipt) * idecoWaitGrowth / idecoYears : cashFlow[0];
+              var ownNewSavings = idecoAtReceipt - spouseIdecoAtReceipt;
+              var ownExistingIdeco = ownBalance - ownSmallBalance + ownChangeAtReceipt;
+              var spouseExistingIdeco = spouseExistingAtReceipt - spouseSmallBalance;
+              var ownGain = cashFlowBlank[0] ? idecoWaitGain(ownNewSavings, ownExistingIdeco, ownDesignatedAtReceipt) : 0;
+              var spouseGain = cashFlowBlank[2] ? idecoWaitGain(spouseIdecoAtReceipt, spouseExistingIdeco, spouseDesignatedAtReceipt) : 0;
+              var ownIdecoAnnual = cashFlowBlank[0] ? (ownNewSavings + ownExistingIdeco + ownGain) / idecoYears : cashFlow[0];
+              var spouseIdecoAnnual = cashFlowBlank[2] ? (spouseIdecoAtReceipt + spouseExistingIdeco + spouseGain) / idecoYears : cashFlow[2] || 0;
               var ownSmallAnnual = ownSmallInstallment.annual;
-              var spouseIdecoAnnual = cashFlowBlank[2] ? (spouseIdecoAtReceipt + spouseBalance - spouseSmallBalance + spouseChangeAtReceipt) * idecoWaitGrowth / idecoYears : cashFlow[2] || 0;
               var spouseSmallAnnual = spouseSmallInstallment.annual;
-              usedIdecoWaitGrowth = idecoWaitGrowth !== 1 && ((cashFlowBlank[0] && ownIdecoAnnual > 0) || (cashFlowBlank[2] && spouseIdecoAnnual > 0));
+              usedIdecoWaitGrowth = ownGain + spouseGain > 0;
               var ownSmallFirstAmount = Math.round(ownSmallAnnual * smallFirstPayments / 6);
               var spouseSmallFirstAmount = Math.round(spouseSmallAnnual * smallFirstPayments / 6);
               annuityTaxTotal = cashFlowTax(ownPension, ownIdecoAnnual, ownSmallAnnual, ownSmallFirstAmount, ownReceiptIncome)
@@ -4321,7 +4337,9 @@
             exitDetail += " 65歳時点の目標額との差は、上の65歳時点の試算に表示します。";
           }
           if (usedIdecoWaitGrowth && exitTax !== null) {
-            exitDetail += " iDeCoは65歳から" + idecoReceiptAge + "歳の受取開始まで、65歳時点の残高を設定した利回りで運用します。"
+            exitDetail += " iDeCoは65歳から" + idecoReceiptAge + "歳の受取開始まで、"
+              + (hasGrowthInput ? "指定した現在残高の運用分と新規積立分を" : "65歳時点の残高を")
+              + "設定した利回りで運用します。"
               + "65歳以降の追加掛金・手数料は0円、受取開始後の運用利回りは0％として試算します。"
               + "65歳時点の目標額との差は、上の65歳時点の試算に表示します。";
           }
