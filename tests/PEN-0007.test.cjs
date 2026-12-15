@@ -17,6 +17,17 @@ function buildPrintSheet(blue, contribution, outInvest = false) {
     rTaxContrib: { dataset: { printValue: contribution }, textContent: '999' },
     rRateVal: { dataset: {}, textContent: '5%' },
     rOutInvest: { checked: outInvest },
+    rIdecoFifth: { checked: false },
+    rIdecoFifthAt60: { checked: false },
+    rSmallEstimateFields: { hidden: true },
+    rSmallSpouseEstimateField: { hidden: true },
+    rAnnuitySpouseCorpField: { hidden: true },
+    rAnnuitySpouseFundField: { hidden: true },
+    rSpouseIdecoGrowthField: { hidden: true },
+    rAnnuityYearsWrap: { hidden: true },
+    rLumpOwnInputs: { hidden: true },
+    rOwnSocialPremiumField: { hidden: true },
+    rSpouseSocialPremiumField: { hidden: true },
   };
   const listeners = new Map();
   const document = {
