@@ -1702,7 +1702,7 @@
                 <span class="val">約<span id="rTaxIncome">46,966</span>円</span>
               </div>
               <div class="row">
-                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
+                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
                 <span class="val">約<span id="rTaxResident">23,000</span>円</span>
               </div>
               <div class="row">
@@ -1941,7 +1941,7 @@
                 <span class="val">約<span id="fIncomeTaxSaving">296,499</span>円</span>
               </div>
               <div class="row">
-                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
+                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
                 <span class="val">約<span id="fResidentTaxSaving">174,000</span>円</span>
               </div>
               <div class="row">
@@ -2032,7 +2032,7 @@
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
           <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は、選んだ暦年の1〜12月分の国民年金保険料を合計して概算します。前納・免除・実際の納付時期によって控除額は異なります。本人がiDeCo第5号で任意加入していない場合や、老齢基礎年金の繰上げ受給を開始した後は、本人の国民年金保険料を0円として節税額を試算します。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
           <li>会社員の節税計算：給与所得は令和8・9年分の給与所得控除後の金額表に基づきます。給与収入220万円未満では所定の段階を使い、220万円以上660万円未満では収入の4,000円未満の端数を切り捨てます。社会保険料控除は入力した年額を使います。空欄の場合は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
-          <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円、限度額直上の軽減、基礎控除の差に対する調整控除を反映します。扶養親族等による限度額の加算や調整控除の加算、均等割は含みません。</li>
+          <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算し、それぞれ百円未満を切り捨てます。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円、限度額直上の軽減、基礎控除の差に対する調整控除を反映します。扶養親族等による限度額の加算や調整控除の加算、均等割は含みません。</li>
           <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
           <li>配偶者も制度を使う場合、掛金は本人上限までを本人分、超過分を配偶者分として分け、節税額は本人分を本人の所得で、配偶者分を配偶者の所得（初期値0円）で別々に計算して合計します。配偶者の所得が0円の間は配偶者分の節税は0円です。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません（配偶者分の国民年金保険料も、入力額または同じ試算年の定額保険料を使います）。</li>
           <li>配偶者控除・扶養控除など、他の所得控除は考慮していません。所得は事業所得または給与所得のみとしています。</li>
@@ -2225,6 +2225,13 @@
           // 千円単位の課税所得と整数％の税率から求めた本税は円単位の整数。
           return Math.floor(Math.max(0, Math.round(tax)) * 1021 / 1000);
         }
+        // 標準税率で按分し、市区町村分と都道府県分を別々に百円未満切り捨て。
+        function roundStandardResidentTax(combinedTax) {
+          var units = 100 * RESIDENT_STANDARD_TOTAL_PERCENT;
+          var municipal = Math.floor(combinedTax * RESIDENT_STANDARD_MUNICIPAL_PERCENT / units) * 100;
+          var prefectural = Math.floor(combinedTax * RESIDENT_STANDARD_PREFECTURAL_PERCENT / units) * 100;
+          return municipal + prefectural;
+        }
         // 所得税・住民税（合計所得金額・社会保険料控除・掛金控除から）
         function taxAmounts(total, social, contribution) {
           var it = floor1000(total - social - basicDeduction(total) - contribution);
@@ -2247,7 +2254,7 @@
           return {
             // 付加税2.1%：令和8年分は復興特別所得税2.1%、令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%（合計は同じ2.1%）
             itaxable: it, itax: incomeTaxWithSurtax(tax),
-            rtaxable: rt, residentAdjustment: residentAdjustment, rtax: Math.floor(residentTax / 100) * 100
+            rtaxable: rt, residentAdjustment: residentAdjustment, rtax: roundStandardResidentTax(residentTax)
           };
         }
         // 令和8・9年分の給与所得控除後の金額を用い、給与収入との差を控除額として返す。
@@ -3811,9 +3818,7 @@
           }
           function lumpSumTax(amount, deduction) {
             var taxable = floor1000((amount - deduction) / 2);
-            var municipalTax = Math.floor(taxable * RESIDENT_STANDARD_MUNICIPAL_PERCENT / 10000) * 100;
-            var prefecturalTax = Math.floor(taxable * RESIDENT_STANDARD_PREFECTURAL_PERCENT / 10000) * 100;
-            return incomeTaxOnly(taxable) + municipalTax + prefecturalTax;
+            return incomeTaxOnly(taxable) + roundStandardResidentTax(taxable * RESIDENT_STANDARD_TOTAL_PERCENT / 100);
           }
           var annuityYearsField = $("rAnnuityYears");
           $("rAnnuityYearsWrap").hidden = exitMethod !== "annuity" || frameAt65 <= 0 || !canSetAnnuityYears;
