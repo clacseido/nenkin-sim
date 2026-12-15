@@ -1379,9 +1379,9 @@
                 <div class="input-row"><input type="text" class="premium-input" id="rCashFlowIdecoFirstMonths" inputmode="numeric" placeholder="12" /><span class="unit">か月分／0〜12</span></div>
                 <label for="rCashFlowSmallStartAge">小規模企業共済の分割受取開始年齢（夫婦共通・任意）</label>
                 <div class="input-row"><input type="number" id="rCashFlowSmallStartAge" min="60" max="110" step="1" placeholder="65" /><span class="unit">歳</span></div>
-                <label for="rCashFlowSmallFirstMonths">小規模企業共済の開始年の受取月数（夫婦共通・任意）</label>
-                <div class="input-row"><input type="text" class="premium-input" id="rCashFlowSmallFirstMonths" inputmode="numeric" placeholder="12" /><span class="unit">か月分／0〜12</span></div>
-                <p class="hint">開始年に支払いが確定する年額の割合を月数で入力します。空欄は12か月分。年額に満たない分は受取期間の最後の年に計上し、受取総額は年額×年数で計算します。</p>
+                <label for="rCashFlowSmallFirstMonth">小規模企業共済の初回支給月（夫婦共通・任意）</label>
+                <select id="rCashFlowSmallFirstMonth"><option value="">未指定（初年6回）</option><option value="1">1月</option><option value="3">3月</option><option value="5">5月</option><option value="7">7月</option><option value="9">9月</option><option value="11">11月</option></select>
+                <p class="hint"><a href="https://kyosai-web.smrj.go.jp/format/skyosai/a1665034918473.pdf#page=8">共済の分割支給</a>は1・3・5・7・9・11月です。初回支給が翌年になる場合は、その年末の年齢を開始年齢に指定してください。iDeCoの受取月数は別に指定できます。</p>
                 <label for="rCashFlowIdecoAnnual">本人のiDeCo受取年額</label>
                 <div class="input-row"><input type="text" class="money" id="rCashFlowIdecoAnnual" inputmode="numeric" placeholder="空欄＝見込みから試算" /><span class="unit">円／年</span></div>
                 <label for="rCashFlowSmallAnnual">本人の小規模企業共済の分割受取年額</label>
@@ -2618,7 +2618,7 @@
           if (state.household === "couple_one_emp") return state.attribute === "cat3" ? "employee" : "cat3";
           return null;
         }
-        var annuityFirstMonthsIds = ["rAnnuityFirstMonths", "rCashFlowIdecoFirstMonths", "rCashFlowSmallFirstMonths"];
+        var receiptTimingIds = ["rAnnuityFirstMonths", "rCashFlowIdecoFirstMonths", "rCashFlowSmallFirstMonth"];
         var smallClaimInputIds = ["Own", "Spouse"].flatMap(function (who) {
           return ["ClaimType", "ClaimAge", "NetPrincipal", "Lump", "LumpDeduction", "LumpTax"].map(function (suffix) { return "rCashFlow" + who + "Small" + suffix; });
         });
@@ -3667,9 +3667,8 @@
             if (ageAtReceipt >= e.fundStartAge && ageAtReceipt < e.fundEndAge) pensionReceived += pension.fund * 12;
             return pensionReceived;
           }
-          function annuityPaymentAtAge(annual, year, years, firstMonths) {
+          function annuityPaymentAtAge(annual, year, years, firstPayment) {
             if (year < 0 || year > years) return 0;
-            var firstPayment = firstMonths === 12 ? annual : annual * firstMonths / 12;
             if (year === 0) return firstPayment;
             if (year === years) return annual - firstPayment;
             return annual;
@@ -3678,7 +3677,7 @@
             var totalTax = 0;
             for (var year = 0; year <= years; year++) {
               var ageAtReceipt = startAge + year;
-              var added = annuityPaymentAtAge(annual, year, years, annuityFirstMonths);
+              var added = annuityPaymentAtAge(annual, year, years, annual * annuityFirstMonths / 12);
               totalTax += annuityTaxIncrease(pensionIncomeAtAge(pension, ageAtReceipt, income.firstPublicMonths), added, ageAtReceipt, income);
             }
             return totalTax;
@@ -3765,13 +3764,15 @@
           var hasCashFlowAmount = cashFlowBlank.includes(false);
           var cashFlowSmallStartInput = $("rCashFlowSmallStartAge").value;
           var idecoFirstMonths = cashFlowWrap.hidden ? 12 : readFirstMonths("rCashFlowIdecoFirstMonths");
-          var smallFirstMonths = cashFlowWrap.hidden ? 12 : readFirstMonths("rCashFlowSmallFirstMonths");
+          var smallFirstMonthInput = cashFlowWrap.hidden ? "" : $("rCashFlowSmallFirstMonth").value;
+          var smallFirstMonth = Number(smallFirstMonthInput || 1);
+          var smallFirstPayments = (13 - smallFirstMonth) / 2;
           var hasSmallClaimInput = smallClaimInputIds.some(function (id) {
             return (separateAnnuity || !id.includes("Spouse")) && $(id).value.trim() !== "";
           });
           var useCashFlow = !cashFlowWrap.hidden && (hasCashFlowAmount || cashFlowYearsInput !== "" || cashFlowSmallYearsInput !== ""
             || cashFlowIdecoStartInput !== "" || cashFlowSmallStartInput !== ""
-            || idecoFirstMonths !== 12 || smallFirstMonths !== 12 || hasSmallClaimInput);
+            || idecoFirstMonths !== 12 || smallFirstMonthInput !== "" || hasSmallClaimInput);
           var ownCashFlowFallback = useCashFlow && (cashFlowBlank[0] || cashFlowBlank[1]);
           var spouseCashFlowFallback = useCashFlow && separateAnnuity && (cashFlowBlank[2] || cashFlowBlank[3]);
           var needSpouseBalance = separateReceipt && paidTotal > 0 && (!useCashFlow || ownCashFlowFallback || spouseCashFlowFallback);
@@ -3983,19 +3984,21 @@
             } else if (ownSmallInstallment.error || spouseSmallInstallment.error) {
               receiptShareNote = ownSmallInstallment.error || spouseSmallInstallment.error;
             }
-            if (idecoFirstMonths === null || smallFirstMonths === null) {
-              receiptShareNote = "iDeCoと小規模企業共済の開始年の受取月数は、0〜12の整数で入力してください。";
+            if (idecoFirstMonths === null) {
+              receiptShareNote = "iDeCoの開始年の受取月数は、0〜12の整数で入力してください。";
+            } else if (![1, 3, 5, 7, 9, 11].includes(smallFirstMonth)) {
+              receiptShareNote = "小規模企業共済の初回支給月は、1・3・5・7・9・11月から指定してください。";
             }
             if (receiptShareNote) {
               annuityTaxTotal = null;
             } else {
-              function cashFlowTax(pension, idecoAnnual, smallAnnual, income) {
+              function cashFlowTax(pension, idecoAnnual, smallAnnual, smallFirstAmount, income) {
                 var totalTax = 0;
                 var idecoEnd = idecoStart + idecoYears;
                 var smallEnd = smallStart + smallYears;
                 for (var ageAtReceipt = Math.min(idecoStart, smallStart); ageAtReceipt <= Math.max(idecoEnd, smallEnd); ageAtReceipt++) {
-                  var added = annuityPaymentAtAge(idecoAnnual, ageAtReceipt - idecoStart, idecoYears, idecoFirstMonths)
-                    + annuityPaymentAtAge(smallAnnual, ageAtReceipt - smallStart, smallYears, smallFirstMonths);
+                  var added = annuityPaymentAtAge(idecoAnnual, ageAtReceipt - idecoStart, idecoYears, idecoAnnual * idecoFirstMonths / 12)
+                    + annuityPaymentAtAge(smallAnnual, ageAtReceipt - smallStart, smallYears, smallFirstAmount);
                   totalTax += annuityTaxIncrease(pensionIncomeAtAge(pension, ageAtReceipt, income.firstPublicMonths), added, ageAtReceipt, income);
                 }
                 return totalTax;
@@ -4005,8 +4008,10 @@
               var spouseIdecoAnnual = cashFlowBlank[2] ? (spouseIdecoAtReceipt + spouseBalance - spouseSmallBalance + spouseGrowthBalance * currentGrowthFactorAtReceipt) * idecoWaitGrowth / idecoYears : cashFlow[2] || 0;
               var spouseSmallAnnual = spouseSmallInstallment.annual;
               usedIdecoWaitGrowth = idecoWaitGrowth !== 1 && ((cashFlowBlank[0] && ownIdecoAnnual > 0) || (cashFlowBlank[2] && spouseIdecoAnnual > 0));
-              annuityTaxTotal = cashFlowTax(ownPension, ownIdecoAnnual, ownSmallAnnual, ownReceiptIncome)
-                + cashFlowTax(spousePension, spouseIdecoAnnual, spouseSmallAnnual, spouseReceiptIncome);
+              var ownSmallFirstAmount = Math.round(ownSmallAnnual * smallFirstPayments / 6);
+              var spouseSmallFirstAmount = Math.round(spouseSmallAnnual * smallFirstPayments / 6);
+              annuityTaxTotal = cashFlowTax(ownPension, ownIdecoAnnual, ownSmallAnnual, ownSmallFirstAmount, ownReceiptIncome)
+                + cashFlowTax(spousePension, spouseIdecoAnnual, spouseSmallAnnual, spouseSmallFirstAmount, spouseReceiptIncome);
               combinedLump = ownSmallInstallment.lump + spouseSmallInstallment.lump;
               annuityTaxTotal += ownSmallInstallment.lumpTax + spouseSmallInstallment.lumpTax;
               cashFlowTotal = (ownIdecoAnnual + spouseIdecoAnnual) * idecoYears + (ownSmallAnnual + spouseSmallAnnual) * smallYears + combinedLump;
@@ -4017,7 +4022,14 @@
                 + (combinedLump > 0 ? "円、一括分と分割・年金分の受取で増える税額の合計は約"
                   : "円、各年の受取額をその年の所得に加えた場合の税額差の合計は約") + fmt(annuityTaxTotal) + "円です。";
               if (ownIdecoAnnual > 0 || spouseIdecoAnnual > 0) cashFlowDetail += annuityMonthsNote("iDeCo", idecoFirstMonths);
-              if (ownSmallAnnual > 0 || spouseSmallAnnual > 0) cashFlowDetail += annuityMonthsNote("小規模企業共済", smallFirstMonths);
+              if (smallFirstMonthInput !== "" && ownSmallAnnual + spouseSmallAnnual > 0) {
+                var smallFirstAmount = ownSmallFirstAmount + spouseSmallFirstAmount;
+                cashFlowDetail += " 小規模企業共済は" + smallFirstMonth + "月開始、初年" + smallFirstPayments + "回（"
+                  + fmt(smallFirstAmount) + "円）です。";
+                if (smallFirstPayments < 6) {
+                  cashFlowDetail += "最終年" + (6 - smallFirstPayments) + "回（" + fmt(ownSmallAnnual + spouseSmallAnnual - smallFirstAmount) + "円）です。";
+                }
+              }
               cashFlowDetail += ownSmallInstallment.note + spouseSmallInstallment.note;
               if (ownCashFlowFallback || spouseCashFlowFallback) cashFlowDetail += " 空欄の年額は見込み額から計算しています。";
             }
@@ -4585,7 +4597,7 @@
               $("rSpouseIdecoGrowthBalance").value = "";
               $("rLumpSpouseDeduction").value = "";
               $("rLumpOwnDeduction").value = "";
-              cashFlowAmountIds.concat(smallClaimInputIds, annuityFirstMonthsIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance", "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
+              cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance", "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
             }
             state.household = this.value;
             resetHousehold();
@@ -4801,7 +4813,7 @@
         $("rAnnuityYears").addEventListener("input", calcReverse);
         $("rAnnuityStartAge").addEventListener("input", calcReverse);
         $("rAnnuityTaxYear").addEventListener("change", calcReverse);
-        cashFlowAmountIds.concat(smallClaimInputIds, annuityFirstMonthsIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance").forEach(function (id) {
+        cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance").forEach(function (id) {
           $(id).addEventListener("input", calcReverse);
         });
         $("rCashFlowSmallYears").addEventListener("change", calcReverse);
