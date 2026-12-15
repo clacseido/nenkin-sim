@@ -17,12 +17,13 @@ function harness(e={}) {
   const row={hidden:true},output={textContent:''},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
   let pad=false;
   const estimate={dataset:{}};
-  const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output,estOwn:estimate};
+  const taxes={reverse:{dataset:{}},forward:{dataset:{}}};
+  const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output,estOwn:estimate,rTaxTotal:taxes.reverse,fTotalSaving:taxes.forward};
   const doc=events({body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
   const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800});
   const explain=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
   const flush=()=>{while(q.length)q.shift()();};
-  return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,estimate,pad:()=>pad,explain};
+  return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,estimate,taxes,pad:()=>pad,explain};
 }
 test('reverse actual range commits once after release using the computed numerical outcome',()=>{
   const x=harness();
@@ -185,4 +186,48 @@ test('text, explicit zero, invalid age/amount, and cancelling do not borrow a pr
   x.doc.on('input',{target:field},()=>{x.estimate.dataset.estimateSnapshot='';});
   x.doc.on('change',{target:field});x.flush();assert.doesNotMatch(x.output.textContent,/万円|→/);
   x.doc.on('click',{target:x.control('forward','tabForward','button','BUTTON')});x.flush();assert.ok(x.row.hidden);
+});
+
+function taxState(x, mode, annual, ideco=0, small=0) {
+  x.taxes[mode].dataset.contribFeedback=JSON.stringify([annual,ideco,small]);
+  x.taxes[mode].textContent='青色控除込み 200,000円';
+}
+test('toggle compares only the mode-specific annual contribution reduction, including change-only events',()=>{
+  const x=harness();
+  const r=x.control('reverse','rIdecoUse','checkbox');
+  taxState(x,'reverse',0);
+  taxState(x,'forward',100000,20000);
+  x.doc.on('input',{target:r});
+  x.doc.on('change',{target:r},()=>taxState(x,'reverse',75000,25000));x.flush();
+  assert.match(x.output.textContent,/iDeCoの掛金：月0円 → 月2万5,000円.*年約7万5,000円増えました.*年約7万5,000円/);
+  assert.doesNotMatch(x.output.textContent,/20万円|累計|受取/);
+  const f=x.control('forward','fSmallUse','checkbox');
+  x.doc.on('change',{target:f},()=>taxState(x,'forward',145000,20000,15000));x.flush();
+  assert.match(x.output.textContent,/小規模企業共済の掛金：月0円 → 月1万5,000円.*年約4万5,000円増えました/);
+});
+test('committed drag uses the first snapshot; cancel and consecutive operations do not reuse old tax values',()=>{
+  const x=harness(),r=x.control('reverse','rSmallLimitRange','range');
+  taxState(x,'reverse',45000,10000,20000);
+  x.doc.on('pointerdown',{target:r,pointerId:4});
+  x.doc.on('input',{target:r},()=>taxState(x,'reverse',65000,10000,30000));x.flush();assert.ok(x.row.hidden);
+  x.doc.on('input',{target:r},()=>taxState(x,'reverse',85000,10000,40000));
+  x.doc.on('pointerup',{pointerId:4});x.doc.on('change',{target:r});x.flush();
+  assert.match(x.output.textContent,/月2万円 → 月4万円.*年約4万円増えました/);
+  x.doc.on('pointerdown',{target:r,pointerId:9});
+  x.doc.on('input',{target:r},()=>taxState(x,'reverse',95000,10000,45000));
+  x.doc.on('pointercancel',{pointerId:9});x.doc.on('change',{target:r});x.flush();assert.ok(x.row.hidden);
+  const f=x.control('forward','fIdeco');
+  taxState(x,'forward',0);x.doc.on('input',{target:f},()=>taxState(x,'forward',0,5000));x.doc.on('change',{target:f});x.flush();
+  assert.doesNotMatch(x.output.textContent,/年約|変更後/);
+});
+test('trusted keyboard shortcut that emits only synthetic input commits once at minimum',()=>{
+  const x=harness(), r=x.control('forward','fIdecoRange','range');
+  taxState(x,'forward',0);
+  x.doc.on('keydown',{target:r,key:'ArrowUp',defaultPrevented:true},()=>{
+    x.doc.on('input',{target:r,isTrusted:false},()=>taxState(x,'forward',12000,5000));
+  });x.flush();
+  assert.match(x.output.textContent,/月0円 → 月5,000円.*年約1万2,000円増えました/);
+  const saved=x.output.textContent;x.doc.on('change',{target:r});x.flush();assert.equal(x.output.textContent,saved);
+  const other=x.control('forward','fNisaRemainingRange','range');
+  x.doc.on('input',{target:other});x.doc.on('change',{target:other});x.flush();assert.doesNotMatch(x.output.textContent,/年約/);
 });

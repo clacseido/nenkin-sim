@@ -4595,6 +4595,8 @@
 
           animateNum($("rTaxTotal"), tb.total);
           $("rTaxTotal").dataset.contribSaving = tb.contrib;
+          $("rTaxTotal").dataset.contribFeedback = Number.isFinite(tb.contrib)
+            ? JSON.stringify([Math.round(tb.contrib), Math.round(taxIdecoMonthly), Math.round(taxSmallMonthly)]) : "";
           $("rTaxBlueRow").hidden = tb.blue <= 0;
           $("rTaxContribRow").hidden = tb.blue <= 0;
           animateNum($("rTaxBlue"), tb.blue);
@@ -4878,6 +4880,8 @@
             ? "このうち企業型DCのマッチング拠出は月" + fmt(matchingTotal) + "円です。掛金と節税額に反映し、下の将来残高はiDeCo・小規模企業共済などの積立分を表示します。"
             : "";
           animateNum($("fTotalSaving"), tb.total);
+          $("fTotalSaving").dataset.contribFeedback = Number.isFinite(tb.contrib)
+            ? JSON.stringify([Math.round(tb.contrib), Math.round(ideco), Math.round(small)]) : "";
           $("fTaxBlueRow").hidden = tb.blue <= 0;
           $("fTaxContribRow").hidden = tb.blue <= 0;
           animateNum($("fTaxBlue"), tb.blue);
@@ -6045,7 +6049,24 @@
         if (!source || !row || !output || !window.matchMedia) return;
         var narrow = window.matchMedia('(max-width: 879px)');
         var last = null, pointer = null, cancelledRange = null, queued = false;
-        var actualGesture = null, estimateGesture = null;
+        var actualGesture = null, estimateGesture = null, taxGesture = null;
+        function taxStamp(mode) {
+          var taxSource = document.getElementById(mode === 'reverse' ? 'rTaxTotal' : 'fTotalSaving');
+          return taxSource && taxSource.dataset.contribFeedback;
+        }
+        function taxSnapshot(mode) {
+          var stamp = taxStamp(mode);
+          return stamp ? JSON.parse(stamp) : null;
+        }
+        function taxChangeNote(scheme, before, after) {
+          if (!before || !after || before[0] === after[0]) return '';
+          var index = scheme === 'iDeCo' ? 1 : 2;
+          var changed = before[index] !== after[index] ?
+            scheme + 'の掛金：月' + changeMoney(before[index]) + ' → 月' + changeMoney(after[index]) + '。' : '';
+          var delta = after[0] - before[0];
+          return changed + '掛金で減る税金（所得税・住民税）の合計が、年約' + changeMoney(delta)
+            + (delta > 0 ? '増えました。' : '減りました。') + '変更後は年' + (after[0] > 0 ? '約' : '') + changeMoney(after[0]) + 'の見込みです。';
+        }
         var estimateSource = document.getElementById('estOwn');
         function estimateStamp() { return estimateSource && estimateSource.dataset.estimateSnapshot; }
         function estimateSnapshot() {
@@ -6108,7 +6129,11 @@
           var note = explanation(key, mode);
           var estimateKey = mode === 'estimate' && /^estLiving(?:Range)?$/.test(key) ? 'living'
             : (mode === 'estimate' && /^estStartAge(?:Range)?$/.test(key)) || (mode === 'reverse' && key === 'rStartAgePreset') ? 'pensionAge' : '';
-          return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey} : null;
+          var taxScheme = '';
+          if (/^(?:[rf](?:Ideco|Small)Use|r(?:Ideco|Small)Limit(?:Range)?|f(?:Ideco|Small)(?:Range)?)$/.test(key)) {
+            taxScheme = key.indexOf('Ideco') > 0 ? 'iDeCo' : '小規模企業共済';
+          }
+          return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey, taxScheme:taxScheme} : null;
         }
         function explanation(key, mode) {
           var n = (key || '').replace(/Range$/, '');
@@ -6168,6 +6193,13 @@
           if (message && last.estimateKey && last.estStamp === estimateStamp()) {
             message = estimateChangeNote(last.estimateKey, last.estBefore, last.estAfter) || message;
           }
+          if (last && last.taxScheme && last.taxAfter === undefined) {
+            last.taxAfter = taxSnapshot(last.mode);
+            last.taxStamp = taxStamp(last.mode);
+          }
+          if (message && last.taxScheme && last.taxStamp === taxStamp(last.mode)) {
+            message = taxChangeNote(last.taxScheme, last.taxBefore, last.taxAfter) || message;
+          }
           if (message === 'actual') {
             var advice = last.stamp === source.dataset.actualSnapshot ? actualChangeNote(last.before, last.after) : '';
             var outcome = source.hidden ? '' : source.textContent.trim().replace('この金額を毎月積み立てた場合（受取時の税金を引く前）：', advice ? ' ' : '積立後（受取時の税金を引く前）：');
@@ -6195,8 +6227,14 @@
             info.estStamp = estimateStamp();
             info.estBefore = estimateGesture && estimateGesture.kind === info.estimateKey ? estimateGesture.before : null;
           }
+          if (info.taxScheme) {
+            if (!taxGesture && last && last.taxScheme === info.taxScheme && last.mode === info.mode && last.taxStamp === taxStamp(info.mode)) return;
+            info.taxStamp = taxStamp(info.mode);
+            info.taxBefore = taxGesture && taxGesture.mode === info.mode && taxGesture.scheme === info.taxScheme ? taxGesture.before : null;
+          }
           actualGesture = null;
           estimateGesture = null;
+          taxGesture = null;
           last = info;
           updateLater();
         }
@@ -6210,7 +6248,21 @@
           }
         });
         document.addEventListener('keydown', function (ev) {
-          if (ev.isTrusted && ev.target === cancelledRange && /^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(ev.key)) cancelledRange = null;
+          if (!ev.isTrusted || !narrow.matches || !/^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(ev.key)) return;
+          if (ev.target === cancelledRange) cancelledRange = null;
+          var info = controlInfo(ev.target, false);
+          if (info && info.taxScheme && ev.target.type === 'range') {
+            taxGesture = {target:ev.target, mode:info.mode, scheme:info.taxScheme,
+              before:taxSnapshot(info.mode), keyStamp:taxStamp(info.mode)};
+          }
+        }, true);
+        // The minimum-contribution shortcut handles the key without a native change event.
+        document.addEventListener('keydown', function (ev) {
+          if (!ev.isTrusted || !ev.defaultPrevented || !taxGesture || taxGesture.target !== ev.target ||
+              !Object.prototype.hasOwnProperty.call(taxGesture, 'keyStamp')) return;
+          var info = controlInfo(ev.target, false);
+          if (info && taxGesture.keyStamp !== taxStamp(info.mode)) commitFeedback(info);
+          else taxGesture = null;
         });
         // Capture before the controls recalculate, then sample the result once the edit is committed.
         document.addEventListener('input', function (ev) {
@@ -6225,6 +6277,10 @@
           else if (!estimateGesture || estimateGesture.target !== ev.target) {
             estimateGesture = {target: ev.target, kind: info.estimateKey, before: estimateSnapshot()};
           }
+          if (!info.taxScheme) taxGesture = null;
+          else if (!taxGesture || taxGesture.target !== ev.target) {
+            taxGesture = {target: ev.target, mode: info.mode, scheme: info.taxScheme, before: taxSnapshot(info.mode)};
+          }
         }, true);
         document.addEventListener('input', function (ev) {
           if (!ev.isTrusted || !narrow.matches) return;
@@ -6236,6 +6292,9 @@
         document.addEventListener('change', function (ev) {
           if (!ev.isTrusted || !narrow.matches || ev.target === cancelledRange) return;
           var info = controlInfo(ev.target, false);
+          if (info && info.taxScheme && ev.target.type === 'checkbox' && (!taxGesture || taxGesture.target !== ev.target)) {
+            taxGesture = {target: ev.target, mode: info.mode, scheme: info.taxScheme, before: taxSnapshot(info.mode)};
+          }
           if (pointer && ev.target === pointer.target) pointer.changed = true;
           else commitFeedback(info);
         }, true);
@@ -6250,6 +6309,7 @@
           pointer = null;
           actualGesture = null;
           estimateGesture = null;
+          taxGesture = null;
           clearFeedback();
         });
         document.addEventListener('click', function (ev) {
@@ -6268,6 +6328,7 @@
           if (/^(tabReverse|tabForward|estModeSimple|estModeDetail)$/.test(button.id)) {
             actualGesture = null;
             estimateGesture = null;
+            taxGesture = null;
             pointer = null;
             clearFeedback();
             return;
@@ -6281,7 +6342,7 @@
           window.visualViewport.addEventListener('scroll', updateLater);
         }
         window.addEventListener('resize', function () {
-          if (!narrow.matches) { actualGesture = null; estimateGesture = null; pointer = null; clearFeedback(); } else updateLater();
+          if (!narrow.matches) { actualGesture = null; estimateGesture = null; taxGesture = null; pointer = null; clearFeedback(); } else updateLater();
         });
       })();
     </script>
