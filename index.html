@@ -1282,6 +1282,11 @@
                 <select id="rNationalPensionYear"><option value="2026">2026年（年213,810円）</option><option value="2027">2027年（年218,370円）</option></select>
                 <p class="hint">1月から12月までの定額保険料をその年に全額納付する場合の概算です。控除額の入力は年額の節税目安に反映します。積立期間全体の節税額には定額を使います。</p>
               </div>
+                <div id="rNationalPensionPayerField" hidden>
+                  <label for="rNationalPensionPayer">国民年金保険料を支払う人</label>
+                  <select id="rNationalPensionPayer"><option value="separate">各自が支払う</option><option value="own">本人が2人分を支払う</option><option value="spouse">配偶者が2人分を支払う</option></select>
+                  <p class="hint">生計を一にする夫婦の保険料を一人が負担する場合は、支払った人を選び、下の額は被保険者ごとに入力します。分けて負担する場合は「各自が支払う」で、それぞれが申告する額を入力します。</p>
+                </div>
                 <div id="rOwnNationalPensionPremiumField" hidden>
                   <label for="rOwnNationalPensionPremium">本人の国民年金保険料の控除額（任意）</label>
                   <p class="hint" id="rOwnNationalPensionPremiumHint">控除証明書などで確認した定額保険料の年額を入力します。前納した場合は<a href="https://www.nenkin.go.jp/section/faq/kokunen/seido/kojoshomei/20180221.html">選んだ申告方法でその年に控除する額</a>を使います。空欄は定額の概算、全額免除などで納付額がない場合は0円です。基金・付加保険料は配分の条件で指定します。</p>
@@ -1794,6 +1799,11 @@
                 <select id="fNationalPensionYear"><option value="2026">2026年（年213,810円）</option><option value="2027">2027年（年218,370円）</option></select>
                 <p class="hint">1月から12月までの定額保険料をその年に全額納付する場合の概算です。控除額の入力は年額の節税目安に反映します。積立期間全体の節税額には定額を使います。</p>
               </div>
+                <div id="fNationalPensionPayerField" hidden>
+                  <label for="fNationalPensionPayer">国民年金保険料を支払う人</label>
+                  <select id="fNationalPensionPayer"><option value="separate">各自が支払う</option><option value="own">本人が2人分を支払う</option><option value="spouse">配偶者が2人分を支払う</option></select>
+                  <p class="hint">生計を一にする夫婦の保険料を一人が負担する場合は、支払った人を選び、下の額は被保険者ごとに入力します。分けて負担する場合は「各自が支払う」で、それぞれが申告する額を入力します。</p>
+                </div>
                 <div id="fOwnNationalPensionPremiumField" hidden>
                   <label for="fOwnNationalPensionPremium">本人の国民年金保険料の控除額（任意）</label>
                   <p class="hint" id="fOwnNationalPensionPremiumHint">控除証明書などで確認した定額保険料の年額を入力します。前納した場合は<a href="https://www.nenkin.go.jp/section/faq/kokunen/seido/kojoshomei/20180221.html">選んだ申告方法でその年に控除する額</a>を使います。空欄は定額の概算、全額免除などで納付額がない場合は0円です。基金・付加保険料は配分の条件で指定します。</p>
@@ -2293,6 +2303,7 @@
           nisaRemaining: null, // 2024年以降のNISAの残り非課税保有限度額
           nisaAnnualRemaining: null, // 当年の残り年間投資枠
           nationalPensionYear: 2026, // 国民年金保険料を試算する暦年
+          nationalPensionPayer: "separate",
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
@@ -2695,6 +2706,9 @@
           ["SpouseNationalPensionPremium", "spouseNationalPensionPremium", "選んだ年の定額保険料"]
         ];
         function resetSocialPremiumInputs() {
+          state.nationalPensionPayer = "separate";
+          $("rNationalPensionPayer").value = "separate";
+          $("fNationalPensionPayer").value = "separate";
           insuranceAmounts.forEach(function (entry) {
             state[entry[1]] = null;
             ["r", "f"].forEach(function (prefix) {
@@ -2720,6 +2734,7 @@
             $(pfx + "SpouseSocialPremiumField").hidden = attr !== "employee";
             $(pfx + "OwnNationalPensionPremiumField").hidden = state.attribute !== "self";
             $(pfx + "SpouseNationalPensionPremiumField").hidden = attr !== "self";
+            $(pfx + "NationalPensionPayerField").hidden = state.attribute !== "self" || attr !== "self";
             var lab = $(pfx + "SpouseIncomeLabel");
             if (lab) lab.textContent = label;
             var h = $(pfx + "SpouseIncomeHint");
@@ -3259,14 +3274,20 @@
           if (fp) fp.textContent = incomePremiseText(income);
         }
         // 属性ごとの税額モデル（total=合計所得金額, social=社会保険料控除）
-        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride, noNationalPensionPremium, socialPremium) {
+        function nationalPensionPremiumEstimate(noPremium) {
+          var year = state.nationalPensionYear;
+          return noPremium ? 0 : NP_MONTHLY_PREMIUM[year - 1] * 3 + NP_MONTHLY_PREMIUM[year] * 9;
+        }
+        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride, opts) {
           var total, social, salaryDed = 0;
-          var socialFromInput = (attr === "employee" || attr === "self") && socialPremium != null;
+          var socialPremium = opts && opts.socialPremium;
+          var payerPremium = opts && opts.payerPremium;
+          var socialFromInput = payerPremium != null ? opts.payerPremiumFromInput === true
+            : (attr === "employee" || attr === "self") && socialPremium != null;
           if (attr === "self") {
             total = Math.max(0, incomeRaw - (filingDedOverride != null ? filingDedOverride : filingDeduction()));
-            var year = state.nationalPensionYear;
-            social = socialFromInput ? socialPremium
-              : noNationalPensionPremium ? 0 : NP_MONTHLY_PREMIUM[year - 1] * 3 + NP_MONTHLY_PREMIUM[year] * 9;
+            social = payerPremium != null ? payerPremium
+              : socialFromInput ? socialPremium : nationalPensionPremiumEstimate(opts && opts.noNationalPensionPremium);
           } else if (attr === "cat3") {
             salaryDed = salaryDeduction(incomeRaw);
             total = Math.max(0, incomeRaw - salaryDed);
@@ -3291,8 +3312,7 @@
         // 節税額の内訳：青色申告特別控除分（白色・掛金なしとの差）＋掛金控除分（青色・掛金なしとの差）
         function taxSavingBreakdown(attr, incomeRaw, contribution, baseDeduction, miscIncome, opts) {
           var noBlue = !!(opts && opts.noBlue);
-          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null,
-            opts && opts.noNationalPensionPremium, opts && opts.socialPremium);
+          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null, opts);
           var blueIt = 0, blueRt = 0;
           if (attr === "self" && !noBlue && filingDeduction() > 0) {
             var misc = Math.max(0, miscIncome || 0);
@@ -3316,13 +3336,24 @@
           var spouseAnnual = Math.round(spouseMonthly * 12);
           var ownPremium = state.attribute === "self"
             ? (estimateNationalPension ? null : state.ownNationalPensionPremium) : state.ownSocialPremium;
-          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome,
-            { noNationalPensionPremium: usesFifthIdeco() || noOwnNationalPensionPremium, socialPremium: ownPremium });
           var spAttr = spouseTaxAttr();
           var spousePremium = spAttr === "self"
             ? (estimateNationalPension ? null : state.spouseNationalPensionPremium) : state.spouseSocialPremium;
+          var ownOpts = { noNationalPensionPremium: usesFifthIdeco() || noOwnNationalPensionPremium, socialPremium: ownPremium };
+          var spouseOpts = { noBlue: true, socialPremium: spousePremium };
+          var payer = state.nationalPensionPayer;
+          if (state.attribute === "self" && spAttr === "self" && payer !== "separate") {
+            var combinedPremium = (ownPremium ?? nationalPensionPremiumEstimate(ownOpts.noNationalPensionPremium))
+              + (spousePremium ?? nationalPensionPremiumEstimate(false));
+            ownOpts.payerPremium = payer === "own" ? combinedPremium : 0;
+            spouseOpts.payerPremium = payer === "spouse" ? combinedPremium : 0;
+            var bothPremiumsEntered = ownPremium != null && spousePremium != null;
+            ownOpts.payerPremiumFromInput = bothPremiumsEntered && payer === "own";
+            spouseOpts.payerPremiumFromInput = bothPremiumsEntered && payer === "spouse";
+          }
+          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome, ownOpts);
           var spouse = (spouseAnnual > 0 && spAttr)
-            ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, { noBlue: true, socialPremium: spousePremium })
+            ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, spouseOpts)
             : null;
           var spContrib = spouse ? spouse.contrib : 0;
           var spIt = spouse ? spouse.contribIt : 0;
@@ -4997,6 +5028,13 @@
             calcReverse(); calcForward();
           });
         });
+        [$("rNationalPensionPayer"), $("fNationalPensionPayer")].forEach(function (field, index, fields) {
+          field.addEventListener("change", function () {
+            state.nationalPensionPayer = ["own", "spouse"].includes(field.value) ? field.value : "separate";
+            fields[1 - index].value = state.nationalPensionPayer;
+            calcReverse(); calcForward();
+          });
+        });
         // 節税計算用の所得は逆算・順算で同期する（触ったら「入力した所得」として扱う）
         // 所得を入れたら、節税計算が効くよう制度のチェックを自動で有効化する
         // チェック欄の表示だけを状態に合わせる（入力欄を作り直さないのでフォーカスを失わない）
@@ -5374,6 +5412,8 @@
             var matchingAmount = window.__nenkinV3 ? window.__nenkinV3.state.corpOwn : 0;
             var contributionSaving = txt('rTaxContrib');
             var pensionYearField = document.getElementById('rNationalPensionYearField');
+            var payerField = document.getElementById('rNationalPensionPayerField');
+            var payer = window.__nenkinV3 && window.__nenkinV3.state.nationalPensionPayer;
             var outsideInvestment = document.getElementById('rOutInvest');
             var outsideRateNote = outsideInvestment && outsideInvestment.checked
               ? '枠外の積立にも同じ利回りを適用。'
@@ -5482,6 +5522,8 @@
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
               + row('国民年金保険料の試算年', pensionYearField && !pensionYearField.hidden && window.__nenkinV3 ? window.__nenkinV3.state.nationalPensionYear + '年' : '')
+              + row('国民年金保険料を支払う人', payerField && !payerField.hidden
+                ? (payer === 'own' ? '本人が2人分を支払う' : payer === 'spouse' ? '配偶者が2人分を支払う' : '各自が支払う') : '')
               + row('本人の国民年金保険料の控除額（入力額）', window.__nenkinV3 && window.__nenkinV3.state.ownNationalPensionPremium != null ? window.__nenkinV3.state.ownNationalPensionPremium.toLocaleString('ja-JP') + '円' : '')
               + row('配偶者の国民年金保険料の控除額（入力額）', window.__nenkinV3 && window.__nenkinV3.state.spouseNationalPensionPremium != null ? window.__nenkinV3.state.spouseNationalPensionPremium.toLocaleString('ja-JP') + '円' : '')
               + '</table>';
