@@ -2978,16 +2978,14 @@
           if (ilr) {
             bindContributionRangeKeys(ilr, 5000, ownIdecoCapMax);
             ilr.addEventListener("input", function () {
-              state.idecoLimit = Number(ilr.value);
-              if (state.idecoLimit > 0) autoEnableUse("idecoUse");
+              updateContributionLimit("ideco", Number(ilr.value));
               if (il) il.value = fmt(state.idecoLimit);
               calcReverse();
             });
           }
           if (il) il.addEventListener("input", function () {
             var amount = parseNum(il);
-            state.idecoLimit = !/[0-9０-９]/.test(il.value) ? null : Math.max(0, Math.floor(amount));
-            if (amount > 0) autoEnableUse("idecoUse");
+            updateContributionLimit("ideco", !/[0-9０-９]/.test(il.value) ? null : Math.max(0, Math.floor(amount)));
             calcReverse();
           });
           var nisaRemaining = $(prefix + "NisaRemaining");
@@ -3004,16 +3002,14 @@
           var nlr = $(prefix + "NisaLimitRange");
           if (nlr) {
             nlr.addEventListener("input", function () {
-              state.nisaLimit = Number(nlr.value);
-              if (state.nisaLimit > 0) autoEnableUse("nisaUse");
+              updateContributionLimit("nisa", Number(nlr.value));
               if (nl) nl.value = fmt(state.nisaLimit);
               calcReverse();
             });
           }
           if (nl) nl.addEventListener("input", function () {
             var amount = parseNum(nl);
-            state.nisaLimit = !/[0-9０-９]/.test(nl.value) ? null : Math.max(0, Math.floor(amount));
-            if (amount > 0) autoEnableUse("nisaUse");
+            updateContributionLimit("nisa", !/[0-9０-９]/.test(nl.value) ? null : Math.max(0, Math.floor(amount)));
             calcReverse();
           });
           var su = $(prefix + "SmallUse");
@@ -3032,8 +3028,7 @@
             var slrMax = $(prefix + "SmallLimitRangeMax");
             if (slrMax) slrMax.textContent = "上限 月" + fmt(smallCapNow) + "円";
             slr.addEventListener("input", function () {
-              state.smallLimit = Number(slr.value);
-              if (state.smallLimit > 0) autoEnableUse("smallUse");
+              updateContributionLimit("small", Number(slr.value));
               if (sl) sl.value = fmt(state.smallLimit);
               calcReverse();
             });
@@ -3043,8 +3038,7 @@
           });
           if (sl) sl.addEventListener("input", function () {
             var amount = parseNum(sl);
-            state.smallLimit = !/[0-9０-９]/.test(sl.value) ? null : smallWithinBudget(amount);
-            if (amount > 0) autoEnableUse("smallUse");
+            updateContributionLimit("small", !/[0-9０-９]/.test(sl.value) ? null : smallWithinBudget(amount));
             if (slr && document.activeElement !== slr) {
               slr.value = state.smallLimit == null ? slr.max : state.smallLimit;
             }
@@ -4932,11 +4926,16 @@
             var c = $(pfx + "SmallUse"); if (c) c.checked = state.smallUse;
           });
         }
-        // 金額を入力したら対応する制度を自動で有効化する（外すのはユーザーの明示操作のみ）
-        function autoEnableUse(key) {
-          if (state[key]) return;
-          state[key] = true;
-          syncUseCheckboxes();
+        // オフにした後の入力は、再度オンにするときに以前の上限より優先する。
+        function updateContributionLimit(plan, limit) {
+          var useKey = plan + "Use";
+          state[plan + "Limit"] = limit;
+          if (state[useKey]) return;
+          savedContributionLimit[plan] = limit;
+          if (limit > 0) {
+            state[useKey] = true;
+            syncUseCheckboxes();
+          }
         }
         function enableTaxSystems(includeSpouse) {
           var enableIdeco = !state.idecoUse && state.idecoLimit == null;
