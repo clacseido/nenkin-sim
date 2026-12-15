@@ -582,18 +582,13 @@
         .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
         .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
         .ms-item:last-child .ms-val { color: #e07f2e; }
-        .ms-val.ms-anim { color: #a8540f; background: rgba(217, 123, 43, .22); border-radius: 6px; padding-left: 4px; padding-right: 4px; }
       }
           .amt-sub { font-size: 1em; }
           .circle-a { display: inline-flex; align-items: center; justify-content: center; width: .92em; height: .92em; margin-right: .35em; border: 1.5px solid currentColor; border-radius: 50%; font-size: .82em; font-weight: 700; line-height: 1; vertical-align: -.08em; }
       .est-num { transform-origin: left center; }
-      .est-num.anim { color: #c96a1e; }
       .rows .row { transition: background-color .9s ease; }
-      .val, .hero-num, .gap-num { display: inline-block; transition: transform .45s ease, color .45s ease; }
-      /* 右寄せの行金額は右端を軸に拡大し、枠の右端からはみ出さないようにする */
-      .val { transform-origin: right center; }
-      .hero-num, .gap-num { transform-origin: left center; }
-      .num-anim { transform: scale(1.07); color: #c96a1e; }
+      .val, .hero-num, .gap-num { display: inline-block; transition: color .18s ease; }
+      .num-anim, .ms-val.num-anim { color: #a8540f; }
       .val[data-arrow]::before, .hero-num[data-arrow]::before, .gap-num[data-arrow]::before { content: attr(data-arrow); font-size: .55em; margin-right: .3em; vertical-align: .35em; color: #c96a1e; }
       /* 詳細設定への誘導：入力してほしい欄なので橙色の枠で目立たせる */
       .est-details { border-top: none; }
@@ -2156,54 +2151,15 @@
           }
           return v.toLocaleString("ja-JP");
         };
-        // 右列の見出し・内訳の金額を、不足額（約0.6秒）とそろえてカウント表示する
-        var numAnimState = {};
-        var numAnimStart = Date.now();
+        // 試算値をすぐ確定させる。強調だけを操作後にまとめる。
         var animateNum = function (el, value, suffix, prefix) {
           if (!el) return;
-          suffix = suffix || "";
-          prefix = prefix || "";
-          var st = numAnimState[el.id] || (numAnimState[el.id] = { cur: null, raf: null, target: null });
           if (value === null) {
-            if (st.raf) cancelAnimationFrame(st.raf);
-            delete numAnimState[el.id];
-            delete el.dataset.animating;
-            delete el.dataset.printValue;
-            el.textContent = "計算できません";
+            if (el.textContent !== "計算できません") el.textContent = "計算できません";
             return;
           }
-          if (st.target === value && st.raf) return;
-          var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (st.cur === null || reduced || !window.requestAnimationFrame || Date.now() - numAnimStart < 1200 ||
-              Math.abs(value - st.cur) <= Math.max(1, Math.abs(value) * 0.001)) {
-            if (st.raf) cancelAnimationFrame(st.raf);
-            st.cur = value; st.target = value; st.raf = null;
-            delete el.dataset.animating;
-            delete el.dataset.printValue;
-            el.innerHTML = prefix + fmtHTML(value) + suffix;
-            return;
-          }
-          st.target = value;
-          if (st.raf) cancelAnimationFrame(st.raf);
-          var from = st.cur, start = null, dur = 600;
-          el.dataset.animating = "1";
-          el.dataset.printValue = prefix + fmtHTML(value).replace(/<[^>]*>/g, "") + suffix;
-          function frame(ts) {
-            if (!start) start = ts;
-            var p = Math.min(1, (ts - start) / dur);
-            var e = 1 - Math.pow(1 - p, 3);
-            st.cur = from + (value - from) * e;
-            if (p < 1) {
-              el.innerHTML = prefix + fmtHTML(st.cur) + suffix;
-              st.raf = requestAnimationFrame(frame);
-            } else {
-              st.cur = value; st.raf = null;
-              delete el.dataset.animating;
-              delete el.dataset.printValue;
-              el.innerHTML = prefix + fmtHTML(value) + suffix;
-            }
-          }
-          st.raf = requestAnimationFrame(frame);
+          var amountHtml = (prefix || "") + fmtHTML(value) + (suffix || "");
+          if (el.innerHTML !== amountHtml) el.innerHTML = amountHtml;
         };
         function parseNum(el) {
           if (!el) return 0;
@@ -5957,88 +5913,11 @@
           if (rest) total += parseInt(rest, 10) || 0;
           return total;
         }
-        // 「老後の不足額」のカウント＋拡大フラッシュと、内訳行のハイライト
-        (function () {
-          var ownEl = document.getElementById('estOwn');
-          if (!ownEl) return;
-          var numEl = ownEl.closest('.est-num');
-          var cur = parseAmt(ownEl.textContent), raf = null;
-          var rowIds = ['estGross', 'estPensionCover', 'estSavingsCover', 'estTarget'];
-          var prev = {};
-          function flashRows() {
-            rowIds.forEach(function (id) {
-              var el = document.getElementById(id);
-              if (!el) return;
-              var v = el.textContent;
-              if (prev[id] !== undefined && prev[id] !== v) {
-                var row = el.closest('.row');
-                if (row) {
-                  row.classList.add('flash');
-                  setTimeout(function () { row.classList.remove('flash'); }, 60);
-                }
-              }
-              prev[id] = v;
-            });
-          }
-          window.__animateOwn = function (value) {
-            flashRows();
-            if (cur === null || value === cur || !window.requestAnimationFrame ||
-                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-              cur = value; ownEl.innerHTML = fmtAmtHTML(value); return;
-            }
-            if (raf) cancelAnimationFrame(raf);
-            var from = cur, start = null, dur = 600;
-            if (numEl) numEl.classList.add('anim');
-            function frame(ts) {
-              if (!start) start = ts;
-              var p = Math.min(1, (ts - start) / dur);
-              var e = 1 - Math.pow(1 - p, 3);
-              cur = from + (value - from) * e;
-              ownEl.innerHTML = fmtAmtHTML(cur);
-              if (numEl) numEl.style.transform = 'scale(' + (1 + 0.10 * Math.sin(Math.PI * p)).toFixed(3) + ')';
-              if (p < 1) raf = requestAnimationFrame(frame);
-              else {
-                cur = value; ownEl.innerHTML = fmtAmtHTML(value); raf = null;
-                if (numEl) { numEl.style.transform = ''; numEl.classList.remove('anim'); }
-              }
-            }
-            raf = requestAnimationFrame(frame);
-          };
-        })();
-        // 数値が変わったらカウントアニメーションで動かす
-        var animState = {};
-        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        function animate(el, key, value, format) {
+        // 本文の確定値をそのまま同期し、中間の数字を作らない。
+        function renderSummaryAmount(el, value, format) {
           if (!el) return;
-          var st = animState[key] || (animState[key] = { cur: null, raf: null, target: null });
-          if (st.target === value && st.raf) return;
-          if (st.cur !== null && Math.abs(value - st.cur) <= Math.max(1, Math.abs(value) * 0.001)) {
-            st.cur = value; st.target = value; el.innerHTML = format(value); return;
-          }
-          st.target = value;
-          if (st.cur === null || !window.requestAnimationFrame) {
-            st.cur = value; el.innerHTML = format(value); return;
-          }
-          if (st.raf) cancelAnimationFrame(st.raf);
-          var from = st.cur, start = null, dur = 900;
-          el.classList.add('ms-anim');
-          function frame(ts) {
-            if (!start) start = ts;
-            var p = Math.min(1, (ts - start) / dur);
-            var e = 1 - Math.pow(1 - p, 3);
-            st.cur = from + (value - from) * e;
-            el.innerHTML = format(st.cur);
-            // 動いている間は大きく膨らんで、最後に元の大きさへ戻る
-            var scale = 1 + 0.12 * Math.sin(Math.PI * p);
-            el.style.transform = 'scale(' + scale.toFixed(3) + ')';
-            if (p < 1) st.raf = requestAnimationFrame(frame);
-            else {
-              st.cur = value; el.innerHTML = format(value); st.raf = null;
-              el.style.transform = '';
-              el.classList.remove('ms-anim');
-            }
-          }
-          st.raf = requestAnimationFrame(frame);
+          var amountHtml = format(value);
+          if (el.innerHTML !== amountHtml) el.innerHTML = amountHtml;
         }
         function syncModeSummary(isForward) {
           ['msActualCell','msGapCell'].forEach(function (id) {
@@ -6059,7 +5938,7 @@
           var mx = document.getElementById('msTax');
           var mm = document.getElementById('msMonthly');
           var ml = document.getElementById('msMonthlyLabel');
-          if (t && mt) animate(mt, 'target', parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
+          if (t && mt) renderSummaryAmount(mt, parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
           var fwd = document.getElementById('modeForward');
           var isForward = Boolean(fwd && !fwd.hidden);
           syncModeSummary(isForward);
@@ -6068,33 +5947,33 @@
             if (ml) ml.textContent = '設定月額';
             var fm = document.getElementById('fMonthlyTotal');
             var fc = document.getElementById('fCumulativeSaving');
-            if (fm && mm) animate(mm, 'monthly', parseAmt(fm.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
-            if (fc && mx) animate(mx, 'tax', parseAmt(fc.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+            if (fm && mm) renderSummaryAmount(mm, parseAmt(fm.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
+            if (fc && mx) renderSummaryAmount(mx, parseAmt(fc.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           } else {
             if (ml) ml.textContent = '老後に向けた必要月額';
             var m = document.getElementById('rMonthlyTotal');
             var tax = document.getElementById('rTaxTotal');
-            if (m && mm) animate(mm, 'monthly', parseAmt(m.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
+            if (m && mm) renderSummaryAmount(mm, parseAmt(m.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
             var total = reverseSummaryTax(tax);
-            if (total !== null && mx) animate(mx, 'tax', total, function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+            if (total !== null && mx) renderSummaryAmount(mx, total, function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           }
           var own = document.getElementById('estOwn');
           var mo = document.getElementById('msOwn');
           if (own && mo) {
             if (own.textContent.trim() === '生活費・年金額を確認') {
-              if (animState.own && animState.own.raf) cancelAnimationFrame(animState.own.raf);
-              delete animState.own;
-              mo.textContent = '入力を確認';
-            } else animate(mo, 'own', parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+              if (mo.textContent !== '入力を確認') mo.textContent = '入力を確認';
+            } else renderSummaryAmount(mo, parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           }
           var act = document.getElementById('rActualTotal');
           var ma = document.getElementById('msActual');
-          if (!isForward && act && ma) animate(ma, 'actual', parseAmt(act.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
+          if (!isForward && act && ma) renderSummaryAmount(ma, parseAmt(act.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
           var gapEl = document.getElementById('rGapText');
           var mg = document.getElementById('msGap');
           if (!isForward && gapEl && mg) {
             var gt = gapEl.textContent.replace(/\s+/g, ' ').trim();
-            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/); mg.innerHTML = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : gt === '目標額を入力してください' ? '目標額を確認' : '届く計算';
+            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/);
+            var gapHtml = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : gt === '目標額を入力してください' ? '目標額を確認' : '届く計算';
+            if (mg.innerHTML !== gapHtml) mg.innerHTML = gapHtml;
           }
         }
         sync();
@@ -6292,30 +6171,59 @@
     </script>
   <script>
       (function () {
-        var prev = new WeakMap();
-        var targets = document.querySelectorAll('.val, .hero-num, .gap-num');
-        targets.forEach(function (el) { prev.set(el, el.textContent); });
-        var obs = new MutationObserver(function (muts) {
-          var seen = new Set();
-          muts.forEach(function (m) {
-            var el = m.target.nodeType === 1 ? m.target.closest('.val, .hero-num, .gap-num') : (m.target.parentElement && m.target.parentElement.closest('.val, .hero-num, .gap-num'));
-            if (!el || seen.has(el)) return;
-            if (m.target.nodeType === 1 ? m.target.closest('[data-animating]') : (m.target.parentElement && m.target.parentElement.closest('[data-animating]'))) return;
-            seen.add(el);
-            var now = el.textContent;
-            if (prev.get(el) === now) return;
-            var parse = function (t) { var m = String(t).replace(/,/g, '').match(/([0-9]+(?:\.[0-9]+)?)(億)?([0-9]*)?(万)?/); if (!m) return null; var v = parseFloat(m[1]); if (m[2]) v = v * 100000000 + (parseFloat(m[3]) || 0) * 10000; else if (m[4]) v = v * 10000 + (parseFloat(m[3]) || 0); return v; };
-            var before = parse(prev.get(el)), after = parse(now);
-            prev.set(el, now);
-            if (before !== null && after !== null && before !== after) {
-              // ▲▼は次の変化まで消さずに表示し続ける
-              el.setAttribute('data-arrow', after > before ? '▲' : '▼');
+        if (!window.MutationObserver) return;
+        var resultSelector = '.val, .hero-num, .gap-num, .ms-val';
+        var targets = document.querySelectorAll(resultSelector);
+        var previous = new WeakMap();
+        var pulseEnd = new WeakMap();
+        var pending = new Map(), settleTimer = null;
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+        targets.forEach(function (el) { previous.set(el, el.textContent); });
+        function amount(text) {
+          var m = String(text).replace(/[,\s]/g, '').match(/([-−]?)([0-9]+(?:\.[0-9]+)?)(億)?([0-9]*)?(万)?([0-9]*)?/);
+          if (!m) return null;
+          var sign = m[1] ? -1 : 1;
+          if (m[3]) return sign * (Number(m[2]) * 100000000 + (m[5] ? Number(m[4]) * 10000 + Number(m[6]) : Number(m[4] || 0)));
+          if (m[5]) return sign * (Number(m[2]) * 10000 + Number(m[6] || 0));
+          return sign * Number(m[2]);
+        }
+        function settleResults() {
+          settleTimer = null;
+          pending.forEach(function (from, el) {
+            var before = amount(from), after = amount(previous.get(el));
+            if (before === null || after === null || before === after || el.closest('[hidden]')) return;
+            if (!el.classList.contains('ms-val')) el.setAttribute('data-arrow', after > before ? '▲' : '▼');
+            if (!reducedMotion || !reducedMotion.matches) {
+              el.classList.add('num-anim');
+              pulseEnd.set(el, setTimeout(function () {
+                el.classList.remove('num-anim');
+                pulseEnd.delete(el);
+              }, 260));
             }
-            el.classList.remove('num-anim');
-            void el.offsetWidth;
-            el.classList.add('num-anim');
-            setTimeout(function () { el.classList.remove('num-anim'); }, 500);
           });
+          pending.clear();
+        }
+        var obs = new MutationObserver(function (muts) {
+          var changed = false;
+          muts.forEach(function (m) {
+            var target = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+            var el = target && target.closest(resultSelector);
+            if (!el) return;
+            var now = el.textContent, before = previous.get(el);
+            if (before === now) return;
+            if (!pending.has(el)) pending.set(el, before);
+            previous.set(el, now);
+            if (pulseEnd.has(el)) {
+              clearTimeout(pulseEnd.get(el));
+              pulseEnd.delete(el);
+              el.classList.remove('num-anim');
+            }
+            el.removeAttribute('data-arrow');
+            changed = true;
+          });
+          if (!changed) return;
+          if (settleTimer !== null) clearTimeout(settleTimer);
+          settleTimer = setTimeout(settleResults, 160);
         });
         targets.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
       })();
