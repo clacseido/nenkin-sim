@@ -2474,6 +2474,10 @@
           var h = HOUSEHOLDS[state.household];
 
           var ownStatus = renderEstShortfall(e, state.inflation);
+          var enteredStartAge = parseNum(estStartAge);
+          $("estOwn").dataset.estimateSnapshot = ownStatus.valid && Number.isFinite(e.own)
+            ? JSON.stringify([Math.round(parseNum(estLiving)), e.startAge, e.own === 0 ? 0 : Math.max(1, Math.round(e.own)),
+                Number.isInteger(enteredStartAge) && enteredStartAge >= 60 && enteredStartAge <= 75]) : "";
           $("estOwnReal").textContent = !ownStatus.valid
             ? "生活費と年金の見込み月額を入力してください。"
             : ownStatus.clear
@@ -6041,7 +6045,27 @@
         if (!source || !row || !output || !window.matchMedia) return;
         var narrow = window.matchMedia('(max-width: 879px)');
         var last = null, pointer = null, cancelledRange = null, queued = false;
-        var actualGesture = null;
+        var actualGesture = null, estimateGesture = null;
+        var estimateSource = document.getElementById('estOwn');
+        function estimateStamp() { return estimateSource && estimateSource.dataset.estimateSnapshot; }
+        function estimateSnapshot() {
+          var stamp = estimateStamp();
+          return stamp ? JSON.parse(stamp) : null;
+        }
+        function estimateChangeNote(kind, before, after) {
+          if (!before || !after) return '';
+          var ageChange = kind === 'pensionAge';
+          if (ageChange && (!before[3] || !after[3])) return '';
+          var index = ageChange ? 1 : 0;
+          if (before[index] === after[index] || before[2] === after[2]) return '';
+          var change = ageChange
+            ? '年金をもらい始める年齢：' + before[index] + '歳 → ' + after[index] + '歳。'
+            : '入力した生活費：月' + changeMoney(before[index]) + ' → 月' + changeMoney(after[index]) + '。';
+          if (after[2] === 0) return change + 'ステップ1の試算では、前の不足額（約' + changeMoney(before[2]) + '）がなくなりました。';
+          if (before[2] === 0) return change + 'ステップ1の試算では、老後に足りないお金の合計は約' + changeMoney(after[2]) + 'になりました。';
+          return change + 'ステップ1の試算では、老後に足りないお金の合計が約' + changeMoney(after[2] - before[2])
+            + (after[2] > before[2] ? '増えました。' : '減りました。');
+        }
         function actualSnapshot() {
           return source.dataset.actualSnapshot ? JSON.parse(source.dataset.actualSnapshot) : null;
         }
@@ -6082,7 +6106,9 @@
             else if (key !== 'estApply') return null;
           }
           var note = explanation(key, mode);
-          return note ? {panel:panel, mode:mode, note:note} : null;
+          var estimateKey = mode === 'estimate' && /^estLiving(?:Range)?$/.test(key) ? 'living'
+            : (mode === 'estimate' && /^estStartAge(?:Range)?$/.test(key)) || (mode === 'reverse' && key === 'rStartAgePreset') ? 'pensionAge' : '';
+          return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey} : null;
         }
         function explanation(key, mode) {
           var n = (key || '').replace(/Range$/, '');
@@ -6135,6 +6161,13 @@
             last.stamp = source.dataset.actualSnapshot;
             last.sourceHidden = source.hidden;
           }
+          if (last && last.estimateKey && last.estAfter === undefined) {
+            last.estAfter = estimateSnapshot();
+            last.estStamp = estimateStamp();
+          }
+          if (message && last.estimateKey && last.estStamp === estimateStamp()) {
+            message = estimateChangeNote(last.estimateKey, last.estBefore, last.estAfter) || message;
+          }
           if (message === 'actual') {
             var advice = last.stamp === source.dataset.actualSnapshot ? actualChangeNote(last.before, last.after) : '';
             var outcome = source.hidden ? '' : source.textContent.trim().replace('この金額を毎月積み立てた場合（受取時の税金を引く前）：', advice ? ' ' : '積立後（受取時の税金を引く前）：');
@@ -6157,7 +6190,13 @@
             info.sourceHidden = source.hidden;
             info.before = actualGesture ? actualGesture.before : null;
           }
+          if (info.estimateKey) {
+            if (!estimateGesture && last && last.estimateKey === info.estimateKey && last.estStamp === estimateStamp()) return;
+            info.estStamp = estimateStamp();
+            info.estBefore = estimateGesture && estimateGesture.kind === info.estimateKey ? estimateGesture.before : null;
+          }
           actualGesture = null;
+          estimateGesture = null;
           last = info;
           updateLater();
         }
@@ -6181,6 +6220,10 @@
           if (info.note !== 'actual') actualGesture = null;
           else if (!actualGesture || actualGesture.target !== ev.target) {
             actualGesture = {target: ev.target, before: actualSnapshot()};
+          }
+          if (!info.estimateKey) estimateGesture = null;
+          else if (!estimateGesture || estimateGesture.target !== ev.target) {
+            estimateGesture = {target: ev.target, kind: info.estimateKey, before: estimateSnapshot()};
           }
         }, true);
         document.addEventListener('input', function (ev) {
@@ -6206,14 +6249,25 @@
           cancelledRange = pointer.target;
           pointer = null;
           actualGesture = null;
+          estimateGesture = null;
           clearFeedback();
         });
         document.addEventListener('click', function (ev) {
           if (!ev.isTrusted || !narrow.matches || !ev.target.closest) return;
           var button = ev.target.closest('button');
           if (!button) return;
+          var info = controlInfo(button, true);
+          if (info && info.estimateKey === 'pensionAge') {
+            estimateGesture = {target: button, kind: info.estimateKey, before: estimateSnapshot()};
+          }
+        }, true);
+        document.addEventListener('click', function (ev) {
+          if (!ev.isTrusted || !narrow.matches || !ev.target.closest) return;
+          var button = ev.target.closest('button');
+          if (!button) return;
           if (/^(tabReverse|tabForward|estModeSimple|estModeDetail)$/.test(button.id)) {
             actualGesture = null;
+            estimateGesture = null;
             pointer = null;
             clearFeedback();
             return;
@@ -6227,7 +6281,7 @@
           window.visualViewport.addEventListener('scroll', updateLater);
         }
         window.addEventListener('resize', function () {
-          if (!narrow.matches) { actualGesture = null; pointer = null; clearFeedback(); } else updateLater();
+          if (!narrow.matches) { actualGesture = null; estimateGesture = null; pointer = null; clearFeedback(); } else updateLater();
         });
       })();
     </script>

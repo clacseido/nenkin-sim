@@ -6,7 +6,7 @@ const js=h.slice(a,b)+'      return explanation; })();';
 function harness(e={}) {
   function events(props={}) {
     const m={};
-    return Object.assign({addEventListener(n,fn){(m[n]??=[]).push(fn);},on(n,ev={}){for(const f of m[n]??[])f({isTrusted:true,...ev});}},props);
+    return Object.assign({addEventListener(n,fn,capture=false){(m[n]??=[]).push({fn,capture});},on(n,ev={},onTarget){const e={isTrusted:true,...ev}; for(const f of m[n]??[])if(f.capture)f.fn(e); if(onTarget)onTarget(); for(const f of m[n]??[])if(!f.capture)f.fn(e);}},props);
   }
   const panel={estimate:{id:''},reverse:{id:'modeReverse'},forward:{id:'modeForward'}};
   const control=(mode,id,type='text',tagName='INPUT',attrs={})=>({id,type,tagName,
@@ -16,12 +16,13 @@ function harness(e={}) {
   const source={hidden:false,dataset:{},textContent:'この金額を毎月積み立てた場合（受取時の税金を引く前）：毎月の余裕生活費は約10,000円'};
   const row={hidden:true},output={textContent:''},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
   let pad=false;
-  const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output};
+  const estimate={dataset:{}};
+  const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output,estOwn:estimate};
   const doc=events({body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
   const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800});
   const explain=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
   const flush=()=>{while(q.length)q.shift()();};
-  return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,pad:()=>pad,explain};
+  return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,estimate,pad:()=>pad,explain};
 }
 test('reverse actual range commits once after release using the computed numerical outcome',()=>{
   const x=harness();
@@ -139,4 +140,49 @@ test('increasing or decreasing across goal shows effect and current outlook; inv
   x.doc.on('input',{target:x.field});x.source.dataset.actualSnapshot='';x.source.textContent='目標額を入力すると、この積立額での結果が表示されます。';
   x.doc.on('change',{target:x.field});x.flush();assert.match(x.output.textContent,/目標額を入力する/);
   assert.doesNotMatch(x.output.textContent,/増えました|減りました/);
+});
+
+function estState(x,living,age,shortage,ageValid=true) {
+  x.estimate.dataset.estimateSnapshot=JSON.stringify([living,age,shortage,ageValid]);
+}
+test('monthly living range compares the committed value with the start of the drag',()=>{
+  const x=harness(), range=x.control('estimate','estLivingRange','range');
+  estState(x,160000,65,40000000);
+  x.doc.on('pointerdown',{target:range,pointerId:7});
+  x.doc.on('input',{target:range},()=>estState(x,165000,65,42000000));
+  x.doc.on('input',{target:range},()=>estState(x,170000,65,44000000));
+  x.doc.on('input',{target:x.control('estimate','estLiving'),isTrusted:false});
+  x.flush();assert.ok(x.row.hidden);
+  x.doc.on('pointerup',{pointerId:7});
+  x.doc.on('change',{target:range});x.flush();
+  assert.match(x.output.textContent,/月16万円 → 月17万円.*ステップ1.*合計が約400万円増えました/);
+  const note=x.output.textContent;x.doc.on('change',{target:range});x.flush();
+  assert.equal(x.output.textContent,note);
+});
+test('pension presets capture state before the target handler and compare only the Step 1 shortage',()=>{
+  const x=harness(), b=x.control('reverse','preset70','button','BUTTON',{'data-start-age':'70'});
+  estState(x,160000,65,40000000);
+  x.doc.on('click',{target:b},()=>estState(x,160000,70,24000000));x.flush();
+  assert.match(x.output.textContent,/65歳 → 70歳.*ステップ1.*1,600万円減りました/);
+  assert.doesNotMatch(x.output.textContent,/節税|ステップ2|必要月額/);
+  x.doc.on('click',{target:b},()=>estState(x,160000,70,24000000));x.flush();
+  assert.doesNotMatch(x.output.textContent,/万円|→/);
+});
+test('text, explicit zero, invalid age/amount, and cancelling do not borrow a prior comparison',()=>{
+  const x=harness(), field=x.control('estimate','estLiving'), age=x.control('estimate','estStartAgeRange','range');
+  estState(x,150000,65,500000);
+  x.doc.activeElement=field;
+  x.doc.on('input',{target:field},()=>estState(x,0,65,0));x.doc.on('change',{target:field});x.flush();
+  assert.ok(x.row.hidden); x.doc.activeElement=null;x.doc.on('focusout');x.flush();
+  assert.match(x.output.textContent,/月15万円 → 月0円.*約50万円.*なくなりました/);
+  x.doc.on('input',{target:age},()=>estState(x,0,75,0));x.doc.on('change',{target:age});x.flush();
+  assert.doesNotMatch(x.output.textContent,/不足額|→/);
+  x.doc.on('input',{target:age},()=>estState(x,0,70,50000,false));x.doc.on('change',{target:age});x.flush();
+  assert.doesNotMatch(x.output.textContent,/不足額|→/);
+  x.doc.on('pointerdown',{target:age,pointerId:2});
+  x.doc.on('input',{target:age},()=>estState(x,0,65,0));x.doc.on('pointercancel',{pointerId:2});
+  x.doc.on('change',{target:age});x.flush();assert.ok(x.row.hidden);
+  x.doc.on('input',{target:field},()=>{x.estimate.dataset.estimateSnapshot='';});
+  x.doc.on('change',{target:field});x.flush();assert.doesNotMatch(x.output.textContent,/万円|→/);
+  x.doc.on('click',{target:x.control('forward','tabForward','button','BUTTON')});x.flush();assert.ok(x.row.hidden);
 });
