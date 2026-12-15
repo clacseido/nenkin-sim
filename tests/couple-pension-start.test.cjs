@@ -46,3 +46,32 @@ test('care and loan amounts are included only once; age gap control lives inside
  assert.doesNotMatch(source,/type="date"|localStorage|sessionStorage|fetch\(/);
  assert.match(source,/@media print\{:host\{display:none!important\}\}/);
 });
+
+const widgets=vm.runInNewContext(source.replace("const host = document.getElementById('couplePensionComparison');",
+  'return {ageChoices,ageText,importedSpouseAmount,money};'));
+test('age slider excludes the unavailable months and represents exact months',()=>{
+  const {ageChoices,ageText}=widgets;
+  assert.equal(ageChoices.length,170);
+  assert.deepEqual(Array.from(ageChoices.slice(59,63)),[779,780,792,793]);
+  assert.equal(ageChoices.at(-1),900);
+  assert.equal(ageText(793),'66歳1か月');
+});
+test('reuse an explicit 65-year pension only when all income is comparable',()=>{
+  const {importedSpouseAmount}=widgets, e={startAge:65,corp:0,fund:0,fukaAnnual:0,pensionBase:180000,pensionAdj:180000};
+  const amount=(v,s=e,y=65)=>importedSpouseAmount(v,s,180000,y);
+  assert.equal(amount('８０，０００'),80000);
+  assert.equal(amount('0'),0);
+  assert.equal(amount(''),null);
+  assert.equal(amount('180001'),null);
+  assert.equal(amount('80000',e,70),null);
+  assert.equal(amount('80000',e,NaN),null);
+  assert.equal(amount('80000',{...e,corp:1}),null);
+  assert.equal(amount('80000',{...e,fund:1}),null);
+  assert.equal(amount('80000',{...e,fukaAnnual:1}),null);
+  assert.equal(amount('80000',{...e,pensionAdj:200001}),null);
+});
+test('the staggered plan has a dedicated reverse results panel and not a stale step-one entry',()=>{
+  assert.match(html,/<section class="panel" aria-label="逆算モードの試算結果">\s*<section id="rCoupleRight".*hidden/);
+  assert.doesNotMatch(html,/ステップ1で、夫婦それぞれの公的年金の受取開始を比較できるようにしました。/);
+  assert.match(html,/ステップ2で、本人と配偶者の年金をいつから受け取るか/);
+});
