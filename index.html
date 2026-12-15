@@ -821,6 +821,8 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>iDeCo・NISA・小規模企業共済をオフにしている間に上限を0円に変更した場合も、再度オンにすると直前に入力した上限を使うようにしました。</span> <time datetime="2026-12-15T15:59:47+09:00">2026-12-15 15:59:47</time><span class="changelog-ref"> 3a4de1a</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>小規模企業共済の分割前の共済金が少額で、1回の支給額が四捨五入で0円になる場合も、<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/">300万円以上の条件</a>を確認するようにしました。</span> <time datetime="2026-12-15T15:29:31+09:00">2026-12-15 15:29:31</time><span class="changelog-ref"> 46c859a</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>小規模企業共済は、<a href="https://laws.e-gov.go.jp/law/340AC0000000102/">初回支給月から年ごとの支給回数</a>を数え、分割受取の初年と最終年の受取額・税額に反映するようにしました。</span> <time datetime="2026-12-15T14:57:19+09:00">2026-12-15 14:57:19</time><span class="changelog-ref"> f41cf45</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>小規模企業共済を<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/">一括と分割で併用</a>するときに、それぞれの受取額を指定して税額と手取りを試算できるようにしました。</span> <time datetime="2026-12-15T11:31:19+09:00">2026-12-15 11:31:19</time><span class="changelog-ref"> 550558f</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>小規模企業共済の10年・15年分割では、年額欄が空欄の場合、<a href="https://kyosai-web.smrj.go.jp/skyosai1/simulator/">中小機構の試算例</a>に沿って年6回の支給額から受取総額と税額を概算します。</span> <time datetime="2026-12-15T11:03:09+09:00">2026-12-15 11:03:09</time><span class="changelog-ref"> bb12854</span></li>
@@ -2978,16 +2980,14 @@
           if (ilr) {
             bindContributionRangeKeys(ilr, 5000, ownIdecoCapMax);
             ilr.addEventListener("input", function () {
-              state.idecoLimit = Number(ilr.value);
-              if (state.idecoLimit > 0) autoEnableUse("idecoUse");
+              updateContributionLimit("ideco", Number(ilr.value));
               if (il) il.value = fmt(state.idecoLimit);
               calcReverse();
             });
           }
           if (il) il.addEventListener("input", function () {
             var amount = parseNum(il);
-            state.idecoLimit = !/[0-9０-９]/.test(il.value) ? null : Math.max(0, Math.floor(amount));
-            if (amount > 0) autoEnableUse("idecoUse");
+            updateContributionLimit("ideco", !/[0-9０-９]/.test(il.value) ? null : Math.max(0, Math.floor(amount)));
             calcReverse();
           });
           var nisaRemaining = $(prefix + "NisaRemaining");
@@ -3004,16 +3004,14 @@
           var nlr = $(prefix + "NisaLimitRange");
           if (nlr) {
             nlr.addEventListener("input", function () {
-              state.nisaLimit = Number(nlr.value);
-              if (state.nisaLimit > 0) autoEnableUse("nisaUse");
+              updateContributionLimit("nisa", Number(nlr.value));
               if (nl) nl.value = fmt(state.nisaLimit);
               calcReverse();
             });
           }
           if (nl) nl.addEventListener("input", function () {
             var amount = parseNum(nl);
-            state.nisaLimit = !/[0-9０-９]/.test(nl.value) ? null : Math.max(0, Math.floor(amount));
-            if (amount > 0) autoEnableUse("nisaUse");
+            updateContributionLimit("nisa", !/[0-9０-９]/.test(nl.value) ? null : Math.max(0, Math.floor(amount)));
             calcReverse();
           });
           var su = $(prefix + "SmallUse");
@@ -3032,8 +3030,7 @@
             var slrMax = $(prefix + "SmallLimitRangeMax");
             if (slrMax) slrMax.textContent = "上限 月" + fmt(smallCapNow) + "円";
             slr.addEventListener("input", function () {
-              state.smallLimit = Number(slr.value);
-              if (state.smallLimit > 0) autoEnableUse("smallUse");
+              updateContributionLimit("small", Number(slr.value));
               if (sl) sl.value = fmt(state.smallLimit);
               calcReverse();
             });
@@ -3043,8 +3040,7 @@
           });
           if (sl) sl.addEventListener("input", function () {
             var amount = parseNum(sl);
-            state.smallLimit = !/[0-9０-９]/.test(sl.value) ? null : smallWithinBudget(amount);
-            if (amount > 0) autoEnableUse("smallUse");
+            updateContributionLimit("small", !/[0-9０-９]/.test(sl.value) ? null : smallWithinBudget(amount));
             if (slr && document.activeElement !== slr) {
               slr.value = state.smallLimit == null ? slr.max : state.smallLimit;
             }
@@ -3969,12 +3965,12 @@
               }
               if (result.error || annualInput === 0) return result;
               var principal = totalPrincipal - lump;
+              if (principal === 0 && principalInput === "" && annualInput === null) return result;
               // 中小機構の試算例に合わせ、支給1回ごとに円単位に丸める。
               var rateBasisPoints = smallYears === 10 ? 175 : 120;
               var payment = Math.round(principal * rateBasisPoints / 10000);
               var annual = annualInput === null ? payment * 6 : annualInput;
               result.annual = annual;
-              if (annual <= 0) return result;
               var claimAge = $(prefix + "ClaimAge").value.trim() === "" ? smallStart : readExitAmount(prefix + "ClaimAge", 110);
               var claimType = $(prefix + "ClaimType").value;
               if (claimAge === null || claimAge > smallStart) {
@@ -4932,11 +4928,16 @@
             var c = $(pfx + "SmallUse"); if (c) c.checked = state.smallUse;
           });
         }
-        // 金額を入力したら対応する制度を自動で有効化する（外すのはユーザーの明示操作のみ）
-        function autoEnableUse(key) {
-          if (state[key]) return;
-          state[key] = true;
-          syncUseCheckboxes();
+        // オフにした後の入力は、再度オンにするときに以前の上限より優先する。
+        function updateContributionLimit(plan, limit) {
+          var useKey = plan + "Use";
+          state[plan + "Limit"] = limit;
+          if (state[useKey]) return;
+          savedContributionLimit[plan] = limit;
+          if (limit > 0) {
+            state[useKey] = true;
+            syncUseCheckboxes();
+          }
         }
         function enableTaxSystems(includeSpouse) {
           var enableIdeco = !state.idecoUse && state.idecoLimit == null;
