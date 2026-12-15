@@ -821,6 +821,8 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>夫婦とも自営業の場合、国民年金保険料を2人分支払った側を選び、その人の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm">社会保険料控除</a>に合算して節税額を試算できるようにしました。</span> <time datetime="2026-12-15T18:30:00+09:00">2026-12-15 18:30:00</time><span class="changelog-ref"> d4841c8</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>自営業の本人・配偶者それぞれについて、<a href="https://www.nenkin.go.jp/section/faq/kokunen/seido/kojoshomei/20180221.html">国民年金保険料の控除証明書で確認した額</a>を入力し、年額の節税目安に反映できるようにしました。</span> <time datetime="2026-12-15T18:01:24+09:00">2026-12-15 18:01:24</time><span class="changelog-ref"> 8cfb41c</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/zenno.html">国民年金保険料</a>の控除を、2026年・2027年の1月から12月までの月額を合計して試算できるようにしました。</span> <time datetime="2026-12-15T17:29:27+09:00">2026-12-15 17:29:27</time><span class="changelog-ref"> 2e343b8</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">老齢基礎年金を繰り上げた後</a>は、本人の国民年金保険料を社会保険料控除に入れず、掛金の節税額を試算するようにしました。</span> <time datetime="2026-12-15T16:58:50+09:00">2026-12-15 16:58:50</time><span class="changelog-ref"> aa76e9f</span></li>
               <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">老齢基礎年金の繰上げ受給</a>後は、国民年金基金・付加保険料を掛金と所得控除に計上せず、逆算では空いた予算をNISAや枠外の積立に回すようにしました。</span> <time datetime="2026-12-15T16:29:53+09:00">2026-12-15 16:29:53</time><span class="changelog-ref"> 779bd44</span></li>
@@ -1280,8 +1282,19 @@
               <div id="rNationalPensionYearField">
                 <label for="rNationalPensionYear">国民年金保険料の試算年</label>
                 <select id="rNationalPensionYear"><option value="2026">2026年（年213,810円）</option><option value="2027">2027年（年218,370円）</option></select>
-                <p class="hint">1月から12月までの定額保険料をその年に全額納付する場合の概算です。実際の控除額は、その年に支払った額です。</p>
+                <p class="hint">1月から12月までの定額保険料をその年に全額納付する場合の概算です。控除額の入力は年額の節税目安に反映します。積立期間全体の節税額には定額を使います。</p>
               </div>
+                <div id="rNationalPensionPayerField" hidden>
+                  <label for="rNationalPensionPayer">国民年金保険料を支払う人</label>
+                  <select id="rNationalPensionPayer"><option value="separate">各自が支払う</option><option value="own">本人が2人分を支払う</option><option value="spouse">配偶者が2人分を支払う</option></select>
+                  <p class="hint">生計を一にする夫婦の保険料を一人が負担する場合は、支払った人を選び、下の額は被保険者ごとに入力します。分けて負担する場合は「各自が支払う」で、それぞれが申告する額を入力します。</p>
+                </div>
+                <div id="rOwnNationalPensionPremiumField" hidden>
+                  <label for="rOwnNationalPensionPremium">本人の国民年金保険料の控除額（任意）</label>
+                  <p class="hint" id="rOwnNationalPensionPremiumHint">控除証明書などで確認した定額保険料の年額を入力します。前納した場合は<a href="https://www.nenkin.go.jp/section/faq/kokunen/seido/kojoshomei/20180221.html">選んだ申告方法でその年に控除する額</a>を使います。空欄は定額の概算、全額免除などで納付額がない場合は0円です。基金・付加保険料は配分の条件で指定します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="rOwnNationalPensionPremium" inputmode="numeric" aria-describedby="rOwnNationalPensionPremiumHint rOwnNationalPensionPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="rOwnNationalPensionPremiumError" aria-live="polite"></p>
+                </div>
                 <div id="rOwnSocialPremiumField" hidden>
                   <label for="rOwnSocialPremium">本人の社会保険料控除（年額・任意）</label>
                   <p class="hint" id="rOwnSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
@@ -1307,6 +1320,12 @@
                   <span class="unit">円</span>
                 </div>
                 <div class="man-yen" id="rSpouseIncomeMan"></div>
+                <div id="rSpouseNationalPensionPremiumField" hidden>
+                  <label for="rSpouseNationalPensionPremium">配偶者の国民年金保険料の控除額（任意）</label>
+                  <p class="hint" id="rSpouseNationalPensionPremiumHint">控除証明書などで確認した定額保険料の年額を入力します。前納した場合は<a href="https://www.nenkin.go.jp/section/faq/kokunen/seido/kojoshomei/20180221.html">選んだ申告方法でその年に控除する額</a>を使います。空欄は定額の概算、全額免除などで納付額がない場合は0円です。基金・付加保険料は配分の条件で指定します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="rSpouseNationalPensionPremium" inputmode="numeric" aria-describedby="rSpouseNationalPensionPremiumHint rSpouseNationalPensionPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="rSpouseNationalPensionPremiumError" aria-live="polite"></p>
+                </div>
                 <div id="rSpouseSocialPremiumField" hidden>
                   <label for="rSpouseSocialPremium">配偶者の社会保険料控除（年額・任意）</label>
                   <p class="hint" id="rSpouseSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
@@ -1780,8 +1799,19 @@
               <div id="fNationalPensionYearField">
                 <label for="fNationalPensionYear">国民年金保険料の試算年</label>
                 <select id="fNationalPensionYear"><option value="2026">2026年（年213,810円）</option><option value="2027">2027年（年218,370円）</option></select>
-                <p class="hint">1月から12月までの定額保険料をその年に全額納付する場合の概算です。実際の控除額は、その年に支払った額です。</p>
+                <p class="hint">1月から12月までの定額保険料をその年に全額納付する場合の概算です。控除額の入力は年額の節税目安に反映します。積立期間全体の節税額には定額を使います。</p>
               </div>
+                <div id="fNationalPensionPayerField" hidden>
+                  <label for="fNationalPensionPayer">国民年金保険料を支払う人</label>
+                  <select id="fNationalPensionPayer"><option value="separate">各自が支払う</option><option value="own">本人が2人分を支払う</option><option value="spouse">配偶者が2人分を支払う</option></select>
+                  <p class="hint">生計を一にする夫婦の保険料を一人が負担する場合は、支払った人を選び、下の額は被保険者ごとに入力します。分けて負担する場合は「各自が支払う」で、それぞれが申告する額を入力します。</p>
+                </div>
+                <div id="fOwnNationalPensionPremiumField" hidden>
+                  <label for="fOwnNationalPensionPremium">本人の国民年金保険料の控除額（任意）</label>
+                  <p class="hint" id="fOwnNationalPensionPremiumHint">控除証明書などで確認した定額保険料の年額を入力します。前納した場合は<a href="https://www.nenkin.go.jp/section/faq/kokunen/seido/kojoshomei/20180221.html">選んだ申告方法でその年に控除する額</a>を使います。空欄は定額の概算、全額免除などで納付額がない場合は0円です。基金・付加保険料は配分の条件で指定します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="fOwnNationalPensionPremium" inputmode="numeric" aria-describedby="fOwnNationalPensionPremiumHint fOwnNationalPensionPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="fOwnNationalPensionPremiumError" aria-live="polite"></p>
+                </div>
                 <div id="fOwnSocialPremiumField" hidden>
                   <label for="fOwnSocialPremium">本人の社会保険料控除（年額・任意）</label>
                   <p class="hint" id="fOwnSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
@@ -1807,6 +1837,12 @@
                   <span class="unit">円</span>
                 </div>
                 <div class="man-yen" id="fSpouseIncomeMan"></div>
+                <div id="fSpouseNationalPensionPremiumField" hidden>
+                  <label for="fSpouseNationalPensionPremium">配偶者の国民年金保険料の控除額（任意）</label>
+                  <p class="hint" id="fSpouseNationalPensionPremiumHint">控除証明書などで確認した定額保険料の年額を入力します。前納した場合は<a href="https://www.nenkin.go.jp/section/faq/kokunen/seido/kojoshomei/20180221.html">選んだ申告方法でその年に控除する額</a>を使います。空欄は定額の概算、全額免除などで納付額がない場合は0円です。基金・付加保険料は配分の条件で指定します。</p>
+                  <div class="input-row"><input type="text" class="premium-input" id="fSpouseNationalPensionPremium" inputmode="numeric" aria-describedby="fSpouseNationalPensionPremiumHint fSpouseNationalPensionPremiumError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="fSpouseNationalPensionPremiumError" aria-live="polite"></p>
+                </div>
                 <div id="fSpouseSocialPremiumField" hidden>
                   <label for="fSpouseSocialPremium">配偶者の社会保険料控除（年額・任意）</label>
                   <p class="hint" id="fSpouseSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
@@ -1983,7 +2019,7 @@
           <li>会社員の節税計算：給与所得は令和8・9年分の給与所得控除後の金額表に基づきます。給与収入220万円未満では所定の段階を使い、220万円以上660万円未満では収入の4,000円未満の端数を切り捨てます。社会保険料控除は入力した年額を使います。空欄の場合は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
           <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円、限度額直上の軽減、基礎控除の差に対する調整控除を反映します。扶養親族等による限度額の加算や調整控除の加算、均等割は含みません。</li>
           <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
-          <li>配偶者も制度を使う場合、掛金は本人上限までを本人分、超過分を配偶者分として分け、節税額は本人分を本人の所得で、配偶者分を配偶者の所得（初期値0円）で別々に計算して合計します。配偶者の所得が0円の間は配偶者分の節税は0円です。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません（配偶者分の国民年金保険料も同じ試算年の定額保険料を使います）。</li>
+          <li>配偶者も制度を使う場合、掛金は本人上限までを本人分、超過分を配偶者分として分け、節税額は本人分を本人の所得で、配偶者分を配偶者の所得（初期値0円）で別々に計算して合計します。配偶者の所得が0円の間は配偶者分の節税は0円です。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません（配偶者分の国民年金保険料も、入力額または同じ試算年の定額保険料を使います）。</li>
           <li>配偶者控除・扶養控除など、他の所得控除は考慮していません。所得は事業所得または給与所得のみとしています。</li>
           <li>掛金は、開始年齢から65歳まで同額を続けるものとして積立額を計算しています。</li>
         </ul>
@@ -2269,6 +2305,7 @@
           nisaRemaining: null, // 2024年以降のNISAの残り非課税保有限度額
           nisaAnnualRemaining: null, // 当年の残り年間投資枠
           nationalPensionYear: 2026, // 国民年金保険料を試算する暦年
+          nationalPensionPayer: "separate",
           idecoLimit: null,    // 逆算でiDeCoに充てる月額の上限（null=制度上限まで自動）
           smallUse: false,
           spouseIdeco: false,      // 小規模企業共済を使うか（自営業のみ）
@@ -2279,6 +2316,8 @@
           spouseIncome: 0,      // 配偶者の所得（年額、初期値0円。配偶者分の節税計算用）
           ownSocialPremium: null,
           spouseSocialPremium: null,
+          ownNationalPensionPremium: null,
+          spouseNationalPensionPremium: null,
           inflation: 0.02      // 物価上昇率（年率）
         };
         var currentMode = "reverse";
@@ -2662,12 +2701,20 @@
             if (man) manYen(man, state.spouseIncome);
           });
         }
+        var insuranceAmounts = [
+          ["OwnSocialPremium", "ownSocialPremium", "給与収入"],
+          ["SpouseSocialPremium", "spouseSocialPremium", "給与収入"],
+          ["OwnNationalPensionPremium", "ownNationalPensionPremium", "選んだ年の定額保険料"],
+          ["SpouseNationalPensionPremium", "spouseNationalPensionPremium", "選んだ年の定額保険料"]
+        ];
         function resetSocialPremiumInputs() {
-          state.ownSocialPremium = null;
-          state.spouseSocialPremium = null;
-          ["r", "f"].forEach(function (prefix) {
-            ["Own", "Spouse"].forEach(function (person) {
-              var id = prefix + person + "SocialPremium";
+          state.nationalPensionPayer = "separate";
+          $("rNationalPensionPayer").value = "separate";
+          $("fNationalPensionPayer").value = "separate";
+          insuranceAmounts.forEach(function (entry) {
+            state[entry[1]] = null;
+            ["r", "f"].forEach(function (prefix) {
+              var id = prefix + entry[0];
               $(id).value = "";
               $(id).setAttribute("aria-invalid", "false");
               $(id + "Error").textContent = "";
@@ -2687,6 +2734,9 @@
             if (field) field.hidden = !attr;
             $(pfx + "OwnSocialPremiumField").hidden = state.attribute !== "employee";
             $(pfx + "SpouseSocialPremiumField").hidden = attr !== "employee";
+            $(pfx + "OwnNationalPensionPremiumField").hidden = state.attribute !== "self";
+            $(pfx + "SpouseNationalPensionPremiumField").hidden = attr !== "self";
+            $(pfx + "NationalPensionPayerField").hidden = state.attribute !== "self" || attr !== "self";
             var lab = $(pfx + "SpouseIncomeLabel");
             if (lab) lab.textContent = label;
             var h = $(pfx + "SpouseIncomeHint");
@@ -3162,7 +3212,7 @@
               html += row2("雑所得・不動産所得など", fmt(m.misc) + "円");
               html += row2("合計所得金額", fmt(m.total) + "円");
             }
-            html += row2("社会保険料控除（国民年金保険料）", fmt(m.social) + "円");
+            html += row2(m.socialFromInput ? "社会保険料控除（国民年金保険料の入力額）" : "社会保険料控除（国民年金保険料）", fmt(m.social) + "円");
           } else {
             html += row2("給与収入", fmt(m.incomeRaw) + "円");
             html += row2("給与所得控除（令和8・9年分）", fmt(m.salaryDed) + "円");
@@ -3226,13 +3276,20 @@
           if (fp) fp.textContent = incomePremiseText(income);
         }
         // 属性ごとの税額モデル（total=合計所得金額, social=社会保険料控除）
-        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride, noNationalPensionPremium, socialPremium) {
+        function nationalPensionPremiumEstimate(noPremium) {
+          var year = state.nationalPensionYear;
+          return noPremium ? 0 : NP_MONTHLY_PREMIUM[year - 1] * 3 + NP_MONTHLY_PREMIUM[year] * 9;
+        }
+        function taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, filingDedOverride, opts) {
           var total, social, salaryDed = 0;
-          var socialFromInput = attr === "employee" && socialPremium != null;
+          var socialPremium = opts && opts.socialPremium;
+          var payerPremium = opts && opts.payerPremium;
+          var socialFromInput = payerPremium != null ? opts.payerPremiumFromInput === true
+            : (attr === "employee" || attr === "self") && socialPremium != null;
           if (attr === "self") {
             total = Math.max(0, incomeRaw - (filingDedOverride != null ? filingDedOverride : filingDeduction()));
-            var year = state.nationalPensionYear;
-            social = noNationalPensionPremium ? 0 : NP_MONTHLY_PREMIUM[year - 1] * 3 + NP_MONTHLY_PREMIUM[year] * 9;
+            social = payerPremium != null ? payerPremium
+              : socialFromInput ? socialPremium : nationalPensionPremiumEstimate(opts && opts.noNationalPensionPremium);
           } else if (attr === "cat3") {
             salaryDed = salaryDeduction(incomeRaw);
             total = Math.max(0, incomeRaw - salaryDed);
@@ -3257,8 +3314,7 @@
         // 節税額の内訳：青色申告特別控除分（白色・掛金なしとの差）＋掛金控除分（青色・掛金なしとの差）
         function taxSavingBreakdown(attr, incomeRaw, contribution, baseDeduction, miscIncome, opts) {
           var noBlue = !!(opts && opts.noBlue);
-          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null,
-            opts && opts.noNationalPensionPremium, opts && opts.socialPremium);
+          var tm = taxModel(attr, incomeRaw, contribution, baseDeduction, miscIncome, noBlue ? 0 : null, opts);
           var blueIt = 0, blueRt = 0;
           if (attr === "self" && !noBlue && filingDeduction() > 0) {
             var misc = Math.max(0, miscIncome || 0);
@@ -3277,14 +3333,29 @@
         }
         // 本人分と配偶者分を分けて節税額を計算し、合計する
         // ownMonthly / spouseMonthly は個人で積み立てる掛金。企業型DC本人分はここでだけ加算する。
-        function householdTaxBreakdown(ownMonthly, spouseMonthly, income, ownBaseDeduction, noOwnNationalPensionPremium) {
+        function householdTaxBreakdown(ownMonthly, spouseMonthly, income, ownBaseDeduction, noOwnNationalPensionPremium, estimateNationalPension) {
           var ownAnnual = Math.round((ownMonthly + matchingMonthly()) * 12);
           var spouseAnnual = Math.round(spouseMonthly * 12);
-          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome,
-            { noNationalPensionPremium: usesFifthIdeco() || noOwnNationalPensionPremium, socialPremium: state.ownSocialPremium });
+          var ownPremium = state.attribute === "self"
+            ? (estimateNationalPension ? null : state.ownNationalPensionPremium) : state.ownSocialPremium;
           var spAttr = spouseTaxAttr();
+          var spousePremium = spAttr === "self"
+            ? (estimateNationalPension ? null : state.spouseNationalPensionPremium) : state.spouseSocialPremium;
+          var ownOpts = { noNationalPensionPremium: usesFifthIdeco() || noOwnNationalPensionPremium, socialPremium: ownPremium };
+          var spouseOpts = { noBlue: true, socialPremium: spousePremium };
+          var payer = state.nationalPensionPayer;
+          if (state.attribute === "self" && spAttr === "self" && payer !== "separate") {
+            var combinedPremium = (ownPremium ?? nationalPensionPremiumEstimate(ownOpts.noNationalPensionPremium))
+              + (spousePremium ?? nationalPensionPremiumEstimate(false));
+            ownOpts.payerPremium = payer === "own" ? combinedPremium : 0;
+            spouseOpts.payerPremium = payer === "spouse" ? combinedPremium : 0;
+            var bothPremiumsEntered = ownPremium != null && spousePremium != null;
+            ownOpts.payerPremiumFromInput = bothPremiumsEntered && payer === "own";
+            spouseOpts.payerPremiumFromInput = bothPremiumsEntered && payer === "spouse";
+          }
+          var own = taxSavingBreakdown(state.attribute, income, ownAnnual, ownBaseDeduction || 0, state.miscIncome, ownOpts);
           var spouse = (spouseAnnual > 0 && spAttr)
-            ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, { noBlue: true, socialPremium: state.spouseSocialPremium })
+            ? taxSavingBreakdown(spAttr, state.spouseIncome, spouseAnnual, 0, 0, spouseOpts)
             : null;
           var spContrib = spouse ? spouse.contrib : 0;
           var spIt = spouse ? spouse.contribIt : 0;
@@ -4364,7 +4435,7 @@
             ? "配偶者分の掛金控除 年" + fmt(tb.spouseContribution) + "円は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算し、配偶者分の節税は約" + fmt(tb.spouseContrib) + "円です" + (state.spouseIncome <= 0 ? "（配偶者の所得が0円のため0円です。配偶者の所得を入れると反映します）" : "") + "。本人分と合わせた節税の合計は約" + fmt(tb.total) + "円です。"
             : "";
           $("rIncomeExplain").textContent = (state.attribute === "self"
-            ? "いまの数字：事業所得 " + fmt(income) + "円 − " + filingLabel() + " ＝ " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "（合計所得）") + "。ここから国民年金保険料 " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がり、青色申告特別控除による分と合わせた本人分の節税は約" + fmt(tb.blue + tb.ownContrib) + "円です。申告の種類を変えると合計所得が変わり、節税額も動きます。"
+            ? "いまの数字：事業所得 " + fmt(income) + "円 − " + filingLabel() + " ＝ " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "（合計所得）") + "。ここから国民年金保険料 " + fmt(tm.social) + (tm.socialFromInput ? "円（入力額）" : "円") + "と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がり、青色申告特別控除による分と合わせた本人分の節税は約" + fmt(tb.blue + tb.ownContrib) + "円です。申告の種類を変えると合計所得が変わり、節税額も動きます。"
             : "いまの数字：給与収入 " + fmt(income) + "円 − 給与所得控除 " + fmt(tm.salaryDed) + "円 ＝ 給与所得 " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "") + "。ここから" + (tm.socialFromInput ? "入力した社会保険料" : tm.attr === "cat3" ? "社会保険料" : "社会保険料の概算") + " " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。") + spouseExplain;
           animateNum($("rTaxIncome"), tb.totalIt);
           animateNum($("rTaxResident"), tb.totalRt);
@@ -4419,23 +4490,26 @@
           }
           var yearsWithoutIdeco = Math.max(pensionStopMonths, actIdeco > 0 ? months - idecoReceiptMonths : 0) / 12;
           var regularSavingYears = months / 12 - futureFifthYears - (futureFifthYears ? 0 : yearsWithoutIdeco);
-          var savingTotal = tb.contrib * regularSavingYears;
-          var savingPeriodDetail = "年約" + fmt(tb.contrib) + "円×" + regularSavingYears + "年";
+          var hasNationalPensionInput = state.ownNationalPensionPremium != null || state.spouseNationalPensionPremium != null;
+          var projectedAnnualSaving = hasNationalPensionInput
+            ? householdTaxBreakdown(ownMonthlyContrib + kikinMonthly, spouseMonthlyContrib, income, 0, idecoAlreadyStopped, true).contrib : tb.contrib;
+          var savingTotal = projectedAnnualSaving * regularSavingYears;
+          var savingPeriodDetail = "年約" + fmt(projectedAnnualSaving) + "円×" + regularSavingYears + "年";
           if (futureFifthYears) {
             var fifthSavingYears = futureFifthYears - yearsWithoutIdeco;
-            var futureTax = householdTaxBreakdown(ownMonthlyContrib - reducedActualOwn, spouseMonthlyContrib, income, 0, true);
+            var futureTax = householdTaxBreakdown(ownMonthlyContrib - reducedActualOwn, spouseMonthlyContrib, income, 0, true, true);
             savingTotal += futureTax.contrib * fifthSavingYears;
             if (fifthSavingYears > 0) savingPeriodDetail += "、60歳以降 年約" + fmt(futureTax.contrib) + "円×" + fifthSavingYears + "年";
           }
           var earlyPensionYears = pensionStopMonths / 12;
           var yearsAfterIdecoBeforePension = yearsWithoutIdeco - earlyPensionYears;
           if (yearsAfterIdecoBeforePension > 0) {
-            var afterReceiptTax = householdTaxBreakdown(smallSplit.own + (futureFifthYears ? 0 : kikinMonthly), smallSplit.spouse, income, 0, futureFifthYears > 0);
+            var afterReceiptTax = householdTaxBreakdown(smallSplit.own + (futureFifthYears ? 0 : kikinMonthly), smallSplit.spouse, income, 0, futureFifthYears > 0, true);
             savingTotal += afterReceiptTax.contrib * yearsAfterIdecoBeforePension;
             savingPeriodDetail += "、iDeCo受取開始後 年約" + fmt(afterReceiptTax.contrib) + "円×" + yearsAfterIdecoBeforePension + "年";
           }
           if (earlyPensionYears > 0) {
-            var afterEarlyPensionTax = householdTaxBreakdown(smallSplit.own, smallSplit.spouse, income, 0, true);
+            var afterEarlyPensionTax = householdTaxBreakdown(smallSplit.own, smallSplit.spouse, income, 0, true, true);
             savingTotal += afterEarlyPensionTax.contrib * earlyPensionYears;
             savingPeriodDetail += "、老齢基礎年金の繰上げ後 年約" + fmt(afterEarlyPensionTax.contrib) + "円×" + earlyPensionYears + "年";
           }
@@ -4636,16 +4710,19 @@
             : "";
           if (fTaxNote && usesMatching()) fTaxNote.textContent += " " + matchingHint();
           $("fYearsLabel1").textContent = years;
-          var cumulativeSaving = totalSaving * (years - changedMonths / 12);
+          var hasNationalPensionInput = state.ownNationalPensionPremium != null || state.spouseNationalPensionPremium != null;
+          var projectedAnnualSaving = hasNationalPensionInput
+            ? householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own + kikinMonthly, fIdecoSplit.spouse + fSmallSplit.spouse, income, 0, idecoAlreadyStopped, true).contrib : totalSaving;
+          var cumulativeSaving = projectedAnnualSaving * (years - changedMonths / 12);
           var forwardFifthDetail = $("fFifthDetail");
           forwardFifthDetail.hidden = !futureFifthYears;
           if (futureFifthYears) {
-            var futureTax = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own - reducedIdeco, fIdecoSplit.spouse + fSmallSplit.spouse, income, 0, true);
+            var futureTax = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own - reducedIdeco, fIdecoSplit.spouse + fSmallSplit.spouse, income, 0, true, true);
             cumulativeSaving += futureTax.contrib * futureFifthYears;
             forwardFifthDetail.textContent = "60歳以降は本人の基金・付加保険料が終了し、iDeCo等の掛金は月" + fmt(ideco + small - reducedIdeco) + "円、掛金分の節税は年約" + fmt(futureTax.contrib) + "円です。";
           }
           if (pensionStopMonths) {
-            var afterPensionTax = householdTaxBreakdown(fSmallSplit.own, fSmallSplit.spouse, income, 0, true);
+            var afterPensionTax = householdTaxBreakdown(fSmallSplit.own, fSmallSplit.spouse, income, 0, true, true);
             cumulativeSaving += afterPensionTax.contrib * pensionStopMonths / 12;
             forwardFifthDetail.hidden = false;
             forwardFifthDetail.textContent = "老齢基礎年金の繰上げ開始（" + pension.startAge
@@ -4953,6 +5030,13 @@
             calcReverse(); calcForward();
           });
         });
+        [$("rNationalPensionPayer"), $("fNationalPensionPayer")].forEach(function (field, index, fields) {
+          field.addEventListener("change", function () {
+            state.nationalPensionPayer = ["own", "spouse"].includes(field.value) ? field.value : "separate";
+            fields[1 - index].value = state.nationalPensionPayer;
+            calcReverse(); calcForward();
+          });
+        });
         // 節税計算用の所得は逆算・順算で同期する（触ったら「入力した所得」として扱う）
         // 所得を入れたら、節税計算が効くよう制度のチェックを自動で有効化する
         // チェック欄の表示だけを状態に合わせる（入力欄を作り直さないのでフォーカスを失わない）
@@ -4994,19 +5078,18 @@
           rIncomeEl.addEventListener(event, function () { onIncomeInput(rIncomeEl, fIncomeEl); });
           fIncomeEl.addEventListener(event, function () { onIncomeInput(fIncomeEl, rIncomeEl); });
         });
-        ["Own", "Spouse"].forEach(function (person) {
-          var suffix = person + "SocialPremium";
-          var inputs = [$("r" + suffix), $("f" + suffix)];
+        insuranceAmounts.forEach(function (entry) {
+          var inputs = [$("r" + entry[0]), $("f" + entry[0])];
           inputs.forEach(function (source, index) {
             source.addEventListener("input", function () {
               var value = source.value.trim();
               var amount = parseNum(source);
               var valid = value === "" || (/^[0-9０-９]+(?:[,，][0-9０-９]{3})*$/.test(value) && Number.isSafeInteger(amount));
-              state[person === "Own" ? "ownSocialPremium" : "spouseSocialPremium"] = value !== "" && valid ? amount : null;
+              state[entry[1]] = value !== "" && valid ? amount : null;
               inputs[1 - index].value = source.value;
               inputs.forEach(function (field) {
                 field.setAttribute("aria-invalid", String(!valid));
-                $(field.id + "Error").textContent = valid ? "" : "0円以上の整数で入力してください。入力を確認できない間は給与収入から概算します。";
+                $(field.id + "Error").textContent = valid ? "" : "0円以上の整数で入力してください。入力を確認できない間は" + entry[2] + "から概算します。";
               });
               calcReverse();
               calcForward();
@@ -5331,6 +5414,8 @@
             var matchingAmount = window.__nenkinV3 ? window.__nenkinV3.state.corpOwn : 0;
             var contributionSaving = txt('rTaxContrib');
             var pensionYearField = document.getElementById('rNationalPensionYearField');
+            var payerField = document.getElementById('rNationalPensionPayerField');
+            var payer = window.__nenkinV3 && window.__nenkinV3.state.nationalPensionPayer;
             var outsideInvestment = document.getElementById('rOutInvest');
             var outsideRateNote = outsideInvestment && outsideInvestment.checked
               ? '枠外の積立にも同じ利回りを適用。'
@@ -5439,6 +5524,10 @@
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
               + row('国民年金保険料の試算年', pensionYearField && !pensionYearField.hidden && window.__nenkinV3 ? window.__nenkinV3.state.nationalPensionYear + '年' : '')
+              + row('国民年金保険料を支払う人', payerField && !payerField.hidden
+                ? (payer === 'own' ? '本人が2人分を支払う' : payer === 'spouse' ? '配偶者が2人分を支払う' : '各自が支払う') : '')
+              + row('本人の国民年金保険料の控除額（入力額）', window.__nenkinV3 && window.__nenkinV3.state.ownNationalPensionPremium != null ? window.__nenkinV3.state.ownNationalPensionPremium.toLocaleString('ja-JP') + '円' : '')
+              + row('配偶者の国民年金保険料の控除額（入力額）', window.__nenkinV3 && window.__nenkinV3.state.spouseNationalPensionPremium != null ? window.__nenkinV3.state.spouseNationalPensionPremium.toLocaleString('ja-JP') + '円' : '')
               + '</table>';
             var est = window.__estLast;
             if (est && est.pensionMonthly > 0) {
