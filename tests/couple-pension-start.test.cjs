@@ -5,11 +5,15 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const source = html.match(/<script id="couplePensionComparisonScript">([\s\S]*?)<\/script>/)[1];
 const calc = vm.runInNewContext(source.replace("const host = document.getElementById('couplePensionComparison');",
-  'return {compare, readDate, startDate, validAge};'));
+  'return {compare, readDate, startDate, validAge, isPastClaimMonth};'));
 const people = [{birth: calc.readDate('1970-06-15'), amount: 100000}, {birth: calc.readDate('1973-06-15'), amount: 80000}];
 const result = calc.compare(people, [780, 840], 250000);
 const yen = value => value / 1000;
 assert.equal(result.end - result.first, 96);
+assert.equal(result.selected.pair[1].claimMonth, 2043 * 12 + 5);
+assert.equal(result.selected.pair[1].month, 2043 * 12 + 6);
+for (const today of ['2043-06-14','2043-06-15']) assert.equal(calc.isPastClaimMonth(people[1].birth,840,calc.readDate(today)),false);
+assert.equal(calc.isPastClaimMonth(people[1].birth,840,calc.readDate('2043-07-01')),true);
 assert.equal(result.baseline.oneMonths, 36);
 assert.equal(yen(result.baseline.one), 5400000);
 assert.equal(yen(result.baseline.monthly), 180000);
