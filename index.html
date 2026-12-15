@@ -558,6 +558,9 @@
         background: var(--accent-soft, #e2efe7); border-left: 4px solid #2e6942; border-radius: 0 8px 8px 0;
       }
       .mobile-summary { display: none; }
+      #msCoupleResults[hidden], #mobileSummary[data-couple-preview] > .ms-row:not(#msCoupleResults) { display:none !important; }
+      #msCoupleResults .ms-item { min-width:0; }
+      #msCoupleResults .ms-val { white-space:normal; overflow-wrap:anywhere; }
       .range-row { margin-top: 10px; }
       .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
       .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
@@ -842,6 +845,7 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホで夫婦それぞれの年金の受け取り開始や年金額を変えると、画面下の試算結果も変わり、フクロウのコメントで変更前後の金額を確認できます。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るか、ボタンやスライダーで別々に試せます。預貯金で備える場合に必要な毎月の積立額と、老後に足りない金額が結果欄でも分かります。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>の選択肢を令和8年分と令和9年分で切り替えられるようにしました。</span> <time datetime="2026-12-16T02:35:30+09:00">2026-12-16 02:35:30</time><span class="changelog-ref"> 392985f</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>退職所得控除の概算では、受取順・受取年や期間の重複による調整を自動判定しないことを明記しました。</span> <time datetime="2026-12-16T02:34:25+09:00">2026-12-16 02:34:25</time><span class="changelog-ref"> 1795bd4</span></li>
@@ -5584,6 +5588,11 @@
           <img class="ms-feedback-owl" src="icon-192.png" width="28" height="28" alt="" aria-hidden="true" />
           <p class="hint" id="msActualFeedbackText" aria-live="polite"></p>
         </div>
+        <div class="ms-row" id="msCoupleResults" aria-label="夫婦別の試算（預貯金のみ・年金は税引前）" hidden>
+          <div class="ms-item"><span class="ms-label">夫婦別｜必要な積立</span><span class="ms-val" id="msCoupleMonthly">—</span></div>
+          <div class="ms-item"><span class="ms-label">老後の不足額</span><span class="ms-val" id="msCoupleShortage">—</span></div>
+          <div class="ms-item"><span class="ms-label">2人分の年金（税引前）</span><span class="ms-val" id="msCouplePension">—</span></div>
+        </div>
         <div class="ms-row">
           <div class="ms-item"><span class="ms-label">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
           <div class="ms-item"><span class="ms-label">節税効果（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
@@ -6331,6 +6340,12 @@
           var forward = document.getElementById('modeForward');
           var reverse = document.getElementById('modeReverse');
           if (!forward || !reverse) return '';
+          var coupleResults = document.getElementById('msCoupleResults');
+          if (forward.hidden && coupleResults && !coupleResults.hidden) {
+            var values = document.getElementById('rCoupleRightValues');
+            return values && values.hidden ? document.getElementById('rCoupleRightStatus').textContent
+              : '夫婦別の試算です。年齢を変えると、預貯金だけで備える場合の金額が動きます。';
+          }
           var mode = forward.hidden ? 'reverse' : 'forward';
           var stamp = moneyStamp(mode);
           if (!stamp) return '';
@@ -6431,6 +6446,7 @@
         }
         function editingText() {
           var a = document.activeElement;
+          while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
           return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' ||
             (a.tagName === 'INPUT' && /^(text|number|search|tel|email|url|password)$/.test(a.type)));
         }
@@ -6439,6 +6455,8 @@
           var keyboardRaised = vp && window.innerHeight - vp.height - vp.offsetTop > 70;
           var canShow = narrow.matches && !editingText() && !keyboardRaised;
           var message = canShow && last && !last.panel.hidden ? last.note : '';
+          if (message && last.coupleHost && (last.coupleHost.hidden
+              || last.coupleHost.dataset.coupleFeedbackStamp !== last.coupleStamp)) message = '';
           if (last && last.note === 'actual' && last.after === undefined) {
             last.after = actualSnapshot();
             last.stamp = source.dataset.actualSnapshot;
@@ -6512,6 +6530,30 @@
           updateLater();
         }
         function clearFeedback() { last = null; updateFeedback(); }
+        var coupleHost = document.getElementById('couplePensionComparison');
+        if (coupleHost) {
+          coupleHost.addEventListener('couple-pension-feedback', function (ev) {
+            if (!narrow.matches || ev.target !== coupleHost) return;
+            if (!ev.detail || ev.detail.opened) {
+              if (ev.detail?.opened) {
+                last=null;
+                updateLater();
+              } else if (last && last.coupleHost) clearFeedback();
+              return;
+            }
+            if (ev.detail.stamp !== coupleHost.dataset.coupleFeedbackStamp) return;
+            var panel = document.getElementById('modeReverse');
+            if (!panel || panel.hidden) return;
+            actualGesture = estimateGesture = taxGesture = moneyGesture = pointer = null;
+            cancelledRange = null;
+            rangeCancelled = false;
+            last = {panel:panel, note:ev.detail.note, coupleHost:coupleHost, coupleStamp:ev.detail.stamp};
+            updateLater();
+          });
+          if (typeof MutationObserver === 'function') {
+            new MutationObserver(updateLater).observe(coupleHost, {attributes:true,attributeFilter:['data-couple-feedback-stamp']});
+          }
+        }
         document.addEventListener('pointerdown', function (ev) {
           if (!ev.isTrusted || !narrow.matches) return;
           var info = controlInfo(ev.target, false);
@@ -6630,6 +6672,15 @@
           updateLater();
         }
         document.addEventListener('focusin', updateLater);
+        document.addEventListener('focusout', function (ev) {
+          // WebKit may omit change when money grouping rewrites the input during typing.
+          var field=ev.target;
+          if (!ev.isTrusted || !narrow.matches || !field || !/^(text|number)$/.test(field.type)) return;
+          var pending=[moneyGesture,actualGesture,estimateGesture,taxGesture].some(function(g){
+            return g && g.target===field;
+          });
+          if(pending) commitFeedback(controlInfo(field,false));
+        },true);
         document.addEventListener('focusout', updateLater);
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', updateLater);
@@ -6972,6 +7023,26 @@
             firstShort, shortage:options.monthly === null ? null : Math.max(0, peak - cash),
             bothMonthly:pair.reduce((n, p) => n + p.amount, 0)};
         }
+        function coupleFeedback(before, after, note, yen) {
+          if (!after) return note || '夫婦別の試算に使う入力を確認してください。';
+          const fields=[
+            ['additionalMonthly','65歳までに貯める目安','月'],
+            ['shortage','老後の不足額',''],
+            ['bothMonthly','2人分がそろった後の年金','月']
+          ];
+          const current=(n, prefix)=>prefix+yen(n);
+          const deltas=fields.flatMap(([key,label,prefix])=>{
+            const a=before?.[key], b=after[key];
+            if(!Number.isFinite(b)){
+              return key==='shortage'&&Number.isFinite(a) ? ['積立額が空欄のため、老後の不足額は表示しません。'] : [];
+            }
+            if(Number.isFinite(a)&&Math.round(a)===Math.round(b))return [];
+            return [label+'：'+(Number.isFinite(a)?current(a,prefix)+' → ':'')+current(b,prefix)+'。'];
+          });
+          if(deltas.length)return '夫婦別の試算（預貯金のみ・年金は税引前）\n'+deltas.join('\n');
+          const stable=fields.filter(([key])=>Number.isFinite(after[key])).slice(0,2);
+          return 'この操作では、'+stable.map(([,label])=>label).join('と')+'は変わりません（夫婦別の試算）。';
+        }
         const host = document.getElementById('couplePensionComparison');
         if (!host?.attachShadow) return;
         const root = host.attachShadow({mode:'open'});
@@ -7037,20 +7108,46 @@
             display.textContent='年・月を確認';
           }
         }
+        let latestPlan=null, latestReason='', coupleGesture=null, cancelledCoupleRange=null;
+        function sendFeedback(before){
+          const stamp=host.dataset.coupleFeedbackStamp;
+          if(!stamp)return;
+          const note=coupleFeedback(before,latestPlan,latestReason,yen);
+          host.dispatchEvent(new CustomEvent('couple-pension-feedback',{detail:{note,stamp}}));
+        }
         function rightVisible(active){
           main('rCoupleRight').hidden=!active;
           main('rCoupleNormalHint').hidden=!active;
+          const opening=active && main('msCoupleResults').hidden;
+          main('msCoupleResults').hidden=!active;
+          main('mobileSummary').toggleAttribute('data-couple-preview',active);
+          if(opening)host.dispatchEvent(new CustomEvent('couple-pension-feedback',{detail:{opened:true}}));
           if(!active){
             main('rCoupleRightValues').hidden=true;
             main('rCoupleRightStatus').textContent='';
+            latestPlan=null;
+            latestReason='';
+            coupleGesture=null;
+            cancelledCoupleRange=null;
+            if(host.dataset.coupleFeedbackStamp){
+              delete host.dataset.coupleFeedbackStamp;
+              host.dispatchEvent(new CustomEvent('couple-pension-feedback'));
+            }
           }
         }
         function rightPlan(value,message){
+          latestPlan=value ? {additionalMonthly:value.additionalMonthly,shortage:value.shortage,bothMonthly:value.bothMonthly} : null;
+          latestReason=value ? '' : message;
+          const stamp=JSON.stringify([latestPlan,message]);
+          if(host.dataset.coupleFeedbackStamp!==stamp)host.dataset.coupleFeedbackStamp=stamp;
           main('rCoupleRightStatus').textContent=message;
           main('rCoupleRightValues').hidden=!value;
           main('rCoupleRightMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'試算できません';
           main('rCoupleRightShortage').textContent=value && value.shortage!==null ? yen(value.shortage):'実際の積立額を入力すると表示';
           main('rCoupleRightPension').textContent=value ? '月'+yen(value.bothMonthly)+'（物価調整前）':'';
+          main('msCoupleMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'—';
+          main('msCoupleShortage').textContent=value && value.shortage!==null ? yen(value.shortage):'—';
+          main('msCouplePension').textContent=value ? '月'+yen(value.bothMonthly):'—';
         }
         function render() {
           const ages=ids.map(age);
@@ -7085,7 +7182,9 @@
           else if (ages.some(a=>!validAge(a))) note='60歳〜64歳11か月、65歳ちょうど、または66歳〜75歳ちょうどを指定してください。';
           else if (ages[0]<selfAge*12||ages[1]<(selfAge+gapYears)*12) note='今の年齢より前には設定できません。年齢または受け取り方を確認してください。';
           else if (early&&!get('early-rate').checked) note='繰上げを試す場合は対象世代を確認してください。';
-          else if (money(main('estPension').value)===null||spouse===null||spouse>total) note='世帯と配偶者の年金月額を確認してください。配偶者分は世帯合計以下です。';
+          else if (money(main('estPension').value)===null) note='ステップ1で夫婦2人の公的年金の合計月額を入れてください。';
+          else if (!get('spouse-amount').value.trim()) note='配偶者が65歳でもらう公的年金の月額を入れると、試算結果が出ます。年金がなければ0円を入力してください。';
+          else if (spouse===null||spouse>total) note='配偶者の年金月額は、0円から夫婦2人の合計月額までの数字を入力してください。';
           else if (money(main('estLiving').value)===null) note='ステップ1の月の生活費を確認してください。';
           else if (typedMonthly!==''&&monthly===null) note='ステップ2の実際に毎月積み立てられる額を確認してください。';
           else if (e.corp||e.fund||e.fukaAnnual) note='企業年金・国民年金基金・付加年金が入っている場合、この簡易試算は未対応です。上の通常試算をご確認ください。';
@@ -7111,12 +7210,50 @@
           event.stopPropagation();
           const b=event.target.closest('button[data-age]');
           if(!b)return;
+          const before=latestPlan;
+          coupleGesture=null;
           setAge(b.dataset.person,Number(b.dataset.age)*12);
           render();
+          if(event.isTrusted)sendFeedback(before);
         });
+        root.addEventListener('pointerdown',event=>{
+          if(!event.isTrusted||event.target.type!=='range')return;
+          cancelledCoupleRange=null;
+          coupleGesture={field:event.target,before:latestPlan,pointerId:event.pointerId,changed:false};
+        });
+        root.addEventListener('keydown',event=>{
+          if(event.isTrusted&&event.target.type==='range'&&/^(Arrow|Home|End|Page)/.test(event.key)) cancelledCoupleRange=null;
+        });
+        root.addEventListener('focusout',event=>{
+          if(event.target===cancelledCoupleRange)cancelledCoupleRange=null;
+        });
+        window.addEventListener('pointerup',event=>{
+          if(!event.isTrusted||!coupleGesture||coupleGesture.pointerId!==event.pointerId)return;
+          const g=coupleGesture;
+          // A platform may emit its final input/change just after pointerup.
+          g.pointerId=null;
+          setTimeout(()=>{
+            if(coupleGesture!==g||g.pointerId!==null)return;
+            coupleGesture=null;
+            if(g.changed)sendFeedback(g.before);
+          },75);
+        },true);
+        window.addEventListener('pointercancel',event=>{
+          if(event.isTrusted&&coupleGesture?.pointerId===event.pointerId){
+            cancelledCoupleRange=coupleGesture.field;
+            coupleGesture=null;
+            host.dispatchEvent(new CustomEvent('couple-pension-feedback'));
+          }
+        },true);
         for(const type of ['input','change'])root.addEventListener(type,event=>{
           event.stopPropagation();
           const field=event.target;
+          const before=latestPlan, beforeStamp=host.dataset.coupleFeedbackStamp;
+          const trusted=event.isTrusted&&field!==cancelledCoupleRange;
+          if(trusted&&type==='input'){
+            if(coupleGesture?.field!==field)coupleGesture={field,before,pointerId:null,changed:false};
+            coupleGesture.changed=true;
+          }
           if(field.id==='spouse-amount'){
             spouseEdited=true;
             get('spouse-import').hidden=true;
@@ -7124,6 +7261,13 @@
           const id=ids.find(person=>field.id===person+'-range');
           if(id)setAge(id,ageChoices[Number(field.value)]);
           render();
+          if(trusted&&type==='change'){
+            const g=coupleGesture?.field===field?coupleGesture:null;
+            if(!g||g.pointerId===null){
+              coupleGesture=null;
+              if(g||field.type!=='range'||beforeStamp!==host.dataset.coupleFeedbackStamp)sendFeedback(g?g.before:before);
+            }
+          }
         });
         let queued=false;
         function sync(){
@@ -7141,7 +7285,7 @@
             get('results').hidden=true;
             get('results').replaceChildren();
           }
-          const active=!host.hidden && root.querySelector('details').open;
+          const active=!host.hidden && !main('modeReverse').hidden && root.querySelector('details').open;
           const shared=main('rSharedStartChoices');
           if(shared) shared.hidden=active;
           rightVisible(active);
