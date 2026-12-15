@@ -1297,9 +1297,12 @@
                 </div>
                 <div id="rOwnSocialPremiumField" hidden>
                   <label for="rOwnSocialPremium">本人の社会保険料控除（年額・任意）</label>
-                  <p class="hint" id="rOwnSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <p class="hint" id="rOwnSocialPremiumHint">差し引き済みの社会保険料控除額を入力できます。源泉徴収票から転記する場合は、合計額と<a href="https://www.keisan.nta.go.jp/r7yokuaru_sp/socat2/socat21/scid2165.html">上段の「内」の金額</a>を入力すると、差額を計算します。両欄とも空欄なら給与収入から概算します。</p>
                   <div class="input-row"><input type="text" class="premium-input" id="rOwnSocialPremium" inputmode="numeric" aria-describedby="rOwnSocialPremiumHint rOwnSocialPremiumError" /><span class="unit">円／年</span></div>
                   <p class="hint" id="rOwnSocialPremiumError" aria-live="polite"></p>
+                  <label for="rOwnSocialPremiumInner">源泉徴収票の「内」の金額（任意）</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="rOwnSocialPremiumInner" inputmode="numeric" aria-describedby="rOwnSocialPremiumInnerError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="rOwnSocialPremiumInnerError" aria-live="polite"></p>
                 </div>
               <div id="rMiscField">
                 <label for="rMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
@@ -1328,9 +1331,12 @@
                 </div>
                 <div id="rSpouseSocialPremiumField" hidden>
                   <label for="rSpouseSocialPremium">配偶者の社会保険料控除（年額・任意）</label>
-                  <p class="hint" id="rSpouseSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <p class="hint" id="rSpouseSocialPremiumHint">差し引き済みの社会保険料控除額を入力できます。源泉徴収票から転記する場合は、合計額と<a href="https://www.keisan.nta.go.jp/r7yokuaru_sp/socat2/socat21/scid2165.html">上段の「内」の金額</a>を入力すると、差額を計算します。両欄とも空欄なら給与収入から概算します。</p>
                   <div class="input-row"><input type="text" class="premium-input" id="rSpouseSocialPremium" inputmode="numeric" aria-describedby="rSpouseSocialPremiumHint rSpouseSocialPremiumError" /><span class="unit">円／年</span></div>
                   <p class="hint" id="rSpouseSocialPremiumError" aria-live="polite"></p>
+                  <label for="rSpouseSocialPremiumInner">源泉徴収票の「内」の金額（任意）</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="rSpouseSocialPremiumInner" inputmode="numeric" aria-describedby="rSpouseSocialPremiumInnerError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="rSpouseSocialPremiumInnerError" aria-live="polite"></p>
                 </div>
                 <input type="range" id="rSpouseIncomeRange" min="0" max="30000000" step="1" value="0" aria-label="配偶者の所得（スライダー）" />
                 <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
@@ -1814,9 +1820,12 @@
                 </div>
                 <div id="fOwnSocialPremiumField" hidden>
                   <label for="fOwnSocialPremium">本人の社会保険料控除（年額・任意）</label>
-                  <p class="hint" id="fOwnSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <p class="hint" id="fOwnSocialPremiumHint">差し引き済みの社会保険料控除額を入力できます。源泉徴収票から転記する場合は、合計額と<a href="https://www.keisan.nta.go.jp/r7yokuaru_sp/socat2/socat21/scid2165.html">上段の「内」の金額</a>を入力すると、差額を計算します。両欄とも空欄なら給与収入から概算します。</p>
                   <div class="input-row"><input type="text" class="premium-input" id="fOwnSocialPremium" inputmode="numeric" aria-describedby="fOwnSocialPremiumHint fOwnSocialPremiumError" /><span class="unit">円／年</span></div>
                   <p class="hint" id="fOwnSocialPremiumError" aria-live="polite"></p>
+                  <label for="fOwnSocialPremiumInner">源泉徴収票の「内」の金額（任意）</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="fOwnSocialPremiumInner" inputmode="numeric" aria-describedby="fOwnSocialPremiumInnerError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="fOwnSocialPremiumInnerError" aria-live="polite"></p>
                 </div>
               <div id="fMiscField">
                 <label for="fMisc">雑所得・不動産所得など（年額・任意）<span class="income-label-sub">その他の所得</span></label>
@@ -1845,9 +1854,12 @@
                 </div>
                 <div id="fSpouseSocialPremiumField" hidden>
                   <label for="fSpouseSocialPremium">配偶者の社会保険料控除（年額・任意）</label>
-                  <p class="hint" id="fSpouseSocialPremiumHint">源泉徴収票の「社会保険料等の金額」を使う場合は、内書きの小規模企業共済等掛金を差し引きます。空欄なら給与収入から概算します。</p>
+                  <p class="hint" id="fSpouseSocialPremiumHint">差し引き済みの社会保険料控除額を入力できます。源泉徴収票から転記する場合は、合計額と<a href="https://www.keisan.nta.go.jp/r7yokuaru_sp/socat2/socat21/scid2165.html">上段の「内」の金額</a>を入力すると、差額を計算します。両欄とも空欄なら給与収入から概算します。</p>
                   <div class="input-row"><input type="text" class="premium-input" id="fSpouseSocialPremium" inputmode="numeric" aria-describedby="fSpouseSocialPremiumHint fSpouseSocialPremiumError" /><span class="unit">円／年</span></div>
                   <p class="hint" id="fSpouseSocialPremiumError" aria-live="polite"></p>
+                  <label for="fSpouseSocialPremiumInner">源泉徴収票の「内」の金額（任意）</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="fSpouseSocialPremiumInner" inputmode="numeric" aria-describedby="fSpouseSocialPremiumInnerError" /><span class="unit">円／年</span></div>
+                  <p class="hint" id="fSpouseSocialPremiumInnerError" aria-live="polite"></p>
                 </div>
                 <input type="range" id="fSpouseIncomeRange" min="0" max="30000000" step="1" value="0" aria-label="配偶者の所得（スライダー）" />
                 <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
@@ -2702,8 +2714,8 @@
           });
         }
         var insuranceAmounts = [
-          ["OwnSocialPremium", "ownSocialPremium", "給与収入"],
-          ["SpouseSocialPremium", "spouseSocialPremium", "給与収入"],
+          ["OwnSocialPremium", "ownSocialPremium", "給与収入", "OwnSocialPremiumInner"],
+          ["SpouseSocialPremium", "spouseSocialPremium", "給与収入", "SpouseSocialPremiumInner"],
           ["OwnNationalPensionPremium", "ownNationalPensionPremium", "選んだ年の定額保険料"],
           ["SpouseNationalPensionPremium", "spouseNationalPensionPremium", "選んだ年の定額保険料"]
         ];
@@ -2718,6 +2730,12 @@
               $(id).value = "";
               $(id).setAttribute("aria-invalid", "false");
               $(id + "Error").textContent = "";
+              if (entry[3]) {
+                var inner = $(prefix + entry[3]);
+                inner.value = "";
+                inner.setAttribute("aria-invalid", "false");
+                $(inner.id + "Error").textContent = "";
+              }
             });
           });
         }
@@ -5078,21 +5096,42 @@
           rIncomeEl.addEventListener(event, function () { onIncomeInput(rIncomeEl, fIncomeEl); });
           fIncomeEl.addEventListener(event, function () { onIncomeInput(fIncomeEl, rIncomeEl); });
         });
+        function annualInsuranceAmount(field) {
+          var value = field.value.trim();
+          if (!/^[0-9０-９]+(?:[,，][0-9０-９]{3})*$/.test(value)) return null;
+          var amount = parseNum(field);
+          return Number.isSafeInteger(amount) ? amount : null;
+        }
         insuranceAmounts.forEach(function (entry) {
           var inputs = [$("r" + entry[0]), $("f" + entry[0])];
-          inputs.forEach(function (source, index) {
-            source.addEventListener("input", function () {
-              var value = source.value.trim();
-              var amount = parseNum(source);
-              var valid = value === "" || (/^[0-9０-９]+(?:[,，][0-9０-９]{3})*$/.test(value) && Number.isSafeInteger(amount));
-              state[entry[1]] = value !== "" && valid ? amount : null;
-              inputs[1 - index].value = source.value;
-              inputs.forEach(function (field) {
-                field.setAttribute("aria-invalid", String(!valid));
-                $(field.id + "Error").textContent = valid ? "" : "0円以上の整数で入力してください。入力を確認できない間は" + entry[2] + "から概算します。";
+          var innerInputs = entry[3] ? [$("r" + entry[3]), $("f" + entry[3])] : [];
+          function refreshInsuranceAmount() {
+            var amount = annualInsuranceAmount(inputs[0]);
+            var invalidAmount = amount === null && inputs[0].value.trim() !== "";
+            var innerAmount = innerInputs[0] && innerInputs[0].value.trim() !== "" ? annualInsuranceAmount(innerInputs[0]) : 0;
+            var innerError = innerAmount === null ? "「内」の金額を0円以上の整数で入力してください。"
+              : innerAmount > 0 && amount === null ? "源泉徴収票の合計額も入力してください。"
+              : amount !== null && innerAmount > amount ? "「内」の金額は合計額以下で入力してください。" : "";
+            state[entry[1]] = amount === null || innerError ? null : amount - innerAmount;
+            var fallback = "入力を確認できない間は" + entry[2] + "から概算します。";
+            inputs.forEach(function (field) {
+              field.setAttribute("aria-invalid", String(invalidAmount));
+              $(field.id + "Error").textContent = invalidAmount ? "0円以上の整数で入力してください。" + fallback : "";
+            });
+            innerInputs.forEach(function (field) {
+              field.setAttribute("aria-invalid", String(innerError !== ""));
+              $(field.id + "Error").textContent = innerError ? innerError + fallback
+                : field.value.trim() !== "" && amount !== null ? "差し引き後の社会保険料控除は年" + fmt(amount - innerAmount) + "円です。" : "";
+            });
+            calcReverse();
+            calcForward();
+          }
+          [inputs, innerInputs].forEach(function (fields) {
+            fields.forEach(function (source, index) {
+              source.addEventListener("input", function () {
+                fields[1 - index].value = source.value;
+                refreshInsuranceAmount();
               });
-              calcReverse();
-              calcForward();
             });
           });
         });
@@ -5517,8 +5556,8 @@
               + row('本人の退職所得控除の残額', !document.getElementById('rLumpOwnInputs').hidden && val('rLumpOwnDeduction') ? val('rLumpOwnDeduction') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
               + row('配偶者の所得（入力額）', val('rSpouseIncome') ? val('rSpouseIncome') + '円' : '')
-              + row('本人の社会保険料控除（入力年額）', !document.getElementById('rOwnSocialPremiumField').hidden && document.getElementById('rOwnSocialPremium').getAttribute('aria-invalid') !== 'true' && val('rOwnSocialPremium') ? val('rOwnSocialPremium') + '円' : '')
-              + row('配偶者の社会保険料控除（入力年額）', !document.getElementById('rSpouseSocialPremiumField').hidden && document.getElementById('rSpouseSocialPremium').getAttribute('aria-invalid') !== 'true' && val('rSpouseSocialPremium') ? val('rSpouseSocialPremium') + '円' : '')
+              + row('本人の社会保険料控除（入力年額）', window.__nenkinV3 && window.__nenkinV3.state.ownSocialPremium != null ? window.__nenkinV3.state.ownSocialPremium.toLocaleString('ja-JP') + '円' : '')
+              + row('配偶者の社会保険料控除（入力年額）', window.__nenkinV3 && window.__nenkinV3.state.spouseSocialPremium != null ? window.__nenkinV3.state.spouseSocialPremium.toLocaleString('ja-JP') + '円' : '')
               + row('その他の所得（雑所得・不動産所得など）', val('rMisc') ? val('rMisc') + '円' : '')
               + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCo・NISAに適用。' + outsideRateNote + '小規模企業共済は年1.0%で固定）' : '')
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
