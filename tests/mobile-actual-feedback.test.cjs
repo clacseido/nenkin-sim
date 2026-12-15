@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('n
 const h=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const a=h.indexOf('(function mobileCalculatorFeedback() {'),b=h.indexOf('      })();',a);
 assert.ok(a>=0 && b>a);
-const js=h.slice(a,b)+'      return explanation; })();';
+const js=h.slice(a,b)+'      return {explanation,moneyKey}; })();';
 function harness(e={}) {
   function events(props={}) {
     const m={};
@@ -19,11 +19,12 @@ function harness(e={}) {
   const estimate={dataset:{}};
   const taxes={reverse:{dataset:{}},forward:{dataset:{}}};
   const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output,estOwn:estimate,rTaxTotal:taxes.reverse,fTotalSaving:taxes.forward};
+  if(e.idle){panel.reverse.hidden=false;panel.forward.hidden=true;nodes.modeReverse=panel.reverse;nodes.modeForward=panel.forward;}
   const doc=events({body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
   const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800});
-  const explain=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
+  const helpers=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
   const flush=()=>{while(q.length)q.shift()();};
-  return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,estimate,taxes,pad:()=>pad,explain};
+  return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,estimate,taxes,pad:()=>pad,explain:helpers.explanation,moneyKey:helpers.moneyKey};
 }
 test('reverse actual range commits once after release using the computed numerical outcome',()=>{
   const x=harness();
@@ -230,4 +231,92 @@ test('trusted keyboard shortcut that emits only synthetic input commits once at 
   const saved=x.output.textContent;x.doc.on('change',{target:r});x.flush();assert.equal(x.output.textContent,saved);
   const other=x.control('forward','fNisaRemainingRange','range');
   x.doc.on('input',{target:other});x.doc.on('change',{target:other});x.flush();assert.doesNotMatch(x.output.textContent,/年約/);
+});
+
+function moneyState(x,m,data) {
+  (m==='estimate'?x.estimate:x.taxes[m]).dataset.moneyFeedback=JSON.stringify(data);
+}
+test('all static yen inputs, their sliders, and generated controls have money scopes, not years or months',()=>{
+  const x=harness();
+  const controls=[...h.matchAll(/<input\b[^>]*>/g)].map(([s])=>s);
+  const known=[];
+  for(const tag of controls){
+    const id=/\bid="((?:est|[rf])[A-Z]\w*)"/.exec(tag)?.[1];
+    if(!id)continue;
+    const after=h.indexOf(tag)+tag.length;
+    const monetary=/class="money"/.test(tag)||(/class="premium-input"/.test(tag)&&/^(?:<\/div>)?<span class="unit">円/.test(h.slice(after,after+100)));
+    const mode=id.startsWith('est')?'estimate':id[0]==='r'?'reverse':'forward';
+    if(monetary || /type="range"/.test(tag)&&!/Age|Period|Rate/.test(id)){
+      assert.ok(x.moneyKey(id,mode), id); known.push(id);
+    }
+    if(!monetary && /JoinYear|Months|Age|Period|Rate/.test(id))assert.equal(x.moneyKey(id,mode),'',id);
+  }
+  for(const id of ['rNisaRemaining','rNisaAnnualRemaining','rNisaLimitRange','rIdecoLimitRange','rSmallLimitRange','rSpouseCorpContrib','rSpouseCorpOwn','rCorpContribRange','rCorpOwnRange','fSpouseCorpContrib','fSpouseCorpOwn','fCorpContribRange','fCorpOwnRange','rKikinRange','fKikinRange'])assert.ok(x.moneyKey(id,id[0]==='r'?'reverse':'forward'),id);
+  assert.ok(known.length>=60,known.length);
+});
+test('loan, retirement, and tax fields show real scoped changes, not another field or mode',()=>{
+  const x=harness();
+  const report=(mode,id,before,after)=>{
+    moneyState(x,mode,before);
+    const t=x.control(mode,id);t.value='10,000';
+    x.doc.on('input',{target:t},()=>moneyState(x,mode,after));x.doc.on('change',{target:t});x.flush();
+    return x.output.textContent;
+  };
+  assert.match(report('estimate','estLoanMonthly',{shortfall:100000,cost:1000000},{shortfall:210000,cost:1110000}),/足りないお金の合計：10万円 → 21万円.*\n老後に使うお金の合計：100万円 → 111万円/);
+  assert.match(report('reverse','rRetirement',{exit:0,net:2000000},{exit:5000,net:1995000}),/受け取るときの税金：0円 → 5,000円/);
+  assert.match(report('forward','fSpouseIncome',{saving:100000,exit:0},{saving:105000,exit:100000}),/^掛金などで減る税金：年10万円 → 年10万5,000円/);
+  assert.doesNotMatch(x.output.textContent,/受け取る/);
+});
+test('show needed monthly top-up only on the eligible savings plan, never as a promise',()=>{
+  const x=harness(), field=x.field;
+  moneyState(x,'reverse',{gap:-1300000, budget:5000});
+  field.value='20000';
+  x.doc.on('input',{target:field},()=>moneyState(x,'reverse',{gap:-500000,budget:20000,extra:1250}));
+  x.doc.on('change',{target:field});x.flush();
+  assert.match(x.output.textContent,/130万円不足 → 約50万円不足/);
+  assert.match(x.output.textContent,/今より月約1,250円多く.*目安.*受取時の税を引く前/);
+  field.value='';x.doc.on('input',{target:field},()=>moneyState(x,'reverse',{gap:0,budget:null,shortfall:750000}));x.doc.on('change',{target:field});x.flush();
+  assert.match(x.output.textContent,/無理なく続けられる金額を入れて/);
+  assert.doesNotMatch(x.output.textContent,/今より月/);
+});
+test('iDeCo-only tax estimate fixes other contributions and is shown separately from household savings',()=>{
+  const x=harness(), t=x.control('forward','fIdeco');
+  t.value='10,000';
+  moneyState(x,'forward',{ideco:0,idecoSaving:0,saving:200000});
+  x.doc.on('input',{target:t},()=>moneyState(x,'forward',{ideco:10000,idecoSaving:22000,saving:222000}));
+  x.doc.on('change',{target:t});x.flush();
+  assert.match(x.output.textContent,/ほかの掛金が同じなら、iDeCoに月1万円.*年約2万2,000円/);
+});
+test('individual early cancellation uses only own numbers; no prior result after invalid input or cancelled drag',()=>{
+  const x=harness(), t=x.control('reverse','rSmallOwnCancellationOtherGain');
+  t.value='－５０００';
+  moneyState(x,'reverse',{ownPay:3500000,ownTax:500000,ownNet:3000000,spouseNet:100});
+  x.doc.on('input',{target:t},()=>moneyState(x,'reverse',{ownPay:3500000,ownTax:400000,ownNet:3100000,spouseNet:200}));
+  x.doc.on('change',{target:t});x.flush();
+  assert.match(x.output.textContent,/本人の解約で増える税金：50万円 → 40万円/);
+  assert.match(x.output.textContent,/本人の解約手取り：300万円 → 310万円/);
+  assert.doesNotMatch(x.output.textContent,/配偶者/);
+  t.value='abc';x.doc.on('input',{target:t},()=>moneyState(x,'reverse',{}));x.doc.on('change',{target:t});x.flush();
+  assert.match(x.output.textContent,/入力を確認/);
+  assert.doesNotMatch(x.output.textContent,/万円/);
+});
+
+test('idle guidance prompts a sustainable amount if blank and keeps saving separate from the goal',()=>{
+  const x=harness({idle:true});
+  moneyState(x,'reverse',{gap:0,budget:null,shortfall:3000000,ideco:10000,idecoSaving:22000});
+  x.doc.on('focusout');x.flush();
+  assert.match(x.output.textContent,/無理なく.*\niDeCo|無理なく.*\nほかの掛金/s);
+  assert.match(x.output.textContent,/年約2万2,000円/);
+  moneyState(x,'reverse',{gap:-1000000,budget:10000,shortfall:2000000,extra:4000,ideco:0});
+  x.doc.on('focusout');x.flush();
+  assert.match(x.output.textContent,/今より月約4,000円多く.*税を引く前/);
+  x.viewport.height=450;x.viewport.on('resize');x.flush();assert.ok(x.row.hidden);
+  x.viewport.height=800;x.mq.matches=false;x.win.on('resize');x.flush();assert.ok(x.row.hidden);
+});
+test('the real checkbox value on is not rejected as nonnumeric',()=>{
+  const x=harness(), t=x.control('reverse','rIdecoUse','checkbox');t.value='on';
+  moneyState(x,'reverse',{ideco:0,idecoSaving:0,saving:0});
+  x.doc.on('change',{target:t},()=>moneyState(x,'reverse',{ideco:10000,idecoSaving:20000,saving:20000}));x.flush();
+  assert.match(x.output.textContent,/iDeCoに月1万円.*年約2万円/);
+  assert.doesNotMatch(x.output.textContent,/入力を確認/);
 });

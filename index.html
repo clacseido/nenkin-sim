@@ -574,8 +574,8 @@
         }
         .ms-feedback:not([hidden]) { display: flex; align-items: flex-start; gap: 8px; }
         .ms-feedback-owl { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; object-fit: cover; }
-        .ms-feedback .hint { min-width: 0; margin: 0; font-size: inherit; color: inherit; overflow-wrap: break-word; }
-        body.has-mobile-actual-feedback { padding-bottom: calc(224px + env(safe-area-inset-bottom)); }
+        .ms-feedback .hint { max-height: min(8em, 24vh); overflow-y: auto; white-space: pre-line; min-width: 0; margin: 0; font-size: inherit; color: inherit; overflow-wrap: break-word; }
+        body.has-mobile-actual-feedback { padding-bottom: max(calc(224px + env(safe-area-inset-bottom)), var(--money-feedback-footer, 0px)); }
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-label { font-size: clamp(9px, 2.6vw, 10.5px); color: var(--muted); font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
@@ -2474,6 +2474,10 @@
           var h = HOUSEHOLDS[state.household];
 
           var ownStatus = renderEstShortfall(e, state.inflation);
+          $("estOwn").dataset.moneyFeedback = ownStatus.valid ? JSON.stringify({
+            livingInput:parseNum(estLiving), cost:e.gross, pension:e.pensionCover, available:e.savings, target:e.target, shortfall:e.own,
+            margin:e.own === 0 ? monthlyLivingHeadroom(e.pensionCover + e.savings - e.gross, e.period, state.inflation) : null
+          }) : "";
           var enteredStartAge = parseNum(estStartAge);
           $("estOwn").dataset.estimateSnapshot = ownStatus.valid && Number.isFinite(e.own)
             ? JSON.stringify([Math.round(parseNum(estLiving)), e.startAge, e.own === 0 ? 0 : Math.max(1, Math.round(e.own)),
@@ -3661,6 +3665,7 @@
             else if (paidMonths >= 12) basisPoints = 8000;
             return { amount: Math.round(monthly * paidMonths * basisPoints / 10000), basisPoints: basisPoints };
           }
+          var cancellationFeedback = {};
           function temporaryIncomeEstimate(cancellationId) {
             var quotedField = $(cancellationId + "Payout");
             var calculated = quotedField.value.trim() === "" ? calculateCancellation(cancellationId) : null;
@@ -3685,6 +3690,10 @@
             var after = taxAmounts(income + taxableAfter, deductions, 0);
             var incomeIncrease = Math.max(0, after.itax - before.itax);
             var residentIncrease = Math.max(0, after.rtax - before.rtax);
+            var kind = cancellationId === "rSmallOwnCancellation" ? "own" : "spouse";
+            cancellationFeedback[kind + "Pay"] = payout;
+            cancellationFeedback[kind + "Tax"] = incomeIncrease + residentIncrease;
+            cancellationFeedback[kind + "Net"] = payout - incomeIncrease - residentIncrease;
             return "税引前の解約手当金 約" + fmt(payout) + "円。総所得に加わる額の差は約" + fmt(taxableAfter - taxableBefore)
               + "円です。増える税額は所得税等 約" + fmt(incomeIncrease) + "円、住民税所得割 約" + fmt(residentIncrease)
               + "円、手取り 約" + fmt(payout - incomeIncrease - residentIncrease) + "円です。";
@@ -3710,6 +3719,8 @@
           }
           var ownSmallEstimate = readSmallEstimate("rSmallOwn", "本人", showSmallEstimate);
           var spouseSmallEstimateInput = readSmallEstimate("rSmallSpouse", "配偶者", showSpouseSmallEstimate);
+          if (ownSmallEstimate.cancellation && !ownSmallEstimate.invalid) cancellationFeedback.ownPay = ownSmallEstimate.amount;
+          if (spouseSmallEstimateInput.cancellation && !spouseSmallEstimateInput.invalid) cancellationFeedback.spousePay = spouseSmallEstimateInput.amount;
           var expectedOwnSmall = ownSmallEstimate.amount;
           var expectedSpouseSmall = spouseSmallEstimateInput.amount;
           var hasSmallEstimate = expectedOwnSmall !== null || expectedSpouseSmall !== null;
@@ -3796,7 +3807,8 @@
           syncAmountRange(actualRange, actualMonthly, Math.max(1000000, Math.ceil(actualMonthly / 1000000) * 1000000));
           $("rActualMan").textContent = hasActual
             ? "掛け金の合計は月" + fmt(actualMonthly) + "円です。必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
-            : "月" + fmt(rawMonthly) + "円（必要月額）を積み立てる前提です。";
+            : "月" + fmt(rawMonthly) + "円（必要月額）を積み立てる前提です。"
+              + (shortfall > 0 && isValidShortfallTarget(rTargetEl.value) ? " 無理なく続けられる月額を入れると、老後の目標まであといくら必要か分かります。" : "");
           if (actualMonthly < kikinMonthly) {
             $("rActualMan").textContent += (futureFifthMonths > 0 ? " 60歳までは、" : " ")
               + "国民年金基金・付加保険料だけで月" + fmt(kikinMonthly) + "円かかるため、他の積立に回せる額は0円です。";
@@ -4689,6 +4701,20 @@
             savingPeriodDetail += "、老齢基礎年金の繰上げ後 年約" + fmt(afterEarlyPensionTax.contrib) + "円×" + earlyPensionYears + "年";
           }
           $("rTaxTotal").dataset.cumulativeContribSaving = String(savingTotal);
+          $("rTaxTotal").dataset.moneyFeedback = JSON.stringify(Object.assign({
+            need:targetValid ? rawMonthly : null, budget:hasActual ? actualMonthly : null,
+            balance:actualPaidAt65, base:base, shortfall:targetValid ? shortfall : null,
+            projected:targetValid ? projected : null, gap:targetValid ? difference : null,
+            ideco:taxIdecoMonthly, small:taxSmallMonthly, nisa:hasActual ? actNisa - actualShift * monthsThisYear / months : allocNisa,
+            outside:hasActual ? actOut + actualShift * monthsThisYear / months : allocOut,
+            fund:kikinMonthly, matching:householdMatching, cap:cap, deduction:deductionAnnual,
+            saving:tb.contrib, blue:tb.blue, taxAll:tb.total, cumulative:savingTotal,
+            idecoSaving:taxIdecoMonthly > 0 ? tb.contrib - householdTaxBreakdown(smallSplit.own + kikinMonthly, smallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0,
+            exit:exitTax, net:projectedNet, receipts:cashFlowTotal,
+            extra:targetValid && hasActual && Math.round(difference) < 0 && Math.round(rawMonthly) > Math.round(actualMonthly)
+              && !invalidCancellation && !growthBalanceInvalid && actualMonthly >= kikinMonthly
+              ? Math.round(rawMonthly) - Math.round(actualMonthly) : null
+          }, cancellationFeedback));
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
           $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
             : (householdMatching > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
@@ -4940,6 +4966,13 @@
           $("fBarIdeco").style.width = (idecoPrincipal / barTotal * 100) + "%";
           $("fBarSmall").style.width = (smallPrincipal / barTotal * 100) + "%";
 
+          $("fTotalSaving").dataset.moneyFeedback = JSON.stringify({
+            ideco:ideco, small:small, fund:kikinMonthly, matching:matchingTotal, cap:cap,
+            month:annualContribution / 12, deduction:annualContribution,
+            saving:totalSaving, blue:tb.blue, taxAll:tb.total, cumulative:cumulativeSaving,
+            idecoSaving:ideco > 0 ? tb.contrib - householdTaxBreakdown(fSmallSplit.own + kikinMonthly, fSmallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0,
+            principal:principalTotal, fv0:fv0, fv1:fv1, fv3:fv3
+          });
           if (currentMode === "forward") renderDetail(tm, tb);
         }
 
@@ -6046,10 +6079,17 @@
         var source = document.getElementById('rActualOutcome');
         var row = document.getElementById('msActualFeedback');
         var output = document.getElementById('msActualFeedbackText');
+        var feedbackFooter = document.getElementById('mobileSummary');
         if (!source || !row || !output || !window.matchMedia) return;
         var narrow = window.matchMedia('(max-width: 879px)');
         var last = null, pointer = null, cancelledRange = null, queued = false;
-        var actualGesture = null, estimateGesture = null, taxGesture = null;
+        var actualGesture = null, estimateGesture = null, taxGesture = null, moneyGesture = null, rangeCancelled = false;
+        function captureMoney(info) {
+          if (!info || !info.moneyKey) { moneyGesture = null; return; }
+          if (!moneyGesture || moneyGesture.target !== info.target) {
+            moneyGesture = {target:info.target, before:moneyStamp(info.mode)};
+          }
+        }
         function taxStamp(mode) {
           var taxSource = document.getElementById(mode === 'reverse' ? 'rTaxTotal' : 'fTotalSaving');
           return taxSource && taxSource.dataset.contribFeedback;
@@ -6112,6 +6152,127 @@
           }
           return change + '老後に使えるお金の合計が約' + changeMoney(delta) + (delta > 0 ? '増えました' : '減りました') + '（受取時の税金を引く前）。';
         }
+        // These are Yen fields only. Ranges share their text field's result scope.
+        var estimateMoney = /^(estLiving|estRent|estLoanMonthly|estPension|estCorp|estFundPension|estSavings|estRetirement)$/;
+        var stepTwoMoney = /^(?:Target|ActualMonthly|PaidTotal|Income|Misc|SpouseIncome|(?:Own|Spouse)(?:NationalPensionPremium|SocialPremium(?:Inner)?|IdecoGrowthBalance)|Ideco(?:MonthlyFee|InitialFee|HoldingFee|Limit)?|Small(?:Limit)?|Nisa(?:AnnualRemaining|Remaining|Limit)|(?:Spouse)?Corp(?:Contrib|Own)|Kikin|Annuity(?:Own|Spouse)(?:SalaryIncome|SalaryDeduction|OtherIncome|SocialPremium)|AnnuitySpouse(?:Balance|Pension|Corp|Fund)|CashFlow(?:Spouse)?(?:Ideco|Small)Annual|CashFlow(?:Own|Spouse)Small(?:Balance|NetPrincipal|Lump|LumpDeduction|LumpTax)|Small(?:Own|Spouse)(?:Estimate|Cancellation(?:Monthly|Payout|Income|OtherGain|Deductions))|Lump(?:Own|Spouse)Deduction|Retirement)$/;
+        function moneyKey(key, mode) {
+          var n = ({rActualRange:'rActualMonthly', rPaidRange:'rPaidTotal'})[key] || (key || '').replace(/Range$/, '');
+          if (mode === 'estimate') return estimateMoney.test(n) ? n : '';
+          if (n === 'rIdecoUse' || n === 'fIdecoUse') return 'IdecoUse';
+          return n[0] === (mode === 'reverse' ? 'r' : 'f') && stepTwoMoney.test(n.slice(1)) ? n.slice(1) : '';
+        }
+        function moneyStamp(mode) {
+          var el = mode === 'estimate' ? estimateSource : document.getElementById(mode === 'reverse' ? 'rTaxTotal' : 'fTotalSaving');
+          return el && el.dataset.moneyFeedback;
+        }
+        function amountInput(target, key) {
+          var raw = String(target.value == null ? '' : target.value).trim().normalize('NFKC').replace(/−/g, '-');
+          return raw === '' || (key.endsWith('OtherGain') ? /^-?\d+(?:,\d+)*$/ : /^\d+(?:,\d+)*$/).test(raw)
+            && Number.isSafeInteger(Number(raw.replace(/,/g, '')));
+        }
+        function moneyMetrics(key, mode) {
+          if (mode === 'estimate') {
+            if (key === 'estLiving') return ['livingInput','shortfall','cost','margin'];
+            if (/^est(?:Rent|Loan)/.test(key)) return ['shortfall','cost','margin'];
+            if (/^est(?:Pension|Corp|Fund)/.test(key)) return ['shortfall','pension','margin'];
+            return ['shortfall','available','target','margin'];
+          }
+          if (/^Small(Own|Spouse)Cancellation/.test(key)) {
+            var person = key.startsWith('SmallOwn') ? 'own' : 'spouse';
+            return [person+'Pay',person+'Tax',person+'Net','exit','net'];
+          }
+          if (/^(Annuity|CashFlow|Lump|Retirement)/.test(key)) return ['exit','net','receipts'];
+          if (/^(Income|Misc|SpouseIncome|(?:Own|Spouse)(?:NationalPensionPremium|SocialPremium))/.test(key)) {
+            return ['saving','taxAll','cumulative','blue'];
+          }
+          if (/^Ideco(?:Use|Limit)?$/.test(key)) return mode === 'forward' ? ['month','fv1','saving','ideco'] : ['need','projected','saving','gap','ideco'];
+          if (mode === 'forward') {
+            if (/Fee$/.test(key)) return ['fv1','fv0','fv3'];
+            if (/Corp/.test(key)) return ['cap','matching','saving','ideco','fv1','month'];
+            return ['month','saving','fv1','principal','ideco','small','fund'];
+          }
+          if (key === 'Target') return ['need','shortfall','gap','projected'];
+          if (key === 'ActualMonthly') return ['budget','gap','saving','projected','ideco','small','nisa','outside'];
+          if (/^Nisa/.test(key)) return ['nisa','outside','need','projected','gap'];
+          if (/^(?:Paid|(?:Own|Spouse)IdecoGrowth|Small(?:Own|Spouse)Estimate)|Fee$/.test(key)) {
+            return ['projected','need','gap','exit','net','balance'];
+          }
+          if (/Corp/.test(key)) return ['cap','matching','saving','ideco','need','gap','projected'];
+          return ['saving','need','projected','ideco','small','fund','gap','exit','net'];
+        }
+        var moneyLabels = {
+          livingInput:['入力した生活費','月'], cost:['老後に使うお金の合計',''], pension:['年金でまかなう合計',''], available:['貯金・退職金の合計',''],
+          target:['老後に備える額',''], shortfall:['老後に足りないお金の合計',''], margin:['生活費の余裕','月'],
+          need:['目標までの積立の目安','月'], budget:['毎月の積立','月'], balance:['今の残高の65歳時点の見込み',''],
+          projected:['65歳時点の資産見込み（受取時の税を引く前）',''], gap:['老後の目標との差（税引前）',''],
+          ideco:['iDeCoの掛金','月'], small:['小規模企業共済の掛金','月'], nisa:['NISAに回す額（平均）','月'],
+          outside:['制度の枠外で貯める額（平均）','月'], fund:['基金・付加保険料','月'],
+          matching:['企業型DCの本人負担（世帯合計）','月'], cap:['iDeCoの上限','月'],
+          saving:['掛金などで減る税金','年'], blue:['青色申告で減る税金','年'],
+          taxAll:['減る税金の合計（青色申告分を含む）','年'], cumulative:['積立期間に掛金などで減る税金の合計',''],
+          exit:['受け取るときの税金',''], net:['積立分と残高の見込み（受取時の税引後）',''], receipts:['分けて受け取る総額（税引前）',''],
+          month:['毎月の掛金などの合計','月'], principal:['積み立てる元のお金の合計',''],
+          fv0:['65歳のiDeCo見込み（運用益なし）',''], fv1:['65歳のiDeCo見込み（年利1%）',''],
+          fv3:['65歳のiDeCo見込み（年利3%）',''],
+          ownPay:['本人の解約手当金（税引前）',''], ownTax:['本人の解約で増える税金',''], ownNet:['本人の解約手取り',''],
+          spousePay:['配偶者の解約手当金（税引前）',''], spouseTax:['配偶者の解約で増える税金',''], spouseNet:['配偶者の解約手取り','']
+        };
+        function compareMoney(metric, before, after) {
+          var label = moneyLabels[metric], a = before[metric], b = after[metric];
+          if (!label || !Number.isFinite(b)) return Number.isFinite(a) && label ? label[0]+'：試算できません。' : '';
+          a = Number.isFinite(a) ? Math.round(a) : null;
+          b = Math.round(b);
+          if (a === b) return '';
+          if (metric === 'gap') {
+            function gapText(n) { return n < 0 ? '約'+changeMoney(n)+'不足' : n > 0 ? '約'+changeMoney(n)+'余り' : '不足なし'; }
+            return label[0]+'：'+(a === null ? '' : gapText(a)+' → ')+gapText(b)+'。';
+          }
+          return label[0]+'：'+(a === null ? '' : label[1]+changeMoney(a)+' → ')+label[1]+changeMoney(b)+'（目安）。';
+        }
+        function idecoGuidance(x) {
+          if (!(x.ideco > 0) || !Number.isFinite(x.idecoSaving)) return '';
+          if (x.idecoSaving === 0) return 'iDeCoの掛金は月'+changeMoney(x.ideco)+'。この設定では掛金で減る税金は年0円です。';
+          return 'ほかの掛金が同じなら、iDeCoに月'+changeMoney(x.ideco)+'積み立てると、税金が年約'+changeMoney(x.idecoSaving)+'少なくなる試算です。';
+        }
+        function idleMoneyNote() {
+          var forward = document.getElementById('modeForward');
+          var reverse = document.getElementById('modeReverse');
+          if (!forward || !reverse) return '';
+          var mode = forward.hidden ? 'reverse' : 'forward';
+          var stamp = moneyStamp(mode);
+          if (!stamp) return '';
+          var x = JSON.parse(stamp);
+          if (mode === 'forward') return idecoGuidance(x) ||
+            '毎月の掛金を入れると、65歳のお金の見込みと、1年で減る税金が分かります。';
+          if (x.gap === null || !Number.isFinite(x.shortfall)) return 'まず、老後の生活費と年金の見込みを入力してみましょう。';
+          var next = x.budget === null && x.shortfall > 0
+            ? '「実際に毎月積み立てられる額」に、無理なく続けられる金額を入れてみましょう。'
+            : Number.isFinite(x.extra) ? '老後の目標まで、今より月約'+changeMoney(x.extra)+'多く積み立てるのが目安です（受取時の税を引く前）。'
+            : x.gap >= 0 ? 'この条件では、老後の目標に届く見込みです（受取時の税を引く前）。'
+            : '毎月の積立や老後の生活費を変えると、目標までの不足額を見直せます。';
+          return [next, idecoGuidance(x)].filter(Boolean).join('\n');
+        }
+        function moneyChangeNote(info, afterStamp) {
+          if (!info.moneyBefore || !afterStamp) return '';
+          if (!info.moneyValid) return '金額の入力を確認してください。';
+          var before = JSON.parse(info.moneyBefore), after = JSON.parse(afterStamp);
+          var metrics = moneyMetrics(info.moneyKey, info.mode);
+          if (!before.blue && !after.blue) metrics = metrics.filter(function (metric) { return metric !== 'taxAll'; });
+          var changes = metrics.map(function (metric) { return compareMoney(metric, before, after); }).filter(Boolean);
+          var showExtra = info.mode === 'reverse' && Number.isFinite(after.extra) &&
+            /^(?:ActualMonthly|Target|PaidTotal|Nisa|Ideco|Small(?:Limit)?$|Kikin|(?:Spouse)?Corp)/.test(info.moneyKey);
+          if (showExtra) changes = changes.slice(0,2).concat('老後の目標まで、今より月約'+changeMoney(after.extra)+'多く積み立てるのが目安です（受取時の税を引く前）。');
+          else if (info.mode === 'reverse' && after.budget === null && after.shortfall > 0 && /^ActualMonthly$|^Target$|^PaidTotal$/.test(info.moneyKey)) {
+            changes = changes.slice(0,2).concat('「実際に毎月積み立てられる額」に、無理なく続けられる金額を入れてみましょう。');
+          }
+          if (/^Ideco(?:Use|Limit)?$/.test(info.moneyKey) && Number.isFinite(after.idecoSaving) && after.ideco > 0
+              && (before.ideco !== after.ideco || before.idecoSaving !== after.idecoSaving)) {
+            changes.unshift(idecoGuidance(after));
+          }
+          if (changes.length) return changes.slice(0,3).join('\n');
+          var first = metrics.find(function (metric) { return moneyLabels[metric] && Number.isFinite(after[metric]); });
+          return first ? 'この設定では、'+moneyLabels[first][0]+'は変わりません。' : '';
+        }
         function controlInfo(target, button) {
           if (!target || !target.closest) return null;
           var panel = target.closest('.est-panel, #modeReverse, #modeForward');
@@ -6133,7 +6294,8 @@
           if (/^(?:[rf](?:Ideco|Small)Use|r(?:Ideco|Small)Limit(?:Range)?|f(?:Ideco|Small)(?:Range)?)$/.test(key)) {
             taxScheme = key.indexOf('Ideco') > 0 ? 'iDeCo' : '小規模企業共済';
           }
-          return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey, taxScheme:taxScheme} : null;
+          return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey, taxScheme:taxScheme,
+            moneyKey:button ? '' : moneyKey(key, mode), target:target} : null;
         }
         function explanation(key, mode) {
           var n = (key || '').replace(/Range$/, '');
@@ -6180,7 +6342,8 @@
         function updateFeedback() {
           var vp = window.visualViewport;
           var keyboardRaised = vp && window.innerHeight - vp.height - vp.offsetTop > 70;
-          var message = narrow.matches && last && !last.panel.hidden && !editingText() && !keyboardRaised ? last.note : '';
+          var canShow = narrow.matches && !editingText() && !keyboardRaised;
+          var message = canShow && last && !last.panel.hidden ? last.note : '';
           if (last && last.note === 'actual' && last.after === undefined) {
             last.after = actualSnapshot();
             last.stamp = source.dataset.actualSnapshot;
@@ -6205,9 +6368,17 @@
             var outcome = source.hidden ? '' : source.textContent.trim().replace('この金額を毎月積み立てた場合（受取時の税金を引く前）：', advice ? ' ' : '積立後（受取時の税金を引く前）：');
             message = (advice + outcome).trim();
           }
+          if (last && last.moneyBefore && last.moneyAfter === undefined) last.moneyAfter = moneyStamp(last.mode) || '';
+          if (message && last.moneyBefore && last.moneyAfter === moneyStamp(last.mode)) {
+            message = moneyChangeNote(last, last.moneyAfter) || message;
+          }
+          if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
           if (output.textContent !== message) output.textContent = message;
           row.hidden = !message;
           document.body.classList.toggle('has-mobile-actual-feedback', !!message);
+          if (feedbackFooter && message) {
+            document.body.style.setProperty('--money-feedback-footer', Math.ceil(feedbackFooter.getBoundingClientRect().height)+'px');
+          } else if (feedbackFooter) document.body.style.removeProperty('--money-feedback-footer');
         }
         function updateLater() {
           if (queued) return;
@@ -6216,6 +6387,13 @@
         }
         function commitFeedback(info) {
           if (!narrow.matches || !info) return;
+          if (info.moneyKey && !moneyGesture && last && last.moneyBefore && last.moneyKey === info.moneyKey
+            && last.mode === info.mode && last.moneyAfter === moneyStamp(info.mode)) return;
+          if (info.moneyKey && moneyGesture && moneyGesture.target === info.target) {
+            info.moneyBefore = moneyGesture.before;
+            info.moneyValid = info.target.type === 'checkbox' || amountInput(info.target, info.moneyKey);
+          }
+          moneyGesture = null;
           if (info.note === 'actual') {
             if (!actualGesture && last && last.note === 'actual' && last.stamp === source.dataset.actualSnapshot && last.sourceHidden === source.hidden) return;
             info.stamp = source.dataset.actualSnapshot;
@@ -6243,6 +6421,8 @@
           if (!ev.isTrusted || !narrow.matches) return;
           var info = controlInfo(ev.target, false);
           if (info && ev.target.type === 'range') {
+            rangeCancelled = false;
+            captureMoney(info);
             cancelledRange = null;
             pointer = {id:ev.pointerId, target:ev.target, info:info, changed:false};
           }
@@ -6250,7 +6430,9 @@
         document.addEventListener('keydown', function (ev) {
           if (!ev.isTrusted || !narrow.matches || !/^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(ev.key)) return;
           if (ev.target === cancelledRange) cancelledRange = null;
+          rangeCancelled = false;
           var info = controlInfo(ev.target, false);
+          if (info && ev.target.type === 'range') captureMoney(info);
           if (info && info.taxScheme && ev.target.type === 'range') {
             taxGesture = {target:ev.target, mode:info.mode, scheme:info.taxScheme,
               before:taxSnapshot(info.mode), keyStamp:taxStamp(info.mode)};
@@ -6269,6 +6451,8 @@
           if (!ev.isTrusted || !narrow.matches || ev.target === cancelledRange) return;
           var info = controlInfo(ev.target, false);
           if (!info) return;
+          rangeCancelled = false;
+          captureMoney(info);
           if (info.note !== 'actual') actualGesture = null;
           else if (!actualGesture || actualGesture.target !== ev.target) {
             actualGesture = {target: ev.target, before: actualSnapshot()};
@@ -6292,6 +6476,7 @@
         document.addEventListener('change', function (ev) {
           if (!ev.isTrusted || !narrow.matches || ev.target === cancelledRange) return;
           var info = controlInfo(ev.target, false);
+          if (info && info.moneyKey && ev.target.type === 'checkbox') captureMoney(info);
           if (info && info.taxScheme && ev.target.type === 'checkbox' && (!taxGesture || taxGesture.target !== ev.target)) {
             taxGesture = {target: ev.target, mode: info.mode, scheme: info.taxScheme, before: taxSnapshot(info.mode)};
           }
@@ -6307,9 +6492,11 @@
           if (!ev.isTrusted || !pointer || ev.pointerId !== pointer.id) return;
           cancelledRange = pointer.target;
           pointer = null;
+          rangeCancelled = true;
           actualGesture = null;
           estimateGesture = null;
           taxGesture = null;
+          moneyGesture = null;
           clearFeedback();
         });
         document.addEventListener('click', function (ev) {
@@ -6329,12 +6516,24 @@
             actualGesture = null;
             estimateGesture = null;
             taxGesture = null;
+            moneyGesture = null;
             pointer = null;
+            rangeCancelled = false;
             clearFeedback();
             return;
           }
           commitFeedback(controlInfo(button, true));
         });
+        if (feedbackFooter && typeof MutationObserver === 'function') {
+          var observer = new MutationObserver(function () {
+            if (!pointer && !moneyGesture && !rangeCancelled) updateLater();
+          });
+          ['rTaxTotal','fTotalSaving','modeForward'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) observer.observe(el, {attributes:true, attributeFilter:['hidden','data-money-feedback']});
+          });
+          updateLater();
+        }
         document.addEventListener('focusin', updateLater);
         document.addEventListener('focusout', updateLater);
         if (window.visualViewport) {
@@ -6342,7 +6541,7 @@
           window.visualViewport.addEventListener('scroll', updateLater);
         }
         window.addEventListener('resize', function () {
-          if (!narrow.matches) { actualGesture = null; estimateGesture = null; taxGesture = null; pointer = null; clearFeedback(); } else updateLater();
+          if (!narrow.matches) { actualGesture = null; estimateGesture = null; taxGesture = null; moneyGesture = null; pointer = null; clearFeedback(); } else updateLater();
         });
       })();
     </script>
