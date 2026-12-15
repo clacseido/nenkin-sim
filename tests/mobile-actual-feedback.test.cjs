@@ -20,6 +20,7 @@ function harness(e={}) {
   const taxes={reverse:{dataset:{}},forward:{dataset:{}}};
   const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output,estOwn:estimate,rTaxTotal:taxes.reverse,fTotalSaving:taxes.forward};
   if(e.idle){panel.reverse.hidden=false;panel.forward.hidden=true;nodes.modeReverse=panel.reverse;nodes.modeForward=panel.forward;}
+  nodes.idecoZeroSavingCopy={content:{textContent:/<template id="idecoZeroSavingCopy">([^<]+)<\/template>/.exec(h)[1]}};
   const doc=events({body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
   const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800});
   const helpers=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
@@ -319,4 +320,33 @@ test('the real checkbox value on is not rejected as nonnumeric',()=>{
   x.doc.on('change',{target:t},()=>moneyState(x,'reverse',{ideco:10000,idecoSaving:20000,saving:20000}));x.flush();
   assert.match(x.output.textContent,/iDeCoに月1万円.*年約2万円/);
   assert.doesNotMatch(x.output.textContent,/入力を確認/);
+});
+
+test('iDeCo zero-saving caveat is specific to an effective payment and exact zero, not a zero contribution or invalid amount',()=>{
+  const a=h.indexOf('        function renderIdecoZeroSaving('), b=h.indexOf('        function spouseSavingHint(',a);
+  assert.ok(a>=0 && b>a);
+  const message=/<template id="idecoZeroSavingCopy">([^<]+)<\/template>/.exec(h)[1];
+  const ns={rIdecoZeroSaving:{hidden:true,textContent:''},fIdecoZeroSaving:{hidden:true,textContent:''},idecoZeroSavingCopy:{content:{textContent:message}}};
+  const render=vm.runInNewContext(h.slice(a,b)+'renderIdecoZeroSaving',{$:id=>ns[id]});
+  for (const prefix of ['r','f']){
+    const note=ns[prefix+'IdecoZeroSaving'];
+    for(const [amount,saving,hidden] of [[0,0,true],[5000,16000,true],[5000,null,true],[5000,NaN,true],[5000,-1,true],[Infinity,0,true],[5000,0,false],[5000,1,true]]){
+      render(prefix,amount,saving);
+      assert.equal(note.hidden,hidden);
+    }
+    assert.match(note.textContent,/今払う税金は減りません.*iDeCoの中では税金がかかりません.*受け取るときの税金は別/);
+  }
+});
+test('changing income to trigger zero iDeCo saving explains the distinction even when another scheme still saves tax',()=>{
+  const x=harness(), t=x.control('forward','fIncome');
+  t.value='0';
+  moneyState(x,'forward',{ideco:5000,idecoSaving:18252,saving:130000});
+  x.doc.on('input',{target:t},()=>moneyState(x,'forward',{ideco:5000,idecoSaving:0,saving:1000}));
+  x.doc.on('change',{target:t});x.flush();
+  assert.match(x.output.textContent,/今払う税金は減りません.*受け取るときの税金は別/);
+  assert.match(x.output.textContent,/掛金などで減る税金：年13万円 → 年1,000円/);
+  t.value='6000000';
+  x.doc.on('input',{target:t},()=>moneyState(x,'forward',{ideco:5000,idecoSaving:18252,saving:130000}));
+  x.doc.on('change',{target:t});x.flush();
+  assert.doesNotMatch(x.output.textContent,/今払う税金は減りません/);
 });

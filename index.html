@@ -1260,6 +1260,8 @@
             <div class="field">
               <span class="flabel">掛金の振り分けの条件（制度の上限の調整）</span>
               <div id="rCapAdj"></div>
+              <template id="idecoZeroSavingCopy">この条件では、iDeCoに積み立てても、今払う税金は減りません。運用で増えた分には、iDeCoの中では税金がかかりません。受け取るときの税金は別です。</template>
+              <p class="hint" id="rIdecoZeroSaving" hidden></p>
               <details>
                 <summary>iDeCoの手数料（任意）</summary>
                 <p class="hint">手数料は本人・配偶者それぞれに同じ額を適用します。拠出中の毎月の手数料と初回手数料は掛金から差し引きます。空欄は0円です。</p>
@@ -1908,6 +1910,7 @@
               </div>
               <input type="range" id="fIdecoRange" min="0" max="75000" step="1000" value="75000" aria-label="iDeCo月額掛金（スライダー）" />
               <div class="warn" id="fIdecoWarn">iDeCoの掛金が上限を超えています。上限の月75,000円に丸めて計算しています。</div>
+              <p class="hint" id="fIdecoZeroSaving" hidden></p>
             </div>
 
             <div class="field">
@@ -3451,6 +3454,12 @@
             total: own.total + spContrib
           };
         }
+        function renderIdecoZeroSaving(prefix, contribution, saving) {
+          var note = $(prefix + "IdecoZeroSaving");
+          var show = Number.isFinite(contribution) && contribution > 0 && saving === 0;
+          if (show && !note.textContent) note.textContent = $("idecoZeroSavingCopy").content.textContent;
+          note.hidden = !show;
+        }
         function spouseSavingHint(tb) {
           if (!tb || tb.spouseContribution <= 0) return "";
           return state.spouseIncome <= 0
@@ -4701,6 +4710,9 @@
             savingPeriodDetail += "、老齢基礎年金の繰上げ後 年約" + fmt(afterEarlyPensionTax.contrib) + "円×" + earlyPensionYears + "年";
           }
           $("rTaxTotal").dataset.cumulativeContribSaving = String(savingTotal);
+          var idecoSaving = taxIdecoMonthly > 0
+            ? tb.contrib - householdTaxBreakdown(smallSplit.own + kikinMonthly, smallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0;
+          renderIdecoZeroSaving("r", taxIdecoMonthly, idecoSaving);
           $("rTaxTotal").dataset.moneyFeedback = JSON.stringify(Object.assign({
             need:targetValid ? rawMonthly : null, budget:hasActual ? actualMonthly : null,
             balance:actualPaidAt65, base:base, shortfall:targetValid ? shortfall : null,
@@ -4709,7 +4721,7 @@
             outside:hasActual ? actOut + actualShift * monthsThisYear / months : allocOut,
             fund:kikinMonthly, matching:householdMatching, cap:cap, deduction:deductionAnnual,
             saving:tb.contrib, blue:tb.blue, taxAll:tb.total, cumulative:savingTotal,
-            idecoSaving:taxIdecoMonthly > 0 ? tb.contrib - householdTaxBreakdown(smallSplit.own + kikinMonthly, smallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0,
+            idecoSaving:idecoSaving,
             exit:exitTax, net:projectedNet, receipts:cashFlowTotal,
             extra:targetValid && hasActual && Math.round(difference) < 0 && Math.round(rawMonthly) > Math.round(actualMonthly)
               && !invalidCancellation && !growthBalanceInvalid && actualMonthly >= kikinMonthly
@@ -4966,11 +4978,14 @@
           $("fBarIdeco").style.width = (idecoPrincipal / barTotal * 100) + "%";
           $("fBarSmall").style.width = (smallPrincipal / barTotal * 100) + "%";
 
+          var idecoSaving = ideco > 0
+            ? tb.contrib - householdTaxBreakdown(fSmallSplit.own + kikinMonthly, fSmallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0;
+          renderIdecoZeroSaving("f", ideco, idecoSaving);
           $("fTotalSaving").dataset.moneyFeedback = JSON.stringify({
             ideco:ideco, small:small, fund:kikinMonthly, matching:matchingTotal, cap:cap,
             month:annualContribution / 12, deduction:annualContribution,
             saving:totalSaving, blue:tb.blue, taxAll:tb.total, cumulative:cumulativeSaving,
-            idecoSaving:ideco > 0 ? tb.contrib - householdTaxBreakdown(fSmallSplit.own + kikinMonthly, fSmallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0,
+            idecoSaving:idecoSaving,
             principal:principalTotal, fv0:fv0, fv1:fv1, fv3:fv3
           });
           if (currentMode === "forward") renderDetail(tm, tb);
@@ -6231,7 +6246,11 @@
         }
         function idecoGuidance(x) {
           if (!(x.ideco > 0) || !Number.isFinite(x.idecoSaving)) return '';
-          if (x.idecoSaving === 0) return 'iDeCoの掛金は月'+changeMoney(x.ideco)+'。この設定では掛金で減る税金は年0円です。';
+          if (x.idecoSaving === 0) {
+            var copy = document.getElementById('idecoZeroSavingCopy');
+            return copy ? copy.content.textContent : '';
+          }
+          if (x.idecoSaving < 0) return '';
           return 'ほかの掛金が同じなら、iDeCoに月'+changeMoney(x.ideco)+'積み立てると、税金が年約'+changeMoney(x.idecoSaving)+'少なくなる試算です。';
         }
         function idleMoneyNote() {
@@ -6265,7 +6284,8 @@
           else if (info.mode === 'reverse' && after.budget === null && after.shortfall > 0 && /^ActualMonthly$|^Target$|^PaidTotal$/.test(info.moneyKey)) {
             changes = changes.slice(0,2).concat('「実際に毎月積み立てられる額」に、無理なく続けられる金額を入れてみましょう。');
           }
-          if (/^Ideco(?:Use|Limit)?$/.test(info.moneyKey) && Number.isFinite(after.idecoSaving) && after.ideco > 0
+          if ((/^Ideco(?:Use|Limit)?$/.test(info.moneyKey) || (after.idecoSaving === 0 && before.idecoSaving !== 0))
+              && Number.isFinite(after.idecoSaving) && after.ideco > 0
               && (before.ideco !== after.ideco || before.idecoSaving !== after.idecoSaving)) {
             changes.unshift(idecoGuidance(after));
           }
