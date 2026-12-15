@@ -241,7 +241,7 @@
         font-feature-settings: "tnum"; letter-spacing: -.03em;
       }
       .shortfall-headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-      .shortfall-headline .hero-num { max-width: 100%; }
+      .shortfall-headline .hero-num, .shortfall-headline .est-num { max-width: 100%; }
       .shortfall-headroom { color: var(--accent-strong); font-size: 13.5px; font-weight: 700; }
       .hero-num .yen { font-size: 1em; font-weight: 700; letter-spacing: 0; }
       .hero-sub { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
@@ -994,7 +994,11 @@
 
         <div class="est-result">
           <p class="hero-label">老後の不足額（総支出 − 年金 − 貯蓄・退職金）</p>
-          <p class="est-num">約<span id="estOwn">56,020,680</span><span class="yen">円</span></p>
+          <div class="shortfall-headline">
+            <p class="est-num" id="estOwnAmount"><span id="estOwnApprox">約</span><span id="estOwn">56,020,680</span><span class="yen" id="estOwnUnit">円</span></p>
+            <small class="shortfall-headroom" id="estOwnHeadroom" hidden></small>
+          </div>
+          <p class="note" id="estOwnClear" hidden>老後資金はクリアしています。</p>
           <p class="note" id="estOwnReal"></p>
           <div class="rows">
             <div class="row">
@@ -2474,13 +2478,33 @@
           return detail;
         }
 
+        function renderEstShortfall(e, inflation) {
+          var valid = isValidShortfallTarget(estLiving.value) && isValidShortfallTarget(estPension.value);
+          var clear = valid && e.own === 0;
+          $("estOwn").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, e.own)) : "未試算";
+          $("estOwnApprox").hidden = clear || !valid;
+          $("estOwnUnit").hidden = !valid;
+          $("estOwnClear").hidden = !clear;
+          var headroom = $("estOwnHeadroom");
+          headroom.textContent = clear
+            ? "（毎月の余裕生活費：約" + fmt(monthlyLivingHeadroom(-(e.gross - e.pensionCover - e.savings), e.period, inflation)) + "円）"
+            : "";
+          headroom.hidden = !clear;
+          return {clear: clear, valid: valid};
+        }
+
         function renderEst() {
           var e = calcEst();
           window.__estLast = e;
           var h = HOUSEHOLDS[state.household];
 
-          if (window.__animateOwn) window.__animateOwn(e.own); else $("estOwn").innerHTML = fmtHTML(e.own);
-          $("estOwnReal").textContent = state.inflation > 0
+          var ownStatus = renderEstShortfall(e, state.inflation);
+          $("estOwnReal").textContent = !ownStatus.valid
+            ? "生活費と年金の見込み月額を入力してください。"
+            : ownStatus.clear
+            ? "設定した受給期間の合計での試算です。余裕額は受給開始年の生活費に換算した目安です。"
+              + (state.inflation > 0 ? "65歳時点の価値に換算した不足額は約" + fmt(e.ownReal) + "円です。" : "")
+            : state.inflation > 0
             ? "上の金額は名目額（将来その年に払う額）の合計です。65歳時点の価値に割り戻した実質換算では約" + fmt(e.ownReal) + "円です。生活費、年金、住宅ローンは各年の金額を65歳時点に換算します。介護費用と貯蓄・退職金の見込みは65歳時点の額として扱います。"
             : "物価上昇率0%のため、名目額と実質換算は同じです。";
           animateNum($("estGross"), e.gross);
@@ -5506,8 +5530,8 @@
           return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
         function formatEl(el) {
-          // Preserve malformed target input so the calculator and visible field agree.
-          if (el.id === 'rTarget' && el.value.trim() && window.__nenkinV3
+          // Preserve malformed required inputs so the calculator and visible fields agree.
+          if ((el.id === 'rTarget' || el.id === 'estLiving' || el.id === 'estPension') && el.value.trim() && window.__nenkinV3
             && !window.__nenkinV3.isValidShortfallTarget(el.value)) return;
           var f = fmtVal(el.value);
           if (f === el.value) return;
@@ -6008,7 +6032,13 @@
           }
           var own = document.getElementById('estOwn');
           var mo = document.getElementById('msOwn');
-          if (own && mo) animate(mo, 'own', parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+          if (own && mo) {
+            if (own.textContent.trim() === '未試算') {
+              if (animState.own && animState.own.raf) cancelAnimationFrame(animState.own.raf);
+              delete animState.own;
+              mo.textContent = '未試算';
+            } else animate(mo, 'own', parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+          }
           var act = document.getElementById('rActualTotal');
           var ma = document.getElementById('msActual');
           if (act && ma) animate(ma, 'actual', parseAmt(act.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
