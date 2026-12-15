@@ -4411,6 +4411,8 @@
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = periodYears + "年分";
           var targetValid = renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value);
+          $("rActualOutcome").dataset.actualSnapshot = targetValid && Number.isFinite(difference)
+            ? JSON.stringify([target, actualMonthly, difference, Boolean(hasActual)]) : "";
           renderActualOutcome(hasActual, targetValid, difference, periodYears, state.inflation);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
             + (paidTotal > 0 ? " − " + (growthBalance > 0 ? "現在の残高の65歳時点の見込み" : "現在の残高") + " <b>" + fmt(paidAt65) + "円</b>" : "");
@@ -6039,6 +6041,32 @@
         if (!source || !row || !output || !window.matchMedia) return;
         var narrow = window.matchMedia('(max-width: 879px)');
         var last = null, pointer = null, cancelledRange = null, queued = false;
+        var actualGesture = null;
+        function actualSnapshot() {
+          return source.dataset.actualSnapshot ? JSON.parse(source.dataset.actualSnapshot) : null;
+        }
+        function changeMoney(value) {
+          var yen = Math.round(Math.abs(value));
+          var oku = Math.floor(yen / 100000000);
+          var man = Math.floor(yen / 10000) % 10000;
+          var rest = yen % 10000;
+          var text = (oku ? oku.toLocaleString('ja-JP') + '億' : '') + (man ? man.toLocaleString('ja-JP') + '万' : '');
+          return text + (rest || !text ? rest.toLocaleString('ja-JP') : '') + '円';
+        }
+        function actualChangeNote(before, after) {
+          if (!before || !after || before[0] !== after[0]) return '';
+          if (!after[3]) return before[3] ? '空欄に戻したので、必要月額の月' + changeMoney(after[1]) + 'で試算しています。' : '';
+          if (Math.round(before[1]) === Math.round(after[1])) return '';
+          var changeYen = after[2] - before[2];
+          var delta = Math.sign(changeYen) * Math.round(Math.abs(changeYen));
+          var from = before[3] ? '月' + changeMoney(before[1]) : '必要月額の目安（月' + changeMoney(before[1]) + '）';
+          var change = '毎月の積立：' + from + ' → 月' + changeMoney(after[1]) + '。';
+          if (!delta) return change + 'この条件では老後資金の見込みは変わりません。';
+          if (before[2] < 0 && after[2] < 0) {
+            return change + '老後に足りないお金の合計が約' + changeMoney(delta) + (delta > 0 ? '減りました' : '増えました') + '（受取時の税金を引く前）。';
+          }
+          return change + '老後に使えるお金の合計が約' + changeMoney(delta) + (delta > 0 ? '増えました' : '減りました') + '（受取時の税金を引く前）。';
+        }
         function controlInfo(target, button) {
           if (!target || !target.closest) return null;
           var panel = target.closest('.est-panel, #modeReverse, #modeForward');
@@ -6065,7 +6093,7 @@
             if (/^est(Savings|Retirement)/.test(n)) return '貯金や退職金の見込みを差し引いて、これから備えるお金を出します。';
             if (/^est(Loan|Care)/.test(n)) return 'ローンの返済や介護にかかるお金を、老後に使うお金の計算に入れます。';
             if (n === 'estInflation') return '物の値段がどれくらい上がるかをもとに、将来の生活費と年金を見積もります。';
-            if (n === 'estPeriod') return '老後に使うお金と受け取る年金を、何年分計算するかを決めます。';
+            if (n === 'estPeriod') return '老後に使うお金と年金を、何年分で計算するかを設定します。';
             if (n === 'estStartAge') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
             if (/^est(Preset|Pension|Corp|Fuka|Fund)/.test(n)) return '年金で、老後に使うお金のうちどれだけ払えるかを計算します。';
             if (n === 'estApply') return 'ステップ1で出した金額を、ステップ2の目標に入れました。';
@@ -6076,8 +6104,8 @@
           if (n[0] !== modeChar) return '';
           n = n.slice(1);
           if (n === 'ActualMonthly' || n === 'Actual') return 'actual';
-          if (n === 'Age') return '今の年齢から、65歳まであと何年積み立てられるかを出します。';
-          if (n === 'Target') return '目標に届くには、あといくら足りないか、毎月いくら貯めるかを出します。';
+          if (n === 'Age') return 'いまの年齢から、65歳まであと何年積み立てられるかが分かります。';
+          if (n === 'Target') return '老後にあといくら足りないか、毎月いくら貯めればいいかが変わります。';
           if (n === 'StartAgePreset') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
           if (n === 'OutInvest') return '制度を使わずに貯める分にも、運用で増える想定を入れるか選びます。';
           if (n === 'Rate') return '運用でどれくらい増えると見込むかを、毎月必要なお金や積立後の見込みを出すときに使います。';
@@ -6102,8 +6130,15 @@
           var vp = window.visualViewport;
           var keyboardRaised = vp && window.innerHeight - vp.height - vp.offsetTop > 70;
           var message = narrow.matches && last && !last.panel.hidden && !editingText() && !keyboardRaised ? last.note : '';
+          if (last && last.note === 'actual' && last.after === undefined) {
+            last.after = actualSnapshot();
+            last.stamp = source.dataset.actualSnapshot;
+            last.sourceHidden = source.hidden;
+          }
           if (message === 'actual') {
-            message = source.hidden ? '' : source.textContent.trim().replace('この金額を毎月積み立てた場合（受取時の税金を引く前）：', '積立後（受取時の税金を引く前）：');
+            var advice = last.stamp === source.dataset.actualSnapshot ? actualChangeNote(last.before, last.after) : '';
+            var outcome = source.hidden ? '' : source.textContent.trim().replace('この金額を毎月積み立てた場合（受取時の税金を引く前）：', advice ? ' ' : '積立後（受取時の税金を引く前）：');
+            message = (advice + outcome).trim();
           }
           if (output.textContent !== message) output.textContent = message;
           row.hidden = !message;
@@ -6116,6 +6151,13 @@
         }
         function commitFeedback(info) {
           if (!narrow.matches || !info) return;
+          if (info.note === 'actual') {
+            if (!actualGesture && last && last.note === 'actual' && last.stamp === source.dataset.actualSnapshot && last.sourceHidden === source.hidden) return;
+            info.stamp = source.dataset.actualSnapshot;
+            info.sourceHidden = source.hidden;
+            info.before = actualGesture ? actualGesture.before : null;
+          }
+          actualGesture = null;
           last = info;
           updateLater();
         }
@@ -6131,6 +6173,16 @@
         document.addEventListener('keydown', function (ev) {
           if (ev.isTrusted && ev.target === cancelledRange && /^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(ev.key)) cancelledRange = null;
         });
+        // Capture before the controls recalculate, then sample the result once the edit is committed.
+        document.addEventListener('input', function (ev) {
+          if (!ev.isTrusted || !narrow.matches || ev.target === cancelledRange) return;
+          var info = controlInfo(ev.target, false);
+          if (!info) return;
+          if (info.note !== 'actual') actualGesture = null;
+          else if (!actualGesture || actualGesture.target !== ev.target) {
+            actualGesture = {target: ev.target, before: actualSnapshot()};
+          }
+        }, true);
         document.addEventListener('input', function (ev) {
           if (!ev.isTrusted || !narrow.matches) return;
           var info = controlInfo(ev.target, false);
@@ -6153,6 +6205,7 @@
           if (!ev.isTrusted || !pointer || ev.pointerId !== pointer.id) return;
           cancelledRange = pointer.target;
           pointer = null;
+          actualGesture = null;
           clearFeedback();
         });
         document.addEventListener('click', function (ev) {
@@ -6160,6 +6213,8 @@
           var button = ev.target.closest('button');
           if (!button) return;
           if (/^(tabReverse|tabForward|estModeSimple|estModeDetail)$/.test(button.id)) {
+            actualGesture = null;
+            pointer = null;
             clearFeedback();
             return;
           }
@@ -6172,7 +6227,7 @@
           window.visualViewport.addEventListener('scroll', updateLater);
         }
         window.addEventListener('resize', function () {
-          if (!narrow.matches) clearFeedback(); else updateLater();
+          if (!narrow.matches) { actualGesture = null; pointer = null; clearFeedback(); } else updateLater();
         });
       })();
     </script>

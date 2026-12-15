@@ -13,7 +13,7 @@ function harness(e={}) {
     closest:s=>s==='[hidden]'?null:s==='button'?(tagName==='BUTTON'?control(mode,id,type,tagName,attrs):null):panel[mode],
     hasAttribute:n=>Object.hasOwn(attrs,n)});
   const field=control('reverse','rActualMonthly'), range=control('reverse','rActualRange','range');
-  const source={hidden:false,textContent:'この金額を毎月積み立てた場合（受取時の税金を引く前）：毎月の余裕生活費は約10,000円'};
+  const source={hidden:false,dataset:{},textContent:'この金額を毎月積み立てた場合（受取時の税金を引く前）：毎月の余裕生活費は約10,000円'};
   const row={hidden:true},output={textContent:''},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
   let pad=false;
   const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output};
@@ -101,4 +101,42 @@ test('all current static calculator inputs and known dynamic controls have speci
       assert.ok(x.explain(prefix+key,mode) && !/^(積み立てたお金と、減る税金の目安|老後の目標に届くか)/.test(x.explain(prefix+key,mode)),prefix+key);
     }
   }
+});
+
+function actState(x, target, monthly, gap, explicit=true) {
+  x.source.dataset.actualSnapshot = JSON.stringify([target, monthly, gap, explicit]);
+  x.source.hidden = !explicit;
+  x.source.textContent = 'この金額を毎月積み立てた場合（受取時の税金を引く前）：' +
+    (gap < 0 ? '老後資金の目標まで、あと約' + Math.abs(gap).toLocaleString('ja-JP') + '円足りません。' : '目標額に届く計算です。');
+}
+test('monthly drag compares from the first input, not intermediate values; native trailing change does not overwrite',()=>{
+  const x=harness();
+  actState(x, 5000000, 0, -4500000);
+  x.doc.on('pointerdown',{target:x.range,pointerId:4});
+  x.doc.on('input',{target:x.range});actState(x,5000000,5000,-3000000);
+  x.doc.on('input',{target:x.range});actState(x,5000000,10000,-1500000);
+  x.flush();assert.ok(x.row.hidden);
+  x.doc.on('pointerup',{pointerId:4});x.doc.on('change',{target:x.range});x.flush();
+  assert.match(x.output.textContent,/月0円 → 月1万円.*足りないお金の合計が約300万円減りました.*受取時の税金を引く前.*あと約1,500,000円/);
+  const msg=x.output.textContent;x.doc.on('change',{target:x.range});x.flush();
+  assert.equal(x.output.textContent,msg);
+});
+test('blank baseline uses necessary monthly amount; equal outcome and clearing are explicit',()=>{
+  const x=harness();
+  actState(x,1000000,4000,-910000,false);
+  x.doc.on('input',{target:x.field});actState(x,1000000,3000,-910000);x.doc.on('change',{target:x.field});x.flush();
+  assert.match(x.output.textContent,/必要月額の目安（月4,000円） → 月3,000円.*見込みは変わりません/);
+  x.doc.on('input',{target:x.field});actState(x,1000000,4000,-910000,false);x.doc.on('change',{target:x.field});x.flush();
+  assert.match(x.output.textContent,/空欄に戻した.*月4,000円/);
+});
+test('increasing or decreasing across goal shows effect and current outlook; invalid or changed target never gives a delta',()=>{
+  const x=harness();
+  actState(x,4000000,3000,-200000);
+  x.doc.on('input',{target:x.field});actState(x,4000000,4000,100000);x.doc.on('change',{target:x.field});x.flush();
+  assert.match(x.output.textContent,/使えるお金の合計が約30万円増えました.*目標額に届く計算/);
+  x.doc.on('input',{target:x.field});actState(x,5000000,2000,-1300000);x.doc.on('change',{target:x.field});x.flush();
+  assert.doesNotMatch(x.output.textContent,/増えました|減りました/);
+  x.doc.on('input',{target:x.field});x.source.dataset.actualSnapshot='';x.source.textContent='目標額を入力すると、この積立額での結果が表示されます。';
+  x.doc.on('change',{target:x.field});x.flush();assert.match(x.output.textContent,/目標額を入力する/);
+  assert.doesNotMatch(x.output.textContent,/増えました|減りました/);
 });
