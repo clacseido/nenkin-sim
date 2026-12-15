@@ -2568,8 +2568,10 @@
         function monthsAfterEarlyPension(age, estimate) {
           return estimate.pensionBase > 0 ? Math.max(0, 65 - Math.max(age, estimate.startAge)) * 12 : 0;
         }
-        function fundPremiumMonthly() {
-          return state.attribute === "self" && !usesFifthIdeco() ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
+        function fundPremiumMonthly(age, estimate) {
+          var afterEarlyPension = estimate.pensionBase > 0 && estimate.startAge < 65 && age >= estimate.startAge;
+          return state.attribute === "self" && !usesFifthIdeco() && !afterEarlyPension
+            ? state.kikin + (state.fuka ? FUKA_PREMIUM : 0) : 0;
         }
         function syncFifthIdecoInputs() {
           var self = state.attribute === "self";
@@ -3379,7 +3381,7 @@
           var smallMax = smallCapTotal();
           var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
             : state.smallLimit != null ? smallWithinBudget(state.smallLimit) : smallMax;
-          var kikinMonthly = fundPremiumMonthly();
+          var kikinMonthly = fundPremiumMonthly(age, e);
           var allocKikin = kikinMonthly;
           var nisaCap = nisaMonthlyCeil(months);
           var nisaCeil = !state.nisaUse ? 0 : Math.min(nisaCap, state.nisaLimit == null ? nisaCap : state.nisaLimit);
@@ -3418,7 +3420,7 @@
           var reducedPlannedSpouse = pensionStopMonths ? plannedIdecoSplit.spouse : 0;
           var plannedIdecoFV = idecoFutureValue(plannedIdecoSplit.own, months, rRate, idecoFees, reducedPlannedOwn, changedIdecoMonths)
             + idecoFutureValue(plannedIdecoSplit.spouse, months, rRate, idecoFees, reducedPlannedSpouse, pensionStopMonths);
-          var plannedReleasedPremium = futureFifthMonths > 0 ? kikinMonthly : 0;
+          var plannedReleasedPremium = futureFifthMonths > 0 || pensionStopMonths > 0 ? kikinMonthly : 0;
           var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse + plannedReleasedPremium;
           var showSmallEstimate = state.attribute === "self";
           var showSpouseSmallEstimate = spouseTaxAttr() === "self";
@@ -4372,7 +4374,8 @@
           if (futureFifthYears) {
             $("rProjectedDetail").textContent += " 60歳以降の月額予算は約" + fmt(actualMonthly) + "円です。";
           }
-          if (pensionStopMonths) $("rProjectedDetail").textContent += " 老齢基礎年金の繰上げ開始（" + e.startAge + "歳）以降のiDeCo掛金は0円です。";
+          if (pensionStopMonths) $("rProjectedDetail").textContent += " 老齢基礎年金の繰上げ開始（" + e.startAge + "歳）以降は、iDeCo"
+            + (state.attribute === "self" && (state.kikin > 0 || state.fuka) ? "・国民年金基金・付加保険料" : "") + "の掛金は0円です。";
           $("rProjectedDetail").textContent += transferAllocationNote(actualNisaTransfer, actualTransfer - actualNisaTransfer, actualReleasedPremium);
           if (actIdeco > 0) {
             if (idecoFees.monthly > 0 || idecoFees.initial > 0) $("rProjectedDetail").textContent += " 拠出中は入力したiDeCoの手数料を差し引いています。";
@@ -4397,7 +4400,7 @@
             netGap.textContent = netGapAmount === 0 ? "目標額に届く計算です"
               : "約" + fmt(netGapAmount) + (netDifference < 0 ? "円 不足" : "円 余り");
           }
-          var yearsWithoutIdeco = actIdeco > 0 ? Math.max(pensionStopMonths, months - idecoReceiptMonths) / 12 : 0;
+          var yearsWithoutIdeco = Math.max(pensionStopMonths, actIdeco > 0 ? months - idecoReceiptMonths : 0) / 12;
           var regularSavingYears = months / 12 - futureFifthYears - (futureFifthYears ? 0 : yearsWithoutIdeco);
           var savingTotal = tb.contrib * regularSavingYears;
           var savingPeriodDetail = "年約" + fmt(tb.contrib) + "円×" + regularSavingYears + "年";
@@ -4407,11 +4410,17 @@
             savingTotal += futureTax.contrib * fifthSavingYears;
             if (fifthSavingYears > 0) savingPeriodDetail += "、60歳以降 年約" + fmt(futureTax.contrib) + "円×" + fifthSavingYears + "年";
           }
-          if (yearsWithoutIdeco > 0) {
+          var earlyPensionYears = pensionStopMonths / 12;
+          var yearsAfterIdecoBeforePension = yearsWithoutIdeco - earlyPensionYears;
+          if (yearsAfterIdecoBeforePension > 0) {
             var afterReceiptTax = householdTaxBreakdown(smallSplit.own + (futureFifthYears ? 0 : kikinMonthly), smallSplit.spouse, income, 0, futureFifthYears > 0);
-            savingTotal += afterReceiptTax.contrib * yearsWithoutIdeco;
-            savingPeriodDetail += (pensionStopMonths >= (months - idecoReceiptMonths) ? "、老齢基礎年金の繰上げ後" : "、iDeCo受取開始後")
-              + " 年約" + fmt(afterReceiptTax.contrib) + "円×" + yearsWithoutIdeco + "年";
+            savingTotal += afterReceiptTax.contrib * yearsAfterIdecoBeforePension;
+            savingPeriodDetail += "、iDeCo受取開始後 年約" + fmt(afterReceiptTax.contrib) + "円×" + yearsAfterIdecoBeforePension + "年";
+          }
+          if (earlyPensionYears > 0) {
+            var afterEarlyPensionTax = householdTaxBreakdown(smallSplit.own, smallSplit.spouse, income, 0);
+            savingTotal += afterEarlyPensionTax.contrib * earlyPensionYears;
+            savingPeriodDetail += "、老齢基礎年金の繰上げ後 年約" + fmt(afterEarlyPensionTax.contrib) + "円×" + earlyPensionYears + "年";
           }
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
           $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
@@ -4573,17 +4582,17 @@
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
           var fIdecoSplit = splitByOwnCap(ideco, ownIdecoCapMax());
           var fSmallSplit = splitByOwnCap(small, state.attribute === "self" ? SMALL_MAX : 0);
-          var tb = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own + fundPremiumMonthly(), fIdecoSplit.spouse + fSmallSplit.spouse, income, 0);
+          var kikinMonthly = fundPremiumMonthly(age, pension);
+          var tb = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own + kikinMonthly, fIdecoSplit.spouse + fSmallSplit.spouse, income, 0);
           var tm = tb.tm;
           var totalSaving = tb.contrib;
 
-          var kikinMonthly = fundPremiumMonthly();
           var reducedIdeco = pensionStopMonths ? fIdecoSplit.own : futureFifthYears ? Math.max(0, fIdecoSplit.own - IDECO_MAX_K5) : 0;
           var reducedSpouse = pensionStopMonths ? fIdecoSplit.spouse : 0;
           var changedMonths = pensionStopMonths + futureFifthMonths;
           var idecoPrincipal = ideco * months - reducedIdeco * changedMonths - reducedSpouse * pensionStopMonths;
           var smallPrincipal = small * months;
-          var kikinPaidTotal = kikinMonthly * (months - futureFifthMonths);
+          var kikinPaidTotal = kikinMonthly * (months - changedMonths);
           var principalTotal = idecoPrincipal + smallPrincipal;
           var idecoFees = readIdecoFees();
           function forwardIdecoValue(rate) {
@@ -4619,11 +4628,13 @@
             forwardFifthDetail.textContent = "60歳以降は本人の基金・付加保険料が終了し、iDeCo等の掛金は月" + fmt(ideco + small - reducedIdeco) + "円、掛金分の節税は年約" + fmt(futureTax.contrib) + "円です。";
           }
           if (pensionStopMonths) {
-            var afterPensionTax = householdTaxBreakdown(fSmallSplit.own + kikinMonthly, fSmallSplit.spouse, income, 0);
+            var afterPensionTax = householdTaxBreakdown(fSmallSplit.own, fSmallSplit.spouse, income, 0);
             cumulativeSaving += afterPensionTax.contrib * pensionStopMonths / 12;
             forwardFifthDetail.hidden = false;
             forwardFifthDetail.textContent = "老齢基礎年金の繰上げ開始（" + pension.startAge
-              + "歳）以降はiDeCo掛金を0円として、65歳時点の評価額と積立期間の節税額を計算します。";
+              + "歳）以降はiDeCo"
+              + (state.attribute === "self" && (state.kikin > 0 || state.fuka) ? "・国民年金基金・付加保険料" : "")
+              + "の掛金を0円として、65歳時点の評価額と積立期間の節税額を計算します。";
           }
           animateNum($("fCumulativeSaving"), cumulativeSaving);
           animateNum($("fIncomeTaxSaving"), tb.totalIt);
