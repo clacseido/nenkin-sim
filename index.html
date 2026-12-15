@@ -240,6 +240,9 @@
         color: var(--accent-strong); margin: 4px 0 0; font-variant-numeric: tabular-nums;
         font-feature-settings: "tnum"; letter-spacing: -.03em;
       }
+      .shortfall-headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+      .shortfall-headline .hero-num { max-width: 100%; }
+      .shortfall-headroom { color: var(--accent-strong); font-size: 13.5px; font-weight: 700; }
       .hero-num .yen { font-size: 1em; font-weight: 700; letter-spacing: 0; }
       .hero-sub { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
       .hero-sub b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -1611,11 +1614,14 @@
           <section class="panel" aria-label="逆算モードの試算結果">
             <div class="hero-result">
               <p class="hero-label">老後の不足額（目標額 − 年金でまかなえる額）</p>
-              <p class="hero-num">約<span id="rShortfall">5,765,600</span><span class="yen">円</span></p>
-              <p class="note" id="rShortfallNote" style="display:none">目標額に対する不足額は0円です。iDeCoや小規模企業共済への配分を設定した場合、その積立は見込み額に上乗せされます。</p>
+              <div class="shortfall-headline">
+                <p class="hero-num" id="rShortfallAmount"><span id="rShortfallApprox">約</span><span id="rShortfall">5,765,600</span><span class="yen" id="rShortfallUnit">円</span></p>
+                <small class="shortfall-headroom" id="rShortfallHeadroom" hidden></small>
+              </div>
+              <p class="note" id="rShortfallNote" hidden>老後資金はクリアしています。</p>
               <p class="hero-sub" id="rPremiseSummary"></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
-              <div class="covered" id="rCovered" hidden>年金でまかなえる額と入力した制度の残高で、受取時の税金を引く前の目標額に届きます。</div>
+              <div class="covered" id="rCovered" hidden>設定した目標額に対する試算です。余裕額に今後の新規積立は含めず、制度の受取時の税金は引いていません。</div>
             </div>
 
             <div class="rows">
@@ -3468,6 +3474,30 @@
             - firstFee * Math.pow(1 + annualRate / 12, months - 1) - holdingFees);
         }
 
+        function monthlyLivingHeadroom(surplus, years, inflation) {
+          var priceSum = 0;
+          for (var y = 0; y < years; y++) priceSum += Math.pow(1 + inflation, y);
+          return priceSum > 0 ? Math.max(0, surplus) / (12 * priceSum) : 0;
+        }
+        function isValidShortfallTarget(value) {
+          var input = String(value).trim();
+          return /^[0-9０-９]+(?:[,，][0-9０-９]{3})*$/.test(input)
+            && Number.isFinite(parseNum({value:input}));
+        }
+        function renderShortfallHeadline(shortfall, surplus, years, inflation, targetValue) {
+          var valid = isValidShortfallTarget(targetValue);
+          var clear = valid && shortfall === 0;
+          $("rShortfallApprox").hidden = clear || !valid;
+          $("rShortfallUnit").hidden = !valid;
+          $("rShortfall").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, shortfall)) : "未試算";
+          $("rShortfallNote").hidden = !clear;
+          $("rCovered").hidden = !clear;
+          var headroom = $("rShortfallHeadroom");
+          headroom.textContent = clear ? "（毎月の余裕生活費：約" + fmt(monthlyLivingHeadroom(surplus, years, inflation)) + "円）" : "";
+          headroom.hidden = !clear;
+          return valid;
+        }
+
         function calcReverse(keepForwardAge) {
           var ageRaw = parseNum(rAgeEl);
           var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
@@ -4360,8 +4390,7 @@
           $("rPensionSyncDetail").innerHTML =
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = periodYears + "年分";
-          animateNum($("rShortfall"), shortfall);
-          var sn = $("rShortfallNote"); if (sn) sn.style.display = shortfall <= 0 ? "" : "none";
+          var targetValid = renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
             + (paidTotal > 0 ? " − " + (growthBalance > 0 ? "現在の残高の65歳時点の見込み" : "現在の残高") + " <b>" + fmt(paidAt65) + "円</b>" : "");
           var san = $("rStartAgeNote");
@@ -4381,7 +4410,6 @@
             btn.innerHTML = age + "歳" + (diff === 0 ? "（現在）" : "（" + (diff > 0 ? "+" : "−") + Math.abs(diff) + "年）") + (kind ? " " + kind : "") + "<br />" + adj;
           });
           $("rPremiseSummary").textContent = "前提：物価上昇 年" + (state.inflation * 100) + "%・運用利回り 年" + (rRate * 100) + "%・年金受給開始 " + e.startAge + "歳・受給期間 " + periodYears + "年";
-          $("rCovered").hidden = shortfall > 0;
           $("rRateWarn").classList.toggle("show", rRate >= 0.10);
           var aw = $("rAffordWarn");
           if (state.incomeTouched && shortfall > 0 && income <= 0) {
@@ -4595,7 +4623,7 @@
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
           var netGapRow = $("rNetGapRow");
           var netGap = $("rNetGap");
-          netGapRow.hidden = ((usedIdecoWaitGrowth || differentCurrentBalanceDate) && exitTax !== null) || (exitTax === 0 && cashFlowTotal === null && !earlyIdeco);
+          netGapRow.hidden = !targetValid || ((usedIdecoWaitGrowth || differentCurrentBalanceDate) && exitTax !== null) || (exitTax === 0 && cashFlowTotal === null && !earlyIdeco);
           if (netGapRow.hidden) {
             netGap.textContent = "";
           } else if (projectedNet === null) {
@@ -4658,10 +4686,12 @@
           }
           $("rSavingsRow").hidden = actualOutFV <= 0;
           animateNum($("rSavingsNeeded"), actualOutFV);
-          if (shortfall <= 0) {
+          if (!targetValid) {
+            $("rGapText").textContent = "目標額を入力してください";
+          } else if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
-          } else if (gap > 0) {
-            $("rGapText").innerHTML = "あと約" + fmtHTML(gap) + "円 不足";
+          } else if (difference < 0) {
+            $("rGapText").innerHTML = "あと約" + fmtHTML(Math.max(1, gap)) + "円 不足";
           } else if (!hasActual && allocOut > 0) {
             $("rGapText").innerHTML = "制度の枠だけでは<br>約" + fmtHTML(plannedOutFV) + "円 不足";
           } else {
@@ -4669,9 +4699,8 @@
           }
           var gs = $("rGapSurplus");
           if (gs) {
-            if (Math.round(difference) > 0) {
-              var sumF3 = 0; for (var tj = 0; tj < periodYears; tj++) sumF3 += Math.pow(1 + state.inflation, tj);
-              var headMonthly = sumF3 > 0 ? difference / 12 / sumF3 : 0;
+            if (targetValid && Math.round(difference) > 0) {
+              var headMonthly = monthlyLivingHeadroom(difference, periodYears, state.inflation);
               gs.hidden = false;
               gs.textContent = "余りは約" + fmt(difference) + "円です。生活費に換算すると、受給期間" + periodYears + "年で月約" + fmt(headMonthly) + "円の余裕になります（物価上昇 年" + (state.inflation * 100) + "%前提）。";
             } else {
@@ -5392,7 +5421,7 @@
 
         // 検証用フック（画面表示には影響しない）
         if (typeof window !== "undefined") {
-          window.__nenkinV3 = { state: state, idecoCap: idecoCap, ownIdecoCapMax: ownIdecoCapMax, spouseIdecoCap: spouseIdecoCap, splitByOwnCap: splitByOwnCap, householdTaxBreakdown: householdTaxBreakdown, calcReverse: calcReverse, calcForward: calcForward, calcEst: calcEst, salaryDeduction: salaryDeduction, taxAmounts: taxAmounts };
+          window.__nenkinV3 = { state: state, idecoCap: idecoCap, ownIdecoCapMax: ownIdecoCapMax, spouseIdecoCap: spouseIdecoCap, splitByOwnCap: splitByOwnCap, householdTaxBreakdown: householdTaxBreakdown, calcReverse: calcReverse, calcForward: calcForward, calcEst: calcEst, isValidShortfallTarget: isValidShortfallTarget, salaryDeduction: salaryDeduction, taxAmounts: taxAmounts };
         }
       })();
 
@@ -5477,6 +5506,9 @@
           return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
         function formatEl(el) {
+          // Preserve malformed target input so the calculator and visible field agree.
+          if (el.id === 'rTarget' && el.value.trim() && window.__nenkinV3
+            && !window.__nenkinV3.isValidShortfallTarget(el.value)) return;
           var f = fmtVal(el.value);
           if (f === el.value) return;
           if (el === document.activeElement && typeof el.selectionStart === 'number') {
@@ -5572,7 +5604,9 @@
             var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div>'
               + '<h2>老後資金シミュレーター（逆算式） 結果シート</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
-            html += '<div class="ps-kpi"><div><span>老後の不足額</span><b>約' + txt('rShortfall') + '円</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
+            var shortfallText = txt('rShortfall');
+            var shortfallKpi = shortfallText === '未試算' ? shortfallText : (shortfallText === '0' ? '0円' : '約' + shortfallText + '円');
+            html += '<div class="ps-kpi"><div><span>老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
             html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
               + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
@@ -5652,6 +5686,7 @@
               + row('制度の受取時の税金を引いた積立見込額', txt('rProjectedNet'))
               + row('制度の受取時の税金を引いた後の目標額との差', txt('rNetGap'))
               + row('受取時の税金を引く前の目標額との差', txt('rGapText'))
+              + row('現在の残高と年金でまかなった場合の余裕（受取税前）', txt('rShortfallHeadroom'))
               + row('生活費の余裕', txt('rGapSurplus'))
               + row('受取方法の前提', /共済金は一括・分割併用/.test(txt('rExitDetail')) ? '年金（小規模企業共済は一括・分割併用）' : checkedLabel('rExitMethod'))
               + row('配偶者の企業年金月額', !document.getElementById('rAnnuitySpouseCorpField').hidden && val('rAnnuitySpouseCorp') ? val('rAnnuitySpouseCorp') + '円' : '')
@@ -5981,7 +6016,7 @@
           var mg = document.getElementById('msGap');
           if (gapEl && mg) {
             var gt = gapEl.textContent.replace(/\s+/g, ' ').trim();
-            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/); mg.innerHTML = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : '届く計算';
+            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/); mg.innerHTML = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : gt === '目標額を入力してください' ? '未試算' : '届く計算';
           }
         }
         sync();
