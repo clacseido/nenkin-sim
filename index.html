@@ -835,6 +835,7 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ1で、夫婦それぞれの公的年金の受取開始を比較できるようにしました。</span> <time datetime="2026-12-16T02:52:14+09:00">2026-12-16 02:52:14</time><span class="changelog-ref"> 8f118e0</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>の選択肢を令和8年分と令和9年分で切り替えられるようにしました。</span> <time datetime="2026-12-16T02:35:30+09:00">2026-12-16 02:35:30</time><span class="changelog-ref"> 392985f</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>退職所得控除の概算では、受取順・受取年や期間の重複による調整を自動判定しないことを明記しました。</span> <time datetime="2026-12-16T02:34:25+09:00">2026-12-16 02:34:25</time><span class="changelog-ref"> 1795bd4</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>iDeCoの積立分が拠出終了後の手数料で65歳までに尽きる場合でも、残高がある時点での<a href="https://www.ideco-koushiki.jp/join/benefits.html">年金受取</a>を試算できるようにしました。</span> <time datetime="2026-12-15T22:30:21+09:00">2026-12-15 22:30:21</time><span class="changelog-ref"> ac33c89</span></li>
@@ -1195,6 +1196,7 @@
             </div>
           </div>
         </details>
+        <div id="couplePensionComparison" hidden></div>
       </section>
 
       <h2 class="step2-title" id="step2Title">ステップ2：毎月必要な掛金と貯蓄を計算する <span class="sub">ステップ1の目安が、目標額に自動で入ります</span></h2>
@@ -6906,5 +6908,181 @@
           input.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
         })();
 </script>
+    <script id="couplePensionComparisonScript">
+      (() => {
+        const day = 86400000;
+        const sixtyFive = 65 * 12;
+        const labels = ['本人', '配偶者'];
+        const validAge = months => Number.isInteger(months)
+          && months >= 60 * 12 && months <= 75 * 12
+          && (months <= sixtyFive || months >= 66 * 12);
+        function readDate(value) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+          const date = new Date(value + 'T00:00:00Z');
+          return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null;
+        }
+        function startDate(birth, months) {
+          const target = new Date(birth);
+          const date = target.getUTCDate();
+          target.setUTCDate(1);
+          target.setUTCMonth(target.getUTCMonth() + months);
+          const following = new Date(target);
+          following.setUTCMonth(following.getUTCMonth() + 1);
+          // 年齢に達する日は誕生日の前日。応当日がない月は月末に達する。
+          return new Date(Math.min(target.getTime() + (date - 2) * day, following.getTime() - day));
+        }
+        function monthIndex(date) { return date.getUTCFullYear() * 12 + date.getUTCMonth(); }
+        function isPastClaimMonth(birth, months, today) {
+          return monthIndex(startDate(birth, months)) < monthIndex(today);
+        }
+        function project(people, ages) {
+          return people.map((person, index) => {
+            const delta = ages[index] - sixtyFive;
+            return {
+              claimMonth: monthIndex(startDate(person.birth, ages[index])),
+              month: monthIndex(startDate(person.birth, ages[index])) + 1,
+              // 1/1000円で積算し、円への丸めは表示時だけ。
+              amount: person.amount * (1000 + delta * (delta < 0 ? 4 : 7))
+            };
+          });
+        }
+        function compare(people, ages, living) {
+          const baseline = project(people, [sixtyFive, sixtyFive]);
+          const selected = project(people, ages);
+          const months = [...baseline, ...selected].map(person => person.month);
+          const first = Math.min(...months);
+          const end = Math.max(...months);
+          function summarize(pair) {
+            let total = 0, neitherMonths = 0, neither = 0, oneMonths = 0, one = 0;
+            let sole = -1;
+            for (let month = first; month < end; month++) {
+              const active = pair.map(person => month >= person.month);
+              const income = pair.reduce((sum, person, index) => sum + (active[index] ? person.amount : 0), 0);
+              const lack = Math.max(0, living * 1000 - income);
+              total += lack;
+              if (!active[0] && !active[1]) { neitherMonths++; neither += lack; }
+              if (active[0] !== active[1]) { oneMonths++; one += lack; sole = active[0] ? 0 : 1; }
+            }
+            return {pair, total, neitherMonths, neither, oneMonths, one, sole, monthly: pair[0].amount + pair[1].amount};
+          }
+          return {first, end, baseline: summarize(baseline), selected: summarize(selected)};
+        }
+        const host = document.getElementById('couplePensionComparison');
+        if (!host?.attachShadow) return;
+        const root = host.attachShadow({mode: 'open'});
+        const personForm = (id, label) => '<fieldset><legend>' + label + '</legend>'
+          + '<label for="' + id + '-birth">生年月日</label><input type="date" id="' + id + '-birth" min="1962-04-02" autocomplete="off">'
+          + '<label for="' + id + '-amount">65歳時点の公的年金見込月額（税引前・円）</label>'
+          + '<input type="text" inputmode="numeric" id="' + id + '-amount" autocomplete="off">'
+          + '<div class="buttons" role="group" aria-label="' + label + 'の受取開始">'
+          + [60, 65, 70].map((age, index) => '<button type="button" data-person="' + id + '" data-age="' + age + '" aria-pressed="'
+            + (age === 65) + '">' + ['60歳で繰上げ', '65歳で受け取る', '70歳まで繰下げ'][index] + '</button>').join('')
+          + '</div><div class="age">'
+          + '<label>開始年齢（歳）<input id="' + id + '-years" type="number" min="60" max="75" step="1" value="65"></label>'
+          + '<label>開始月齢（か月）<input id="' + id + '-months" type="number" min="0" max="11" step="1" value="0"></label>'
+          + '</div></fieldset>';
+
+        root.innerHTML = '<style>'
+          + ':host{display:block;margin-top:1rem;color:inherit}:host([hidden]){display:none}@media print{:host{display:none!important}}'
+          + 'details,fieldset,article{border:1px solid var(--line,#d5ddce);border-radius:10px;padding:.8rem;min-inline-size:0}'
+          + 'summary{cursor:pointer;font-weight:700}legend{font-weight:700}p{line-height:1.55;margin:.65rem 0}'
+          + '.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.age{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}'
+          + 'label{display:block;margin-top:.45rem}input{display:block;width:100%;min-width:0;box-sizing:border-box;padding:.35rem;font:inherit}'
+          + 'input[type=checkbox]{display:inline-block;width:auto}.buttons{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}'
+          + 'button{font:inherit;padding:.35rem .6rem;border:1px solid #64806a;border-radius:6px;background:#fff;color:#264532}'
+          + 'button[aria-pressed=true]{background:#315d43;color:white}article h3{margin:.1rem 0}.note{font-size:.875rem}'
+          + '@media(max-width:650px){.grid{grid-template-columns:1fr}}'
+          + '</style><details><summary>夫婦の年金開始を別々に試す</summary>'
+          + '<p>本人と配偶者の金額を別々に入れてください。この比較の入力は保存されず、ほかの試算には反映されません。</p>'
+          + '<p class="note">1962年4月2日以降生まれの未受給の方が対象です。老齢基礎年金と老齢厚生年金は同時に開始し、年齢に達する月に請求する前提です。不足額の計算では翌月分から年金を算入します。支給対象月と実際の初回振込月は異なります。繰上げは取り消せず、減額は生涯続きます。</p>'
+          + '<div class="grid">' + personForm('own', labels[0]) + personForm('spouse', labels[1]) + '</div>'
+          + '<label for="living">夫婦の生活費（この比較で使う月額・円）</label><input type="text" inputmode="numeric" id="living" autocomplete="off">'
+          + '<label><input id="unclaimed" type="checkbox"> 2人とも老齢基礎・厚生年金を受給しておらず、選んだ時期に請求できる</label>'
+          + '<p id="status" aria-live="polite"></p><div id="results" hidden></div>'
+          + '<p class="note">増減対象の公的年金（税引前）だけの比較です。加給年金・振替加算・特別支給・在職支給停止・税・社会保険料・インフレ・運用益・給与・私的年金は含めません。障害・遺族年金などで請求に制約がある場合は条件をご確認ください。</p>'
+          + '<p class="note">日本年金機構の案内　<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">繰上げ受給</a>・'
+          + '<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.html">繰下げ受給</a></p></details>';
+        const get = id => root.getElementById(id);
+        const ids = ['own', 'spouse'];
+        function money(id) {
+          const value = get(id).value.trim().normalize('NFKC').replace(/,/g, '');
+          if (!/^\d+$/.test(value)) return null;
+          const amount = Number(value);
+          return amount <= Math.floor(Number.MAX_SAFE_INTEGER / 1000000) ? amount : null;
+        }
+        function age(id) {
+          const years = get(id + '-years').valueAsNumber;
+          const months = get(id + '-months').valueAsNumber;
+          return Number.isInteger(years) && Number.isInteger(months) && months >= 0 && months <= 11 ? years * 12 + months : NaN;
+        }
+        const yen = thousandths => Math.round(thousandths / 1000).toLocaleString('ja-JP') + '円';
+        const calendar = month => Math.floor(month / 12) + '年' + (month % 12 + 1) + '月';
+        function card(title, data, first) {
+          const firstStart = Math.min(...data.pair.map(person => person.month));
+          const bothStarted = Math.max(...data.pair.map(person => person.month));
+          const span = (start, end) => '<br><small>' + calendar(start) + '〜' + calendar(end - 1) + '</small>';
+          return '<article><h3>' + title + '</h3>'
+            + data.pair.map((person, index) => '<p>' + labels[index] + '　' + calendar(person.claimMonth) + 'に請求、' + calendar(person.month) + '分から月' + yen(person.amount) + '</p>').join('')
+            + '<p>2人とも未受給　' + data.neitherMonths + 'か月・不足' + yen(data.neither) + (data.neitherMonths ? span(first, firstStart) : '') + '</p>'
+            + '<p>片方だけ受給' + (data.sole >= 0 ? '（' + labels[data.sole] + '）' : '') + '　' + data.oneMonths + 'か月・不足' + yen(data.one) + (data.oneMonths ? span(firstStart, bothStarted) : '') + '</p>'
+            + '<p><strong>2人の開始後　月' + yen(data.monthly) + '</strong></p></article>';
+        }
+        function render() {
+          const ages = ids.map(age);
+          root.querySelectorAll('button[data-age]').forEach(button => {
+            button.setAttribute('aria-pressed', String(age(button.dataset.person) === Number(button.dataset.age) * 12));
+          });
+          get('results').hidden = true;
+          get('results').replaceChildren();
+          const today = readDate(new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
+          const people = ids.map(id => ({birth: readDate(get(id + '-birth').value), amount: money(id + '-amount')}));
+          const living = money('living');
+          let note = '';
+          for (const [index, person] of people.entries()) {
+            const label = labels[index];
+            if (!person.birth) { note = label + 'の生年月日を入力してください。'; break; }
+            if (person.birth < readDate('1962-04-02') || person.birth > today) { note = label + 'の生年月日が対象外です。'; break; }
+            if (person.amount === null) { note = label + 'の年金見込月額を入力してください。0円も入力できます。'; break; }
+            if (!validAge(ages[index])) { note = label + 'の開始を60歳0か月〜64歳11か月、65歳0か月、66歳0か月〜75歳0か月で指定してください。'; break; }
+            if (isPastClaimMonth(person.birth, ages[index], today)) { note = label + 'の選んだ開始年齢は過ぎています。今から選べる年齢に変更してください。'; break; }
+          }
+          if (!note && living === null) note = '夫婦の生活費を月額で入力してください。0円も入力できます。';
+          if (!note && !get('unclaimed').checked) note = '2人とも未受給で選んだ時期に請求できることを確認してください。';
+          if (note) { get('status').textContent = note; return; }
+          const result = compare(people, ages, living);
+          const {first, end, baseline, selected} = result;
+          const delta = (a, b) => a === b ? '差なし' : yen(Math.abs(b - a)) + (b > a ? '増' : '減');
+          const historical = people.some(person => isPastClaimMonth(person.birth, sixtyFive, today));
+          get('status').textContent = '使用した生活費は月' + yen(living * 1000) + 'です。';
+          get('results').innerHTML = '<div class="grid">' + card('それぞれ65歳', baseline, first) + card('今回の選択', selected, first)
+            + '</div>' + (historical ? '<p>65歳を過ぎた方の「それぞれ65歳」は、過去にさかのぼって受け取る選択肢ではなく比較のための仮定です。</p>' : '')
+            + '<p><strong>共通期間の不足額</strong>　' + (first === end ? '0か月'
+              : calendar(first) + '〜' + calendar(end - 1) + '（' + (end - first) + 'か月）')
+            + '<br>' + yen(baseline.total) + ' → ' + yen(selected.total) + '（' + delta(baseline.total, selected.total) + '）</p>'
+            + '<p>2人の開始後の合計月額　' + delta(baseline.monthly, selected.monthly) + '</p>'
+            + '<p class="note">不足額は各月の生活費から公的年金を引き、0円を下限として合計します。生活費を上回る月の余りはほかの月と相殺しません。</p>';
+          get('results').hidden = false;
+        }
+        root.addEventListener('click', event => {
+          event.stopPropagation();
+          const button = event.target.closest('button[data-age]');
+          if (!button) return;
+          get(button.dataset.person + '-years').value = button.dataset.age;
+          get(button.dataset.person + '-months').value = '0';
+          render();
+        });
+        for (const type of ['input', 'change']) {
+          root.addEventListener(type, event => { event.stopPropagation(); render(); });
+        }
+        function syncHousehold() {
+          const household = document.querySelector('input[name="estHousehold"]:checked')?.value;
+          host.hidden = !household?.startsWith('couple_');
+          if (host.hidden) root.querySelector('details').open = false;
+        }
+        document.querySelectorAll('input[name="estHousehold"]').forEach(radio => radio.addEventListener('change', syncHousehold));
+        syncHousehold();
+        render();
+      })();
+    </script>
   </body>
 </html>
