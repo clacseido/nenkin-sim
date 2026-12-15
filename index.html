@@ -3800,7 +3800,10 @@
           var outlook = base + projected;
           // --- 受取時の税金（出口） ---
           var frameAt65 = actualIdecoFV + actualSmallFV + actualPaidAt65;
-          var canChooseReceipt = frameAt65 > 0 || growthBalance > 0;
+          // 繰上げ開始時までは、拠出手数料を引いた掛金が残っていれば年金受取を試算できる。
+          var canModelEarlyReceipt = growthBalance > 0 || (pensionStopMonths > 0
+            && Math.max(actualIdecoSplit.own, actualIdecoSplit.spouse) > idecoFees.monthly);
+          var canChooseReceipt = frameAt65 > 0 || canModelEarlyReceipt;
           var joinYearEl = $("rJoinYear");
           var joinYear = joinYearEl ? parseInt(joinYearDigits(joinYearEl.value), 10) : NaN;
           var currentYear = new Date().getFullYear();
@@ -4315,7 +4318,10 @@
           var exitHintEl = $("rExitDisabledHint");
           if (exitHintEl) exitHintEl.hidden = canChooseReceipt;
           if (frameAmount <= 0) {
-            exitDetail = "制度の枠内の積立がないため、受取時の税金は一時金・年金とも0円です。";
+            exitDetail = "この条件での受取見込額と受取時の税金は0円です。";
+            if (canModelEarlyReceipt && !earlyIdeco) {
+              exitDetail += " 65歳より前の受取を試算する場合は、年金を選んで開始年齢を設定してください。";
+            }
           } else {
             var exitTaxable = floor1000((frameAmount - remainDed) / 2);
             var lumpDetail = separateLump ? jointLumpDetail
