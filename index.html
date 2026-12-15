@@ -3969,12 +3969,12 @@
               }
               if (result.error || annualInput === 0) return result;
               var principal = totalPrincipal - lump;
+              if (principal === 0 && principalInput === "" && annualInput === null) return result;
               // 中小機構の試算例に合わせ、支給1回ごとに円単位に丸める。
               var rateBasisPoints = smallYears === 10 ? 175 : 120;
               var payment = Math.round(principal * rateBasisPoints / 10000);
               var annual = annualInput === null ? payment * 6 : annualInput;
               result.annual = annual;
-              if (annual <= 0) return result;
               var claimAge = $(prefix + "ClaimAge").value.trim() === "" ? smallStart : readExitAmount(prefix + "ClaimAge", 110);
               var claimType = $(prefix + "ClaimType").value;
               if (claimAge === null || claimAge > smallStart) {
