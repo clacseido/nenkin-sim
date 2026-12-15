@@ -1365,9 +1365,10 @@
                 </div>
               </details>
               <details id="rCashFlowWrap" hidden>
-                <summary>iDeCoと小規模企業共済の受取期間・年額を指定する（任意）</summary>
+                <summary>iDeCoと小規模企業共済の受取期間・年額・一括併用を指定する（任意）</summary>
                 <p class="hint">受取期間だけでも指定できます。開始年齢の空欄は65歳。年額が空欄なら、iDeCoは見込み額を受取期間で割り、共済は中小機構の分割支給率の試算例で概算します。年末年齢を基準に年単位の税額を試算します。受取りがない場合は0円を入力してください。詳細試算で期間を指定しない場合はiDeCoを20年、共済を10年とします。共済の全額を分割で受け取るには、死亡以外の共済金A・B、請求事由が生じた時点で60歳以上、控除後の共済金300万円以上が条件です。</p>
                 <p class="hint">iDeCoを65歳前に受け取る場合は受取開始まで積み立てます。65歳より後に受け取る場合、iDeCoの受取年額が空欄なら65歳時点の残高を受取開始まで設定した利回りで運用します。共済を65歳前に受け取る場合は、共済の追加掛金を0円にし、65歳時点の見込み額を入力済みなら開始年齢での分割受取年額を指定してください。受給できる年齢は制度ごとにご確認ください。</p>
+                <p class="hint"><a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/">共済金の一括・分割併用</a>は、一括分30万円以上、分割分300万円以上が条件です。一括分は、同じ年にほかの退職金がない一般退職手当等の場合に控除額から概算できます。この場合の住民税は分離課税の標準税率（市区町村民税6%・都道府県民税4%）を使います。同年にほかの退職金がある場合などは、一括分を加えたことで増える税額を確認して入力してください。確認した税額の入力を優先します。</p>
                 <label for="rCashFlowIdecoYears">iDeCoの受取期間（夫婦共通）</label>
                 <div class="input-row"><input type="number" id="rCashFlowIdecoYears" min="5" max="20" step="1" placeholder="未指定" /><span class="unit">年</span></div>
                 <label for="rCashFlowSmallYears">小規模企業共済の分割受取期間（夫婦共通）</label>
@@ -1386,13 +1387,19 @@
                 <label for="rCashFlowSmallAnnual">本人の小規模企業共済の分割受取年額</label>
                 <div class="input-row"><input type="text" class="money" id="rCashFlowSmallAnnual" inputmode="numeric" placeholder="空欄＝見込みから試算" /><span class="unit">円／年</span></div>
                 <details>
-                  <summary>本人の共済金の分割受取条件（任意）</summary>
+                  <summary>本人の共済金の分割受取条件・一括との併用（任意）</summary>
                   <label for="rCashFlowOwnSmallClaimType">請求事由の区分</label>
                   <select id="rCashFlowOwnSmallClaimType"><option value="">未確認</option><option value="eligible">共済金A・B（死亡による請求を除く）</option><option value="ineligible">準共済金・解約手当金・死亡による請求など</option></select>
                   <label for="rCashFlowOwnSmallClaimAge">請求事由が生じた時点の年齢</label>
                   <div class="input-row"><input type="text" class="premium-input" id="rCashFlowOwnSmallClaimAge" inputmode="numeric" placeholder="空欄＝受取開始年齢" /><span class="unit">歳</span></div>
-                  <label for="rCashFlowOwnSmallNetPrincipal">分割前の共済金（未返済貸付金・未納掛金などを差し引いた額）</label>
+                  <label for="rCashFlowOwnSmallNetPrincipal">一括分を引く前の共済金の総額（未返済貸付金・未納掛金などを差し引いた額）</label>
                   <div class="input-row"><input type="text" class="premium-input" id="rCashFlowOwnSmallNetPrincipal" inputmode="numeric" /><span class="unit">円</span></div>
+                  <label for="rCashFlowOwnSmallLump">うち一括で受け取る額（併用する場合のみ）</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="rCashFlowOwnSmallLump" inputmode="numeric" /><span class="unit">円</span></div>
+                  <label for="rCashFlowOwnSmallLumpDeduction">一括分に適用できる退職所得控除額</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="rCashFlowOwnSmallLumpDeduction" inputmode="numeric" /><span class="unit">円</span></div>
+                  <label for="rCashFlowOwnSmallLumpTax">一括分で増える所得税等・住民税の合計額（確認済みの場合）</label>
+                  <div class="input-row"><input type="text" class="premium-input" id="rCashFlowOwnSmallLumpTax" inputmode="numeric" /><span class="unit">円</span></div>
                   <p class="hint">全額を分割で受け取る場合は、上の共済金が300万円以上必要です。分割受取年額が空欄なら、中小機構の試算例の分割支給率（1回あたり10年は1.75%、15年は1.20%、年6回）を使います。中小機構で確認した分割受取年額があれば、上の年額欄に入力してください。</p>
                 </details>
                 <div id="rCashFlowSpouseFields" hidden>
@@ -1401,13 +1408,19 @@
                   <label for="rCashFlowSpouseSmallAnnual">配偶者の小規模企業共済の分割受取年額</label>
                   <div class="input-row"><input type="text" class="money" id="rCashFlowSpouseSmallAnnual" inputmode="numeric" placeholder="空欄＝見込みから試算" /><span class="unit">円／年</span></div>
                   <details>
-                    <summary>配偶者の共済金の分割受取条件（任意）</summary>
+                    <summary>配偶者の共済金の分割受取条件・一括との併用（任意）</summary>
                     <label for="rCashFlowSpouseSmallClaimType">請求事由の区分</label>
                     <select id="rCashFlowSpouseSmallClaimType"><option value="">未確認</option><option value="eligible">共済金A・B（死亡による請求を除く）</option><option value="ineligible">準共済金・解約手当金・死亡による請求など</option></select>
                     <label for="rCashFlowSpouseSmallClaimAge">請求事由が生じた時点の年齢</label>
                     <div class="input-row"><input type="text" class="premium-input" id="rCashFlowSpouseSmallClaimAge" inputmode="numeric" placeholder="空欄＝受取開始年齢" /><span class="unit">歳</span></div>
-                    <label for="rCashFlowSpouseSmallNetPrincipal">分割前の共済金（未返済貸付金・未納掛金などを差し引いた額）</label>
+                    <label for="rCashFlowSpouseSmallNetPrincipal">一括分を引く前の共済金の総額（未返済貸付金・未納掛金などを差し引いた額）</label>
                     <div class="input-row"><input type="text" class="premium-input" id="rCashFlowSpouseSmallNetPrincipal" inputmode="numeric" /><span class="unit">円</span></div>
+                    <label for="rCashFlowSpouseSmallLump">うち一括で受け取る額（併用する場合のみ）</label>
+                    <div class="input-row"><input type="text" class="premium-input" id="rCashFlowSpouseSmallLump" inputmode="numeric" /><span class="unit">円</span></div>
+                    <label for="rCashFlowSpouseSmallLumpDeduction">一括分に適用できる退職所得控除額</label>
+                    <div class="input-row"><input type="text" class="premium-input" id="rCashFlowSpouseSmallLumpDeduction" inputmode="numeric" /><span class="unit">円</span></div>
+                    <label for="rCashFlowSpouseSmallLumpTax">一括分で増える所得税等・住民税の合計額（確認済みの場合）</label>
+                    <div class="input-row"><input type="text" class="premium-input" id="rCashFlowSpouseSmallLumpTax" inputmode="numeric" /><span class="unit">円</span></div>
                     <p class="hint">全額を分割で受け取る場合は、上の共済金が300万円以上必要です。分割受取年額が空欄なら、中小機構の試算例の分割支給率（1回あたり10年は1.75%、15年は1.20%、年6回）を使います。中小機構で確認した分割受取年額があれば、上の年額欄に入力してください。</p>
                   </details>
                 </div>
@@ -2607,7 +2620,7 @@
         }
         var annuityFirstMonthsIds = ["rAnnuityFirstMonths", "rCashFlowIdecoFirstMonths", "rCashFlowSmallFirstMonths"];
         var smallClaimInputIds = ["Own", "Spouse"].flatMap(function (who) {
-          return ["ClaimType", "ClaimAge", "NetPrincipal"].map(function (suffix) { return "rCashFlow" + who + "Small" + suffix; });
+          return ["ClaimType", "ClaimAge", "NetPrincipal", "Lump", "LumpDeduction", "LumpTax"].map(function (suffix) { return "rCashFlow" + who + "Small" + suffix; });
         });
         var cashFlowAmountIds = ["rCashFlowIdecoAnnual", "rCashFlowSmallAnnual", "rCashFlowSpouseIdecoAnnual", "rCashFlowSpouseSmallAnnual"];
         var annuityIncomeIds = ["rAnnuityOwnSalaryIncome", "rAnnuityOwnOtherIncome", "rAnnuitySpouseSalaryIncome", "rAnnuitySpouseOtherIncome"];
@@ -3865,6 +3878,7 @@
             }
           }
           var cashFlowTotal = null;
+          var combinedLump = 0;
           var cashFlowDetail = "";
           if (useCashFlow) {
             var cashFlow = cashFlowIds.map(function (id, index) {
@@ -3880,15 +3894,33 @@
             var spouseSmallEstimate = spouseSmallFV + spouseSmallBalance;
             function smallInstallment(prefix, label, annualInput, estimatedPrincipal, estimateKnown) {
               var principalInput = $(prefix + "NetPrincipal").value.trim();
-              var principal = principalInput === "" ? estimatedPrincipal : readExitAmount(prefix + "NetPrincipal", Number.MAX_SAFE_INTEGER);
+              var totalPrincipal = principalInput === "" ? estimatedPrincipal : readExitAmount(prefix + "NetPrincipal", Number.MAX_SAFE_INTEGER);
+              var combined = $(prefix + "Lump").value.trim() !== "";
+              var taxEntered = $(prefix + "LumpTax").value.trim() !== "";
+              var deductionEntered = $(prefix + "LumpDeduction").value.trim() !== "";
+              var lump = combined ? readExitAmount(prefix + "Lump", Number.MAX_SAFE_INTEGER) : 0;
+              var result = { annual: 0, lump: 0, lumpTax: 0, error: "", note: "" };
+              if (!combined && (taxEntered || deductionEntered)) {
+                result.error = label + "の一括受取額を入力してください。";
+              } else if (combined && (lump === null || lump < 300000)) {
+                result.error = label + "の一括分は30万円以上の整数で入力してください。";
+              } else if ((combined || annualInput !== 0) && totalPrincipal === null) {
+                result.error = label + "の分割前の共済金を0円以上の整数で入力してください。";
+              } else if (combined && principalInput === "" && smallStart !== 65) {
+                result.error = label + "は65歳以外で受け取る場合、その時点の共済金の総額を入力してください。";
+              } else if (combined && totalPrincipal - lump < 3000000) {
+                result.error = label + "の分割分は300万円以上です。一括分を差し引いた後の額を確認してください。";
+              } else if (combined && annualInput === 0) {
+                result.error = label + "の分割受取年額は空欄にするか、確認した年額を入力してください。";
+              }
+              if (result.error || annualInput === 0) return result;
+              var principal = totalPrincipal - lump;
               // 中小機構の試算例に合わせ、支給1回ごとに円単位に丸める。
               var rateBasisPoints = smallYears === 10 ? 175 : 120;
               var payment = Math.round(principal * rateBasisPoints / 10000);
               var annual = annualInput === null ? payment * 6 : annualInput;
-              var result = { annual: annual, error: "", note: "" };
-              if (annualInput === 0) return result;
-              if (principal === null) result.error = label + "の分割前の共済金を0円以上の整数で入力してください。";
-              if (result.error || annual <= 0) return result;
+              result.annual = annual;
+              if (annual <= 0) return result;
               var claimAge = $(prefix + "ClaimAge").value.trim() === "" ? smallStart : readExitAmount(prefix + "ClaimAge", 110);
               var claimType = $(prefix + "ClaimType").value;
               if (claimAge === null || claimAge > smallStart) {
@@ -3900,11 +3932,28 @@
               } else if ((principalInput !== "" || annualInput === null || (estimateKnown && smallStart === 65)) && principal < 3000000) {
                 result.error = label + "の分割前の共済金が300万円に届かず、受取税は未試算です。";
               } else {
+                if (combined) {
+                  var tax = taxEntered ? readExitAmount(prefix + "LumpTax", Number.MAX_SAFE_INTEGER) : null;
+                  if (!taxEntered && deductionEntered) {
+                    var deduction = readExitAmount(prefix + "LumpDeduction", Number.MAX_SAFE_INTEGER);
+                    if (deduction !== null) tax = lumpSumTax(lump, deduction);
+                  }
+                  if (tax === null) {
+                    result.error = label + "の退職所得控除額か、一括分で増える税額を0円以上の整数で入力してください。";
+                    return result;
+                  }
+                  result.lump = lump;
+                  result.lumpTax = tax;
+                  result.note = " " + label + "の共済金は一括・分割併用（一括" + fmt(lump) + "円、分割の対象額"
+                    + fmt(principal) + "円）で、一括分で増える税額は約" + fmt(tax) + "円です。";
+                  result.note += taxEntered ? " 一括分は確認済みとして入力した税額を使います。"
+                    : " 一括分の住民税は分離課税の標準税率で概算しています。";
+                }
                 if (annualInput === null) {
-                  result.note = " " + label + "の共済金は、中小機構の試算例（年6回、1回の分割支給率"
+                  result.note += " " + label + "の共済金は、中小機構の試算例（年6回、1回の分割支給率"
                     + (rateBasisPoints / 100).toFixed(2) + "%）で1回約" + fmt(payment) + "円と概算します。";
                 }
-                if (principalInput !== "") result.note += " " + label + "の分割前の共済金は300万円以上です（入力額 " + fmt(principal) + "円）。";
+                if (!combined && principalInput !== "") result.note += " " + label + "の分割前の共済金は300万円以上です（入力額 " + fmt(principal) + "円）。";
                 if (claimType === "" || principalInput === "") {
                   result.note += " " + label + "の分割受取は、請求事由と貸付金等を差し引いた共済金の額を中小機構の案内で確認してください。";
                 }
@@ -3915,7 +3964,7 @@
               ownSmallEstimate, expectedOwnSmall !== null);
             var spouseSmallInstallment = separateAnnuity
               ? smallInstallment("rCashFlowSpouseSmall", "配偶者", cashFlowBlank[3] ? null : cashFlow[3], spouseSmallEstimate, expectedSpouseSmall !== null)
-              : { annual: 0, error: "", note: "" };
+              : { annual: 0, lump: 0, lumpTax: 0, error: "", note: "" };
             if (!Number.isInteger(idecoStart) || idecoStart < 60 || idecoStart < age || idecoStart > 74
               || !Number.isInteger(smallStart) || smallStart < 60 || smallStart < age || smallStart > 110) {
               receiptShareNote = "受取開始年齢は現在の年齢以降で、iDeCoは60〜74歳、共済は60〜110歳の整数で入力してください。";
@@ -3958,12 +4007,15 @@
               usedIdecoWaitGrowth = idecoWaitGrowth !== 1 && ((cashFlowBlank[0] && ownIdecoAnnual > 0) || (cashFlowBlank[2] && spouseIdecoAnnual > 0));
               annuityTaxTotal = cashFlowTax(ownPension, ownIdecoAnnual, ownSmallAnnual, ownReceiptIncome)
                 + cashFlowTax(spousePension, spouseIdecoAnnual, spouseSmallAnnual, spouseReceiptIncome);
-              cashFlowTotal = (ownIdecoAnnual + spouseIdecoAnnual) * idecoYears + (ownSmallAnnual + spouseSmallAnnual) * smallYears;
+              combinedLump = ownSmallInstallment.lump + spouseSmallInstallment.lump;
+              annuityTaxTotal += ownSmallInstallment.lumpTax + spouseSmallInstallment.lumpTax;
+              cashFlowTotal = (ownIdecoAnnual + spouseIdecoAnnual) * idecoYears + (ownSmallAnnual + spouseSmallAnnual) * smallYears + combinedLump;
               var showStartAges = idecoStart !== 65 || smallStart !== 65;
               cashFlowDetail = (hasCashFlowAmount ? "【受取年額を入力した試算】" : "【受取期間を指定した試算】") + "iDeCo " + idecoYears + "年"
                 + (showStartAges ? "（" + idecoStart + "歳開始）" : "") + "、小規模企業共済 " + smallYears + "年"
                 + (showStartAges ? "（" + smallStart + "歳開始）" : "") + "。受取総額は約" + fmt(cashFlowTotal)
-                + "円、各年の受取額をその年の所得に加えた場合の税額差の合計は約" + fmt(annuityTaxTotal) + "円です。";
+                + (combinedLump > 0 ? "円、一括分と分割・年金分の受取で増える税額の合計は約"
+                  : "円、各年の受取額をその年の所得に加えた場合の税額差の合計は約") + fmt(annuityTaxTotal) + "円です。";
               if (ownIdecoAnnual > 0 || spouseIdecoAnnual > 0) cashFlowDetail += annuityMonthsNote("iDeCo", idecoFirstMonths);
               if (ownSmallAnnual > 0 || spouseSmallAnnual > 0) cashFlowDetail += annuityMonthsNote("小規模企業共済", smallFirstMonths);
               cashFlowDetail += ownSmallInstallment.note + spouseSmallInstallment.note;
@@ -4019,7 +4071,7 @@
                 + "円 ÷ " + annuityYears + "年）です。" + annuityMonthsNote("iDeCo", annuityFirstMonths) + annuityPensionDetail + pensionTimingNote + annuityTaxSummary
                 + annuityIncomeNote
                 + (canSetAnnuityYears ? "" : " 自営業の20年は比較用の前提です。小規模企業共済の分割受取は、条件を満たす場合に10年または15年です。"));
-            exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + idecoReceiptNote + "いま選択中は" + (exitMethod === "lump" ? "一時金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
+            exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + idecoReceiptNote + "いま選択中は" + (exitMethod === "lump" ? "一時金" : combinedLump > 0 ? "共済の一括・分割併用を含む年金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
           if (receiptShareNote && frameAt65 <= 0) exitDetail = receiptShareNote;
           var differentCurrentBalanceDate = growthBalance > 0 && currentGrowthFactorAtReceipt !== currentGrowthFactorAt65;
@@ -5228,7 +5280,7 @@
               + row('制度の受取時の税金を引いた後の目標額との差', txt('rNetGap'))
               + row('受取時の税金を引く前の目標額との差', txt('rGapText'))
               + row('生活費の余裕', txt('rGapSurplus'))
-              + row('受取方法の前提', checkedLabel('rExitMethod'))
+              + row('受取方法の前提', /共済金は一括・分割併用/.test(txt('rExitDetail')) ? '年金（小規模企業共済は一括・分割併用）' : checkedLabel('rExitMethod'))
               + row('配偶者の企業年金月額', !document.getElementById('rAnnuitySpouseCorpField').hidden && val('rAnnuitySpouseCorp') ? val('rAnnuitySpouseCorp') + '円' : '')
               + row('配偶者の国民年金基金月額', !document.getElementById('rAnnuitySpouseFundField').hidden && val('rAnnuitySpouseFund') ? val('rAnnuitySpouseFund') + '円' : '')
               + row('運用する本人のiDeCo現在残高', val('rOwnIdecoGrowthBalance') ? val('rOwnIdecoGrowthBalance') + '円' : '')
