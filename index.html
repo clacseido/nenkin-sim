@@ -821,6 +821,8 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>住民税の所得割は<a href="https://laws.e-gov.go.jp/law/325AC0000000226">標準税率</a>（市区町村民税6%・都道府県民税4%）で概算し、それぞれ百円未満を切り捨ててから合計します。</span> <time datetime="2026-12-15T20:31:36+09:00">2026-12-15 20:31:36</time><span class="changelog-ref"> 28a4bf5</span></li>
+              <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>順算の月額・年額の掛金合計に、企業型DCのマッチング拠出を含めました。iDeCoなどの将来残高とは別に扱います。</span> <time datetime="2026-12-15T19:58:44+09:00">2026-12-15 19:58:44</time><span class="changelog-ref"> 6154c8b</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>夫婦とも会社員の場合に、配偶者の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1135.htm">企業型DCマッチング拠出</a>を入力し、配偶者の所得控除と世帯の節税額・実質負担に反映できるようにしました。</span> <time datetime="2026-12-15T19:29:11+09:00">2026-12-15 19:29:11</time><span class="changelog-ref"> c598f55</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>源泉徴収票の「社会保険料等の金額」と<a href="https://www.keisan.nta.go.jp/r7yokuaru_sp/socat2/socat21/scid2165.html">上段の「内」の金額</a>を入力すると、差額を社会保険料控除に使うようにしました。</span> <time datetime="2026-12-15T18:59:42+09:00">2026-12-15 18:59:42</time><span class="changelog-ref"> a8962d4</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>夫婦とも自営業の場合、国民年金保険料を2人分支払った側を選び、その人の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm">社会保険料控除</a>に合算して節税額を試算できるようにしました。</span> <time datetime="2026-12-15T18:30:00+09:00">2026-12-15 18:30:00</time><span class="changelog-ref"> d4841c8</span></li>
@@ -1702,7 +1704,7 @@
                 <span class="val">約<span id="rTaxIncome">46,966</span>円</span>
               </div>
               <div class="row">
-                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
+                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
                 <span class="val">約<span id="rTaxResident">23,000</span>円</span>
               </div>
               <div class="row">
@@ -1909,6 +1911,7 @@
 
             <div class="monthly-total">
               掛金の合計は <b id="fMonthlyTotal">月145,000円</b>（年<span id="fYearlyTotal">1,740,000</span>円）です。全額が所得控除の対象になります。
+              <p class="hint" id="fMatchingTotalNote" hidden></p>
             </div>
           </section>
 
@@ -1940,7 +1943,7 @@
                 <span class="val">約<span id="fIncomeTaxSaving">296,499</span>円</span>
               </div>
               <div class="row">
-                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
+                <span class="name">住民税の軽減額の目安<small>所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
                 <span class="val">約<span id="fResidentTaxSaving">174,000</span>円</span>
               </div>
               <div class="row">
@@ -2031,7 +2034,7 @@
           <li>個人年金保険は、保険料控除の上限が小さく（所得税で最大4万円）、掛金の全額が控除になるiDeCo・小規模企業共済に比べて節税効果が限られるため、配分の選択肢に採用していません。</li>
           <li>自営業の節税計算：申告の種類は令和9年分（2027年分）からの体系で、青色申告（特別控除75万円＝e-Tax申告＋優良な電子帳簿保存またはデジタルシームレス保存＋届出／65万円＝e-Tax申告／10万円＝書面申告、簡易簿記など）と白色申告（特別控除なし）から選べ、選んだ特別控除を事業所得から差し引きます。社会保険料控除は、選んだ暦年の1〜12月分の国民年金保険料を合計して概算します。前納・免除・実際の納付時期によって控除額は異なります。本人がiDeCo第5号で任意加入していない場合や、老齢基礎年金の繰上げ受給を開始した後は、本人の国民年金保険料を0円として節税額を試算します。国民年金基金の掛金と付加保険料は社会保険料控除になるため、節税額に含めて計算します。<strong>国民健康保険料は含んでいません</strong>（実際には国保料も全額が社会保険料控除になるため、実際の節税額はこの試算より小さくなる場合があります）。</li>
           <li>会社員の節税計算：給与所得は令和8・9年分の給与所得控除後の金額表に基づきます。給与収入220万円未満では所定の段階を使い、220万円以上660万円未満では収入の4,000円未満の端数を切り捨てます。社会保険料控除は入力した年額を使います。空欄の場合は本人負担分の概算として、給与収入に約15.4%（健康保険4.95%＝協会けんぽ令和8年度全国平均9.9%の本人負担分、介護保険0.81%、厚生年金9.15%、雇用保険0.5%）を掛けた額を使います。実際は標準報酬月額と加入する健康保険で決まります。</li>
-          <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（合計10%）で概算します。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円、限度額直上の軽減、基礎控除の差に対する調整控除を反映します。扶養親族等による限度額の加算や調整控除の加算、均等割は含みません。</li>
+          <li>所得税の基礎控除は令和8・9年分の金額（合計所得金額に応じて104万円〜0円）を使います。住民税は基礎控除43万円〜0円と所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算し、それぞれ百円未満を切り捨てます。実際の税率は自治体によって異なります。扶養親族等がいない場合の非課税限度額45万円、限度額直上の軽減、基礎控除の差に対する調整控除を反映します。扶養親族等による限度額の加算や調整控除の加算、均等割は含みません。</li>
           <li>所得税は速算表で計算し、付加税2.1%を加えています（令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%）。課税所得は千円未満を切り捨てます。</li>
           <li>配偶者も制度を使う場合、掛金は本人上限までを本人分、超過分を配偶者分として分け、節税額は本人分を本人の所得で、配偶者分を配偶者の所得（初期値0円）で別々に計算して合計します。配偶者の所得が0円の間は配偶者分の節税は0円です。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません（配偶者分の国民年金保険料も、入力額または同じ試算年の定額保険料を使います）。</li>
           <li>配偶者控除・扶養控除など、他の所得控除は考慮していません。所得は事業所得または給与所得のみとしています。</li>
@@ -2224,6 +2227,13 @@
           // 千円単位の課税所得と整数％の税率から求めた本税は円単位の整数。
           return Math.floor(Math.max(0, Math.round(tax)) * 1021 / 1000);
         }
+        // 標準税率で按分し、市区町村分と都道府県分を別々に百円未満切り捨て。
+        function roundStandardResidentTax(combinedTax) {
+          var units = 100 * RESIDENT_STANDARD_TOTAL_PERCENT;
+          var municipal = Math.floor(combinedTax * RESIDENT_STANDARD_MUNICIPAL_PERCENT / units) * 100;
+          var prefectural = Math.floor(combinedTax * RESIDENT_STANDARD_PREFECTURAL_PERCENT / units) * 100;
+          return municipal + prefectural;
+        }
         // 所得税・住民税（合計所得金額・社会保険料控除・掛金控除から）
         function taxAmounts(total, social, contribution) {
           var it = floor1000(total - social - basicDeduction(total) - contribution);
@@ -2246,7 +2256,7 @@
           return {
             // 付加税2.1%：令和8年分は復興特別所得税2.1%、令和9年分からは復興特別所得税1.1%＋防衛特別所得税1%（合計は同じ2.1%）
             itaxable: it, itax: incomeTaxWithSurtax(tax),
-            rtaxable: rt, residentAdjustment: residentAdjustment, rtax: Math.floor(residentTax / 100) * 100
+            rtaxable: rt, residentAdjustment: residentAdjustment, rtax: roundStandardResidentTax(residentTax)
           };
         }
         // 令和8・9年分の給与所得控除後の金額を用い、給与収入との差を控除額として返す。
@@ -3810,9 +3820,7 @@
           }
           function lumpSumTax(amount, deduction) {
             var taxable = floor1000((amount - deduction) / 2);
-            var municipalTax = Math.floor(taxable * RESIDENT_STANDARD_MUNICIPAL_PERCENT / 10000) * 100;
-            var prefecturalTax = Math.floor(taxable * RESIDENT_STANDARD_PREFECTURAL_PERCENT / 10000) * 100;
-            return incomeTaxOnly(taxable) + municipalTax + prefecturalTax;
+            return incomeTaxOnly(taxable) + roundStandardResidentTax(taxable * RESIDENT_STANDARD_TOTAL_PERCENT / 100);
           }
           var annuityYearsField = $("rAnnuityYears");
           $("rAnnuityYearsWrap").hidden = exitMethod !== "annuity" || frameAt65 <= 0 || !canSetAnnuityYears;
@@ -4722,7 +4730,6 @@
 
           var futureFifthYears = futureFifthYearsFor(age);
           var futureFifthMonths = futureFifthYears * 12;
-          var contribution = (ideco + small) * 12;
 
           // 配分を本人分と配偶者分に分け、各人の所得で別々に節税額を計算する
           var fIdecoSplit = splitByOwnCap(ideco, ownIdecoCapMax());
@@ -4748,8 +4755,15 @@
           var fv1 = forwardIdecoValue(0.01);
           var fv3 = forwardIdecoValue(0.03);
 
-          $("fMonthlyTotal").textContent = "月" + fmt(ideco + small + kikinMonthly) + "円";
-          animateNum($("fYearlyTotal"), contribution + kikinMonthly * 12);
+          var annualContribution = tb.ownContribution + tb.spouseContribution;
+          $("fMonthlyTotal").textContent = "月" + fmt(annualContribution / 12) + "円";
+          animateNum($("fYearlyTotal"), annualContribution);
+          var matchingTotal = matchingMonthly() + spouseMatchingMonthly();
+          var matchingNote = $("fMatchingTotalNote");
+          matchingNote.hidden = matchingTotal <= 0;
+          matchingNote.textContent = matchingTotal > 0
+            ? "このうち企業型DCのマッチング拠出は月" + fmt(matchingTotal) + "円です。掛金と節税額に反映し、下の将来残高はiDeCo・小規模企業共済などの積立分を表示します。"
+            : "";
           animateNum($("fTotalSaving"), tb.total);
           $("fTaxBlueRow").hidden = tb.blue <= 0;
           $("fTaxContribRow").hidden = tb.blue <= 0;
@@ -4787,7 +4801,7 @@
           animateNum($("fCumulativeSaving"), cumulativeSaving);
           animateNum($("fIncomeTaxSaving"), tb.totalIt);
           animateNum($("fResidentTaxSaving"), tb.totalRt);
-          animateNum($("fDeductionTotal"), tb.ownContribution + tb.spouseContribution);
+          animateNum($("fDeductionTotal"), annualContribution);
           $("fDeductionLabel").textContent = (state.attribute === "self"
             ? "iDeCo・小規模企業共済・国民年金基金・付加保険料の年額" : matchingMonthly() + spouseMatchingMonthly() > 0 ? "iDeCo年額＋企業型DCマッチング拠出年額" : "iDeCo年額")
             + (tb.spouseContribution > 0 ? "。本人分 年" + fmt(tb.ownContribution) + "円＋配偶者分 年" + fmt(tb.spouseContribution) + "円" : "");
