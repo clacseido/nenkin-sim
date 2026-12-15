@@ -1249,7 +1249,7 @@
 
             <div class="field">
               <label for="rTarget">老後の目標額（貯蓄・退職金を引いた後）</label>
-              <p class="hint">ステップ1から入るのは、老後に使うお金から貯蓄と退職金を引いた額です。自分で入力するときも、貯蓄と退職金を引いてください。年金と、下で入力するiDeCo・小規模企業共済の残高は、ここでは引かなくて大丈夫です。計算で自動的に引きます。</p>
+              <p class="hint">ステップ1から入るのは、老後に使うお金から貯蓄と退職金を引いた額です。自分で入力するときも、貯蓄と退職金を引いてください。入力した額で計算します。年金と、下で入力するiDeCo・小規模企業共済の残高は、ここでは引かなくて大丈夫です。計算で自動的に引きます。</p>
               <div class="input-row">
                 <input type="text" class="money" id="rTarget" inputmode="numeric" min="0" step="100000" value="20000000" />
                 <span class="unit">円</span>
@@ -1835,10 +1835,6 @@
 
         <div style="text-align:center; margin-bottom:14px">
           <button type="button" class="print-btn" id="printBtn">結果シートを印刷・PDF保存する</button>
-        </div>
-
-        <div class="target-note">
-          <b>目標額には、ステップ1の支出から貯蓄・退職金を引いた額が入ります。</b>手で直すと、入力した額で計算します。
         </div>
       </section>
 
