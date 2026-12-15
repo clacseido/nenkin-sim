@@ -1,0 +1,104 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm'), path=require('node:path'), {test}=require('node:test');
+const h=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const a=h.indexOf('(function mobileCalculatorFeedback() {'),b=h.indexOf('      })();',a);
+assert.ok(a>=0 && b>a);
+const js=h.slice(a,b)+'      return explanation; })();';
+function harness(e={}) {
+  function events(props={}) {
+    const m={};
+    return Object.assign({addEventListener(n,fn){(m[n]??=[]).push(fn);},on(n,ev={}){for(const f of m[n]??[])f({isTrusted:true,...ev});}},props);
+  }
+  const panel={estimate:{id:''},reverse:{id:'modeReverse'},forward:{id:'modeForward'}};
+  const control=(mode,id,type='text',tagName='INPUT',attrs={})=>({id,type,tagName,
+    closest:s=>s==='[hidden]'?null:s==='button'?(tagName==='BUTTON'?control(mode,id,type,tagName,attrs):null):panel[mode],
+    hasAttribute:n=>Object.hasOwn(attrs,n)});
+  const field=control('reverse','rActualMonthly'), range=control('reverse','rActualRange','range');
+  const source={hidden:false,textContent:'この金額を毎月積み立てた場合（受取時の税金を引く前）：毎月の余裕生活費は約10,000円'};
+  const row={hidden:true},output={textContent:''},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
+  let pad=false;
+  const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output};
+  const doc=events({body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
+  const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800});
+  const explain=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
+  const flush=()=>{while(q.length)q.shift()();};
+  return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,pad:()=>pad,explain};
+}
+test('reverse actual range commits once after release using the computed numerical outcome',()=>{
+  const x=harness();
+  x.doc.on('pointerdown',{target:x.range,pointerId:1});
+  x.doc.on('input',{target:x.range});x.doc.on('change',{target:x.range});x.flush();assert.ok(x.row.hidden);
+  x.doc.on('pointerup',{pointerId:2});x.flush();assert.ok(x.row.hidden);
+  x.doc.on('pointerup',{pointerId:1});x.flush();assert.ok(!x.row.hidden && x.pad());
+  assert.match(x.output.textContent,/積立後（受取時の税金を引く前）：.*10,000円/);
+});
+test('Step 1 fields, unnamed radios, and forward choices display different context',()=>{
+  const x=harness();
+  const living=x.control('estimate','estLivingRange','range');x.doc.on('change',{target:living});x.flush();
+  assert.match(x.output.textContent,/生活費や住まい/);
+  const tax=x.control('forward','','radio');tax.name='fFiling';x.doc.on('change',{target:tax});x.flush();
+  assert.match(x.output.textContent,/積み立てている間に税金/);
+  const rx=x.control('reverse','rAnnuityOwnSalaryIncome');x.doc.on('change',{target:rx});x.flush();
+  assert.match(x.output.textContent,/受け取るお金と税金/);
+  const dynamic=x.control('reverse','rSpouseCorpMatching','checkbox');x.doc.on('change',{target:dynamic});x.flush();
+  assert.match(x.output.textContent,/iDeCoを使えるか/);
+});
+test('text feedback is hidden until focus and the software keyboard close',()=>{
+  const x=harness();
+  x.doc.activeElement=x.field;x.viewport.height=550;
+  x.doc.on('input',{target:x.field});x.doc.on('change',{target:x.field});x.flush();assert.ok(x.row.hidden);
+  x.doc.activeElement=null;x.doc.on('focusout');x.flush();assert.ok(x.row.hidden);
+  x.viewport.height=800;x.viewport.on('resize');x.flush();assert.ok(!x.row.hidden);
+});
+test('cancelled slider ignores trailing change, then accepts keyboard commit',()=>{
+  const x=harness();
+  x.doc.on('pointerdown',{target:x.range,pointerId:1});x.doc.on('input',{target:x.range});x.doc.on('pointercancel',{pointerId:1});
+  x.doc.on('change',{target:x.range});x.flush();assert.ok(x.row.hidden);
+  x.doc.on('keydown',{target:x.range,key:'End'});x.doc.on('change',{target:x.range});x.flush();assert.ok(!x.row.hidden);
+});
+test('desktop, disabled, unrelated and synthetic inputs do not create a message',()=>{
+  const x=harness();const disabled=x.control('estimate','estLiving');disabled.disabled=true;
+  for(const ev of [{target:disabled},{target:x.control('elsewhere','helpInput')},{target:x.field,isTrusted:false}])x.doc.on('change',ev);
+  x.flush();assert.ok(x.row.hidden);
+  x.mq.matches=false;x.doc.on('change',{target:x.range});x.flush();assert.ok(x.row.hidden);
+});
+test('approved calculation buttons update feedback but automatic apply and navigation do not',()=>{
+  const x=harness();const apply=x.control('estimate','estApply','button','BUTTON');
+  x.doc.on('click',{target:apply,isTrusted:false});x.flush();assert.ok(x.row.hidden);
+  x.doc.on('click',{target:x.control('estimate','','button','BUTTON',{'data-infl':'0.02'})});x.flush();
+  assert.match(x.output.textContent,/物の値段/);
+  x.doc.on('click',{target:x.control('forward','tabForward','button','BUTTON')});x.flush();assert.ok(x.row.hidden);
+});
+test('clearing actual and switching layout do not restore old guidance',()=>{
+  const x=harness();x.doc.on('change',{target:x.range});x.flush();assert.ok(!x.row.hidden);
+  x.source.hidden=true;x.doc.on('change',{target:x.field});x.flush();assert.ok(x.row.hidden);
+  x.source.hidden=false;x.doc.on('change',{target:x.range});x.flush();assert.ok(!x.row.hidden);
+  x.mq.matches=false;x.win.on('resize');x.flush();x.mq.matches=true;x.win.on('resize');x.flush();assert.ok(x.row.hidden);
+});
+test('new notes and labels do not add navigation, and are absent from print',()=>{
+  const html=h.slice(h.indexOf('id="msActualFeedback"'),h.indexOf('class="ms-row"',h.indexOf('id="msActualFeedback"')));
+  assert.doesNotMatch(html,/<a\b|<button\b|tabindex|結果を見る/);
+  assert.match(h,/\.mobile-summary, \.print-btn, \.mode-tabs, \.est-mode-toggle \{ display: none !important; \}/);
+  assert.match(h,/id="msMonthlyLabel">老後に向けた必要月額</);assert.match(h,/ml\.textContent = '設定月額'/);
+  assert.match(h,/老後に備える額/);assert.match(h,/老後の目標額との差/);
+});
+test('all current static calculator inputs and known dynamic controls have specific guidance',()=>{
+  const x=harness();
+  const inputParts=h.split('    <script>')[0].match(/<(?:input|select)\b[^>]*>/gi);
+  const skip=new Set(['helpInput','changelog-category']);
+  const known=[];
+  for(const part of inputParts){
+    const m=part.match(/\b(?:id|name)="([^"]+)"/);
+    if(!m || skip.has(m[1]))continue;
+    const key=m[1],mode=/^(est|attr)/.test(key)?'estimate':key[0]==='r'?'reverse':'forward';
+    if(!/^(est|attr|r[A-Z]|f[A-Z])/.test(key))continue;
+    const desc=x.explain(key,mode);
+    assert.ok(desc && !/^(老後にいくら必要か|積み立てたお金と、減る税金の目安|老後の目標に届くか)/.test(desc),key);
+    known.push(key);
+  }
+  assert.ok(known.length>=130,known.length);
+  for(const key of ['IdecoUse','IdecoLimit','IdecoLimitRange','SpouseIdeco','SpouseCorpContrib','SpouseCorpMatching','SpouseCorpOwn','CorpPension','CorpContrib','CorpOwnRange','KikinMax','KikinRange','Fuka','SmallUse','SmallLimitRange','NisaUse','NisaRemaining','NisaAnnualRemaining','NisaLimitRange']){
+    for(const [prefix,mode] of [['r','reverse'],['f','forward']]){
+      assert.ok(x.explain(prefix+key,mode) && !/^(積み立てたお金と、減る税金の目安|老後の目標に届くか)/.test(x.explain(prefix+key,mode)),prefix+key);
+    }
+  }
+});

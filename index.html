@@ -568,9 +568,15 @@
           padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
           will-change: transform;
         }
+        .ms-feedback {
+          padding: 7px 10px; border-radius: 8px; background: #f6faf7;
+          border: 1px solid var(--line-strong); color: var(--ink); font-size: 12px; line-height: 1.4;
+        }
+        .ms-feedback .hint { margin: 0; font-size: inherit; color: inherit; }
+        body.has-mobile-actual-feedback { padding-bottom: calc(224px + env(safe-area-inset-bottom)); }
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
-        .ms-label { font-size: clamp(9px, 2.6vw, 10.5px); color: var(--muted); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+        .ms-label { font-size: clamp(9px, 2.6vw, 10.5px); color: var(--muted); font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
         .ms-val { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transform-origin: left center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(9.5px, 2.9vw, 13px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .range-row { margin-top: 10px; }
         .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
@@ -624,6 +630,7 @@
         header { padding: 0 0 6px; }
         h1 { font-size: 26px; }
         .mobile-summary, .print-btn, .mode-tabs, .est-mode-toggle { display: none !important; }
+        body.has-mobile-actual-feedback { padding-bottom: 0; }
         .panel, .est-panel, .info-panel { box-shadow: none; break-inside: avoid; }
         .est-result, .hero-result { position: static; }
         input[type="range"], .range-scale { display: none !important; }
@@ -1272,7 +1279,7 @@
 
             <div class="field">
               <label for="rActualMonthly">実際に毎月積み立てられる額（任意）</label>
-              <p class="hint">空欄の間は、必要月額で計算しています。実際に出せる額を入れると、その額で65歳時点の見込み、目標との差、節税額、実質負担を計算し直します。必要月額より少ないと、目標には届きません。</p>
+              <p class="hint">入力しないと、目標に届くために必要な月額で計算します。「老後の不足額」は、これから積み立てる分を入れる前の金額です。</p>
               <div class="input-row">
                 <input type="text" class="money" id="rActualMonthly" inputmode="numeric" min="0" step="1000" value="" placeholder="空欄＝必要月額に追随" />
                 <span class="unit">円</span>
@@ -1280,6 +1287,7 @@
               <input type="range" id="rActualRange" min="0" max="1000000" step="1" value="0" aria-label="実際に毎月積み立てられる額（スライダー）" />
               <div class="range-scale"><span>0円</span><span>50万円</span><span>100万円</span></div>
               <div class="man-yen" id="rActualMan"></div>
+              <p class="hint" id="rActualOutcome" hidden></p>
             </div>
 
             <div class="field">
@@ -3503,6 +3511,27 @@
           for (var y = 0; y < years; y++) priceSum += Math.pow(1 + inflation, y);
           return priceSum > 0 ? Math.max(0, surplus) / (12 * priceSum) : 0;
         }
+        function renderActualOutcome(hasActual, targetValid, difference, years, inflation) {
+          var result = $("rActualOutcome");
+          result.hidden = !hasActual;
+          if (!hasActual) {
+            result.textContent = "";
+            return;
+          }
+          if (!targetValid) {
+            result.textContent = "目標額を入力すると、この積立額での結果が表示されます。";
+            return;
+          }
+          var label = "この金額を毎月積み立てた場合（受取時の税金を引く前）：";
+          if (difference < 0) {
+            result.textContent = label + "老後資金の目標まで、あと約" + fmt(Math.max(1, -difference)) + "円足りません。";
+          } else if (Math.round(difference) > 0) {
+            result.textContent = label + "毎月の余裕生活費は約" + fmt(monthlyLivingHeadroom(difference, years, inflation)) + "円";
+          } else {
+            result.textContent = label + "目標額に届く計算です。";
+          }
+        }
+
         function isValidShortfallTarget(value) {
           var input = String(value).trim();
           return /^[0-9０-９]+(?:[,，][0-9０-９]{3})*$/.test(input)
@@ -3796,7 +3825,7 @@
           syncAmountRange(actualRange, actualMonthly, Math.max(1000000, Math.ceil(actualMonthly / 1000000) * 1000000));
           $("rActualMan").textContent = hasActual
             ? "掛け金の合計は月" + fmt(actualMonthly) + "円です。必要月額 " + fmt(rawMonthly) + "円に対して、実際に積み立てられる額 " + fmt(actualMonthly) + "円（" + (actualMonthly >= rawMonthly ? "月" + fmt(actualMonthly - rawMonthly) + "円上回っています" : "月" + fmt(rawMonthly - actualMonthly) + "円不足しています") + "）"
-            : "掛け金の合計は月" + fmt(rawMonthly) + "円（必要月額と同額）です。必要月額と同額を積み立てる仮定の見込みです。運用利回りを変えても見込み額は不足額と同額のままで、必要月額が変わります。";
+            : "月" + fmt(rawMonthly) + "円（必要月額）を積み立てる前提です。";
           if (actualMonthly < kikinMonthly) {
             $("rActualMan").textContent += (futureFifthMonths > 0 ? " 60歳までは、" : " ")
               + "国民年金基金・付加保険料だけで月" + fmt(kikinMonthly) + "円かかるため、他の積立に回せる額は0円です。";
@@ -4415,6 +4444,7 @@
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = periodYears + "年分";
           var targetValid = renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value);
+          renderActualOutcome(hasActual, targetValid, difference, periodYears, state.inflation);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
             + (paidTotal > 0 ? " − " + (growthBalance > 0 ? "現在の残高の65歳時点の見込み" : "現在の残高") + " <b>" + fmt(paidAt65) + "円</b>" : "");
           var san = $("rStartAgeNote");
@@ -4683,6 +4713,7 @@
             savingTotal += afterEarlyPensionTax.contrib * earlyPensionYears;
             savingPeriodDetail += "、老齢基礎年金の繰上げ後 年約" + fmt(afterEarlyPensionTax.contrib) + "円×" + earlyPensionYears + "年";
           }
+          $("rTaxTotal").dataset.cumulativeContribSaving = String(savingTotal);
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
           $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
             : (householdMatching > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
@@ -5453,15 +5484,18 @@
 
 
       <div class="mobile-summary" id="mobileSummary">
-        <div class="ms-row">
-          <div class="ms-item"><span class="ms-label">目標額</span><span class="ms-val" id="msTarget">—</span></div>
-          <div class="ms-item"><span class="ms-label">節税総額（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
-          <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
+        <div class="ms-feedback" id="msActualFeedback" hidden>
+          <p class="hint" id="msActualFeedbackText" aria-live="polite"></p>
         </div>
         <div class="ms-row">
-          <div class="ms-item"><span class="ms-label">用意する分</span><span class="ms-val" id="msOwn">—</span></div>
-          <div class="ms-item"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
-          <div class="ms-item"><span class="ms-label">目標との差</span><span class="ms-val" id="msGap">—</span></div>
+          <div class="ms-item"><span class="ms-label">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
+          <div class="ms-item"><span class="ms-label">積立で減る税金（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
+          <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
+        </div>
+        <div class="ms-row" id="msOwnRow">
+          <div class="ms-item" id="msOwnCell"><span class="ms-label">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
+          <div class="ms-item" id="msActualCell"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
+          <div class="ms-item" id="msGapCell"><span class="ms-label">老後の目標額との差</span><span class="ms-val" id="msGap">—</span></div>
         </div>
       </div>
     <script>
@@ -6001,6 +6035,19 @@
           }
           st.raf = requestAnimationFrame(frame);
         }
+        function syncModeSummary(isForward) {
+          ['msActualCell','msGapCell'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.hidden = isForward;
+          });
+          var own = document.getElementById('msOwnCell');
+          if (own) own.style.gridColumn = isForward ? '1 / -1' : '';
+        }
+        function reverseSummaryTax(tax) {
+          if (!tax || tax.dataset.cumulativeContribSaving == null) return null;
+          var n = Number(tax.dataset.cumulativeContribSaving);
+          return Number.isFinite(n) ? n : null;
+        }
         function sync() {
           var t = document.getElementById('estTarget');
           var mt = document.getElementById('msTarget');
@@ -6009,7 +6056,8 @@
           var ml = document.getElementById('msMonthlyLabel');
           if (t && mt) animate(mt, 'target', parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
           var fwd = document.getElementById('modeForward');
-          var isForward = fwd && !fwd.hidden;
+          var isForward = Boolean(fwd && !fwd.hidden);
+          syncModeSummary(isForward);
           if (isForward) {
             // 順算モード：設定月額と累計節税額を表示
             if (ml) ml.textContent = '設定月額';
@@ -6018,17 +6066,12 @@
             if (fm && mm) animate(mm, 'monthly', parseAmt(fm.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
             if (fc && mx) animate(mx, 'tax', parseAmt(fc.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           } else {
-            if (ml) ml.textContent = '必要月額';
+            if (ml) ml.textContent = '老後に向けた必要月額';
             var m = document.getElementById('rMonthlyTotal');
             var tax = document.getElementById('rTaxTotal');
-            var ageEl = document.getElementById('rAge');
             if (m && mm) animate(mm, 'monthly', parseAmt(m.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
-            if (tax && mx) {
-              var annual = tax.dataset.contribSaving != null ? parseFloat(tax.dataset.contribSaving) || 0 : parseAmt(tax.textContent) || 0;
-              var ageRaw = ageEl ? parseFloat(ageEl.value) : NaN;
-              var age = isNaN(ageRaw) ? 20 : Math.min(64, Math.max(20, Math.round(ageRaw)));
-              animate(mx, 'tax', annual * (65 - age), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
-            }
+            var total = reverseSummaryTax(tax);
+            if (total !== null && mx) animate(mx, 'tax', total, function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           }
           var own = document.getElementById('estOwn');
           var mo = document.getElementById('msOwn');
@@ -6041,10 +6084,10 @@
           }
           var act = document.getElementById('rActualTotal');
           var ma = document.getElementById('msActual');
-          if (act && ma) animate(ma, 'actual', parseAmt(act.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
+          if (!isForward && act && ma) animate(ma, 'actual', parseAmt(act.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
           var gapEl = document.getElementById('rGapText');
           var mg = document.getElementById('msGap');
-          if (gapEl && mg) {
+          if (!isForward && gapEl && mg) {
             var gt = gapEl.textContent.replace(/\s+/g, ' ').trim();
             var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/); mg.innerHTML = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : gt === '目標額を入力してください' ? '未試算' : '届く計算';
           }
@@ -6056,6 +6099,10 @@
             var el = document.getElementById(id);
             if (el) obs.observe(el, { childList: true, characterData: true, subtree: true });
           });
+          var summaryMode = document.getElementById('modeForward');
+          var summaryTax = document.getElementById('rTaxTotal');
+          if (summaryMode) obs.observe(summaryMode, {attributes:true,attributeFilter:['hidden']});
+          if (summaryTax) obs.observe(summaryTax, {attributes:true,attributeFilter:['data-cumulative-contrib-saving']});
         }
         // 数値入力中はキーボードの上へバーを移動して、数字が見えるようにする
         var bar = document.getElementById('mobileSummary');
@@ -6092,6 +6139,150 @@
         document.addEventListener('input', function () { setTimeout(sync, 0); });
         document.addEventListener('change', function () { setTimeout(sync, 0); });
         document.addEventListener('click', function () { setTimeout(sync, 0); });
+      })();
+
+      (function mobileCalculatorFeedback() {
+        var source = document.getElementById('rActualOutcome');
+        var row = document.getElementById('msActualFeedback');
+        var output = document.getElementById('msActualFeedbackText');
+        if (!source || !row || !output || !window.matchMedia) return;
+        var narrow = window.matchMedia('(max-width: 879px)');
+        var last = null, pointer = null, cancelledRange = null, queued = false;
+        function controlInfo(target, button) {
+          if (!target || !target.closest) return null;
+          var panel = target.closest('.est-panel, #modeReverse, #modeForward');
+          if (!panel || panel.hidden || target.disabled || target.closest('[hidden]')) return null;
+          var mode = panel.id === 'modeReverse' ? 'reverse' : panel.id === 'modeForward' ? 'forward' : 'estimate';
+          if (!button && !/^(INPUT|SELECT)$/.test(target.tagName)) return null;
+          if (!button && /^(hidden|button|submit|reset)$/.test(target.type || '')) return null;
+          var key = target.id || target.name;
+          if (button) {
+            if (target.hasAttribute('data-infl')) key = 'estInflation';
+            else if (target.hasAttribute('data-start-age')) key = 'rStartAgePreset';
+            else if (target.hasAttribute('data-rate')) key = 'rRate';
+            else if (key !== 'estApply') return null;
+          }
+          var note = explanation(key, mode);
+          return note ? {panel:panel, mode:mode, note:note} : null;
+        }
+        function explanation(key, mode) {
+          var n = (key || '').replace(/Range$/, '');
+          if (!n) return '';
+          if (mode === 'estimate') {
+            if (/^(estHousehold|attrSel)$/.test(n)) return '誰と暮らすかで、年金や生活費の目安、使える制度が変わることがあります。';
+            if (/^est(Living|Housing|Rent)/.test(n)) return '生活費や住まいにかかるお金を、老後に使うお金の計算に入れます。';
+            if (/^est(Savings|Retirement)/.test(n)) return '貯金や退職金の見込みを差し引いて、これから備えるお金を出します。';
+            if (/^est(Loan|Care)/.test(n)) return 'ローンの返済や介護にかかるお金を、老後に使うお金の計算に入れます。';
+            if (n === 'estInflation') return '物の値段がどれくらい上がるかをもとに、将来の生活費と年金を見積もります。';
+            if (n === 'estPeriod') return '老後に使うお金と受け取る年金を、何年分計算するかを決めます。';
+            if (n === 'estStartAge') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
+            if (/^est(Preset|Pension|Corp|Fuka|Fund)/.test(n)) return '年金で、老後に使うお金のうちどれだけ払えるかを計算します。';
+            if (n === 'estApply') return 'ステップ1で出した金額を、ステップ2の目標に入れました。';
+            return /^est/.test(n) ? '老後にいくら必要かを計算するときに使います。' : '';
+          }
+          if (mode !== 'reverse' && mode !== 'forward') return '';
+          var modeChar = mode === 'reverse' ? 'r' : 'f';
+          if (n[0] !== modeChar) return '';
+          n = n.slice(1);
+          if (n === 'ActualMonthly' || n === 'Actual') return 'actual';
+          if (n === 'Age') return '今の年齢から、65歳まであと何年積み立てられるかを出します。';
+          if (n === 'Target') return '目標に届くには、あといくら足りないか、毎月いくら貯めるかを出します。';
+          if (n === 'StartAgePreset') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
+          if (n === 'OutInvest') return '制度を使わずに貯める分にも、運用で増える想定を入れるか選びます。';
+          if (n === 'Rate') return '運用でどれくらい増えると見込むかを、毎月必要なお金や積立後の見込みを出すときに使います。';
+          if (/^Ideco(MonthlyFee|InitialFee|HoldingFee)$/.test(n)) return '手数料を入力すると、iDeCoで将来受け取れるお金の見込みに反映します。';
+          if (/^(Paid|OwnIdecoGrowth|SpouseIdecoGrowth)/.test(n)) return '今あるお金と、そのうち運用する分を、65歳のお金の見込みに入れます。';
+          if (/^(Annuity|CashFlow|ExitMethod|Lump|JoinYear|Retirement$|Small(?:Own|Spouse))/.test(n)) return 'いつ、どう受け取るかなどをもとに、受け取るお金と税金を見積もります。';
+          if (/NationalPensionPayer$/.test(n)) return '国民年金の保険料は、払った人の税金がどれくらい減るかの計算に入れます。';
+          if (/^(Filing|Income$|Misc$|SpouseIncome$)|(?:NationalPension|SocialPremium)/.test(n)) return '所得や控除を、積み立てている間に税金がどれくらい減るかの計算に使います。';
+          if (/Kikin|^Fuka$/.test(n)) return '国民年金基金や付加保険料は、毎月の支払いと税金の計算に入れます。貯金には足しません。';
+          if (/Corp(?:Matching|Contrib|Own|Pension)|IdecoFifth|SpouseIdeco/.test(n)) return '会社の年金や加入条件から、iDeCoを使えるか、いくらまで払えるかなどを確認します。';
+          if (/^Nisa/.test(n)) return '毎月積み立てるお金のうち、NISAにいくら回すかの計算に使います。';
+          if (/^Ideco/.test(n)) return 'iDeCoにいくら積み立てるか、将来いくらになるか、税金がいくら減るかを計算します。';
+          if (/^Small/.test(n)) return '共済にいくら払い、将来いくら受け取り、税金がいくら減るかを見積もります。';
+          return mode === 'forward' ? '積み立てたお金と、減る税金の目安を計算するときに使います。' : '老後の目標に届くかを計算するときに使います。';
+        }
+        function editingText() {
+          var a = document.activeElement;
+          return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' ||
+            (a.tagName === 'INPUT' && /^(text|number|search|tel|email|url|password)$/.test(a.type)));
+        }
+        function updateFeedback() {
+          var vp = window.visualViewport;
+          var keyboardRaised = vp && window.innerHeight - vp.height - vp.offsetTop > 70;
+          var message = narrow.matches && last && !last.panel.hidden && !editingText() && !keyboardRaised ? last.note : '';
+          if (message === 'actual') {
+            message = source.hidden ? '' : source.textContent.trim().replace('この金額を毎月積み立てた場合（受取時の税金を引く前）：', '積立後（受取時の税金を引く前）：');
+          }
+          if (output.textContent !== message) output.textContent = message;
+          row.hidden = !message;
+          document.body.classList.toggle('has-mobile-actual-feedback', !!message);
+        }
+        function updateLater() {
+          if (queued) return;
+          queued = true;
+          setTimeout(function () { queued = false; updateFeedback(); }, 0);
+        }
+        function commitFeedback(info) {
+          if (!narrow.matches || !info) return;
+          last = info;
+          updateLater();
+        }
+        function clearFeedback() { last = null; updateFeedback(); }
+        document.addEventListener('pointerdown', function (ev) {
+          if (!ev.isTrusted || !narrow.matches) return;
+          var info = controlInfo(ev.target, false);
+          if (info && ev.target.type === 'range') {
+            cancelledRange = null;
+            pointer = {id:ev.pointerId, target:ev.target, info:info, changed:false};
+          }
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.isTrusted && ev.target === cancelledRange && /^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(ev.key)) cancelledRange = null;
+        });
+        document.addEventListener('input', function (ev) {
+          if (!ev.isTrusted || !narrow.matches) return;
+          var info = controlInfo(ev.target, false);
+          if (!info) return;
+          if (pointer && ev.target === pointer.target) pointer.changed = true;
+          if (/^(text|number|range)$/.test(ev.target.type)) clearFeedback();
+        });
+        document.addEventListener('change', function (ev) {
+          if (!ev.isTrusted || !narrow.matches || ev.target === cancelledRange) return;
+          var info = controlInfo(ev.target, false);
+          if (pointer && ev.target === pointer.target) pointer.changed = true;
+          else commitFeedback(info);
+        }, true);
+        document.addEventListener('pointerup', function (ev) {
+          if (!ev.isTrusted || !pointer || ev.pointerId !== pointer.id) return;
+          if (pointer.changed) commitFeedback(pointer.info);
+          pointer = null;
+        });
+        document.addEventListener('pointercancel', function (ev) {
+          if (!ev.isTrusted || !pointer || ev.pointerId !== pointer.id) return;
+          cancelledRange = pointer.target;
+          pointer = null;
+          clearFeedback();
+        });
+        document.addEventListener('click', function (ev) {
+          if (!ev.isTrusted || !narrow.matches || !ev.target.closest) return;
+          var button = ev.target.closest('button');
+          if (!button) return;
+          if (/^(tabReverse|tabForward|estModeSimple|estModeDetail)$/.test(button.id)) {
+            clearFeedback();
+            return;
+          }
+          commitFeedback(controlInfo(button, true));
+        });
+        document.addEventListener('focusin', updateLater);
+        document.addEventListener('focusout', updateLater);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', updateLater);
+          window.visualViewport.addEventListener('scroll', updateLater);
+        }
+        window.addEventListener('resize', function () {
+          if (!narrow.matches) clearFeedback(); else updateLater();
+        });
       })();
     </script>
   <script>
