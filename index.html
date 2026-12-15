@@ -572,7 +572,9 @@
           padding: 7px 10px; border-radius: 8px; background: #f6faf7;
           border: 1px solid var(--line-strong); color: var(--ink); font-size: 12px; line-height: 1.4;
         }
-        .ms-feedback .hint { margin: 0; font-size: inherit; color: inherit; }
+        .ms-feedback:not([hidden]) { display: flex; align-items: flex-start; gap: 8px; }
+        .ms-feedback-owl { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; object-fit: cover; }
+        .ms-feedback .hint { min-width: 0; margin: 0; font-size: inherit; color: inherit; overflow-wrap: break-word; }
         body.has-mobile-actual-feedback { padding-bottom: calc(224px + env(safe-area-inset-bottom)); }
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
@@ -720,10 +722,12 @@
       .help-panel[hidden] { display: none; }
 
       @media (max-width: 879px) {
-        .help-fab { bottom: var(--chat-dock-bottom, 148px); right: 12px; padding: 4px 8px 4px 4px; font-size: 11px; opacity: 0.85; }
+        .help-anchor { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; margin-top: 4px; }
+        .help-fab { position: static; min-height: 40px; padding: 4px 10px 4px 5px; font-size: 12px; opacity: 0.9; }
+        body.has-mobile-actual-feedback .help-fab { position: fixed; bottom: var(--chat-dock-bottom, 148px); right: 12px; }
         .help-fab img { width: 21px; height: 21px; }
         .help-panel {
-          bottom: calc(var(--chat-dock-bottom, 148px) + var(--chat-button-height, 40px) + 8px);
+          bottom: var(--chat-panel-bottom, 148px);
           right: 12px; left: auto; width: min(260px, calc(100vw - 24px));
           max-height: min(60vh, var(--chat-panel-space, 60vh));
         }
@@ -933,7 +937,9 @@
         </div>
       <p class="privacy-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong><br />
               ヘルプチャットを使うと、質問文はAIサービスに送信されます。個人情報は書かないでください。</p>
-            <button class="help-fab" id="helpFab" type="button" aria-expanded="false"><img src="icon-192.png" alt="" />AIチャット</button>
+      <div class="help-anchor">
+        <button class="help-fab" id="helpFab" type="button" aria-controls="helpChat" aria-expanded="false"><img src="icon-192.png" alt="" />AIチャット</button>
+      </div>
       <section class="help-chat help-panel" id="helpChat" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;"><h3>ヘルプチャット</h3><button id="helpClose" type="button" style="border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;" aria-label="閉じる">×</button></div>
         <p class="hint">使い方と制度の一般説明にお答えします。質問文だけ送信されます。個人情報は書かないでください。</p>
@@ -5446,6 +5452,7 @@
 
       <div class="mobile-summary" id="mobileSummary">
         <div class="ms-feedback" id="msActualFeedback" hidden>
+          <img class="ms-feedback-owl" src="icon-192.png" width="28" height="28" alt="" aria-hidden="true" />
           <p class="hint" id="msActualFeedbackText" aria-live="polite"></p>
         </div>
         <div class="ms-row">
@@ -6405,15 +6412,16 @@
               var height = window.innerHeight;
               var visibleTop = chatViewport ? chatViewport.offsetTop : 0;
               var visibleBottom = chatViewport ? Math.min(height, visibleTop + chatViewport.height) : height;
-              var fabHeight = fab.getBoundingClientRect().height;
+              var hasComment = document.body.classList.contains("has-mobile-actual-feedback");
+              var buttonSpace = hasComment ? fab.getBoundingClientRect().height + chatDockGap : 0;
               var barTop = summary.getBoundingClientRect().top;
               var bottom = Math.max(0, height - Math.min(barTop, visibleBottom)) + chatDockGap;
-              function panelSpace(offset) { return height - visibleTop - offset - fabHeight - 2 * chatDockGap; }
+              function panelSpace(offset) { return height - visibleTop - offset - buttonSpace - chatDockGap; }
               var tight = !panel.hidden && panelSpace(bottom) < 156;
               document.body.classList.toggle("chat-needs-space", tight);
               if (tight) bottom = Math.max(0, height - visibleBottom) + chatDockGap;
               writeChatPx("--chat-dock-bottom", bottom);
-              writeChatPx("--chat-button-height", fabHeight);
+              writeChatPx("--chat-panel-bottom", bottom + buttonSpace);
               writeChatPx("--chat-panel-space", Math.max(0, panelSpace(bottom)));
             }
             function queueChatDock() {
