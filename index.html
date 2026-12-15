@@ -1594,7 +1594,8 @@
               <div id="rLumpOwnInputs" hidden>
                 <label for="rLumpOwnDeduction">本人の退職所得控除の残額（任意）</label>
                 <p class="hint">退職金などとの調整後に、本人の一時金に使える控除額が分かる場合に入力します。残額がなければ0円です。空欄の場合は加入年数と退職金の見込額から概算します。</p>
-                <div class="input-row"><input type="text" class="money" id="rLumpOwnDeduction" inputmode="numeric" /><span class="unit">円</span></div>
+                <p class="hint" id="rRetirementAdjustmentLimit">現状の概算は、iDeCo等の老齢一時金と退職金の受取順・受取年や期間の重複による調整を自動判定しません。同年に受け取る場合も含め、調整後の控除残額が分かる場合は入力してください。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm">別年の取扱い</a>・<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2735.htm">同年の取扱い</a></p>
+                <div class="input-row"><input type="text" class="money" id="rLumpOwnDeduction" aria-describedby="rRetirementAdjustmentLimit" inputmode="numeric" /><span class="unit">円</span></div>
               </div>
               <div id="rLumpSpouseInputs" hidden>
                 <label for="rLumpSpouseDeduction">配偶者の退職所得控除の残額</label>
@@ -1607,7 +1608,7 @@
               <p class="hint" id="rExitTaxInline"></p>
               <p class="hint" id="rExitDisabledHint" hidden>iDeCoや小規模企業共済にチェックを入れると、受取方法を選べます。</p>
               <div id="rRetirementWrap">
-                <p class="hint" id="rRetirementHint">本人の控除残額が空欄の場合に、退職金の見込額を使って概算します。会社員はステップ1の「退職金の見込み」が初期値です。実際の控除額は受取年や勤続・加入期間の重複によって変わります。</p>
+                <p class="hint" id="rRetirementHint">本人の控除残額が空欄の場合に、退職金の見込額を使って概算します。会社員はステップ1の「退職金の見込み」が初期値です。受取順・受取年や勤続・加入期間の重複に応じた調整は、ここでの概算には含めません。</p>
                 <div class="input-row">
                   <input type="text" class="money" id="rRetirement" inputmode="numeric" min="0" step="100000" value="0" aria-label="退職金の見込額" />
                   <span class="unit">円（退職金の見込額）</span>
@@ -4132,7 +4133,7 @@
           var ownDeductionDetail = ownDeductionEntered ? "本人は入力した控除残額を使用。"
             : "本人の控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円"
               + (retirementAmt > 0 ? "から退職金の見込額 " + fmt(retirementAmt) + "円を差し引いて概算。" : "を使用。")
-              + (earlyIdecoDeduction ? " iDeCoは" + endContributionAge + "歳までの拠出期間を使います。" : "");
+              + (earlyIdecoDeduction ? " iDeCoは" + endContributionAge + "歳までの拠出期間を使います。" : "") + " 受取順・受取年や期間の重複による調整は自動判定していません。";
           var jointLumpDetail = "";
           var lumpTax = null;
           if (exitMethod === "lump") {
@@ -5780,6 +5781,7 @@
               + row('iDeCoの年金受取期間', !document.getElementById('rAnnuityYearsWrap').hidden ? (val('rAnnuityYears') || '20') + '年' : '')
               + row('受取期間・年額の試算', /受取年額を入力した試算|受取期間を指定した試算/.test(txt('rExitDetail')) ? txt('rExitDetail') : '')
               + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
+              + row('一時金の控除の前提', !document.getElementById('rLumpOwnInputs').hidden && !val('rLumpOwnDeduction') ? '受取順・受取年や期間の重複による調整は自動判定していません。' : '')
               + row('本人の退職所得控除の残額', !document.getElementById('rLumpOwnInputs').hidden && val('rLumpOwnDeduction') ? val('rLumpOwnDeduction') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
               + row('配偶者の所得（入力額）', val('rSpouseIncome') ? val('rSpouseIncome') + '円' : '')
