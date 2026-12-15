@@ -52,7 +52,7 @@ test('blank, invalid and negative target never look achieved; valid restores the
   for(const value of ['', 'abc','1.2','1,2','-1']) {
     assert.equal(render(0,3600000,30,0,value),false);
     for(const id of ['rShortfallNote','rShortfallHeadroom','rCovered','rShortfallUnit']) assert.ok(!visible(n,id));
-    assert.equal(n.rShortfall.innerHTML,'未試算');
+    assert.equal(n.rShortfall.innerHTML,'目標額を確認');
   }
   assert.equal(render(0,3600000,30,0,'12,000,000'),true);
   assert.ok(visible(n,'rShortfallUnit') && visible(n,'rShortfallNote'));

@@ -51,7 +51,7 @@ test('Blank living cost does not clear; explicit zero is accepted',()=>{
   const model={own:0,gross:0,savings:0,pensionCover:0,period:30};
   estLiving.value='';
   assert.ok(!render(model,0).valid && n.estOwnClear.hidden && n.estOwnUnit.hidden);
-  assert.equal(n.estOwn.innerHTML,'未試算');
+  assert.equal(n.estOwn.innerHTML,'生活費・年金額を確認');
   estLiving.value='０';
   estPension.value='0';
   assert.ok(render(model,0).clear);

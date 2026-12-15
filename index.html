@@ -725,9 +725,14 @@
       .help-panel[hidden] { display: none; }
 
       @media (max-width: 879px) {
-        .help-fab { bottom: 92px; right: 12px; padding: 4px 8px 4px 4px; font-size: 11px; opacity: 0.85; }
+        .help-fab { bottom: var(--chat-dock-bottom, 148px); right: 12px; padding: 4px 8px 4px 4px; font-size: 11px; opacity: 0.85; }
         .help-fab img { width: 21px; height: 21px; }
-        .help-panel { bottom: 144px; right: 12px; left: auto; width: min(260px, calc(100vw - 24px)); max-height: 60vh; }
+        .help-panel {
+          bottom: calc(var(--chat-dock-bottom, 148px) + var(--chat-button-height, 40px) + 8px);
+          right: 12px; left: auto; width: min(260px, calc(100vw - 24px));
+          max-height: min(60vh, var(--chat-panel-space, 60vh));
+        }
+        body.chat-needs-space .mobile-summary { visibility: hidden; pointer-events: none; }
       }
       .help-chat { text-align: left; margin: 14px 0 0; padding: 12px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; }
       .help-chat h3 { margin: 0 0 6px; font-size: 13px; }
@@ -889,7 +894,7 @@
               <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>住宅ローンは公的年金の受給期間に重なる返済分を計上し、印刷用の年齢別比較も各ケースの住宅ローンと企業年金の期間を使って再計算するようにしました。</span> <time datetime="2026-12-14T16:26:09+09:00">2026-12-14 16:26:09</time><span class="changelog-ref"> 1e84eac</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>企業年金の受給開始年齢を公的年金と別に設定できるようにしました。試算期間に入る企業年金を老後資金の見込みに加え、iDeCoなどの受取税は<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm">各年の年金収入</a>に応じて計算します。</span> <time datetime="2026-12-14T15:57:42+09:00">2026-12-14 15:57:42</time><span class="changelog-ref"> c97669d</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span><a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.html">公的年金を繰り下げる</a>場合、iDeCoなどの年金受取時の税額を、ステップ1で設定した年金の受給開始前と開始後に分けて試算するようにしました。</span> <time datetime="2026-12-14T15:25:39+09:00">2026-12-14 15:25:39</time><span class="changelog-ref"> 408c498</span></li>
-              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>自営業のiDeCoと小規模企業共済について、受取年額と期間を入力すると、受取が重なる年と片方だけを受け取る年を分けて税額を試算します。<a href="https://kyosai-web.smrj.go.jp/content/s_200_202311_shiori.pdf#page=13">共済の分割受取が試算上300万円に届かない</a>場合は、分割時の税額を「未試算」とします。</span> <time datetime="2026-12-14T14:56:25+09:00">2026-12-14 14:56:25</time><span class="changelog-ref"> 9e98909</span></li>
+              <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>自営業のiDeCoと小規模企業共済について、受取年額と期間を入力すると、受取が重なる年と片方だけを受け取る年を分けて税額を試算します。<a href="https://kyosai-web.smrj.go.jp/content/s_200_202311_shiori.pdf#page=13">共済の分割受取が試算上300万円に届かない</a>場合は、分割時の税額は計算しません。</span> <time datetime="2026-12-14T14:56:25+09:00">2026-12-14 14:56:25</time><span class="changelog-ref"> 9e98909</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>会社員・第3号の<a href="https://www.ideco-koushiki.jp/guide/structure.html">iDeCoの年金受取を5〜20年</a>で試算できるようにしました。一時金の受取時にかかる住民税は、<a href="https://www.city.fukuoka.lg.jp/zaisei/zeisei/life/kojinshiminkenminzei/027_2.html">市区町村民税と都道府県民税の端数</a>をそれぞれ切り捨てます。</span> <time datetime="2026-12-14T13:56:29+09:00">2026-12-14 13:56:29</time><span class="changelog-ref"> 9be2eb3</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>一時金を受け取るときに、本人の<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm">退職所得控除の残額</a>を入力できるようにしました。退職金などとの調整後の残額が分かれば、受取時の税額と手取りの見込みに反映します。</span> <time datetime="2026-12-14T12:54:24+09:00">2026-12-14 12:54:24</time><span class="changelog-ref"> 67019ed</span></li>
               <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>簡単モードの「<a href="https://www.stat.go.jp/data/kakei/sokuhou/tsuki/pdf/fies_gaikyo2025.pdf#page=20">標準基準消費</a>」の説明を掲載し、<a href="https://www.fsa.go.jp/policy/nisa2/know/">NISAの残り枠</a>や受取後の目標額との差を含む直近の試算機能と更新情報を復元しました。</span> <time datetime="2026-12-14T12:25:16+09:00">2026-12-14 12:25:16</time><span class="changelog-ref"> 84773fe</span></li>
@@ -2164,7 +2169,7 @@
             delete numAnimState[el.id];
             delete el.dataset.animating;
             delete el.dataset.printValue;
-            el.textContent = "未試算";
+            el.textContent = "計算できません";
             return;
           }
           if (st.target === value && st.raf) return;
@@ -2489,7 +2494,7 @@
         function renderEstShortfall(e, inflation) {
           var valid = isValidShortfallTarget(estLiving.value) && isValidShortfallTarget(estPension.value);
           var clear = valid && e.own === 0;
-          $("estOwn").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, e.own)) : "未試算";
+          $("estOwn").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, e.own)) : "生活費・年金額を確認";
           $("estOwnApprox").hidden = clear || !valid;
           $("estOwnUnit").hidden = !valid;
           $("estOwnClear").hidden = !clear;
@@ -3542,7 +3547,7 @@
           var clear = valid && shortfall === 0;
           $("rShortfallApprox").hidden = clear || !valid;
           $("rShortfallUnit").hidden = !valid;
-          $("rShortfall").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, shortfall)) : "未試算";
+          $("rShortfall").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, shortfall)) : "目標額を確認";
           $("rShortfallNote").hidden = !clear;
           $("rCovered").hidden = !clear;
           var headroom = $("rShortfallHeadroom");
@@ -4200,10 +4205,10 @@
             var spouseSmallUpper = spouseSmallFV + (expectedSpouseSmall === null ? Math.max(0, spouseBalance - spouseGrowthBalance) : 0);
             if (ownSmallFV > 0 && ownSmallUpper < 3000000) {
               annuityTaxTotal = null;
-              receiptShareNote = "本人の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は未試算です。";
+              receiptShareNote = "本人の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は計算していません。";
             } else if (spouseSmallFV > 0 && spouseSmallUpper < 3000000) {
               annuityTaxTotal = null;
-              receiptShareNote = "配偶者の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は未試算です。";
+              receiptShareNote = "配偶者の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は計算していません。";
             }
           }
           var cashFlowTotal = null;
@@ -4259,7 +4264,7 @@
               } else if (claimType === "ineligible") {
                 result.error = label + "の小規模企業共済は、死亡による請求を除く共済金A・共済金Bの場合に分割で受け取れます。";
               } else if ((principalInput !== "" || annualInput === null || (estimateKnown && smallStart === 65)) && principal < 3000000) {
-                result.error = label + "の分割前の共済金が300万円に届かず、受取税は未試算です。";
+                result.error = label + "の分割前の共済金が300万円に届かず、受取時の税金は計算していません。";
               } else {
                 if (combined) {
                   var tax = taxEntered ? readExitAmount(prefix + "LumpTax", Number.MAX_SAFE_INTEGER) : null;
@@ -4673,7 +4678,7 @@
           if (earlyIdeco) $("rProjectedDetail").textContent += " ここではiDeCoを65歳時点で評価します。受取税を引いた見込みには、" + idecoReceiptAge + "歳でのiDeCo受取開始を反映します。";
           animateNum($("rOutlookTotal"), outlook);
           animateNum($("rExitTax"), exitTax, "円", "約");
-          $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は未試算です。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
+          $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は計算していません。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
           var netGapRow = $("rNetGapRow");
           var netGap = $("rNetGap");
@@ -4681,7 +4686,7 @@
           if (netGapRow.hidden) {
             netGap.textContent = "";
           } else if (projectedNet === null) {
-            netGap.textContent = "未試算";
+            netGap.textContent = "計算できません";
           } else {
             var netDifference = base + projectedNet - target;
             var netGapAmount = Math.round(Math.abs(netDifference));
@@ -5397,7 +5402,7 @@
         if (retirementField) retirementField.addEventListener("input", function () { retirementField.dataset.touched = "1"; });
         if (rRetirementRange && retirementField) rRetirementRange.addEventListener("input", function () {
           retirementField.dataset.touched = "1";
-          retirementField.value = fmt(Number(rRetirementRange.value));
+          retirementField.value = Number(rRetirementRange.value).toLocaleString("ja-JP");
           calcReverse();
         });
         [rAgeEl, rTargetEl, $("rActualMonthly"), retirementField].forEach(function (el) {
@@ -5663,7 +5668,7 @@
               + '<h2>老後資金シミュレーター（逆算式） 結果シート</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
             var shortfallText = txt('rShortfall');
-            var shortfallKpi = shortfallText === '未試算' ? shortfallText : (shortfallText === '0' ? '0円' : '約' + shortfallText + '円');
+            var shortfallKpi = shortfallText === '目標額を確認' ? shortfallText : (shortfallText === '0' ? '0円' : '約' + shortfallText + '円');
             html += '<div class="ps-kpi"><div><span>老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
             html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
@@ -6076,10 +6081,10 @@
           var own = document.getElementById('estOwn');
           var mo = document.getElementById('msOwn');
           if (own && mo) {
-            if (own.textContent.trim() === '未試算') {
+            if (own.textContent.trim() === '生活費・年金額を確認') {
               if (animState.own && animState.own.raf) cancelAnimationFrame(animState.own.raf);
               delete animState.own;
-              mo.textContent = '未試算';
+              mo.textContent = '入力を確認';
             } else animate(mo, 'own', parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
           }
           var act = document.getElementById('rActualTotal');
@@ -6089,7 +6094,7 @@
           var mg = document.getElementById('msGap');
           if (!isForward && gapEl && mg) {
             var gt = gapEl.textContent.replace(/\s+/g, ' ').trim();
-            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/); mg.innerHTML = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : gt === '目標額を入力してください' ? '未試算' : '届く計算';
+            var gm = gt.match(/[0-9,]+(?:億[0-9,]*万?)?(?:万[0-9,]*)?/); mg.innerHTML = gt.indexOf('不足') >= 0 && gm ? '約' + fmtAmtHTML(parseAmt(gm[0])) + '円不足' : gt === '目標額を入力してください' ? '目標額を確認' : '届く計算';
           }
         }
         sync();
@@ -6473,6 +6478,64 @@
           }
 
           var fab = $h("helpFab"), panel = $h("helpChat");
+          var summary = $h("mobileSummary");
+          if (fab && panel && summary && window.matchMedia) {
+            var chatNarrow = window.matchMedia("(max-width: 879px)");
+            var chatRoot = document.documentElement;
+            var chatFrame = null, lastBarTransform;
+            var chatViewport = window.visualViewport;
+            var chatDockGap = 8;
+            function writeChatPx(name, amount) {
+              var px = Math.ceil(amount) + "px";
+              if (chatRoot.style.getPropertyValue(name) !== px) chatRoot.style.setProperty(name, px);
+            }
+            function updateChatDock() {
+              if (!chatNarrow.matches) {
+                document.body.classList.remove("chat-needs-space");
+                return;
+              }
+              var height = window.innerHeight;
+              var visibleTop = chatViewport ? chatViewport.offsetTop : 0;
+              var visibleBottom = chatViewport ? Math.min(height, visibleTop + chatViewport.height) : height;
+              var fabHeight = fab.getBoundingClientRect().height;
+              var barTop = summary.getBoundingClientRect().top;
+              var bottom = Math.max(0, height - Math.min(barTop, visibleBottom)) + chatDockGap;
+              function panelSpace(offset) { return height - visibleTop - offset - fabHeight - 2 * chatDockGap; }
+              var tight = !panel.hidden && panelSpace(bottom) < 156;
+              document.body.classList.toggle("chat-needs-space", tight);
+              if (tight) bottom = Math.max(0, height - visibleBottom) + chatDockGap;
+              writeChatPx("--chat-dock-bottom", bottom);
+              writeChatPx("--chat-button-height", fabHeight);
+              writeChatPx("--chat-panel-space", Math.max(0, panelSpace(bottom)));
+            }
+            function queueChatDock() {
+              if (chatFrame !== null) return;
+              chatFrame = window.requestAnimationFrame(function () {
+                chatFrame = null;
+                updateChatDock();
+              });
+            }
+            if (window.ResizeObserver) {
+              var chatSize = new ResizeObserver(updateChatDock);
+              chatSize.observe(summary);
+              chatSize.observe(fab);
+            }
+            if (window.MutationObserver) {
+              var chatChanges = new MutationObserver(function (records) {
+                var moved = summary.style.transform !== lastBarTransform;
+                lastBarTransform = summary.style.transform;
+                if (moved || records.some(function (record) { return record.target !== summary || record.attributeName !== "style"; })) updateChatDock();
+              });
+              chatChanges.observe(summary, { attributes: true, attributeFilter: ["style", "hidden"], childList: !window.ResizeObserver, characterData: !window.ResizeObserver, subtree: true });
+              chatChanges.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+            }
+            window.addEventListener("resize", queueChatDock);
+            if (chatViewport) {
+              chatViewport.addEventListener("resize", queueChatDock);
+              chatViewport.addEventListener("scroll", queueChatDock);
+            }
+            updateChatDock();
+          }
           if (fab && panel) fab.addEventListener("click", function () {
             var open = panel.hidden;
             panel.hidden = !open;
