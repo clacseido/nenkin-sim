@@ -821,6 +821,8 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/zenno.html">国民年金保険料</a>の控除を、2026年・2027年の1月から12月までの月額を合計して試算できるようにしました。</span> <time datetime="2026-12-15T17:29:27+09:00">2026-12-15 17:29:27</time><span class="changelog-ref"> 2e343b8</span></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">老齢基礎年金を繰り上げた後</a>は、本人の国民年金保険料を社会保険料控除に入れず、掛金の節税額を試算するようにしました。</span> <time datetime="2026-12-15T16:58:50+09:00">2026-12-15 16:58:50</time><span class="changelog-ref"> aa76e9f</span></li>
               <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span><a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">老齢基礎年金の繰上げ受給</a>後は、国民年金基金・付加保険料を掛金と所得控除に計上せず、逆算では空いた予算をNISAや枠外の積立に回すようにしました。</span> <time datetime="2026-12-15T16:29:53+09:00">2026-12-15 16:29:53</time><span class="changelog-ref"> 779bd44</span></li>
               <li data-changelog-category="contrib"><span class="changelog-category">掛金・積立配分</span> <span>iDeCo・NISA・小規模企業共済をオフにしている間に上限を0円に変更した場合も、再度オンにすると直前に入力した上限を使うようにしました。</span> <time datetime="2026-12-15T15:59:47+09:00">2026-12-15 15:59:47</time><span class="changelog-ref"> 3a4de1a</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>小規模企業共済の分割前の共済金が少額で、1回の支給額が四捨五入で0円になる場合も、<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/">300万円以上の条件</a>を確認するようにしました。</span> <time datetime="2026-12-15T15:29:31+09:00">2026-12-15 15:29:31</time><span class="changelog-ref"> 46c859a</span></li>
@@ -5328,6 +5330,7 @@
               : '';
             var matchingAmount = window.__nenkinV3 ? window.__nenkinV3.state.corpOwn : 0;
             var contributionSaving = txt('rTaxContrib');
+            var pensionYearField = document.getElementById('rNationalPensionYearField');
             var outsideInvestment = document.getElementById('rOutInvest');
             var outsideRateNote = outsideInvestment && outsideInvestment.checked
               ? '枠外の積立にも同じ利回りを適用。'
@@ -5435,7 +5438,7 @@
               + row('運用益の前提', txt('rRateVal') ? '年' + txt('rRateVal') + '（iDeCo・NISAに適用。' + outsideRateNote + '小規模企業共済は年1.0%で固定）' : '')
               + row('節税計算用の所得（前提）', txt('rIncomeSummary'))
               + row('申告の種類', checkedLabel('rFiling'))
-              + row('国民年金保険料の試算年', document.getElementById('rNationalPensionYearField').hidden ? '' : window.__nenkinV3.state.nationalPensionYear + '年')
+              + row('国民年金保険料の試算年', pensionYearField && !pensionYearField.hidden && window.__nenkinV3 ? window.__nenkinV3.state.nationalPensionYear + '年' : '')
               + '</table>';
             var est = window.__estLast;
             if (est && est.pensionMonthly > 0) {
