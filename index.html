@@ -846,6 +846,7 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホの画面下では、入力を変え終えてから結果が切り替わるようにしました。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホの画面下で「節税効果（65歳まで）」が1行に収まるよう、表示幅を調整しました。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホ下部に、実際に試算した目標額を表示します。積立額が未入力か0円か、制度の枠外で用意する額かを区別し、夫婦別の試算ではフクロウが不足額を先に伝えます。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホで夫婦それぞれの年金の受け取り開始や年金額を変えると、画面下の試算結果も変わり、フクロウのコメントで変更前後の金額を確認できます。</span> <time datetime="2026-12-16">2026-12-16</time></li>
@@ -6163,9 +6164,32 @@
             else setSummaryText(mg, display.text);
           }
         }
-        sync();
+        var bar = document.getElementById('mobileSummary');
+        var summaryNarrow = window.matchMedia('(max-width: 879px)');
+        var summaryTimer = null;
+        function showSummary() {
+          clearTimeout(summaryTimer);
+          summaryTimer = null;
+          sync();
+          bar.removeAttribute('data-normal-pending');
+        }
+        function scheduleSummary(records) {
+          var contextChanged = records && records.some(function (record) {
+            return record.attributeName === 'hidden' || record.attributeName === 'data-couple-preview';
+          });
+          if (contextChanged || !summaryNarrow.matches || bar.hasAttribute('data-couple-preview')) {
+            showSummary();
+            return;
+          }
+          clearTimeout(summaryTimer);
+          bar.setAttribute('data-normal-pending', '');
+          summaryTimer = setTimeout(showSummary, 300);
+        }
+        showSummary();
+        if (summaryNarrow.addEventListener) summaryNarrow.addEventListener('change', showSummary);
+        else summaryNarrow.addListener(showSummary);
         if ('MutationObserver' in window) {
-          var obs = new MutationObserver(sync);
+          var obs = new MutationObserver(scheduleSummary);
           ['estTarget', 'estOwn', 'rMonthlyTotal', 'rTaxTotal', 'rActualTotal', 'rGapText', 'fMonthlyTotal', 'fCumulativeSaving'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) obs.observe(el, { childList: true, characterData: true, subtree: true });
@@ -6176,9 +6200,13 @@
           if (summaryAmounts) obs.observe(summaryAmounts, {attributes:true,attributeFilter:['data-reverse-summary']});
           if (summaryMode) obs.observe(summaryMode, {attributes:true,attributeFilter:['hidden']});
           if (summaryTax) obs.observe(summaryTax, {attributes:true,attributeFilter:['data-cumulative-contrib-saving']});
+          obs.observe(bar, {attributes:true,attributeFilter:['data-couple-preview']});
+        } else {
+          ['input', 'change', 'click'].forEach(function (type) {
+            document.addEventListener(type, function () { setTimeout(showSummary, 0); });
+          });
         }
         // 数値入力中はキーボードの上へバーを移動して、数字が見えるようにする
-        var bar = document.getElementById('mobileSummary');
         function lift() {
           if (!bar || !window.visualViewport) return;
           var vv = window.visualViewport;
@@ -6209,9 +6237,7 @@
             }
           }, 50);
         });
-        document.addEventListener('input', function () { setTimeout(sync, 0); });
-        document.addEventListener('change', function () { setTimeout(sync, 0); });
-        document.addEventListener('click', function () { setTimeout(sync, 0); });
+
       })();
 
       (function mobileCalculatorFeedback() {
@@ -6528,6 +6554,9 @@
           if (comparison && !comparison.hidden) {
             if (canShow && !(message && last?.coupleHost)) message = coupleHost?.dataset.coupleSummary || '';
           } else if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
+          // Keep the comment and the displayed amounts on the same settled result.
+          var pendingAttribute = comparison && !comparison.hidden ? 'data-couple-pending' : 'data-normal-pending';
+          if (canShow && feedbackFooter?.hasAttribute?.(pendingAttribute)) return;
           if (output.textContent !== message) output.textContent = message;
           row.hidden = !message;
           document.body.classList.toggle('has-mobile-actual-feedback', !!message);
@@ -6710,6 +6739,9 @@
           ['rTaxTotal','fTotalSaving','modeForward'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) observer.observe(el, {attributes:true, attributeFilter:['hidden','data-money-feedback']});
+          });
+          new MutationObserver(updateLater).observe(feedbackFooter, {
+            attributes:true, attributeFilter:['data-normal-pending','data-couple-pending']
           });
           updateLater();
         }
@@ -7171,6 +7203,26 @@
           const note=coupleFeedback(before,latestPlan,latestReason,yen);
           host.dispatchEvent(new CustomEvent('couple-pension-feedback',{detail:{note,stamp}}));
         }
+        const mobileBar=main('mobileSummary');
+        const coupleNarrow=window.matchMedia('(max-width: 879px)');
+        let coupleTimer=null, coupleMobileStamp=null, pendingCouple=null;
+        function showCoupleMobile(){
+          clearTimeout(coupleTimer);
+          coupleTimer=null;
+          const next=pendingCouple;
+          pendingCouple=null;
+          if(next && !main('msCoupleResults').hidden){
+            coupleMobileStamp=next.stamp;
+            const value=next.value,timing=next.timing;
+            main('msCoupleMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'—';
+            main('msCoupleShortage').textContent=value ? (value.shortage!==null ? yen(value.shortage):'積立額 未入力') : '—';
+            main('msCouplePensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
+            main('msCouplePension').textContent=value ? '月'+yen(value.bothMonthly):'—';
+          }
+          mobileBar.removeAttribute('data-couple-pending');
+        }
+        if(coupleNarrow.addEventListener)coupleNarrow.addEventListener('change',showCoupleMobile);
+        else coupleNarrow.addListener(showCoupleMobile);
         function rightVisible(active){
           main('rCoupleRight').hidden=!active;
           main('rCoupleNormalHint').hidden=!active;
@@ -7179,6 +7231,9 @@
           main('mobileSummary').toggleAttribute('data-couple-preview',active);
           if(opening)host.dispatchEvent(new CustomEvent('couple-pension-feedback',{detail:{opened:true}}));
           if(!active){
+            pendingCouple=null;
+            coupleMobileStamp=null;
+            showCoupleMobile();
             main('rCoupleRightValues').hidden=true;
             main('rCoupleRightStatus').textContent='';
             latestPlan=null;
@@ -7204,10 +7259,15 @@
           main('rCoupleRightShortage').textContent=value && value.shortage!==null ? yen(value.shortage):'実際の積立額を入力すると表示';
           main('rCoupleRightPensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
           main('rCoupleRightPension').textContent=value ? '月'+yen(value.bothMonthly)+'（物価調整前）':'';
-          main('msCoupleMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'—';
-          main('msCoupleShortage').textContent=value ? (value.shortage!==null ? yen(value.shortage):'積立額 未入力') : '—';
-          main('msCouplePensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
-          main('msCouplePension').textContent=value ? '月'+yen(value.bothMonthly):'—';
+          if(pendingCouple?.stamp===stamp || (!pendingCouple && coupleMobileStamp===stamp))return;
+          pendingCouple={value,timing,stamp};
+          if(!value || !coupleNarrow.matches || coupleMobileStamp===null || coupleMobileStamp===stamp){
+            showCoupleMobile();
+          }else{
+            clearTimeout(coupleTimer);
+            mobileBar.setAttribute('data-couple-pending','');
+            coupleTimer=setTimeout(showCoupleMobile,300);
+          }
         }
         function render() {
           const ages=ids.map(age);
