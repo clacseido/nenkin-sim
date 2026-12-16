@@ -1349,8 +1349,8 @@
               <p class="hint" id="rAgeEarly" hidden></p>
               <div class="warn" id="rAgeWarn" role="status"></div>
               <div id="rIdecoFifthAt60Field" hidden>
-                <label class="check-row"><input type="checkbox" id="rIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
-                <p class="hint">60歳以降の任意加入を予定せず、65歳まで老齢基礎年金を受け取らず、iDeCo第5号の条件を満たす場合に選びます。60歳以降の本人のiDeCo上限は月62,000円（企業年金の掛金相当額0円の場合）です。</p>
+                <label class="check-row"><input type="checkbox" id="rIdecoFifthAt60" aria-describedby="rIdecoFifthAt60Hint" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
+                <p class="hint" id="rIdecoFifthAt60Hint">iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が対象です。老齢基礎年金・iDeCoの老齢給付金をどちらも受け取っておらず、企業型DCに自分で掛金を上乗せしていないことなどが条件です。この試算では、60歳以降の本人分は最長65歳まで。月62,000円が上限です（企業年金の掛金相当額0円の場合）。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
               </div>
               <div id="rIdecoFifthField" hidden>
                 <label class="check-row"><input type="checkbox" id="rIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
@@ -1980,8 +1980,8 @@
               <p class="hint" id="fAgeEarly" hidden></p>
               <div class="warn" id="fAgeWarn" role="status"></div>
               <div id="fIdecoFifthAt60Field" hidden>
-                <label class="check-row"><input type="checkbox" id="fIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
-                <p class="hint">60歳以降の任意加入を予定せず、65歳まで老齢基礎年金を受け取らず、iDeCo第5号の条件を満たす場合に選びます。60歳以降の本人のiDeCo上限は月62,000円（企業年金の掛金相当額0円の場合）です。</p>
+                <label class="check-row"><input type="checkbox" id="fIdecoFifthAt60" aria-describedby="fIdecoFifthAt60Hint" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
+                <p class="hint" id="fIdecoFifthAt60Hint">iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が対象です。老齢基礎年金・iDeCoの老齢給付金をどちらも受け取っておらず、企業型DCに自分で掛金を上乗せしていないことなどが条件です。この試算では、60歳以降の本人分は最長65歳まで。月62,000円が上限です（企業年金の掛金相当額0円の場合）。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
               </div>
               <div id="fIdecoFifthField" hidden>
                 <label class="check-row"><input type="checkbox" id="fIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
@@ -7284,6 +7284,7 @@
           if (/NationalPensionPayer$/.test(n)) return '国民年金の保険料は、払った人の税金がどれくらい減るかの計算に入れます。';
           if (/^(Filing|Income$|Misc$|SpouseIncome$)|(?:NationalPension|SocialPremium)/.test(n)) return '所得や控除を、積み立てている間に税金がどれくらい減るかの計算に使います。';
           if (/Kikin|^Fuka$/.test(n)) return '国民年金基金や付加保険料は、毎月の支払いと税金の計算に入れます。貯金には足しません。';
+          if (n === 'IdecoFifthAt60') return 'iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が、条件を満たすとiDeCoを続けられる区分です。';
           if (/Corp(?:Matching|Contrib|Own|Pension)|IdecoFifth|SpouseIdeco/.test(n)) return '会社の年金や加入条件から、iDeCoを使えるか、いくらまで払えるかなどを確認します。';
           if (/^Nisa/.test(n)) return '毎月積み立てるお金のうち、NISAにいくら回すかの計算に使います。';
           if (/^Ideco/.test(n)) return 'iDeCoにいくら積み立てるか、将来いくらになるか、税金がいくら減るかを計算します。';
