@@ -1881,7 +1881,7 @@
             <p class="note" id="rEarlySavingsPeriod" hidden></p>
             <div class="rows">
               <div class="row total-row">
-                <span class="name">節税の合計</span>
+                <span class="name">1年分の節税の合計</span>
                 <span class="val">約<span id="rTaxTotal">69,966</span>円</span>
               </div>
               <div class="row" id="rTaxBlueRow" hidden>
@@ -5109,7 +5109,7 @@
           }, cancellationFeedback));
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
           $("rTaxBenefitDetail").textContent = exitTax === null ? receiptTaxMissing
-            : (householdMatching > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます。"
+            : (householdMatching > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "掛金・保険料で減る税金の累計 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます。"
               + (spouseLumpAssumptionUsed ? " " + spouseLumpBasisShort + "。" : "");
           var eh = $("rExitHint");
           if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取税の目安を表示します。加入した年は西暦4桁で入力します。"
@@ -6059,7 +6059,7 @@
           <div class="ms-item" id="msMonthlyCell"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
           <div class="ms-item" id="msGapCell"><span class="ms-label" id="msGapLabel">老後の目標額との差</span><span class="ms-val" id="msGap">—</span><span class="ms-goal-stamp" id="msGoalStamp" hidden>試算では目標に到達</span></div>
           <div class="ms-item" id="msTargetCell"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
-          <div class="ms-item" id="msTaxCell"><span class="ms-label">節税効果（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
+          <div class="ms-item" id="msTaxCell"><span class="ms-label">掛金などの節税 〜65歳</span><span class="ms-val" id="msTax">—</span></div>
           <div class="ms-item" id="msOwnCell"><span class="ms-label" id="msOwnLabel">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
           <div class="ms-item" id="msActualCell"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
         </div>
