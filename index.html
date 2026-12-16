@@ -156,7 +156,7 @@
       .field label, .field .flabel { display: block; font-weight: 700; font-size: 15.5px; margin-bottom: 3px; letter-spacing: -.01em; }
       .field .hint { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.65; }
       .input-row { display: flex; align-items: center; gap: 12px; }
-      .input-row input[type="number"], .input-row input:is(.money, .premium-input) {
+      .input-row input[type="number"], .input-row input:is(.money, .premium-input, :where(#estPeriod)) {
         flex: 1; min-width: 0; min-height: 56px;
         font: inherit; font-size: 20px; font-weight: 700; text-align: right;
         font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
@@ -166,7 +166,7 @@
       }
       .money-paste-note { color: #8b2d26; }
       @media print { .money-paste-note { display: none !important; } }
-      .input-row input[type="number"]:focus, .input-row input:is(.money, .premium-input):focus {
+      .input-row input[type="number"]:focus, .input-row input:is(.money, .premium-input, :where(#estPeriod)):focus {
         outline: none; border-color: var(--accent); background: var(--surface);
         box-shadow: 0 0 0 4px var(--accent-soft);
       }
@@ -200,6 +200,8 @@
         border: 1px solid var(--warn-line); border-radius: 12px; padding: 10px 14px;
       }
       .warn.show { display: block; }
+      .input-row #estPeriod[aria-invalid="true"] { border-color: var(--warn-ink); }
+      .est-result[data-period-invalid] .est-period-unit { display: none; }
       .monthly-total {
         margin-top: 20px; background: var(--accent-soft); border-radius: 16px;
         padding: 16px 18px; font-size: 14px; line-height: 1.65;
@@ -436,7 +438,7 @@
       @media (prefers-reduced-motion: reduce) {
         #modeReverse, #modeForward { animation: none; }
         .bar > div, .mode-tab, .seg-btn, .radio-row,
-        .input-row input[type="number"], .input-row input:is(.money, .premium-input), .radio-row .custom-amt input[type="number"] { transition: none; }
+        .input-row input[type="number"], .input-row input:is(.money, .premium-input, :where(#estPeriod)), .radio-row .custom-amt input[type="number"] { transition: none; }
       }
 
     
@@ -516,7 +518,7 @@
         border-radius: 2px; padding: 3px 10px; background: var(--surface);
       }
       .field { border-bottom: 1px solid var(--line); }
-      .input-row input[type="number"], .input-row input:is(.money, .premium-input), .input-select {
+      .input-row input[type="number"], .input-row input:is(.money, .premium-input, :where(#estPeriod)), .input-select {
         background: #fffdf6; border: 1.5px solid var(--line-strong);
         border-radius: 4px;
       }
@@ -1090,7 +1092,7 @@
           <div class="range-scale"><span>0円</span><span>5,000万円</span><span>1億円</span></div>
           <div class="man-yen" id="estSavingsMan"></div>
           <div id="estRetirementBlock"><label for="estRetirement" style="margin-top:14px;display:block">退職金の見込み（65歳時点）</label>
-          <p class="hint">会社員の退職金です。自営業・第3号は0円です。受取時の税金（出口）の計算にもこの額を使います。</p>
+          <p class="hint">選んだ世帯の会社員の退職金です。受取時の税金の試算にも使います。別の世帯に切り替えても、同じページで元の世帯に戻せば、この額に戻ります。</p>
           <div class="input-row">
             <input type="text" class="money" id="estRetirement" inputmode="numeric" min="0" step="100000" value="0" />
             <span class="unit">円</span>
@@ -1100,7 +1102,7 @@
           <div class="man-yen" id="estRetirementMan"></div></div>
         </div>
 
-        <div class="est-result">
+        <div class="est-result" id="estResult">
           <p class="hero-label">老後の不足額（総支出 − 年金 − 貯蓄・退職金）</p>
           <div class="shortfall-headline">
             <p class="est-num" id="estOwnAmount"><span id="estOwnApprox">約</span><span id="estOwn">56,020,680</span><span class="yen" id="estOwnUnit">円</span></p>
@@ -1111,11 +1113,11 @@
           <div class="rows">
             <div class="row">
               <span class="name">総支出の目安<small id="estGrossDetail">生活費 月296,829円 × 12か月 × 30年</small></span>
-              <span class="val"><span id="estGross">106,858,440</span>円</span>
+              <span class="val"><span id="estGross">106,858,440</span><span class="est-period-unit">円</span></span>
             </div>
             <div class="row">
               <span class="name">年金でまかなえる額<small id="estPensionDetail">年金 月141,216円 × 12か月 × 30年</small></span>
-              <span class="val"><span id="estPensionCover">50,837,760</span>円</span>
+              <span class="val"><span id="estPensionCover">50,837,760</span><span class="est-period-unit">円</span></span>
             </div>
             <div class="row">
               <span class="name">貯蓄・退職金でまかなえる額<small>65歳時点で用意できている見込みの分</small></span>
@@ -1123,7 +1125,7 @@
             </div>
             <div class="row total-row">
               <span class="name">目標額に反映する金額<small>総支出 − 貯蓄・退職金（年金はステップ2で差し引きます）</small></span>
-              <span class="val"><span id="estTarget">106,858,440</span>円</span>
+              <span class="val"><span id="estTarget">106,858,440</span><span class="est-period-unit">円</span></span>
             </div>
           </div>
           <p class="note" id="estLivingBasis"></p>
@@ -1204,15 +1206,16 @@
 
             <div class="field">
               <label for="estPeriod">受給期間</label>
-              <p class="hint">年金を受け取る前提の年数です。初期値の30年（95歳まで）は、平均余命から逆算した期間ではなく、長生きした場合に資金が尽きないよう余裕を持たせた置き方です。</p>
+              <p class="hint" id="estPeriodHint">年金を何年分で試算するか、1〜35年の整数で入力します。空欄なら30年（65歳からなら95歳まで）で試算します。</p>
               <div class="input-row">
-                <input type="number" id="estPeriod" inputmode="numeric" min="1" max="35" step="1" value="30" />
+                <input type="text" id="estPeriod" inputmode="numeric" autocomplete="off" value="30" aria-describedby="estPeriodHint estPeriodError" />
                 <span class="unit">年</span>
               </div>
               <div class="range-row">
-                <input type="range" id="estPeriodRange" min="5" max="35" step="1" value="30" aria-label="受給期間（年）" />
-                <div class="range-scale"><span>5年</span><span>20年</span><span>35年</span></div>
+                <input type="range" id="estPeriodRange" min="1" max="35" step="1" value="30" aria-label="受給期間（年）" aria-describedby="estPeriodHint" />
+                <div class="range-scale"><span>1年</span><span>18年</span><span>35年</span></div>
               </div>
+              <p class="warn" id="estPeriodError" role="status"></p>
             </div>
 
             <div class="field" id="estLoanField">
@@ -2098,6 +2101,7 @@
 
           <!-- ===== results ===== -->
           <section class="panel" aria-label="順算モードの試算結果">
+            <p class="note" id="fPeriodPrerequisite" role="status" hidden>積立前の不足額を出すには、ステップ1の受給期間を確認してください。掛金と節税の試算には影響しません。</p>
             <div class="hero-result">
               <p class="hero-label">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>） <a class="result-input-jump" href="#fIncome">自分の所得を入力する</a></p>
               <p class="hero-num">約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
@@ -2190,7 +2194,7 @@
       </section>
 
       <!-- ===== detail ===== -->
-      <details class="panel below">
+      <details class="panel below" id="taxCalculationDetails">
         <summary>計算の内訳を見る</summary>
         <div class="detail-body">
           <p class="note" style="margin:0 0 8px" id="dIntro">いま表示中のモードの入力条件で計算した、税額の内訳です。</p>
@@ -2493,6 +2497,19 @@
         var currentMode = "reverse";
         var touched = { living: false, pension: false, period: false, startAge: false, savings: false, loan: false, care: false, housing: false, inflation: false, corp: false };
         var rentAtLivingInput = RENT_AVG;
+        var retirementByHousehold = Object.create(null);
+        function switchRetirementHousehold(nextHousehold) {
+          var estimate = $("estRetirement"), receipt = $("rRetirement");
+          retirementByHousehold[state.household] = {
+            estimate: estimate.value,
+            receiptOverride: receipt.dataset.touched ? receipt.value : null
+          };
+          var next = retirementByHousehold[nextHousehold];
+          estimate.value = next ? next.estimate : "0";
+          receipt.value = next && next.receiptOverride !== null ? next.receiptOverride : "0";
+          if (next && next.receiptOverride !== null) receipt.dataset.touched = "1";
+          else delete receipt.dataset.touched;
+        }
 
         /* ================= ステップ1 ================= */
         var estLiving = $("estLiving"), estRent = $("estRent"),
@@ -2506,6 +2523,14 @@
           return Math.min(540, Math.max(0, Math.floor(parseNum($(id)))));
         }
 
+        function readEstimatePeriod(text) {
+          var value = String(text).trim();
+          if (!value) return {years:30, defaulted:true};
+          if (!/^[0-9０-９]+$/.test(value)) return {years:null, defaulted:false};
+          var years = parseNum({value:value});
+          return {years:Number.isInteger(years) && years >= 1 && years <= 35 ? years : null, defaulted:false};
+        }
+
         function calcEst(scenarioStartAge) {
           var h = HOUSEHOLDS[state.household];
           var rentDifference = radioVal("estHousing") === "rented"
@@ -2514,7 +2539,14 @@
           var living = Math.max(0, parseNum(estLiving) + rentDifference);
           var pensionBase = Math.max(0, parseNum(estPension));
           var startAge = Math.min(75, Math.max(60, Math.round(scenarioStartAge || parseNum(estStartAge) || 65)));
-          var period = Math.min(35, Math.max(1, Math.round(parseNum(estPeriod) || 30)));
+          var periodInput = readEstimatePeriod(estPeriod.value);
+          var periodValid = periodInput.years !== null;
+          var period = periodValid ? periodInput.years : 0;
+          var moneyInputsValid = isValidShortfallTarget(estLiving.value) && isValidShortfallTarget(estPension.value);
+          var inputNotice = !periodValid
+            ? moneyInputsValid ? "ステップ1の受給期間を1〜35年の整数で入力してください。"
+              : "ステップ1の生活費・年金額と受給期間を確認してください。"
+            : "ステップ1の生活費と年金額を確認してください。";
           var retirementEst = state.attribute === "employee" ? Math.max(0, parseNum($("estRetirement"))) : 0;
           var savings = Math.max(0, parseNum(estSavings)) + retirementEst;
           var corp = isEmpHousehold() ? Math.max(0, parseNum(estCorp)) : 0;
@@ -2588,16 +2620,18 @@
             living: living, pensionBase: pensionBase, pensionAdj: pensionAdj,
             pensionMonthly: pensionMonthly, corp: corp, startAge: startAge, corpStartAge: corpStartAge,
             fukaAnnual: fukaAnnual, ownFukaMonths: ownFukaMonths, spouseFukaMonths: spouseFukaMonths, spouseFukaAnnual: spouseFukaAnnual,
-            fund: fund, fundStartAge: fundStartAge, fundEndAge: fundEndAge, fundYears: fundYears,
-            corpYears: Math.max(0, period - corpDelay),
-            adjRate: adjRate, period: period, savings: savings, retirementEst: retirementEst,
-            totalSpend: totalSpend, loanAdd: loanAdd, careAdd: careAdd, pensionGrowth: pensionGrowth,
-            gross: gross, pensionCover: pensionCover, target: target, own: own, ownReal: ownReal,
-            inputsValid: isValidShortfallTarget(estLiving.value) && isValidShortfallTarget(estPension.value)
+            fund: fund, fundStartAge: fundStartAge, fundEndAge: fundEndAge, fundYears: periodValid ? fundYears : null,
+            corpYears: periodValid ? Math.max(0, period - corpDelay) : null,
+            adjRate: adjRate, period: periodInput.years, periodDefaulted: periodInput.defaulted, savings: savings, retirementEst: retirementEst,
+            totalSpend: periodValid ? totalSpend : null, loanAdd: periodValid ? loanAdd : null, careAdd: careAdd, pensionGrowth: pensionGrowth,
+            gross: periodValid ? gross : null, pensionCover: periodValid ? pensionCover : null, target: periodValid ? target : null,
+            own: periodValid ? own : null, ownReal: periodValid ? ownReal : null,
+            moneyInputsValid: moneyInputsValid, inputsValid: periodValid && moneyInputsValid, inputNotice: inputNotice
           };
         }
 
         function pensionCoverDetail(e) {
+          if (e.period === null) return "";
           var detail = e.fund > 0 || e.fukaAnnual > 0 || (e.corp > 0 && e.corpStartAge !== e.startAge)
             ? "公的年金 月" + fmt(e.pensionAdj) + "円を" + e.period + "年"
             : "年金 月" + fmt(e.pensionMonthly) + "円 × 12か月 × " + e.period + "年分";
@@ -2611,9 +2645,10 @@
         }
 
         function renderEstShortfall(e, inflation) {
-          var valid = isValidShortfallTarget(estLiving.value) && isValidShortfallTarget(estPension.value);
+          var valid = e.period !== null && isValidShortfallTarget(estLiving.value) && isValidShortfallTarget(estPension.value);
           var clear = valid && e.own === 0;
-          $("estOwn").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, e.own)) : "生活費・年金額を確認";
+          $("estOwn").innerHTML = valid ? fmtHTML(clear ? 0 : Math.max(1, e.own))
+            : e.period === null ? "受給期間を確認" : "生活費・年金額を確認";
           $("estOwnApprox").hidden = clear || !valid;
           $("estOwnUnit").hidden = !valid;
           $("estOwnClear").hidden = !clear;
@@ -2630,6 +2665,19 @@
           window.__estLast = e;
           var h = HOUSEHOLDS[state.household];
 
+          var periodInvalid = e.period === null;
+          $("estResult").toggleAttribute("data-period-invalid", periodInvalid);
+          var periodError = $("estPeriodError");
+          var periodMessage = periodInvalid ? "受給期間は1〜35年の整数で入力してください。空欄なら30年です。" : "";
+          if (periodError.textContent !== periodMessage) periodError.textContent = periodMessage;
+          periodError.classList.toggle("show", periodInvalid);
+          if (periodInvalid) estPeriod.setAttribute("aria-invalid", "true");
+          else estPeriod.removeAttribute("aria-invalid");
+          if (!periodInvalid) $("estPeriodRange").value = e.period;
+          function showPeriodAmount(id, amount) {
+            if (periodInvalid) $(id).textContent = "—";
+            else animateNum($(id), amount);
+          }
           var ownStatus = renderEstShortfall(e, state.inflation);
           $("estApply").disabled = !e.inputsValid;
           if (!e.inputsValid) $("estApplied").hidden = true;
@@ -2642,21 +2690,24 @@
             ? JSON.stringify([Math.round(parseNum(estLiving)), e.startAge, e.own === 0 ? 0 : Math.max(1, Math.round(e.own)),
                 Number.isInteger(enteredStartAge) && enteredStartAge >= 60 && enteredStartAge <= 75]) : "";
           $("estOwnReal").textContent = !ownStatus.valid
-            ? "生活費と年金の見込み月額を入力してください。"
+            ? periodInvalid ? e.inputNotice : "生活費と年金の見込み月額を入力してください。"
             : ownStatus.clear
             ? "設定した受給期間の合計での試算です。余裕額は受給開始年の生活費に換算した目安です。"
               + (state.inflation > 0 ? "65歳時点の価値に換算した不足額は約" + fmt(e.ownReal) + "円です。" : "")
             : state.inflation > 0
             ? "上の金額は名目額（将来その年に払う額）の合計です。65歳時点の価値に割り戻した実質換算では約" + fmt(e.ownReal) + "円です。生活費、年金、住宅ローンは各年の金額を65歳時点に換算します。介護費用と貯蓄・退職金の見込みは65歳時点の額として扱います。"
             : "物価上昇率0%のため、名目額と実質換算は同じです。";
-          animateNum($("estGross"), e.gross);
-          var gDetail = "生活費 月" + fmt(e.living) + "円 × 12か月 × " + e.period + "年";
-          if (state.inflation > 0) gDetail += "（物価上昇 年" + (state.inflation * 100) + "%で積み上げ。" + e.period + "年目は月約" +
-            fmt(e.living * Math.pow(1 + state.inflation, e.period - 1)) + "円相当）";
-          if (e.loanAdd > 0) gDetail += " ＋ ローン " + fmt(e.loanAdd) + "円";
-          if (e.careAdd > 0) gDetail += " ＋ 介護 " + fmt(e.careAdd) + "円";
+          showPeriodAmount("estGross", e.gross);
+          var gDetail = "";
+          if (!periodInvalid) {
+            gDetail = "生活費 月" + fmt(e.living) + "円 × 12か月 × " + e.period + "年";
+            if (state.inflation > 0) gDetail += "（物価上昇 年" + (state.inflation * 100) + "%で積み上げ。" + e.period + "年目は月約" +
+              fmt(e.living * Math.pow(1 + state.inflation, e.period - 1)) + "円相当）";
+            if (e.loanAdd > 0) gDetail += " ＋ ローン " + fmt(e.loanAdd) + "円";
+            if (e.careAdd > 0) gDetail += " ＋ 介護 " + fmt(e.careAdd) + "円";
+          }
           $("estGrossDetail").textContent = gDetail;
-          animateNum($("estPensionCover"), e.pensionCover);
+          showPeriodAmount("estPensionCover", e.pensionCover);
           $("estPensionDetail").textContent = pensionCoverDetail(e);
           $("estFukaSpouseField").hidden = h.single;
           $("estFukaBenefit").textContent = e.fukaAnnual > 0
@@ -2670,10 +2721,10 @@
           animateNum($("estSavingsCover"), e.savings);
           var erb = $("estRetirementBlock"); if (erb) erb.style.display = state.attribute === "employee" ? "" : "none";
           var er = $("estRetirement"), err = $("estRetirementRange");
-          if (er) { er.disabled = state.attribute !== "employee"; if (state.attribute !== "employee") er.value = "0"; }
+          if (er) er.disabled = state.attribute !== "employee";
           if (err) { err.disabled = state.attribute !== "employee"; if (document.activeElement !== err) err.value = Math.min(50000000, e.retirementEst); }
           manYen($("estRetirementMan"), e.retirementEst);
-          animateNum($("estTarget"), e.target);
+          showPeriodAmount("estTarget", e.target);
           manYen($("estSavingsMan"), e.savings);
 
           // 実際に試算に使う額とその出どころを、項目ごとに表示する。
@@ -2692,9 +2743,10 @@
             : "基礎年金の満額";
           var pensionStartBasis = e.startAge === 65 ? "65歳から、" + pensionBasis
             : e.startAge + "歳から。65歳開始なら月" + fmt(e.pensionBase) + "円、" + pensionBasis;
-          $("estPremise").textContent = e.inputsValid
+          $("estPremise").textContent = e.moneyInputsValid
             ? "試算に使う生活費：月" + fmt(e.living) + "円（" + livingBasis + "）。"
               + "公的年金：月" + fmt(e.pensionAdj) + "円（" + pensionStartBasis + "）。"
+              + (e.periodDefaulted ? "受給期間は空欄のため30年で試算します。" : "")
             : "生活費と公的年金は、それぞれ0円以上の金額を入れてください。";
 
           // 開始年齢の補正表示
@@ -2839,7 +2891,7 @@
         function renderEarlyIdecoGuide(id, estimate, stopMonths) {
           var guide = $(id);
           if (!guide) return;
-          guide.hidden = !estimate.inputsValid || !(stopMonths > 0);
+          guide.hidden = !(id.charAt(0) === "f" ? estimate.moneyInputsValid : estimate.inputsValid) || !(stopMonths > 0);
           var ageText = guide.querySelector("[data-early-ideco-age]");
           var coupleText = guide.querySelector("[data-early-ideco-couple]");
           if (coupleText) coupleText.hidden = String(state.household).indexOf("couple_") !== 0;
@@ -3751,7 +3803,7 @@
           updateIncomeSummary(income);
 
           // --- 逆算 ---
-          var base = e.pensionCover;
+          var base = e.pensionCover === null ? 0 : e.pensionCover;
           var showSmallEstimate = state.attribute === "self";
           var showSpouseSmallEstimate = spouseTaxAttr() === "self";
           $("rSmallEstimateFields").hidden = !showSmallEstimate;
@@ -3951,6 +4003,7 @@
           var plannedIdecoFV = plannedOwnIdeco.newSavings + plannedSpouseIdeco.newSavings;
           var paidAt65 = paidTotal + plannedOwnIdeco.existingChange + plannedSpouseIdeco.existingChange;
           var shortfall = Math.max(0, target - base - paidAt65);
+          if (e.period === null) shortfall = 0;
           var plannedReleasedPremium = futureFifthMonths > 0 || pensionStopMonths > 0 ? kikinMonthly : 0;
           var plannedReleasedSmall = pensionStopMonths > 0 ? allocSmall : 0;
           var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse + plannedReleasedPremium + plannedReleasedSmall;
@@ -4659,9 +4712,12 @@
           $("rPensionSync").textContent = "月" + fmt(monthly) + "円";
           $("rPensionSyncDetail").innerHTML =
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
-          $("rPeriodSync").textContent = periodYears + "年分";
+          $("rPeriodSync").textContent = e.period === null ? "受給期間を確認"
+            : periodYears + "年分" + (e.periodDefaulted ? "（空欄のため）" : "");
           $("rMainResults").toggleAttribute("data-step1-invalid", !e.inputsValid);
           $("rPrerequisite").hidden = e.inputsValid;
+          var prerequisiteMessage = e.inputNotice + "入力がそろうと試算が表示されます。";
+          if ($("rPrerequisite").textContent !== prerequisiteMessage) $("rPrerequisite").textContent = prerequisiteMessage;
           $("printBtn").disabled = !e.inputsValid;
           var targetValid = e.inputsValid
             ? renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value)
@@ -4676,7 +4732,7 @@
           $("rActualOutcome").dataset.actualSnapshot = targetValid && Number.isFinite(difference)
             ? JSON.stringify([target, actualMonthly, difference, Boolean(hasActual)]) : "";
           renderActualOutcome(hasActual, targetValid, difference, periodYears, state.inflation);
-          if (!e.inputsValid && hasActual) $("rActualOutcome").textContent = "ステップ1の生活費と年金額を確認してください。";
+          if (!e.inputsValid && hasActual) $("rActualOutcome").textContent = e.inputNotice;
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
             + (paidTotal > 0 ? " − " + (growthBalance > 0 ? "現在の残高の65歳時点の見込み" : "現在の残高") + " <b>" + fmt(paidAt65) + "円</b>" : "");
           var san = $("rStartAgeNote");
@@ -4695,7 +4751,7 @@
             var kind = age < 65 ? "繰上げ" : age > 65 ? "繰下げ" : "";
             btn.innerHTML = age + "歳" + (diff === 0 ? "（現在）" : "（" + (diff > 0 ? "+" : "−") + Math.abs(diff) + "年）") + (kind ? " " + kind : "") + "<br />" + adj;
           });
-          $("rPremiseSummary").textContent = "前提：物価上昇 年" + (state.inflation * 100) + "%・運用利回り 年" + (rRate * 100) + "%・年金受給開始 " + e.startAge + "歳・受給期間 " + periodYears + "年";
+          $("rPremiseSummary").textContent = "前提：物価上昇 年" + (state.inflation * 100) + "%・運用利回り 年" + (rRate * 100) + "%・年金受給開始 " + e.startAge + "歳・受給期間 " + (periodYears === null ? "要確認" : periodYears + "年");
           $("rRateWarn").classList.toggle("show", rRate >= 0.10);
           var aw = $("rAffordWarn");
           if (state.incomeTouched && shortfall > 0 && income <= 0) {
@@ -5023,18 +5079,18 @@
               if (!retEl.dataset.touched) retEl.value = retirementAmt.toLocaleString("ja-JP");
             } else {
               retEl.disabled = true;
-              retEl.value = "0";
             }
             var retRange = $("rRetirementRange");
             if (retRange) {
               retRange.disabled = retEl.disabled;
-              if (document.activeElement !== retRange) retRange.value = Math.min(50000000, Math.max(0, parseNum(retEl)));
+              if (document.activeElement !== retRange) retRange.value = Math.min(50000000, retirementAmt);
             }
           }
           $("rSavingsRow").hidden = actualOutFV <= 0;
           animateNum($("rSavingsNeeded"), actualOutFV);
           if (!targetValid) {
-            $("rGapText").textContent = e.inputsValid ? "目標額を入力してください" : "ステップ1の生活費と年金額を確認してください";
+            $("rGapText").textContent = e.inputsValid ? "目標額を入力してください"
+              : e.period === null ? e.inputNotice : "ステップ1の生活費と年金額を確認してください";
           } else if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (difference < 0) {
@@ -5083,7 +5139,10 @@
             }
           }
 
-          if (currentMode === "reverse") renderDetail(tm, tb);
+          if (currentMode === "reverse") {
+            $("taxCalculationDetails").hidden = e.period === null;
+            if (e.period !== null) renderDetail(tm, tb);
+          }
         }
 
         /* ================= 順算モード ================= */
@@ -5123,6 +5182,7 @@
 
           // iDeCo（属性別の上限に丸め＋注意表示）
           var pension = calcEst();
+          $("fPeriodPrerequisite").hidden = pension.period !== null;
           var years = 65 - age;
           var months = years * 12;
           var pensionStopMonths = monthsAfterEarlyPension(age, pension);
@@ -5306,7 +5366,10 @@
             idecoSaving:idecoSaving,
             principal:principalTotal, fv0:fv0, fv1:fv1, fv3:fv3
           });
-          if (currentMode === "forward") renderDetail(tm, tb);
+          if (currentMode === "forward") {
+            $("taxCalculationDetails").hidden = false;
+            renderDetail(tm, tb);
+          }
         }
 
         /* ================= イベント配線 ================= */
@@ -5317,6 +5380,7 @@
         for (var i = 0; i < householdRadios.length; i++) {
           householdRadios[i].addEventListener("change", function () {
             if (state.household !== this.value) {
+              switchRetirementHousehold(this.value);
               state.spouseCorpContrib = 0;
               state.spouseCorpMatching = false;
               state.spouseCorpOwn = 0;
@@ -5353,6 +5417,7 @@
             if (state.household === "couple_one_emp") state.spouseIdeco = state.cat3Selected;
             state.spouseIncome = 0;
             syncSpouseIncomeInputs();
+            renderEst();
             onAttributeChange();
           });
         }
@@ -6230,7 +6295,8 @@
           }
           function build() {
             if (window.__estLast && !window.__estLast.inputsValid) {
-              document.getElementById('printSheet').innerHTML = '<h2>老後資金シミュレーター</h2><p>ステップ1の生活費と年金額を確認してください。入力がそろうまで試算結果は印刷できません。</p>';
+              writePrintSheet('<h2>老後資金シミュレーター</h2><p>' + escapedPrintText(window.__estLast.inputNotice)
+                + '入力がそろうまで試算結果は印刷できません。</p>');
               return;
             }
             var now = new Date();
@@ -6276,6 +6342,7 @@
             var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div>'
               + '<h2>老後資金シミュレーター（逆算式） 結果シート</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
+            var estimate = window.__estLast;
             var shortfallText = txt('rShortfall');
             var shortfallKpi = shortfallText === '目標額を確認' ? shortfallText : (shortfallText === '0' ? '0円' : '約' + shortfallText + '円');
             html += '<div class="ps-kpi"><div><span>積立前の老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
@@ -6293,13 +6360,13 @@
               + row('付加年金の年額', window.__estLast && window.__estLast.fukaAnnual ? window.__estLast.fukaAnnual.toLocaleString('ja-JP') + '円' : '')
               + row('国民年金基金の月額と受給期間', window.__estLast && window.__estLast.fund > 0
                 ? window.__estLast.fund.toLocaleString('ja-JP') + '円／月、' + window.__estLast.fundStartAge + '歳から' + (window.__estLast.fundEndAge !== Infinity ? window.__estLast.fundEndAge + '歳の手前まで' : '終身') : '')
-              + row('受給期間', val('estPeriod') ? val('estPeriod') + '年' : '')
+              + row('受給期間', estimate ? estimate.period + '年' + (estimate.periodDefaulted ? '（空欄のため）' : '') : '')
               + row('年金受給開始年齢', val('estStartAge') ? val('estStartAge') + '歳' : '')
               + row('物価上昇率の想定', infl ? infl.textContent.trim() : '')
               + row('住居', checkedLabel('estHousing'))
               + row('家賃（月額）', (document.querySelector('input[name="estHousing"]:checked') || {}).value === 'rented' ? val('estRent') + '円' : '')
               + row('貯蓄の見込み（65歳時点・退職金を除く）', val('estSavings') ? val('estSavings') + '円' : '')
-              + row('退職金の見込み（65歳時点）', val('estRetirement') && val('estRetirement') !== '0' ? val('estRetirement') + '円' : '')
+              + row('退職金の見込み（65歳時点）', estimate && estimate.retirementEst > 0 ? estimate.retirementEst.toLocaleString('ja-JP') + '円' : '')
               + row('住宅ローン返済（月額）', (document.querySelector('input[name="estHousing"]:checked') || {}).value !== 'rented' && (document.querySelector('input[name="estLoanHas"]:checked') || {}).value === 'yes' ? val('estLoanMonthly') + '円（' + val('estLoanEndAge') + '歳まで）' : '')
               + row('介護費用', (document.getElementById('estCare') || {}).checked ? '含める（1人 約542万円 × 人数分）' : '含めない')
               + '</table>';
@@ -6373,7 +6440,7 @@
               + row('運用する配偶者のiDeCo現在残高', !document.getElementById('rSpouseIdecoGrowthField').hidden && val('rSpouseIdecoGrowthBalance') ? val('rSpouseIdecoGrowthBalance') + '円' : '')
               + row('iDeCoの年金受取期間', !document.getElementById('rAnnuityYearsWrap').hidden ? (val('rAnnuityYears') || '20') + '年' : '')
               + row('受取期間・年額の試算', /受取年額を入力した試算|受取期間を指定した試算/.test(txt('rExitDetail')) ? txt('rExitDetail') : '')
-              + row('退職金の見込額（受取時）', val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
+              + row('退職金の見込額（受取時）', !document.getElementById('rRetirement')?.disabled && val('rRetirement') && val('rRetirement') !== '0' ? val('rRetirement') + '円' : '')
               + row('一時金の控除の前提', !document.getElementById('rLumpOwnInputs').hidden && !val('rLumpOwnDeduction') ? '受取順・受取年や期間の重複による調整は自動判定していません。' : '')
               + row('本人の退職所得控除の残額', !document.getElementById('rLumpOwnInputs').hidden && val('rLumpOwnDeduction') ? val('rLumpOwnDeduction') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
@@ -6528,10 +6595,6 @@
             num.value = rng.value;
             num.dispatchEvent(new Event('input', { bubbles: true }));
           });
-          num.addEventListener('input', function () {
-            var v = parseFloat(num.value);
-            if (!isNaN(v)) rng.value = Math.min(50, Math.max(5, v));
-          });
         })();
         function fmtAmt(v) {
           v = Math.round(v);
@@ -6650,12 +6713,15 @@
           var summaryRoot = document.getElementById('mobileSummary');
           if (summaryRoot) summaryRoot.toggleAttribute('data-step1-invalid', !isForward && invalidStep1);
           var prerequisite = document.getElementById('msPrerequisite');
-          if (prerequisite) prerequisite.hidden = isForward || !invalidStep1;
+          if (prerequisite) {
+            prerequisite.hidden = isForward || !invalidStep1;
+            if (invalidStep1) setSummaryText(prerequisite, window.__estLast.inputNotice);
+          }
           var source = document.getElementById('rGapText');
           var reverse = reverseSummaryAmounts(source);
           setSummaryText(document.getElementById('msTargetLabel'), isForward ? 'ステップ1の目標額' : '老後の目標額');
           if (isForward && t && mt) {
-            if (invalidStep1) setSummaryText(mt, '入力を確認');
+            if (invalidStep1) setSummaryText(mt, window.__estLast.period === null ? '受給期間を確認' : '入力を確認');
             else renderSummaryAmount(mt, parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
           }
           if (!isForward && mt) {
@@ -6682,8 +6748,8 @@
           var own = document.getElementById('estOwn');
           var mo = document.getElementById('msOwn');
           if (own && mo) {
-            if (own.textContent.trim() === '生活費・年金額を確認') {
-              if (mo.textContent !== '入力を確認') mo.textContent = '入力を確認';
+            if (invalidStep1) {
+              setSummaryText(mo, window.__estLast.period === null ? '受給期間を確認' : '入力を確認');
             } else renderSummaryAmount(mo, parseAmt(own.textContent), function (v) {
               return (isForward ? '約' : '') + fmtSummaryYen(v);
             });
@@ -7081,7 +7147,12 @@
             if (/^est(Savings|Retirement)/.test(n)) return '貯金や退職金の見込みを差し引いて、これから備えるお金を出します。';
             if (/^est(Loan|Care)/.test(n)) return 'ローンの返済や介護にかかるお金を、老後に使うお金の計算に入れます。';
             if (n === 'estInflation') return '物の値段がどれくらい上がるかをもとに、将来の生活費と年金を見積もります。';
-            if (n === 'estPeriod') return '老後に使うお金と年金を、何年分で計算するかを設定します。';
+            if (n === 'estPeriod') {
+              var estimatePeriod = window.__estLast;
+              if (estimatePeriod && estimatePeriod.period === null) return '受給期間を1〜35年の整数で入力すると、老後の不足額を試算できます。';
+              if (estimatePeriod && estimatePeriod.periodDefaulted) return '受給期間が空欄なので、老後に使うお金と年金を30年分で試算します。';
+              return '老後に使うお金と年金を、何年分で計算するかを設定します。';
+            }
             if (n === 'estStartAge') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
             if (/^est(Preset|Pension|Corp|Fuka|Fund)/.test(n)) return '年金で、老後に使うお金のうちどれだけ払えるかを計算します。';
             if (n === 'estApply') return 'ステップ1で出した金額を、ステップ2の目標に入れました。';
@@ -8168,7 +8239,7 @@
           if (!api?.calcEst || host.hidden) return;
           const e=api.calcEst(65);
           if (e.inputsValid === false) {
-            const message='ステップ1の生活費と年金額を確認してください。';
+            const message=e.inputNotice;
             get('split').textContent='';
             get('status').textContent=message;
             rightPlan(null,message);
