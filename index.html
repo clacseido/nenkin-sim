@@ -5290,6 +5290,32 @@
           var el = $(a.getAttribute("data-jump"));
           if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { el.focus({ preventScroll: true }); }, 600); }
         });
+        // スライダー操作時、影響する結果が画面外なら該当部分へ戻す
+        var sliderTargets = {
+          estLivingRange: "estOwn", estRentRange: "estOwn",
+          estRetirementRange: "estOwn", estPeriodRange: "estOwn", estStartAgeRange: "estOwn",
+          estPensionRange: "estOwn", estLoanMonthlyRange: "estOwn", estLoanEndAgeRange: "estOwn", estCorpRange: "estOwn",
+          rTargetRange: "rMonthlyTotal", rCorpContribRange: "rMonthlyTotal", rCorpOwnRange: "rTaxTotal", rSmallLimitRange: "rMonthlyTotal",
+          rAgeRange: "rMonthlyTotal", rRateRange: "rMonthlyTotal",
+          rIdecoLimitRange: "rMonthlyTotal", rNisaLimitRange: "rMonthlyTotal", rKikinRange: "rMonthlyTotal",
+          rActualRange: "rGapText", rIncomeRange: "rTaxTotal", rMiscRange: "rTaxTotal", rSpouseIncomeRange: "rTaxTotal",
+          rRetirementRange: "rExitTax",
+          fAgeRange: "fMonthlyTotal", fIdecoRange: "fMonthlyTotal", fSmallRange: "fMonthlyTotal",
+          fIncomeRange: "fMonthlyTotal", fMiscRange: "fMonthlyTotal", fSpouseIncomeRange: "fMonthlyTotal"
+        };
+        document.addEventListener("input", function (ev) {
+          var t = ev.target;
+          if (!t || t.type !== "range") return;
+          if (window.innerWidth <= 879) return; // モバイルでは自動スクロールしない
+          var targetId = sliderTargets[t.id];
+          if (!targetId) return;
+          var el = $(targetId);
+          if (!el) return;
+          var r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
         var jy = $("rJoinYear");
@@ -6927,11 +6953,9 @@
               : label.closest('.ms-item').querySelector('.ms-val')) : node && node.closest(selector);
             if (el && states.has(el)) affected.add(el);
           });
+          if (!mobile.matches) return;
           var visible = field ? new Set(Array.from(affected).filter(onscreen)) : new Set();
-          affected.forEach(function (el) {
-            var sameHouseholdMetric = !field || field.name !== 'estHousehold' || el.closest('.est-result');
-            capture(el,visible.has(el) && sameHouseholdMetric);
-          });
+          affected.forEach(function (el) { capture(el,visible.has(el)); });
         });
         targets.forEach(function (el) {
           states.set(el, sample(el));
@@ -6941,6 +6965,7 @@
           observer.observe(label, {childList:true, characterData:true, subtree:true});
         });
         function eventControl(ev) {
+          if (!mobile.matches) return null;
           var node = ev.composedPath ? ev.composedPath()[0] : ev.target;
           if (!node || !node.matches || !node.matches('input, select, button')) return null;
           var root = node.getRootNode();
@@ -6954,13 +6979,10 @@
           if (!ev.isTrusted) return;
           var el = eventControl(ev);
           if (!el) return;
-          // On desktop the household presets compare the same Step 1 monetary totals.
-          // Keep mobile and other radio controls on the existing reset path.
-          var desktopHousehold = !mobile.matches && el.type === 'radio' && el.checked && el.name === 'estHousehold';
-          if (!desktopHousehold && (el.name === 'estHousehold' || el.type === 'radio')) {reset(); return;}
+          if (el.name === 'estHousehold' || el.type === 'radio') {reset(); return;}
           begin(el);
           if (pointerId !== null) return;
-          if (desktopHousehold || ev.type === 'change' || el.matches('select') || /^(range|checkbox)$/.test(el.type)) schedule();
+          if (ev.type === 'change' || el.matches('select') || /^(range|checkbox)$/.test(el.type)) schedule();
         }
         document.addEventListener('input', onInput, true);
         document.addEventListener('change', onInput, true);
@@ -6996,7 +7018,12 @@
         if (summary) mode.observe(summary,{attributes:true,attributeFilter:['data-couple-preview']});
         if (forward) mode.observe(forward,{attributes:true,attributeFilter:['hidden']});
         [mobile,reduced].forEach(function (mq) {
-          if (mq.addEventListener) mq.addEventListener('change', reset); else if (mq.addListener) mq.addListener(reset);
+          function clearMotionAfterPreferenceChange() {
+            reset();
+            targets.forEach(function (el) { states.set(el,sample(el)); });
+          }
+          if (mq.addEventListener) mq.addEventListener('change', clearMotionAfterPreferenceChange);
+          else if (mq.addListener) mq.addListener(clearMotionAfterPreferenceChange);
         });
         window.addEventListener('beforeprint', reset);
         window.addEventListener('blur', reset);
@@ -7029,6 +7056,123 @@
               var delta = rowY - inputY;
               if (Math.abs(delta) > 40) panel.scrollBy({ top: delta, behavior: 'smooth' });
             }
+          }, 50);
+        }
+        document.addEventListener('change', align);
+      })();
+    </script>
+    <script>
+      (function () {
+        if (!window.MutationObserver) return;
+        var pc = window.matchMedia('(min-width: 880px)');
+        var resultSelector = '.val, .hero-num, .gap-num';
+        var targets = document.querySelectorAll(resultSelector);
+        var previous = new WeakMap();
+        var pulseEnd = new WeakMap();
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+        targets.forEach(function (el) { previous.set(el, el.textContent); });
+        function amount(text) {
+          var m = String(text).replace(/[,\s]/g, '').match(/([-−]?)([0-9]+(?:\.[0-9]+)?)(億)?([0-9]*)?(万)?([0-9]*)?/);
+          if (!m) return null;
+          var sign = m[1] ? -1 : 1;
+          if (m[3]) return sign * (Number(m[2]) * 100000000 + (m[5] ? Number(m[4]) * 10000 + Number(m[6]) : Number(m[4] || 0)));
+          if (m[5]) return sign * (Number(m[2]) * 10000 + Number(m[6] || 0));
+          return sign * Number(m[2]);
+        }
+        function pulse(el) {
+          if (reducedMotion && reducedMotion.matches) return;
+          el.classList.add('num-anim');
+          pulseEnd.set(el, setTimeout(function () {
+            el.classList.remove('num-anim');
+            pulseEnd.delete(el);
+          }, 260));
+        }
+        function clearPulse(el) {
+          if (!pulseEnd.has(el)) return;
+          clearTimeout(pulseEnd.get(el));
+          pulseEnd.delete(el);
+          el.classList.remove('num-anim');
+        }
+        // Show the actual calculated value immediately; mark its net change once input pauses.
+        function changeQueue(mark) {
+          var pending = new Map(), timer = null;
+          return {
+            add: function (key, before, after) {
+              var first = pending.get(key);
+              pending.set(key, { before: first ? first.before : before, after: after });
+              clearTimeout(timer);
+              timer = setTimeout(function () {
+                pending.forEach(function (pair, el) { mark(el, pair.before, pair.after); });
+                pending.clear();
+                timer = null;
+              }, 160);
+            },
+            drop: function (key) { pending.delete(key); },
+            reset: function () { clearTimeout(timer); timer = null; pending.clear(); }
+          };
+        }
+        var results = changeQueue(function (el, from, to) {
+          var before = amount(from), after = amount(to);
+          if (!pc.matches || before === null || after === null || before === after || el.closest('[hidden]')) return;
+          el.setAttribute('data-arrow', after > before ? '▲' : '▼');
+          pulse(el);
+        });
+        var obs = new MutationObserver(function (muts) {
+          muts.forEach(function (m) {
+            var target = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+            var el = target && target.closest(resultSelector);
+            if (!el) return;
+            var now = el.textContent, before = previous.get(el);
+            if (before === now) return;
+            previous.set(el, now);
+            if (!pc.matches) return;
+            results.add(el, before, now);
+            clearPulse(el);
+            el.removeAttribute('data-arrow');
+          });
+        });
+        targets.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
+
+        function resetDesktopCues() {
+          results.reset();
+          targets.forEach(function (el) {
+            previous.set(el, el.textContent);
+            clearPulse(el);
+            el.removeAttribute('data-arrow');
+          });
+        }
+        if (pc.addEventListener) pc.addEventListener('change',resetDesktopCues);
+        else if (pc.addListener) pc.addListener(resetDesktopCues);
+      })();
+    </script>
+    <script>
+      (function () {
+        // PC: 左の入力欄にフォーカスしたら、右の該当結果が同じ水平ラインに来るようスクロールする
+        var map = {
+          estAge: 'estOwn', estSavings: 'estOwn', estPension: 'rBaseAmount', estPeriod: 'rBaseAmount',
+          rTarget: 'rShortfall', rActualMonthly: 'rProjected', rIncome: 'rTaxTotal', rRetirement: 'rExitTax'
+        };
+        function align(ev) {
+          if (window.innerWidth < 880) return;
+          var id = ev.target && ev.target.id;
+          var targetId = map[id];
+          if (!targetId && ev.target && ev.target.name === 'rExitMethod') targetId = 'rExitTax';
+          if (!targetId && ev.target && ev.target.name === 'rFiling') targetId = 'rTaxTotal';
+          if (!targetId) return;
+          var input = ev.target;
+          var result = document.getElementById(targetId);
+          if (!result) return;
+          var row = result.closest('.row, .hero-result, .est-result') || result;
+          setTimeout(function () {
+            var panel = row.closest('.panel');
+            if (panel && panel.scrollHeight > panel.clientHeight) {
+              var inputY = input.getBoundingClientRect().top;
+              var rowY = row.getBoundingClientRect().top;
+              var delta = rowY - inputY;
+              if (Math.abs(delta) > 40) panel.scrollBy({ top: delta, behavior: 'smooth' });
+            }
+            row.classList.add('flash');
+            setTimeout(function () { row.classList.remove('flash'); }, 900);
           }, 50);
         }
         document.addEventListener('change', align);
