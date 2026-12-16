@@ -5951,6 +5951,61 @@
             if (!v) return '';
             return '<tr' + (hero ? ' class="hero"' : '') + '><td>' + name + '</td><td class="v">' + v + '</td></tr>';
           }
+          function isForwardPrint() {
+            var panel = document.getElementById('modeForward');
+            return !!panel && !panel.hidden;
+          }
+          function escapedPrintText(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          }
+          function forwardRow(label, value) {
+            return row(escapedPrintText(label), escapedPrintText(value));
+          }
+          function forwardVisible(id) {
+            var el = document.getElementById(id);
+            return !!el && !el.hidden;
+          }
+          function forwardYen(id, approx) {
+            var amount = txt(id);
+            return /^[\d,億万]+$/.test(amount) ? (approx ? '約' : '') + amount + '円' : amount;
+          }
+          function buildForward(date) {
+            var label = '老後資金シミュレーター（順算） 結果シート';
+            var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div><h2>' + label + '</h2>'
+              + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
+            html += '<div class="ps-kpi"><div><span>毎月の掛金合計</span><b>' + escapedPrintText(txt('fMonthlyTotal'))
+              + '</b></div><div><span>節税の目安（年額）</span><b>' + escapedPrintText(forwardYen('fTotalSaving', true))
+              + '</b></div><div><span>掛金分の節税（65歳まで）</span><b>' + escapedPrintText(forwardYen('fCumulativeSaving', true)) + '</b></div></div>';
+            html += '<div class="ps-sec"><h3>試算の前提</h3><table>'
+              + forwardRow('世帯タイプ', checkedLabel('estHousehold'))
+              + forwardRow('積み立てる期間', txt('fPeriodLabel'))
+              + forwardRow('節税計算用の所得', txt('fTaxPremise'))
+              + forwardRow('掛金の合計（年額）', forwardYen('fYearlyTotal'))
+              + '</table></div>';
+            html += '<div class="ps-sec"><h3>節税の内訳（年額）</h3><table>'
+              + forwardRow('所得税', forwardYen('fIncomeTaxSaving', true))
+              + forwardRow('住民税（標準税率で概算）', forwardYen('fResidentTaxSaving', true))
+              + (forwardVisible('fTaxBlueRow') ? forwardRow('青色申告による分', forwardYen('fTaxBlue', true)) : '')
+              + (forwardVisible('fTaxContribRow') ? forwardRow('掛金による分', forwardYen('fTaxContrib', true)) : '')
+              + (forwardVisible('fTaxSpouseRow') ? forwardRow('うち配偶者の掛金による分', forwardYen('fTaxSpouse', true)) : '')
+              + forwardRow('税金の計算で所得から引く年額（所得控除額）', forwardYen('fDeductionTotal'))
+              + '</table></div>';
+            html += '<div class="ps-sec"><h3>65歳までの積立元本</h3><table>'
+              + forwardRow('iDeCoと小規模企業共済の合計', forwardYen('fPrincipalTotal'))
+              + forwardRow('iDeCo', forwardYen('fIdecoPrincipal'))
+              + (forwardVisible('fSmallRow') ? forwardRow('小規模企業共済', forwardYen('fSmallPrincipal')) : '')
+              + (forwardVisible('fKikinRow') ? forwardRow('国民年金基金・付加保険料（上の合計に含めない）', forwardYen('fKikinPrincipal')) : '')
+              + '</table></div>';
+            html += '<div class="ps-sec"><h3>iDeCoの運用例（65歳・受取時の税引前）</h3><table>'
+              + [0, 1, 3].map(function (rate) {
+                return forwardRow('年' + rate + '%', txt('fv' + rate) + '（元本との差 ' + txt('fv' + rate + 'gain') + '）');
+              }).join('') + '</table></div>';
+            ['fMatchingTotalNote', 'fFifthDetail', 'fIdecoZeroSaving', 'fTaxNote'].forEach(function (id) {
+              if (forwardVisible(id) && txt(id)) html += '<p class="ps-note">' + escapedPrintText(txt(id)) + '</p>';
+            });
+            html += '<p class="ps-note">65歳までの節税額には、青色申告による分を含みません。運用例は入力した手数料を差し引いて月複利で試算し、運用成果を保証しません。</p>';
+            return html;
+          }
           function build() {
             if (window.__estLast && !window.__estLast.inputsValid) {
               document.getElementById('printSheet').innerHTML = '<h2>老後資金シミュレーター</h2><p>ステップ1の生活費と年金額を確認してください。入力がそろうまで試算結果は印刷できません。</p>';
@@ -5958,6 +6013,10 @@
             }
             var now = new Date();
             var date = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+            if (isForwardPrint()) {
+              writePrintSheet(buildForward(date));
+              return;
+            }
             var infl = document.querySelector('#estInflSeg button.active');
             var matching = document.getElementById('rCorpMatching');
             var matchingPrint = matching && matching.checked
@@ -6132,6 +6191,9 @@
             html += '<p class="ps-note">※ このシートは平均値をもとにした目安です。実際の年金額・支出・税額は、加入歴や収入、制度改正により変わります。'
               + '物価上昇率を想定した場合、支出はその率で、年金はマクロ経済スライドを考慮して物価上昇率から0.3ポイント差し引いた率で積み上げています。'
               + '計算の前提の詳細はシミュレーションのページをご覧ください。</p><div class="ps-foot">くらしの制度メモ／制度情報同盟　老後資金シミュレーター（逆算式）　https://clacseido.github.io/nenkin-sim/</div>';
+            writePrintSheet(html);
+          }
+          function writePrintSheet(html) {
             var sheet = document.getElementById('printSheet');
             sheet.innerHTML = html;
             // なるべく2ページに収まるよう縮小率を自動調整する（A4・余白8mmの1ページ分は約1060px）
@@ -6149,7 +6211,7 @@
             var now = new Date();
             var d = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
             var attr = checkedLabel('attrSel').replace(/[\\/:*?"<>|]/g, '');
-            document.title = '老後資金シミュレーター（逆算式）結果シート' + (attr ? '_' + attr : '') + '_' + d;
+            document.title = '老後資金シミュレーター（' + (isForwardPrint() ? '順算' : '逆算式') + '）結果シート' + (attr ? '_' + attr : '') + '_' + d;
           }
           var btn = document.getElementById('printBtn');
           if (btn) btn.addEventListener('click', function () { build(); setFileTitle(); window.print(); });
