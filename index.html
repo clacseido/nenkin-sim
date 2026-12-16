@@ -125,6 +125,20 @@
         .panel-inputs { position: sticky; top: 128px; }
         .layout > .panel:not(.panel-inputs) { position: sticky; top: 128px; max-height: calc(100vh - 144px); overflow-y: auto; scrollbar-width: thin; }
       }
+      .result-input-jump { display: none; }
+      @media screen and (min-width: 880px) {
+        .result-input-jump:not([hidden]) {
+          display: inline-block; margin-inline-start: .45em; min-block-size: 24px;
+          color: var(--accent-strong); font-size: 13px; font-weight: 600;
+          line-height: 24px; letter-spacing: normal; text-decoration: underline;
+          text-underline-offset: .15em;
+        }
+        .result-input-jump:focus-visible,
+        .panel-inputs .input-row input[data-result-input-focus]:focus,
+        .panel-inputs input[type="radio"][data-result-input-focus]:focus {
+          outline: 2px solid var(--accent); outline-offset: 3px;
+        }
+      }
       .panel {
         background: var(--surface); border: 1px solid var(--line);
         border-radius: 24px; box-shadow: var(--shadow); padding: 30px 28px;
@@ -1442,7 +1456,7 @@
             <div class="field">
               <label>受取時の税金（出口）の前提</label>
               <p class="hint" id="rExitHint">iDeCo・小規模企業共済を受け取るときの税額の目安を計算します。加入した年は西暦4桁で入力します。</p>
-              <div class="radio-group" role="radiogroup" aria-label="受取方法">
+              <div class="radio-group" id="rReceiptOptions" role="radiogroup" aria-label="受取方法">
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="lump" checked /> 一時金で受け取る（退職所得）</label>
                 <label class="radio-row"><input type="radio" name="rExitMethod" value="annuity" /> 年金で受け取る（公的年金等の雑所得）</label>
               </div>
@@ -1719,7 +1733,7 @@
             </section>
             <p class="hint" id="rCoupleNormalHint" hidden>以下は今までの通常試算です。夫婦別の受け取り開始年齢は、上の「夫婦それぞれの受け取り開始を変えた結果」に反映します。</p>
             <div class="hero-result">
-              <p class="hero-label">老後の不足額（目標額 − 年金 − 入力した制度の残高）</p>
+              <p class="hero-label">老後の不足額（目標額 − 年金 − 入力した制度の残高） <a class="result-input-jump" href="#rTarget">目標額を見直す</a></p>
               <div class="shortfall-headline">
                 <p class="hero-num" id="rShortfallAmount"><span id="rShortfallApprox">約</span><span id="rShortfall">5,765,600</span><span class="yen" id="rShortfallUnit">円</span></p>
                 <small class="shortfall-headroom" id="rShortfallHeadroom" hidden></small>
@@ -1797,7 +1811,7 @@
               <p class="note" id="rActualTaxNote" hidden></p>
             </div>
 
-            <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span></h3>
+            <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span> <a class="result-input-jump" href="#rIncome">自分の所得を入力する</a></h3>
             <div class="rows">
               <div class="row total-row">
                 <span class="name">節税の合計</span>
@@ -1845,7 +1859,7 @@
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
               </div>
               <div class="row">
-                <span class="name">受取時の税金の目安<small id="rExitDetail">一時金受取（退職所得）の概算です</small></span>
+                <span class="name">受取時の税金の目安 <a class="result-input-jump" href="#rReceiptOptions" id="rExitInputJump" hidden>受け取り方を見直す</a><small id="rExitDetail">一時金受取（退職所得）の概算です</small></span>
                 <span class="val" id="rExitTax">約0円</span>
               </div>
               <div class="row total-row">
@@ -1865,7 +1879,7 @@
                 <span class="val">約<span id="rSavingsNeeded">0</span>円</span>
               </div>
               <div class="row gap-row">
-                <span class="name">受取時の税金を引く前の目標額との差</span>
+                <span class="name">受取時の税金を引く前の目標額との差 <a class="result-input-jump" href="#rActualMonthly">毎月の積立額を変える</a></span>
                 <p class="gap-num" id="rGapText">目標額に届く計算です</p>
                 <p class="hint" id="rGapSurplus" hidden></p>
                 <div id="rGapAdvice" class="gap-advice" hidden></div>
@@ -2046,7 +2060,7 @@
           <!-- ===== results ===== -->
           <section class="panel" aria-label="順算モードの試算結果">
             <div class="hero-result">
-              <p class="hero-label">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>）</p>
+              <p class="hero-label">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>） <a class="result-input-jump" href="#fIncome">自分の所得を入力する</a></p>
               <p class="hero-num">約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
               <p class="hero-sub">
                 掛金分の節税は<span id="fYearsLabel1">25</span>年間で、累計約<b id="fCumulativeSaving">—</b>円です（65歳までの試算）。
@@ -2099,11 +2113,11 @@
                 <span class="val"><span id="fPrincipalTotal">43,500,000</span>円</span>
               </div>
               <div class="row">
-                <span class="name">iDeCo 元本<small>運用益は下の参考試算を参照</small></span>
+                <span class="name">iDeCo 元本 <a class="result-input-jump" href="#fIdeco">iDeCoの掛金を変える</a><small>運用益は下の参考試算を参照</small></span>
                 <span class="val"><span id="fIdecoPrincipal">22,500,000</span>円</span>
               </div>
               <div class="row" id="fSmallRow">
-                <span class="name">小規模企業共済 元本</span>
+                <span class="name">小規模企業共済 元本 <a class="result-input-jump" href="#fSmall">共済の掛金を変える</a></span>
                 <span class="val"><span id="fSmallPrincipal">21,000,000</span>円</span>
               </div>
               <div class="row" id="fKikinRow" hidden>
@@ -4245,6 +4259,7 @@
             : "本人の控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円"
               + (retirementAmt > 0 ? "から退職金の見込額 " + fmt(retirementAmt) + "円を差し引いて概算。" : "を使用。")
               + (earlyIdecoDeduction ? " iDeCoは" + endContributionAge + "歳までの拠出期間を使います。" : "") + " 受取順・受取年や期間の重複による調整は自動判定していません。";
+          var spouseDeductionPrompt = "";
           var jointLumpDetail = "";
           var lumpTax = null;
           if (exitMethod === "lump") {
@@ -4258,7 +4273,7 @@
             } else if (ownFrame > 0 && !ownDeductionEntered && missingEarlyJoinYear) {
               receiptShareNote = "iDeCoに加入した年を拠出終了年以前の西暦4桁で入力するか、本人の退職所得控除の残額を入力してください。";
             } else if (spouseLumpDeduction === null) {
-              receiptShareNote = "配偶者の退職所得控除の残額を入力すると、一時金の税額を試算できます。";
+              receiptShareNote = spouseDeductionPrompt = "配偶者の退職所得控除の残額を入力すると、一時金の税額を試算できます。";
             } else {
               var ownLumpTax = ownFrame > 0 ? lumpSumTax(ownFrame, remainDed) : 0;
               var spouseLumpTax = lumpSumTax(spouseFrame, spouseLumpDeduction);
@@ -4794,6 +4809,16 @@
           if (earlyIdeco) $("rProjectedDetail").textContent += " ここではiDeCoを65歳時点で評価します。受取税を引いた見込みには、" + idecoReceiptAge + "歳でのiDeCo受取開始を反映します。";
           animateNum($("rOutlookTotal"), outlook);
           animateNum($("rExitTax"), exitTax, "円", "約");
+          var receiptJump = $("rExitInputJump");
+          if (receiptJump) {
+            var needsSpouseDeduction = !!spouseDeductionPrompt && exitTax === null
+              && receiptShareNote === spouseDeductionPrompt && !$("rLumpSpouseInputs").hidden;
+            var receiptJumpTarget = needsSpouseDeduction ? "#rLumpSpouseDeduction" : "#rReceiptOptions";
+            var receiptJumpLabel = needsSpouseDeduction ? "配偶者の控除残額を入力する" : "受け取り方を見直す";
+            receiptJump.hidden = !canChooseReceipt;
+            if (receiptJump.getAttribute("href") !== receiptJumpTarget) receiptJump.setAttribute("href", receiptJumpTarget);
+            if (receiptJump.textContent !== receiptJumpLabel) receiptJump.textContent = receiptJumpLabel;
+          }
           $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は計算していません。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
           var netGapRow = $("rNetGapRow");
@@ -5338,6 +5363,38 @@
           var modeBtn = $("estModeDetail"); if (modeBtn) modeBtn.click();
           var el = $(a.getAttribute("data-jump"));
           if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { el.focus({ preventScroll: true }); }, 600); }
+        });
+        // PCの結果から対応する入力に移動する。元の入力値やモードは変更しない。
+        var resultInputDesktop = window.matchMedia("screen and (min-width: 880px)");
+        var resultInputCue;
+        var resultInputCueTimer;
+        document.addEventListener("click", function (ev) {
+          var link = ev.target && ev.target.closest ? ev.target.closest(".result-input-jump") : null;
+          if (!link || !resultInputDesktop.matches || ev.defaultPrevented ||
+              ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+          ev.preventDefault();
+          var target = document.getElementById(link.hash.slice(1));
+          if (target && target.id === "rReceiptOptions") {
+            target = target.querySelector("input:checked:not(:disabled)") ||
+              target.querySelector("input:not(:disabled)");
+          }
+          if (!target || target.disabled || target.closest("[hidden]")) return;
+          for (var el = target.parentElement; el; el = el.parentElement) {
+            if (el.tagName === "DETAILS") el.open = true;
+          }
+          target.focus({ preventScroll: true });
+          var box = target.getBoundingClientRect();
+          if (box.top < 140 || box.bottom > window.innerHeight - 16) {
+            target.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" });
+          }
+          if (resultInputCue) resultInputCue.removeAttribute("data-result-input-focus");
+          clearTimeout(resultInputCueTimer);
+          resultInputCue = target;
+          target.setAttribute("data-result-input-focus", "");
+          resultInputCueTimer = setTimeout(function () {
+            target.removeAttribute("data-result-input-focus");
+            resultInputCue = null;
+          }, 1100);
         });
         // スライダー操作時、影響する結果が画面外なら該当部分へ戻す
         var sliderTargets = {
