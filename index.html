@@ -234,6 +234,9 @@
 
       /* ---------- results ---------- */
       #rCoupleRight { padding: .8rem; margin-bottom: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+      #rMainResults[data-step1-invalid] > :not(#rPrerequisite) { display: none !important; }
+      #printBtn:disabled { display: none; }
+      #mobileSummary[data-step1-invalid] > :not(#msPrerequisite) { display: none !important; }
       #rCoupleRight[hidden], #rCoupleNormalHint[hidden], #rCoupleRightValues[hidden] { display: none !important; }
       #rCoupleRight h3, #rCoupleRight p { margin: .25rem 0; }
       #rCoupleRightValues { display: grid; gap: .25rem; }
@@ -881,6 +884,7 @@
             </div>
             <!-- 公開履歴には試算の数値・適用条件に影響する変更だけを掲載。見た目・操作・印刷の表示のみは載せない。 -->
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>生活費や年金額が未入力のとき、老後資金の達成判定を出さないようにしました。<a href="https://kyosai-web.smrj.go.jp/format/skyosai/a1665034918473.pdf#page=8">小規模企業共済の分割受取</a>にはiDeCoの期間を使わず、必要な条件がそろう範囲で税金を試算するようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
               <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>本人・配偶者のiDeCoと小規模企業共済の残高を分けて計算し、同じ人の<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/index_02.html">共済金の受取見込み</a>を入力したとき、今の共済残高を重ねて足さないようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るかを別々に設定し、預貯金で備えるために必要な毎月の積立額と、老後に足りない金額を試算できるようにしました。</span> <time datetime="2026-12-16T03:36:31+09:00">2026-12-16 03:36:31</time><span class="changelog-ref"> 70a01d5</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>を令和8年分と令和9年分で切り替え、年分に応じた控除額を節税の試算に反映するようにしました。</span> <time datetime="2026-12-16T02:35:30+09:00">2026-12-16 02:35:30</time><span class="changelog-ref"> 392985f</span></li>
@@ -1490,7 +1494,7 @@
               </details>
               <details id="rCashFlowWrap" hidden>
                 <summary>iDeCoと小規模企業共済の受取期間・年額・一括併用を指定する（任意）</summary>
-                <p class="hint">受取期間だけでも指定できます。開始年齢の空欄は65歳。年額が空欄なら、iDeCoは見込み額を受取期間で割り、共済は中小機構の分割支給率の試算例で概算します。年末年齢を基準に年単位の税額を試算します。受取りがない場合は0円を入力してください。詳細試算で期間を指定しない場合はiDeCoを20年、共済を10年とします。共済の全額を分割で受け取るには、死亡以外の共済金A・B、請求事由が生じた時点で60歳以上、控除後の共済金300万円以上が条件です。</p>
+                <p class="hint">受取期間だけでも指定できます。開始年齢の空欄は65歳。年額が空欄なら、iDeCoは見込み額を受取期間で割り、共済は中小機構の分割支給率の試算例で概算します。年末年齢を基準に年単位の税額を試算します。受取りがない場合は0円を入力してください。iDeCoの期間が空欄なら20年で試算します。共済の分割がある場合は、10年か15年を選んでください。共済の全額を分割で受け取るには、死亡以外の共済金A・B、請求事由が生じた時点で60歳以上、控除後の共済金300万円以上が条件です。</p>
                 <p class="hint">iDeCoを65歳前に受け取る場合は受取開始まで積み立てます。65歳より後に受け取る場合、iDeCoの受取年額が空欄なら65歳時点の残高を受取開始まで設定した利回りで運用します。共済を65歳前に受け取る場合は、共済の追加掛金を0円にし、65歳時点の見込み額を入力済みなら開始年齢での分割受取年額を指定してください。受給できる年齢は制度ごとにご確認ください。</p>
                 <p class="hint"><a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/">共済金の一括・分割併用</a>は、一括分30万円以上、分割分300万円以上が条件です。一括分は、同じ年にほかの退職金がない一般退職手当等の場合に控除額から概算できます。この場合の住民税は分離課税の標準税率（市区町村民税6%・都道府県民税4%）を使います。同年にほかの退職金がある場合などは、一括分を加えたことで増える税額を確認して入力してください。確認した税額の入力を優先します。</p>
                 <label for="rCashFlowIdecoYears">iDeCoの受取期間（夫婦共通）</label>
@@ -1698,7 +1702,8 @@
           </section>
 
           <!-- ===== results ===== -->
-          <section class="panel" aria-label="逆算モードの試算結果">
+          <section class="panel" id="rMainResults" aria-label="逆算モードの試算結果">
+            <p class="note" id="rPrerequisite" role="status" hidden>ステップ1の生活費と年金額を確認してください。入力がそろうと試算が表示されます。</p>
             <section id="rCoupleRight" aria-labelledby="rCoupleRightTitle" hidden>
               <h3 id="rCoupleRightTitle" class="section-title">夫婦それぞれの受け取り開始を変えた結果</h3>
               <p class="hint">預貯金だけで備える場合（年金は税引前）</p>
@@ -2530,7 +2535,8 @@
             corpYears: Math.max(0, period - corpDelay),
             adjRate: adjRate, period: period, savings: savings, retirementEst: retirementEst,
             totalSpend: totalSpend, loanAdd: loanAdd, careAdd: careAdd, pensionGrowth: pensionGrowth,
-            gross: gross, pensionCover: pensionCover, target: target, own: own, ownReal: ownReal
+            gross: gross, pensionCover: pensionCover, target: target, own: own, ownReal: ownReal,
+            inputsValid: isValidShortfallTarget(estLiving.value) && isValidShortfallTarget(estPension.value)
           };
         }
 
@@ -2568,6 +2574,8 @@
           var h = HOUSEHOLDS[state.household];
 
           var ownStatus = renderEstShortfall(e, state.inflation);
+          $("estApply").disabled = !e.inputsValid;
+          if (!e.inputsValid) $("estApplied").hidden = true;
           $("estOwn").dataset.moneyFeedback = ownStatus.valid ? JSON.stringify({
             livingInput:parseNum(estLiving), cost:e.gross, pension:e.pensionCover, available:e.savings, target:e.target, shortfall:e.own,
             margin:e.own === 0 ? monthlyLivingHeadroom(e.pensionCover + e.savings - e.gross, e.period, state.inflation) : null
@@ -4321,7 +4329,7 @@
                 result.error = label + "の一括受取額を入力してください。";
               } else if (combined && (lump === null || lump < 300000)) {
                 result.error = label + "の一括分は30万円以上の整数で入力してください。";
-              } else if ((combined || annualInput !== 0) && totalPrincipal === null) {
+              } else if ((combined || annualInput !== 0) && !Number.isFinite(totalPrincipal)) {
                 result.error = label + "の分割前の共済金を0円以上の整数で入力してください。";
               } else if (combined && principalInput === "" && smallStart !== 65) {
                 result.error = label + "は65歳以外で受け取る場合、その時点の共済金の総額を入力してください。";
@@ -4346,7 +4354,9 @@
                 result.error = label + "の小規模企業共済は、請求事由が生じた時点で60歳以上の場合に分割で受け取れます。";
               } else if (claimType === "ineligible") {
                 result.error = label + "の小規模企業共済は、死亡による請求を除く共済金A・共済金Bの場合に分割で受け取れます。";
-              } else if ((principalInput !== "" || annualInput === null || (estimateKnown && smallStart === 65)) && principal < 3000000) {
+              } else if (claimType !== "eligible") {
+                result.error = label + "の共済金の種類を確認してください。分割は死亡以外の共済金A・Bが対象です。";
+              } else if (principal < 3000000) {
                 result.error = label + "の分割前の共済金が300万円に届かず、受取時の税金は計算していません。";
               } else {
                 if (combined) {
@@ -4378,7 +4388,7 @@
               return result;
             }
             var ownSmallInstallment = smallInstallment("rCashFlowOwnSmall", "本人", cashFlowBlank[1] ? null : cashFlow[1],
-              ownSmallEstimate, expectedOwnSmall !== null);
+              ownSmallPrincipal, expectedOwnSmall !== null);
             var spouseSmallInstallment = separateAnnuity
               ? smallInstallment("rCashFlowSpouseSmall", "配偶者", cashFlowBlank[3] ? null : cashFlow[3], spouseSmallPrincipal, expectedSpouseSmall !== null)
               : { annual: 0, lump: 0, lumpTax: 0, error: "", note: "" };
@@ -4466,6 +4476,21 @@
             annuityTaxTotal = null;
             receiptShareNote = "令和9年分の試算で給与所得がある場合は、給与所得控除額を1円以上195万円以下の整数で入力してください。";
           }
+          var hasSmallReceipt = ownSmallFV + ownSmallBalance > 0 || spouseSmallFV + spouseSmallBalance > 0
+            || (useCashFlow && ["rCashFlowSmallAnnual", "rCashFlowOwnSmallNetPrincipal", "rCashFlowOwnSmallLump"].concat(
+              separateAnnuity ? ["rCashFlowSpouseSmallAnnual", "rCashFlowSpouseSmallNetPrincipal", "rCashFlowSpouseSmallLump"] : []
+            ).some(function (id) { return parseNum($(id)) > 0; }));
+          if (exitMethod === "annuity" && hasSmallReceipt && (!useCashFlow || ![10, 15].includes(Number(cashFlowSmallYearsInput)))) {
+            annuityTaxTotal = cashFlowTotal = null;
+            if (!receiptShareNote || (useCashFlow && ![10, 15].includes(Number(cashFlowSmallYearsInput)))) receiptShareNote = canSetAnnuityYears
+              ? "この世帯設定では、小規模企業共済を分割で受け取る場合の税金と手取りは未試算です。iDeCoの受取年数は共済に使いません。"
+              : "共済を分けて受け取る場合は、受取の詳細で共済の分割期間（10年か15年）を選んでください。それまでは税金と手取りは未試算です。";
+          }
+          if ((annuityTaxTotal !== null && !Number.isFinite(annuityTaxTotal)) ||
+              (cashFlowTotal !== null && !Number.isFinite(cashFlowTotal))) {
+            annuityTaxTotal = cashFlowTotal = null;
+            receiptShareNote = "受取時の税金を確認できません。受取期間と金額を確認してください。";
+          }
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
           if (invalidCancellation) {
             exitTax = null;
@@ -4504,7 +4529,7 @@
                 + (canSetAnnuityYears ? "" : " 自営業の20年は比較用の前提です。小規模企業共済の分割受取は、条件を満たす場合に10年または15年です。"));
             exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + idecoReceiptNote + "いま選択中は" + (exitMethod === "lump" ? "一時金" : combinedLump > 0 ? "共済の一括・分割併用を含む年金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
-          if (receiptShareNote && frameAmount <= 0) exitDetail = receiptShareNote;
+          if (receiptShareNote && (frameAmount <= 0 || exitTax === null)) exitDetail = receiptShareNote;
           var differentCurrentBalanceDate = ownChangeAtReceipt !== actualOwnIdeco.existingChange || spouseChangeAtReceipt !== actualSpouseIdeco.existingChange;
           if (differentCurrentBalanceDate && exitTax !== null) {
             exitDetail += " 65歳時点の目標額との差は、上の65歳時点の試算に表示します。";
@@ -4526,10 +4551,16 @@
           $("rPensionSyncDetail").innerHTML =
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = periodYears + "年分";
-          var targetValid = renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value);
+          $("rMainResults").toggleAttribute("data-step1-invalid", !e.inputsValid);
+          $("rPrerequisite").hidden = e.inputsValid;
+          $("printBtn").disabled = !e.inputsValid;
+          var targetValid = e.inputsValid
+            ? renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value)
+            : renderShortfallHeadline(shortfall, 0, periodYears, state.inflation, "");
           $("rActualOutcome").dataset.actualSnapshot = targetValid && Number.isFinite(difference)
             ? JSON.stringify([target, actualMonthly, difference, Boolean(hasActual)]) : "";
           renderActualOutcome(hasActual, targetValid, difference, periodYears, state.inflation);
+          if (!e.inputsValid && hasActual) $("rActualOutcome").textContent = "ステップ1の生活費と年金額を確認してください。";
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
             + (paidTotal > 0 ? " − " + (growthBalance > 0 ? "現在の残高の65歳時点の見込み" : "現在の残高") + " <b>" + fmt(paidAt65) + "円</b>" : "");
           var san = $("rStartAgeNote");
@@ -4846,7 +4877,7 @@
           $("rSavingsRow").hidden = actualOutFV <= 0;
           animateNum($("rSavingsNeeded"), actualOutFV);
           if (!targetValid) {
-            $("rGapText").textContent = "目標額を入力してください";
+            $("rGapText").textContent = e.inputsValid ? "目標額を入力してください" : "ステップ1の生活費と年金額を確認してください";
           } else if (shortfall <= 0) {
             $("rGapText").textContent = "目標額に届いています";
           } else if (difference < 0) {
@@ -4879,7 +4910,7 @@
           // 不足が出た場合の埋め方の目安（金額で示す）
           var adv = $("rGapAdvice");
           if (adv) {
-            if (allocOut > 0 && shortfall > 0) {
+            if (targetValid && allocOut > 0 && shortfall > 0) {
               var outTotal = plannedOutFV;
               var sumF2 = 0; for (var ti = 0; ti < periodYears; ti++) sumF2 += Math.pow(1 + state.inflation, ti);
               var cutMonthly = sumF2 > 0 ? outTotal / 12 / sumF2 : 0;
@@ -5244,6 +5275,7 @@
         estCare.addEventListener("change", function () { touched.care = true; refreshAll(); });
         $("estApply").addEventListener("click", function () {
           var e = calcEst();
+          if (!e.inputsValid) return;
           rTargetEl.value = Math.round(e.target);
           if (document.body.dataset.autoApply) { calcReverse(); } else { setMode("reverse"); }
           $("estApplied").hidden = false;
@@ -5641,6 +5673,7 @@
 
 
       <div class="mobile-summary" id="mobileSummary">
+        <p class="hint" id="msPrerequisite" role="status" hidden>ステップ1の生活費と年金額を確認してください。</p>
         <div class="ms-feedback" id="msActualFeedback" hidden>
           <img class="ms-feedback-owl" src="icon-192.png" width="28" height="28" alt="" aria-hidden="true" />
           <p class="hint" id="msActualFeedbackText" aria-live="polite"></p>
@@ -5692,7 +5725,7 @@
         var appliedNote = document.getElementById('estApplied');
         // ステップ1の設定が変わったら、手動編集していない限り目標額へ自動で再反映する
         function reapply() {
-          if (targetTouched || !window.__estLast) return;
+          if (targetTouched || !window.__estLast || !window.__estLast.inputsValid) return;
           var current = Math.round(window.__estLast.target);
           if (current === lastApplied) return;
           lastApplied = current;
@@ -5802,6 +5835,10 @@
             return '<tr' + (hero ? ' class="hero"' : '') + '><td>' + name + '</td><td class="v">' + v + '</td></tr>';
           }
           function build() {
+            if (window.__estLast && !window.__estLast.inputsValid) {
+              document.getElementById('printSheet').innerHTML = '<h2>老後資金シミュレーター</h2><p>ステップ1の生活費と年金額を確認してください。入力がそろうまで試算結果は印刷できません。</p>';
+              return;
+            }
             var now = new Date();
             var date = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
             var infl = document.querySelector('#estInflSeg button.active');
@@ -6189,10 +6226,18 @@
           var ml = document.getElementById('msMonthlyLabel');
           var fwd = document.getElementById('modeForward');
           var isForward = Boolean(fwd && !fwd.hidden);
+          var invalidStep1 = Boolean(window.__estLast && !window.__estLast.inputsValid);
+          var summaryRoot = document.getElementById('mobileSummary');
+          if (summaryRoot) summaryRoot.toggleAttribute('data-step1-invalid', !isForward && invalidStep1);
+          var prerequisite = document.getElementById('msPrerequisite');
+          if (prerequisite) prerequisite.hidden = isForward || !invalidStep1;
           var source = document.getElementById('rGapText');
           var reverse = reverseSummaryAmounts(source);
           setSummaryText(document.getElementById('msTargetLabel'), isForward ? 'ステップ1の目標額' : '老後の目標額');
-          if (isForward && t && mt) renderSummaryAmount(mt, parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
+          if (isForward && t && mt) {
+            if (invalidStep1) setSummaryText(mt, '入力を確認');
+            else renderSummaryAmount(mt, parseAmt(t.textContent), function (v) { return fmtAmtHTML(v) + '円'; });
+          }
           if (!isForward && mt) {
             if (reverse && Number.isFinite(reverse.target)) renderSummaryAmount(mt, reverse.target, summaryYen);
             else setSummaryText(mt, reverse ? '入力を確認' : '—');
@@ -7609,6 +7654,13 @@
           const api=window.__nenkinV3;
           if (!api?.calcEst || host.hidden) return;
           const e=api.calcEst(65);
+          if (e.inputsValid === false) {
+            const message='ステップ1の生活費と年金額を確認してください。';
+            get('split').textContent='';
+            get('status').textContent=message;
+            rightPlan(null,message);
+            return;
+          }
           const selfAge=main('rAge').valueAsNumber;
           const retirementMoney=e.savings;
           const total=e.pensionBase;
