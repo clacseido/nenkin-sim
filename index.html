@@ -6928,7 +6928,10 @@
             if (el && states.has(el)) affected.add(el);
           });
           var visible = field ? new Set(Array.from(affected).filter(onscreen)) : new Set();
-          affected.forEach(function (el) { capture(el,visible.has(el)); });
+          affected.forEach(function (el) {
+            var sameHouseholdMetric = !field || field.name !== 'estHousehold' || el.closest('.est-result');
+            capture(el,visible.has(el) && sameHouseholdMetric);
+          });
         });
         targets.forEach(function (el) {
           states.set(el, sample(el));
@@ -6951,10 +6954,13 @@
           if (!ev.isTrusted) return;
           var el = eventControl(ev);
           if (!el) return;
-          if (el.name === 'estHousehold' || el.type === 'radio') {reset(); return;}
+          // On desktop the household presets compare the same Step 1 monetary totals.
+          // Keep mobile and other radio controls on the existing reset path.
+          var desktopHousehold = !mobile.matches && el.type === 'radio' && el.checked && el.name === 'estHousehold';
+          if (!desktopHousehold && (el.name === 'estHousehold' || el.type === 'radio')) {reset(); return;}
           begin(el);
           if (pointerId !== null) return;
-          if (ev.type === 'change' || el.matches('select') || /^(range|checkbox)$/.test(el.type)) schedule();
+          if (desktopHousehold || ev.type === 'change' || el.matches('select') || /^(range|checkbox)$/.test(el.type)) schedule();
         }
         document.addEventListener('input', onInput, true);
         document.addEventListener('change', onInput, true);
