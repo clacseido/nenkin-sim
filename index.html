@@ -587,6 +587,7 @@
         .ms-feedback .hint { max-height: min(8em, 24vh); overflow-y: auto; white-space: pre-line; min-width: 0; margin: 0; font-size: inherit; color: inherit; overflow-wrap: break-word; }
         body.has-mobile-actual-feedback { padding-bottom: max(calc(224px + env(safe-area-inset-bottom)), var(--money-feedback-footer, 0px)); }
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
+        .ms-row--primary { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 6px; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-label { font-size: clamp(9px, 2.6vw, 10.5px); color: var(--muted); font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
         .ms-val { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transform-origin: left center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(9.5px, 2.9vw, 13px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -845,6 +846,7 @@
               <p class="changelog-status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホの画面下で「節税効果（65歳まで）」が1行に収まるよう、表示幅を調整しました。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホ下部に、実際に試算した目標額を表示します。積立額が未入力か0円か、制度の枠外で用意する額かを区別し、夫婦別の試算ではフクロウが不足額を先に伝えます。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="ui"><span class="changelog-category">画面・印刷・その他</span> <span>スマホで夫婦それぞれの年金の受け取り開始や年金額を変えると、画面下の試算結果も変わり、フクロウのコメントで変更前後の金額を確認できます。</span> <time datetime="2026-12-16">2026-12-16</time></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るか、ボタンやスライダーで別々に試せます。預貯金で備える場合に必要な毎月の積立額と、老後に足りない金額が結果欄でも分かります。</span> <time datetime="2026-12-16">2026-12-16</time></li>
@@ -5599,7 +5601,7 @@
           <div class="ms-item"><span class="ms-label">老後の不足額</span><span class="ms-val" id="msCoupleShortage">—</span></div>
           <div class="ms-item"><span class="ms-label" id="msCouplePensionLabel">2人分の年金（税引前）</span><span class="ms-val" id="msCouplePension">—</span></div>
         </div>
-        <div class="ms-row">
+        <div class="ms-row ms-row--primary">
           <div class="ms-item"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
           <div class="ms-item"><span class="ms-label">節税効果（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
           <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
