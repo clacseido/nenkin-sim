@@ -901,7 +901,8 @@
             </div>
             <!-- 公開履歴には試算の数値・適用条件に影響する変更だけを掲載。見た目・操作・印刷の表示のみは載せない。 -->
             <ul class="changelog" id="changelog-list">
-              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>配偶者が一時金を受け取る試算で、使える<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm">退職所得控除</a>が分からないときは、初期設定で控除なしの概算を表示します。金額を入れた場合はその額を使い、仮試算はオフにできます。</span> <time datetime="2026-12-17">2026-12-17</time></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>老齢基礎年金を繰り上げる設定では、この試算に限り、小規模企業共済の新しい掛金も年金開始前までとしました。<a href="https://kyosai-faq.smrj.go.jp/skyosai/index.php?action=faq&amp;artlang=ja&amp;cat=39&amp;id=819">制度上は掛金を続けられます</a>。入力済みの残高や受取見込みは変更しません。</span> <time datetime="2026-12-17">2026-12-17</time></li>
+            <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>配偶者が一時金を受け取る試算で、使える<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm">退職所得控除</a>が分からないときは、初期設定で控除なしの概算を表示します。金額を入れた場合はその額を使い、仮試算はオフにできます。</span> <time datetime="2026-12-17">2026-12-17</time></li>
             <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>生活費や年金額が未入力のとき、老後資金の達成判定を出さないようにしました。<a href="https://kyosai-web.smrj.go.jp/format/skyosai/a1665034918473.pdf#page=8">小規模企業共済の分割受取</a>にはiDeCoの期間を使わず、必要な条件がそろう範囲で税金を試算するようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
               <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>本人・配偶者のiDeCoと小規模企業共済の残高を分けて計算し、同じ人の<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/index_02.html">共済金の受取見込み</a>を入力したとき、今の共済残高を重ねて足さないようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るかを別々に設定し、預貯金で備えるために必要な毎月の積立額と、老後に足りない金額を試算できるようにしました。</span> <time datetime="2026-12-16T03:36:31+09:00">2026-12-16 03:36:31</time><span class="changelog-ref"> 70a01d5</span></li>
@@ -1717,7 +1718,7 @@
                 <button type="button" data-start-age="75">75歳 繰下げ<br />+84.0%</button>
               </div>
               <p class="hint" id="rStartAgeNote"></p>
-              <p class="hint" id="rEarlyIdecoGuide" hidden><strong>この試算では、老齢基礎年金を繰り上げる<span data-early-ideco-age></span>歳からiDeCoの掛金は0円です。</strong> 今ある残高は残り、自動で受け取りが始まるわけではありません。小規模企業共済はこの年齢で打ち切りません。一時金の税金と控除は別です。<span data-early-ideco-couple hidden> 夫婦の通常試算では、共通の開始年齢を2人のiDeCoに使います。</span> <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">年金機構の説明</a></p>
+              <p class="hint" id="rEarlyIdecoGuide" hidden><strong>この試算では、老齢基礎年金を繰り上げる<span data-early-ideco-age></span>歳からiDeCoの掛金は0円です。</strong> 今ある残高は残り、自動で受け取りが始まるわけではありません。小規模企業共済は制度上続けられますが、この試算では同じ年齢から新しい掛金を0円とします。受取時期と、一時金の税金は別です。<span data-early-ideco-couple hidden> 夫婦の通常試算では、共通の開始年齢を2人の掛金の計算に使います。</span> <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">年金機構の説明</a></p>
               </div>
             </div>
           </section>
@@ -1817,6 +1818,7 @@
             </div>
 
             <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span> <a class="result-input-jump" href="#rIncome">自分の所得を入力する</a></h3>
+            <p class="note" id="rEarlySavingsPeriod" hidden></p>
             <div class="rows">
               <div class="row total-row">
                 <span class="name">節税の合計</span>
@@ -2020,7 +2022,7 @@
             <div class="field">
               <label for="fIdeco">iDeCo 月額掛金</label>
               <p class="hint" id="fIdecoHint">上限は月7万5,000円。国民年金基金の掛金・付加保険料との合算枠です（第1号被保険者の場合）。</p>
-              <p class="hint" id="fEarlyIdecoGuide" hidden><strong>この試算では、老齢基礎年金を繰り上げる<span data-early-ideco-age></span>歳からiDeCoの掛金は0円です。</strong> 今ある残高は残り、自動で受け取りが始まるわけではありません。小規模企業共済はこの年齢で打ち切りません。一時金の税金と控除は別です。<span data-early-ideco-couple hidden> 夫婦の通常試算では、共通の開始年齢を2人のiDeCoに使います。</span> <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">年金機構の説明</a></p>
+              <p class="hint" id="fEarlyIdecoGuide" hidden><strong>この試算では、老齢基礎年金を繰り上げる<span data-early-ideco-age></span>歳からiDeCoの掛金は0円です。</strong> 今ある残高は残り、自動で受け取りが始まるわけではありません。小規模企業共済は制度上続けられますが、この試算では同じ年齢から新しい掛金を0円とします。受取時期と、一時金の税金は別です。<span data-early-ideco-couple hidden> 夫婦の通常試算では、共通の開始年齢を2人の掛金の計算に使います。</span> <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">年金機構の説明</a></p>
               <div class="input-row">
                 <input type="text" class="money" id="fIdeco" inputmode="numeric" min="0" max="75000" step="1000" value="75000" />
                 <span class="unit">円／月</span>
@@ -2071,6 +2073,7 @@
               <p class="hero-sub">
                 掛金分の節税は<span id="fYearsLabel1">25</span>年間で、累計約<b id="fCumulativeSaving">—</b>円です（65歳までの試算）。
               </p>
+              <p class="note" id="fEarlySavingsPeriod" hidden></p>
             </div>
 
             <div class="rows">
@@ -2123,7 +2126,7 @@
                 <span class="val"><span id="fIdecoPrincipal">22,500,000</span>円</span>
               </div>
               <div class="row" id="fSmallRow">
-                <span class="name">小規模企業共済 元本 <a class="result-input-jump" href="#fSmall">共済の掛金を変える</a></span>
+                <span class="name">小規模企業共済 元本 <a class="result-input-jump" href="#fSmall">共済の掛金を変える</a><small id="fEarlySmallPrincipalNote" hidden></small></span>
                 <span class="val"><span id="fSmallPrincipal">21,000,000</span>円</span>
               </div>
               <div class="row" id="fKikinRow" hidden>
@@ -3835,6 +3838,9 @@
           var growthBalance = ownGrowthBalance + spouseGrowthBalance;
           var pensionStopMonths = monthsAfterEarlyPension(age, e);
           renderEarlyIdecoGuide("rEarlyIdecoGuide", e, pensionStopMonths);
+          if (pensionStopMonths > 0 && hasSmallEstimate) {
+            $("rSmallEstimateNote").textContent += " 共済の掛金を止める時期は試算に反映しますが、入力した受取見込みは変更しません。条件に合わせて金額を見直してください。";
+          }
           var idecoAlreadyStopped = pensionStopMonths === months;
           var idecoFees = readIdecoFees();
           var ownHoldingFee = idecoAlreadyStopped || usesMatching() ? idecoFees.holding : 0;
@@ -3859,7 +3865,7 @@
           var futureFifthMonths = futureFifthYears * 12;
           var changedIdecoMonths = futureFifthMonths + pensionStopMonths;
           var factor = fvFactor(months, rRate);
-          var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
+          var factorSmall = fvFactor(months, 0.01) - fvFactor(pensionStopMonths, 0.01); // 既存の年1%と65歳評価は維持し、繰上げ開始後の掛金だけ除く
           var factorOut = state.outInvest ? factor : months; // 枠外は投資チェック時のみ運用益を適用
 
           // 配分：基金・付加（既払い分）→ iDeCo（属性別の上限）→ 小規模企業共済（自営業のみ）→ 枠外
@@ -3867,7 +3873,7 @@
           var idecoCeil = !state.idecoUse ? 0 : state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
           idecoCeil = idecoWithinBudget(idecoCeil);
           var smallMax = smallCapTotal();
-          var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
+          var smallCeil = state.attribute !== "self" || !state.smallUse || idecoAlreadyStopped ? 0
             : state.smallLimit != null ? smallWithinBudget(state.smallLimit) : smallMax;
           var kikinMonthly = fundPremiumMonthly(age, e);
           var allocKikin = kikinMonthly;
@@ -3891,13 +3897,16 @@
           function transferToNisa(transfer, monthlyNisa) {
             return Math.min(transfer, Math.max(0, nisaCeil - monthlyNisa));
           }
-          function transferAllocationNote(monthlyNisa, monthlyOutside, releasedPremium) {
+          function transferAllocationNote(monthlyNisa, monthlyOutside, releasedPremium, releasedSmall) {
             if (monthlyNisa + monthlyOutside <= 0) return "";
             var destinations = [];
             if (monthlyNisa > 0) destinations.push("NISAに月" + fmt(monthlyNisa) + "円");
             if (monthlyOutside > 0) destinations.push("枠外に月" + fmt(monthlyOutside) + "円");
-            var source = monthlyNisa + monthlyOutside > releasedPremium ? "減ったiDeCo掛金" : "";
-            if (releasedPremium > 0) source += (source ? "と" : "") + "終了した国民年金基金・付加保険料の予算";
+            var sources = [];
+            if (monthlyNisa + monthlyOutside - releasedPremium - releasedSmall > 0) sources.push("iDeCoの掛金");
+            if (releasedSmall > 0) sources.push("小規模企業共済の掛金");
+            if (releasedPremium > 0) sources.push("国民年金基金・付加保険料の予算");
+            var source = "減った" + sources.join("・");
             return " " + (pensionStopMonths ? "老齢基礎年金の繰上げ開始（" + e.startAge + "歳）" : "60歳")
               + "以降は、" + source + "を" + destinations.join("、") + "回します。";
           }
@@ -3911,7 +3920,8 @@
           var paidAt65 = paidTotal + plannedOwnIdeco.existingChange + plannedSpouseIdeco.existingChange;
           var shortfall = Math.max(0, target - base - paidAt65);
           var plannedReleasedPremium = futureFifthMonths > 0 || pensionStopMonths > 0 ? kikinMonthly : 0;
-          var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse + plannedReleasedPremium;
+          var plannedReleasedSmall = pensionStopMonths > 0 ? allocSmall : 0;
+          var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse + plannedReleasedPremium + plannedReleasedSmall;
           function smallBenefit(monthly, override) {
             return override === null ? monthly * factorSmall : override;
           }
@@ -4018,7 +4028,8 @@
             paidGrowthNote.textContent += " 拠出終了後の口座管理手数料のうち、新規積立分でまかなえない額を、運用対象に指定した現在のiDeCo残高から差し引きます。";
           }
           var actualReleasedPremium = Math.min(actualMonthly, plannedReleasedPremium);
-          var actualTransfer = reducedActualOwn + reducedActualSpouse + actualReleasedPremium;
+          var actualReleasedSmall = pensionStopMonths > 0 ? actSmall : 0;
+          var actualTransfer = reducedActualOwn + reducedActualSpouse + actualReleasedPremium + actualReleasedSmall;
           var actualNisaTransfer = transferToNisa(actualTransfer, actNisa);
           var actualNisaFV = actNisa * factor - actualShift * nisaFactorThisYear + actualNisaTransfer * changedNisaFactor;
           var actualOutFV = actOut * factorOut + actualShift * outFactorThisYear
@@ -4688,7 +4699,11 @@
           var plannedIdecoAssetNote = assetNote(plannedIdecoFV, "運用利回り 年" + (rRate * 100) + "%前提" + idecoFeeLabel);
           $("rIdecoAsset").textContent = plannedIdecoAssetNote
             + (pensionStopMonths && allocIdeco > 0 ? (plannedIdecoAssetNote ? "。" : "") + "月の掛金は" + e.startAge + "歳の年金開始前まで" : "");
-          $("rSmallAsset").textContent = assetNote(plannedSmallFV, hasSmallEstimate ? "入力した受取見込みを反映" : "予定利率 年1.0%前提");
+          var plannedSmallAssetNote = assetNote(plannedSmallFV, hasSmallEstimate ? "入力した受取見込みを反映" : "予定利率 年1.0%前提");
+          $("rSmallAsset").textContent = plannedSmallAssetNote + (plannedReleasedSmall > 0
+            ? (plannedSmallAssetNote ? "。" : "") + "この試算での月の掛金は" + e.startAge + "歳の年金開始前まで"
+            : idecoAlreadyStopped && state.attribute === "self" && state.smallUse
+              ? (plannedSmallAssetNote ? "。" : "") + "繰上げ受給後のため、この試算では新しい掛金は0円" : "");
           $("rNisaAsset").textContent = assetNote(plannedNisaFV, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rOutAsset").textContent = assetNote(plannedOutFV, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
           $("rSmallRow").hidden = state.attribute !== "self";
@@ -4759,7 +4774,7 @@
           var allocationOrder = state.attribute === "self" ? "iDeCo → 小規模企業共済" : "iDeCo";
           if (state.nisaUse) allocationOrder += " → NISA";
           $("rAllocNote").textContent = "配分順は" + allocationOrder + " → 枠外の積立です。必要月額は積立の運用益を含めて計算します。"
-            + (plannedTransfer > 0 ? " 以下は必要月額で積み立てる場合です。" + transferAllocationNote(plannedNisaTransfer, plannedTransfer - plannedNisaTransfer, plannedReleasedPremium) : "");
+            + (plannedTransfer > 0 ? " 以下は必要月額で積み立てる場合です。" + transferAllocationNote(plannedNisaTransfer, plannedTransfer - plannedNisaTransfer, plannedReleasedPremium, plannedReleasedSmall) : "");
           var yearAllocation = $("rNisaYearAllocation");
           yearAllocation.hidden = plannedShift <= 0;
           yearAllocation.textContent = plannedShift > 0
@@ -4777,6 +4792,7 @@
           renderActualTaxAllocation({hasActual: hasActual, budget: actualMonthly, ideco: actIdeco,
             small: actSmall, nisa: actNisa, outside: actOut, shift: actualShift, kikin: kikinMonthly,
             earlyIdecoAge: pensionStopMonths && actIdeco > 0 ? e.startAge : null,
+            earlySmallAge: actualReleasedSmall > 0 ? e.startAge : null,
             matching: matchingMonthly(), spouseMatching: spouseMatchingMonthly(), deduction: deductionAnnual, saving: tb.contrib});
           function renderActualTaxAllocation(x) {
             var basis = $("rActualTaxBasis"), list = $("rActualTaxShares"), note = $("rActualTaxNote");
@@ -4797,7 +4813,8 @@
             add("国民年金基金・付加保険料", x.kikin, "（社会保険料控除の対象）");
             add("iDeCo", x.ideco, x.earlyIdecoAge == null ? deductible
               : "（" + x.earlyIdecoAge + "歳の年金開始前まで、掛金は所得控除の対象）");
-            add("小規模企業共済", x.small, deductible);
+            add("小規模企業共済", x.small, x.earlySmallAge == null ? deductible
+              : "（この試算では" + x.earlySmallAge + "歳の年金開始前まで、掛金は所得控除の対象）");
             add("企業型DCマッチング拠出（予算とは別枠）", x.matching, deductible);
             add("配偶者の企業型DCマッチング拠出（予算とは別枠）", x.spouseMatching, deductible);
             if (x.shift > 0) {
@@ -4858,8 +4875,9 @@
             $("rProjectedDetail").textContent += " 60歳以降の月額予算は約" + fmt(actualMonthly) + "円です。";
           }
           if (pensionStopMonths) $("rProjectedDetail").textContent += " 老齢基礎年金の繰上げ開始（" + e.startAge + "歳）以降は、iDeCo"
-            + (state.attribute === "self" && (state.kikin > 0 || state.fuka) ? "・国民年金基金・付加保険料" : "") + "の掛金は0円です。";
-          $("rProjectedDetail").textContent += transferAllocationNote(actualNisaTransfer, actualTransfer - actualNisaTransfer, actualReleasedPremium);
+            + (state.attribute === "self" && state.smallUse ? "・小規模企業共済" : "")
+            + (state.attribute === "self" && (state.kikin > 0 || state.fuka) ? "・国民年金基金・付加保険料" : "") + "の掛金はこの試算では0円です。";
+          $("rProjectedDetail").textContent += transferAllocationNote(actualNisaTransfer, actualTransfer - actualNisaTransfer, actualReleasedPremium, actualReleasedSmall);
           if (actIdeco > 0) {
             if (idecoFees.monthly > 0 || idecoFees.initial > 0) $("rProjectedDetail").textContent += " 拠出中は入力したiDeCoの手数料を差し引いています。";
             if (pensionStopMonths > 0 && idecoFees.holding > 0) $("rProjectedDetail").textContent += " 拠出終了後は口座管理手数料を1人月" + fmt(idecoFees.holding) + "円差し引きます。";
@@ -4921,11 +4939,20 @@
             savingPeriodDetail += "、iDeCo受取開始後 年約" + fmt(afterReceiptTax.contrib) + "円×" + yearsAfterIdecoBeforePension + "年";
           }
           if (earlyPensionYears > 0) {
-            var afterEarlyPensionTax = householdTaxBreakdown(smallSplit.own, smallSplit.spouse, income, 0, true, true);
+            var afterEarlyPensionTax = householdTaxBreakdown(0, 0, income, 0, true, true);
             savingTotal += afterEarlyPensionTax.contrib * earlyPensionYears;
             savingPeriodDetail += "、老齢基礎年金の繰上げ後 年約" + fmt(afterEarlyPensionTax.contrib) + "円×" + earlyPensionYears + "年";
           }
           $("rTaxTotal").dataset.cumulativeContribSaving = String(savingTotal);
+          var rEarlySavingsPeriod = $("rEarlySavingsPeriod");
+          if (rEarlySavingsPeriod) {
+            rEarlySavingsPeriod.hidden = !pensionStopMonths || !(taxIdecoMonthly + taxSmallMonthly > 0);
+            if (!rEarlySavingsPeriod.hidden) {
+              var scheduledContribNames = taxIdecoMonthly && taxSmallMonthly ? "iDeCoと小規模企業共済" : taxIdecoMonthly ? "iDeCo" : "小規模企業共済";
+              rEarlySavingsPeriod.textContent = "年額は年金開始前の目安です。この試算では、" + scheduledContribNames
+                + "の掛金で減る税金を" + e.startAge + "歳の年金開始前の分まで数えます。";
+            }
+          }
           var idecoSaving = taxIdecoMonthly > 0
             ? tb.contrib - householdTaxBreakdown(smallSplit.own + kikinMonthly, smallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0;
           renderIdecoZeroSaving("r", taxIdecoMonthly, idecoSaving);
@@ -5094,12 +5121,15 @@
           // 小規模企業共済（自営業のみ。夫婦とも国民年金で配偶者も使う場合は2人分まで、逆算とそろえる）
           var smallMaxF = smallCapTotal();
           var smallRaw = state.attribute === "self" && state.smallUse ? readForwardAmount(fSmallEl) : 0;
-          var small = smallWithinBudget(smallRaw);
-          $("fSmallWarn").textContent = smallRaw > smallMaxF
+          var small = idecoAlreadyStopped ? 0 : smallWithinBudget(smallRaw);
+          $("fSmallWarn").textContent = idecoAlreadyStopped && smallRaw > 0
+            ? "老齢基礎年金の繰上げ受給後のため、この試算では小規模企業共済の新しい掛金を月0円としています。"
+            : smallRaw > smallMaxF
             ? "小規模企業共済の掛金が上限を超えています。上限の月" + fmt(smallMaxF) + "円に丸めて計算しています。"
             : "小規模企業共済の掛金は加入者ごとに月1,000円以上・500円単位のため、月" + fmt(small) + "円で計算しています。";
           $("fSmallWarn").classList.toggle("show", state.attribute === "self" && smallRaw !== small);
-          syncAmountRange(fSmallRange, small, smallMaxF);
+          syncAmountRange(fSmallRange, small, idecoAlreadyStopped ? 0 : smallMaxF);
+          fSmallRange.disabled = idecoAlreadyStopped;
           showForwardAmount(fSmallEl, small);
           var fSmallHint = $("fSmallHint");
           if (fSmallHint) fSmallHint.textContent = !state.smallUse
@@ -5123,7 +5153,7 @@
           var reducedSpouse = pensionStopMonths ? fIdecoSplit.spouse : 0;
           var changedMonths = pensionStopMonths + futureFifthMonths;
           var idecoPrincipal = ideco * months - reducedIdeco * changedMonths - reducedSpouse * pensionStopMonths;
-          var smallPrincipal = small * months;
+          var smallPrincipal = small * (months - pensionStopMonths);
           var kikinPaidTotal = kikinMonthly * (months - changedMonths);
           var principalTotal = idecoPrincipal + smallPrincipal;
           var idecoFees = readIdecoFees();
@@ -5172,15 +5202,25 @@
             forwardFifthDetail.textContent = "60歳以降は本人の基金・付加保険料が終了し、iDeCo等の掛金は月" + fmt(ideco + small - reducedIdeco) + "円、掛金分の節税は年約" + fmt(futureTax.contrib) + "円です。";
           }
           if (pensionStopMonths) {
-            var afterPensionTax = householdTaxBreakdown(fSmallSplit.own, fSmallSplit.spouse, income, 0, true, true);
+            var afterPensionTax = householdTaxBreakdown(0, 0, income, 0, true, true);
             cumulativeSaving += afterPensionTax.contrib * pensionStopMonths / 12;
             forwardFifthDetail.hidden = false;
             forwardFifthDetail.textContent = "老齢基礎年金の繰上げ開始（" + pension.startAge
               + "歳）以降はiDeCo"
+              + (state.attribute === "self" && state.smallUse ? "・小規模企業共済" : "")
               + (state.attribute === "self" && (state.kikin > 0 || state.fuka) ? "・国民年金基金・付加保険料" : "")
               + "の掛金を0円として、65歳時点の評価額と積立期間の節税額を計算します。"
           }
           animateNum($("fCumulativeSaving"), cumulativeSaving);
+          var fEarlySavingsPeriod = $("fEarlySavingsPeriod");
+          if (fEarlySavingsPeriod) {
+            fEarlySavingsPeriod.hidden = !pensionStopMonths || !(ideco + small > 0);
+            if (!fEarlySavingsPeriod.hidden) {
+              var fScheduledContribNames = ideco && small ? "iDeCoと小規模企業共済" : ideco ? "iDeCo" : "小規模企業共済";
+              fEarlySavingsPeriod.textContent = "年額は年金開始前の目安です。この試算では、" + fScheduledContribNames
+                + "の掛金で減る税金を" + pension.startAge + "歳の年金開始前の分まで数えます。";
+            }
+          }
           animateNum($("fIncomeTaxSaving"), tb.totalIt);
           animateNum($("fResidentTaxSaving"), tb.totalRt);
           animateNum($("fDeductionTotal"), annualContribution);
@@ -5198,6 +5238,15 @@
             }
           }
           animateNum($("fSmallPrincipal"), smallPrincipal);
+          var fEarlySmallNote = $("fEarlySmallPrincipalNote");
+          if (fEarlySmallNote) {
+            fEarlySmallNote.hidden = !pensionStopMonths || !state.smallUse;
+            if (!fEarlySmallNote.hidden) {
+              fEarlySmallNote.textContent = idecoAlreadyStopped
+                ? "繰上げ受給後のため、この試算では新しい掛金は0円です。"
+                : "この試算では、" + pension.startAge + "歳の年金開始前までの掛金を合計します。";
+            }
+          }
           animateNum($("fKikinPrincipal"), kikinPaidTotal);
           $("fKikinRow").hidden = kikinMonthly <= 0;
           animateNum($("fv0"), fv0, "円");
