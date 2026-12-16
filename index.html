@@ -881,6 +881,7 @@
             </div>
             <!-- 公開履歴には試算の数値・適用条件に影響する変更だけを掲載。見た目・操作・印刷の表示のみは載せない。 -->
             <ul class="changelog" id="changelog-list">
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>本人・配偶者のiDeCoと小規模企業共済の残高を分けて計算し、同じ人の<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/index_02.html">共済金の受取見込み</a>を入力したとき、今の共済残高を重ねて足さないようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るかを別々に設定し、預貯金で備えるために必要な毎月の積立額と、老後に足りない金額を試算できるようにしました。</span> <time datetime="2026-12-16T03:36:31+09:00">2026-12-16 03:36:31</time><span class="changelog-ref"> 70a01d5</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>を令和8年分と令和9年分で切り替え、年分に応じた控除額を節税の試算に反映するようにしました。</span> <time datetime="2026-12-16T02:35:30+09:00">2026-12-16 02:35:30</time><span class="changelog-ref"> 392985f</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>iDeCoの積立分が拠出終了後の手数料で65歳までに尽きる場合でも、残高がある時点での<a href="https://www.ideco-koushiki.jp/join/benefits.html">年金受取</a>を試算できるようにしました。</span> <time datetime="2026-12-15T22:30:21+09:00">2026-12-15 22:30:21</time><span class="changelog-ref"> ac33c89</span></li>
@@ -1551,7 +1552,7 @@
               <p class="hint">入力した残高は65歳時点の見込みとして扱います。今のiDeCo残高を運用する場合は、下の任意欄で指定できます。預貯金やNISAの資産は、ステップ1の「貯蓄の見込み」に65歳時点の金額を入れてください。</p>
               <div id="rSmallEstimateFields" hidden>
                 <label for="rSmallOwnEstimate">本人の65歳時点の共済金・解約手当金見込み（任意）</label>
-                <p class="hint">中小機構などで確認した税引前の共済金や解約手当金を入力できます。この欄の金額に含まれる現在の残高は、下の「現在の残高」に入れないでください。掛金や請求事由を変えた場合は、受取見込みを確認し直してください。</p>
+                <p class="hint">中小機構などで確認した税引前の共済金や解約手当金を入力できます。受取見込みを入力すると、同じ人の共済の今の残高は試算に重ねて足しません。掛金や請求事由を変えた場合は、受取見込みを確認し直してください。</p>
                 <div class="input-row"><input type="text" class="money" id="rSmallOwnEstimate" inputmode="numeric" placeholder="空欄なら掛金から概算" /><span class="unit">円</span></div>
                 <label class="check-row"><input type="checkbox" id="rSmallOwnCancellation" /> 本人の任意解約を試算する</label>
                 <div id="rSmallOwnCancellationFields" hidden>
@@ -1603,34 +1604,40 @@
                 </div>
                 <p class="hint" id="rSmallEstimateNote" aria-live="polite"></p>
               </div>
-              <label for="rPaidTotal">iDeCo・小規模企業共済の現在の残高（任意）</label>
-              <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" /><span class="unit">円</span></div>
-              <input type="range" id="rPaidRange" min="0" max="30000000" step="1" value="0" aria-label="iDeCo・小規模企業共済の現在の残高（スライダー）" />
-              <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
-              <p class="hint">3,000万円を超える場合は、金額欄に直接入力できます。</p>
+              <div role="group" aria-label="今の残高（任意）">
+                <p><strong>iDeCo・小規模企業共済の今の残高（任意）</strong></p>
+                <p class="hint">制度ごとに入力すると、合計が自動で出ます。3,000万円を超える場合は、金額欄に直接入力できます。</p>
+                <label for="rPaidOwnIdeco">本人のiDeCoの今の残高</label>
+                <div class="input-row"><input type="text" class="money" id="rPaidOwnIdeco" inputmode="numeric" /><span class="unit">円</span></div>
+                <input type="range" id="rPaidOwnIdecoRange" min="0" max="30000000" step="1" value="0" aria-label="本人のiDeCoの今の残高（スライダー）" />
+                <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
+                <label for="rPaidOwnSmall">本人の小規模企業共済の今の残高</label>
+                <div class="input-row"><input type="text" class="money" id="rPaidOwnSmall" inputmode="numeric" /><span class="unit">円</span></div>
+                <input type="range" id="rPaidOwnSmallRange" min="0" max="30000000" step="1" value="0" aria-label="本人の小規模企業共済の今の残高（スライダー）" />
+                <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
+                <div id="rPaidSpouseFields" hidden>
+                <label for="rPaidSpouseIdeco">配偶者のiDeCoの今の残高</label>
+                <div class="input-row"><input type="text" class="money" id="rPaidSpouseIdeco" inputmode="numeric" /><span class="unit">円</span></div>
+                <input type="range" id="rPaidSpouseIdecoRange" min="0" max="30000000" step="1" value="0" aria-label="配偶者のiDeCoの今の残高（スライダー）" />
+                <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
+                <label for="rPaidSpouseSmall">配偶者の小規模企業共済の今の残高</label>
+                <div class="input-row"><input type="text" class="money" id="rPaidSpouseSmall" inputmode="numeric" /><span class="unit">円</span></div>
+                <input type="range" id="rPaidSpouseSmallRange" min="0" max="30000000" step="1" value="0" aria-label="配偶者の小規模企業共済の今の残高（スライダー）" />
+                <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
+                </div>
+                <p class="hint" id="rPaidTotalSummary" aria-live="polite"></p>
+              </div>
               <details>
                 <summary>現在のiDeCo残高を運用する（任意）</summary>
-                <p class="hint">上の残高に含まれるiDeCoのうち、今から設定利回りで運用する額を入力します。指定した残高は受取開始まで月複利で運用し、残りは65歳時点の額で固定します。入力欄がすべて空欄の場合は、65歳以降に限り、受取試算でiDeCoとして扱う残高の全額を運用します。マッチング拠出の選択や老齢基礎年金の繰上げ受給でiDeCoの拠出が止まる場合は、設定した口座管理手数料を65歳または先に受取を始める年齢まで反映します。</p>
-                <label for="rOwnIdecoGrowthBalance">運用する本人のiDeCo現在残高</label>
+                <p class="hint">上に入れたiDeCoのうち、今から運用する金額だけを入れてください。ここに入れたお金を、残高にもう一度足すことはありません。指定した残高は受取開始まで月複利で運用し、残りは65歳時点の額で固定します。入力欄がすべて空欄の場合は、65歳以降に限り、受取試算でiDeCoとして扱う残高の全額を運用します。マッチング拠出の選択や老齢基礎年金の繰上げ受給でiDeCoの拠出が止まる場合は、設定した口座管理手数料を65歳または先に受取を始める年齢まで反映します。</p>
+                <label for="rOwnIdecoGrowthBalance">本人のiDeCo残高のうち、今から運用する額</label>
                 <div class="input-row"><input type="text" class="premium-input" id="rOwnIdecoGrowthBalance" inputmode="numeric" placeholder="0" /><span class="unit">円</span></div>
                 <div id="rSpouseIdecoGrowthField" hidden>
-                  <label for="rSpouseIdecoGrowthBalance">運用する配偶者のiDeCo現在残高</label>
+                  <label for="rSpouseIdecoGrowthBalance">配偶者のiDeCo残高のうち、今から運用する額</label>
                   <div class="input-row"><input type="text" class="premium-input" id="rSpouseIdecoGrowthBalance" inputmode="numeric" placeholder="0" /><span class="unit">円</span></div>
                 </div>
               </details>
               <p class="hint" id="rPaidGrowthNote" aria-live="polite" hidden></p>
-              <div id="rSpouseBalanceField" hidden>
-                <label for="rAnnuitySpouseBalance">現在の残高のうち配偶者分</label>
-                <div class="input-row"><input type="text" class="money" id="rAnnuitySpouseBalance" inputmode="numeric" placeholder="配偶者分がない場合は0" /><span class="unit">円</span></div>
-              </div>
-              <div id="rCashFlowOwnSmallBalanceField" hidden>
-                <label for="rCashFlowOwnSmallBalance">本人の現在の残高のうち小規模企業共済分</label>
-                <div class="input-row"><input type="text" class="money" id="rCashFlowOwnSmallBalance" inputmode="numeric" placeholder="共済分がない場合は0" /><span class="unit">円</span></div>
-              </div>
-              <div id="rCashFlowSpouseSmallBalanceField" hidden>
-                <label for="rCashFlowSpouseSmallBalance">配偶者の現在の残高のうち小規模企業共済分</label>
-                <div class="input-row"><input type="text" class="money" id="rCashFlowSpouseSmallBalance" inputmode="numeric" placeholder="共済分がない場合は0" /><span class="unit">円</span></div>
-              </div>
               <div id="rAnnuityShares" hidden>
                 <p class="hint">夫婦の年金受取は、受け取る人ごとに税額を試算します。該当する金額がない場合は0円を入力してください。</p>
                 <label for="rAnnuitySpousePension">年金月額のうち配偶者分</label>
@@ -3652,96 +3659,6 @@
 
           // --- 逆算 ---
           var base = e.pensionCover;
-          var paidTotal = Math.max(0, parseNum($("rPaidTotal")));
-          var months = (65 - age) * 12;
-          var spouseHasSeparateTax = spouseTaxAttr() !== null;
-          $("rSpouseIdecoGrowthField").hidden = !spouseHasSeparateTax;
-          var hasOwnGrowthInput = $("rOwnIdecoGrowthBalance").value.trim() !== "";
-          var hasSpouseGrowthInput = spouseHasSeparateTax && $("rSpouseIdecoGrowthBalance").value.trim() !== "";
-          var hasGrowthInput = hasOwnGrowthInput || hasSpouseGrowthInput;
-          var ownGrowthBalance = hasOwnGrowthInput ? readExitAmount("rOwnIdecoGrowthBalance", paidTotal) : 0;
-          var spouseGrowthBalance = hasSpouseGrowthInput ? readExitAmount("rSpouseIdecoGrowthBalance", paidTotal) : 0;
-          var growthBalanceInvalid = ownGrowthBalance === null || spouseGrowthBalance === null || ownGrowthBalance + spouseGrowthBalance > paidTotal;
-          if (growthBalanceInvalid) ownGrowthBalance = spouseGrowthBalance = 0;
-          var growthBalance = ownGrowthBalance + spouseGrowthBalance;
-          var pensionStopMonths = monthsAfterEarlyPension(age, e);
-          var idecoAlreadyStopped = pensionStopMonths === months;
-          var idecoFees = readIdecoFees();
-          var ownHoldingFee = idecoAlreadyStopped || usesMatching() ? idecoFees.holding : 0;
-          var spouseHoldingFee = idecoAlreadyStopped || (state.household === "couple_both_emp" && state.spouseCorpMatching) ? idecoFees.holding : 0;
-          function currentIdecoChange(balance, holdingFee, duration) {
-            var growth = Math.pow(1 + rRate / 12, duration) - 1;
-            return Math.max(-balance, balance * growth - holdingFee * fvFactor(duration, rRate));
-          }
-          function projectIdecoAccount(amount, reduction, reducedMonths, balance, holdingFee, duration) {
-            var existingChange = currentIdecoChange(balance, holdingFee, duration);
-            // 入力済みのiDeCo残高は、新規積立分を使い切った後の手数料だけを負担する。
-            // すでに拠出が止まっている場合は、上の既存残高の計算で手数料を引いている。
-            var existingAtEnd = holdingFee > 0 ? 0 : balance + existingChange;
-            var contributionValue = idecoFutureValue(amount, duration, rRate, idecoFees, reduction, reducedMonths, existingAtEnd);
-            return {
-              newSavings: Math.max(0, contributionValue),
-              existingChange: existingChange + Math.min(0, contributionValue),
-              usedExistingForFees: contributionValue < 0
-            };
-          }
-          var futureFifthYears = futureFifthYearsFor(age);
-          var futureFifthMonths = futureFifthYears * 12;
-          var changedIdecoMonths = futureFifthMonths + pensionStopMonths;
-          var factor = fvFactor(months, rRate);
-          var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
-          var factorOut = state.outInvest ? factor : months; // 枠外は投資チェック時のみ運用益を適用
-
-          // 配分：基金・付加（既払い分）→ iDeCo（属性別の上限）→ 小規模企業共済（自営業のみ）→ 枠外
-          var cap = idecoAlreadyStopped ? 0 : idecoCap();
-          var idecoCeil = !state.idecoUse ? 0 : state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
-          idecoCeil = idecoWithinBudget(idecoCeil);
-          var smallMax = smallCapTotal();
-          var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
-            : state.smallLimit != null ? smallWithinBudget(state.smallLimit) : smallMax;
-          var kikinMonthly = fundPremiumMonthly(age, e);
-          var allocKikin = kikinMonthly;
-          var nisaCap = nisaMonthlyCeil(months);
-          var nisaCeil = !state.nisaUse ? 0 : Math.min(nisaCap, state.nisaLimit == null ? nisaCap : state.nisaLimit);
-          var monthsThisYear = state.nisaAnnualRemaining == null ? 0 : Math.min(months, 12 - new Date().getMonth());
-          var nisaThisYearCeil = monthsThisYear === 0 ? nisaCeil
-            : Math.min(nisaCeil, Math.floor(state.nisaAnnualRemaining / monthsThisYear));
-          var nisaFactorAfterYear = fvFactor(months - monthsThisYear, rRate);
-          var nisaFactorThisYear = factor - nisaFactorAfterYear;
-          var outFactorThisYear = state.outInvest ? nisaFactorThisYear : monthsThisYear;
-          // 年内だけNISAに入らない部分は枠外、翌年以降はNISAとして終価を求める。
-          var mixedFactor = outFactorThisYear + nisaFactorAfterYear;
-          updateUseLabels(months);
-          // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
-          var allocIdeco = idecoCeil;
-          var allocSmall = smallCeil;
-          // 切り替えは少なくとも12か月先。現在の暦年のNISA残枠は切り替え前の積立にだけ適用する。
-          var changedNisaFactor = fvFactor(changedIdecoMonths, rRate);
-          var changedOutsideFactor = state.outInvest ? changedNisaFactor : changedIdecoMonths;
-          function transferToNisa(transfer, monthlyNisa) {
-            return Math.min(transfer, Math.max(0, nisaCeil - monthlyNisa));
-          }
-          function transferAllocationNote(monthlyNisa, monthlyOutside, releasedPremium) {
-            if (monthlyNisa + monthlyOutside <= 0) return "";
-            var destinations = [];
-            if (monthlyNisa > 0) destinations.push("NISAに月" + fmt(monthlyNisa) + "円");
-            if (monthlyOutside > 0) destinations.push("枠外に月" + fmt(monthlyOutside) + "円");
-            var source = monthlyNisa + monthlyOutside > releasedPremium ? "減ったiDeCo掛金" : "";
-            if (releasedPremium > 0) source += (source ? "と" : "") + "終了した国民年金基金・付加保険料の予算";
-            return " " + (pensionStopMonths ? "老齢基礎年金の繰上げ開始（" + e.startAge + "歳）" : "60歳")
-              + "以降は、" + source + "を" + destinations.join("、") + "回します。";
-          }
-          var plannedIdecoSplit = splitByOwnCap(allocIdeco, ownIdecoCapMax());
-          var reducedPlannedOwn = pensionStopMonths ? plannedIdecoSplit.own
-            : futureFifthMonths ? Math.max(0, plannedIdecoSplit.own - IDECO_MAX_K5) : 0;
-          var reducedPlannedSpouse = pensionStopMonths ? plannedIdecoSplit.spouse : 0;
-          var plannedOwnIdeco = projectIdecoAccount(plannedIdecoSplit.own, reducedPlannedOwn, changedIdecoMonths, ownGrowthBalance, ownHoldingFee, months);
-          var plannedSpouseIdeco = projectIdecoAccount(plannedIdecoSplit.spouse, reducedPlannedSpouse, pensionStopMonths, spouseGrowthBalance, spouseHoldingFee, months);
-          var plannedIdecoFV = plannedOwnIdeco.newSavings + plannedSpouseIdeco.newSavings;
-          var paidAt65 = paidTotal + plannedOwnIdeco.existingChange + plannedSpouseIdeco.existingChange;
-          var shortfall = Math.max(0, target - base - paidAt65);
-          var plannedReleasedPremium = futureFifthMonths > 0 || pensionStopMonths > 0 ? kikinMonthly : 0;
-          var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse + plannedReleasedPremium;
           var showSmallEstimate = state.attribute === "self";
           var showSpouseSmallEstimate = spouseTaxAttr() === "self";
           $("rSmallEstimateFields").hidden = !showSmallEstimate;
@@ -3827,6 +3744,115 @@
             smallEstimateNote += " 共済金の見込み額は0円以上の整数で入力してください。入力を確認できない欄は、掛金から概算します。";
           }
           $("rSmallEstimateNote").textContent = smallEstimateNote || (hasSmallEstimate ? "入力した共済金見込みを使用します。空欄の人は掛金から概算します。" : "");
+          var months = (65 - age) * 12;
+          var spouseHasSeparateTax = spouseTaxAttr() !== null;
+          $("rPaidSpouseFields").hidden = !spouseHasSeparateTax;
+          function currentBalance(id) {
+            var raw = $(id).value.trim();
+            return raw === "" ? 0 : readExitAmount(id, Math.floor(Number.MAX_SAFE_INTEGER / 4));
+          }
+          var currentOwnIdeco = currentBalance("rPaidOwnIdeco");
+          var currentOwnSmall = currentBalance("rPaidOwnSmall");
+          var currentSpouseIdeco = spouseHasSeparateTax ? currentBalance("rPaidSpouseIdeco") : 0;
+          var currentSpouseSmall = spouseHasSeparateTax ? currentBalance("rPaidSpouseSmall") : 0;
+          var currentInvalid = [currentOwnIdeco, currentOwnSmall, currentSpouseIdeco, currentSpouseSmall].includes(null);
+          var grossBalance = currentOwnIdeco + currentOwnSmall + currentSpouseIdeco + currentSpouseSmall;
+          var countOwnSmall = expectedOwnSmall === null || ownSmallEstimate.invalid;
+          var countSpouseSmall = expectedSpouseSmall === null || spouseSmallEstimateInput.invalid;
+          var ownSmallBalance = countOwnSmall ? (currentOwnSmall || 0) : 0;
+          var spouseSmallBalance = countSpouseSmall ? (currentSpouseSmall || 0) : 0;
+          var paidTotal = currentOwnIdeco + currentSpouseIdeco + ownSmallBalance + spouseSmallBalance;
+          $("rPaidTotalSummary").textContent = currentInvalid
+            ? "残高は0円以上の整数で入力してください。確認できない欄は試算に入れていません。"
+            : "今の残高の合計：" + fmt(grossBalance) + "円"
+              + (grossBalance === paidTotal ? "。" : "。同じ人の共済の受取見込みを使うため、共済の今の残高は重ねて足しません。");
+          $("rSpouseIdecoGrowthField").hidden = !spouseHasSeparateTax;
+          var hasOwnGrowthInput = $("rOwnIdecoGrowthBalance").value.trim() !== "";
+          var hasSpouseGrowthInput = spouseHasSeparateTax && $("rSpouseIdecoGrowthBalance").value.trim() !== "";
+          var hasGrowthInput = hasOwnGrowthInput || hasSpouseGrowthInput;
+          var ownGrowthBalance = hasOwnGrowthInput ? readExitAmount("rOwnIdecoGrowthBalance", currentOwnIdeco || 0) : 0;
+          var spouseGrowthBalance = hasSpouseGrowthInput ? readExitAmount("rSpouseIdecoGrowthBalance", currentSpouseIdeco || 0) : 0;
+          var growthBalanceInvalid = ownGrowthBalance === null || spouseGrowthBalance === null;
+          if (growthBalanceInvalid) ownGrowthBalance = spouseGrowthBalance = 0;
+          var growthBalance = ownGrowthBalance + spouseGrowthBalance;
+          var pensionStopMonths = monthsAfterEarlyPension(age, e);
+          var idecoAlreadyStopped = pensionStopMonths === months;
+          var idecoFees = readIdecoFees();
+          var ownHoldingFee = idecoAlreadyStopped || usesMatching() ? idecoFees.holding : 0;
+          var spouseHoldingFee = idecoAlreadyStopped || (state.household === "couple_both_emp" && state.spouseCorpMatching) ? idecoFees.holding : 0;
+          function currentIdecoChange(balance, holdingFee, duration) {
+            var growth = Math.pow(1 + rRate / 12, duration) - 1;
+            return Math.max(-balance, balance * growth - holdingFee * fvFactor(duration, rRate));
+          }
+          function projectIdecoAccount(amount, reduction, reducedMonths, balance, holdingFee, duration) {
+            var existingChange = currentIdecoChange(balance, holdingFee, duration);
+            // 入力済みのiDeCo残高は、新規積立分を使い切った後の手数料だけを負担する。
+            // すでに拠出が止まっている場合は、上の既存残高の計算で手数料を引いている。
+            var existingAtEnd = holdingFee > 0 ? 0 : balance + existingChange;
+            var contributionValue = idecoFutureValue(amount, duration, rRate, idecoFees, reduction, reducedMonths, existingAtEnd);
+            return {
+              newSavings: Math.max(0, contributionValue),
+              existingChange: existingChange + Math.min(0, contributionValue),
+              usedExistingForFees: contributionValue < 0
+            };
+          }
+          var futureFifthYears = futureFifthYearsFor(age);
+          var futureFifthMonths = futureFifthYears * 12;
+          var changedIdecoMonths = futureFifthMonths + pensionStopMonths;
+          var factor = fvFactor(months, rRate);
+          var factorSmall = fvFactor(months, 0.01); // 小規模企業共済は予定利率 年1.0%で固定
+          var factorOut = state.outInvest ? factor : months; // 枠外は投資チェック時のみ運用益を適用
+
+          // 配分：基金・付加（既払い分）→ iDeCo（属性別の上限）→ 小規模企業共済（自営業のみ）→ 枠外
+          var cap = idecoAlreadyStopped ? 0 : idecoCap();
+          var idecoCeil = !state.idecoUse ? 0 : state.idecoLimit != null ? Math.min(cap, state.idecoLimit) : cap;
+          idecoCeil = idecoWithinBudget(idecoCeil);
+          var smallMax = smallCapTotal();
+          var smallCeil = state.attribute !== "self" || !state.smallUse ? 0
+            : state.smallLimit != null ? smallWithinBudget(state.smallLimit) : smallMax;
+          var kikinMonthly = fundPremiumMonthly(age, e);
+          var allocKikin = kikinMonthly;
+          var nisaCap = nisaMonthlyCeil(months);
+          var nisaCeil = !state.nisaUse ? 0 : Math.min(nisaCap, state.nisaLimit == null ? nisaCap : state.nisaLimit);
+          var monthsThisYear = state.nisaAnnualRemaining == null ? 0 : Math.min(months, 12 - new Date().getMonth());
+          var nisaThisYearCeil = monthsThisYear === 0 ? nisaCeil
+            : Math.min(nisaCeil, Math.floor(state.nisaAnnualRemaining / monthsThisYear));
+          var nisaFactorAfterYear = fvFactor(months - monthsThisYear, rRate);
+          var nisaFactorThisYear = factor - nisaFactorAfterYear;
+          var outFactorThisYear = state.outInvest ? nisaFactorThisYear : monthsThisYear;
+          // 年内だけNISAに入らない部分は枠外、翌年以降はNISAとして終価を求める。
+          var mixedFactor = outFactorThisYear + nisaFactorAfterYear;
+          updateUseLabels(months);
+          // チェックした制度は上限まで配分する。必要額を超えた分は見込みに上乗せされる
+          var allocIdeco = idecoCeil;
+          var allocSmall = smallCeil;
+          // 切り替えは少なくとも12か月先。現在の暦年のNISA残枠は切り替え前の積立にだけ適用する。
+          var changedNisaFactor = fvFactor(changedIdecoMonths, rRate);
+          var changedOutsideFactor = state.outInvest ? changedNisaFactor : changedIdecoMonths;
+          function transferToNisa(transfer, monthlyNisa) {
+            return Math.min(transfer, Math.max(0, nisaCeil - monthlyNisa));
+          }
+          function transferAllocationNote(monthlyNisa, monthlyOutside, releasedPremium) {
+            if (monthlyNisa + monthlyOutside <= 0) return "";
+            var destinations = [];
+            if (monthlyNisa > 0) destinations.push("NISAに月" + fmt(monthlyNisa) + "円");
+            if (monthlyOutside > 0) destinations.push("枠外に月" + fmt(monthlyOutside) + "円");
+            var source = monthlyNisa + monthlyOutside > releasedPremium ? "減ったiDeCo掛金" : "";
+            if (releasedPremium > 0) source += (source ? "と" : "") + "終了した国民年金基金・付加保険料の予算";
+            return " " + (pensionStopMonths ? "老齢基礎年金の繰上げ開始（" + e.startAge + "歳）" : "60歳")
+              + "以降は、" + source + "を" + destinations.join("、") + "回します。";
+          }
+          var plannedIdecoSplit = splitByOwnCap(allocIdeco, ownIdecoCapMax());
+          var reducedPlannedOwn = pensionStopMonths ? plannedIdecoSplit.own
+            : futureFifthMonths ? Math.max(0, plannedIdecoSplit.own - IDECO_MAX_K5) : 0;
+          var reducedPlannedSpouse = pensionStopMonths ? plannedIdecoSplit.spouse : 0;
+          var plannedOwnIdeco = projectIdecoAccount(plannedIdecoSplit.own, reducedPlannedOwn, changedIdecoMonths, ownGrowthBalance, ownHoldingFee, months);
+          var plannedSpouseIdeco = projectIdecoAccount(plannedIdecoSplit.spouse, reducedPlannedSpouse, pensionStopMonths, spouseGrowthBalance, spouseHoldingFee, months);
+          var plannedIdecoFV = plannedOwnIdeco.newSavings + plannedSpouseIdeco.newSavings;
+          var paidAt65 = paidTotal + plannedOwnIdeco.existingChange + plannedSpouseIdeco.existingChange;
+          var shortfall = Math.max(0, target - base - paidAt65);
+          var plannedReleasedPremium = futureFifthMonths > 0 || pensionStopMonths > 0 ? kikinMonthly : 0;
+          var plannedTransfer = reducedPlannedOwn + reducedPlannedSpouse + plannedReleasedPremium;
           function smallBenefit(monthly, override) {
             return override === null ? monthly * factorSmall : override;
           }
@@ -3924,7 +3950,7 @@
           var paidGrowthNote = $("rPaidGrowthNote");
           paidGrowthNote.hidden = !growthBalanceInvalid && growthBalance === 0;
           paidGrowthNote.textContent = growthBalanceInvalid
-            ? "運用に回すiDeCo残高は、現在の残高の合計以内で0円以上の整数を入力してください。現在の残高は固定額として65歳時点の見込みに加えています。"
+            ? "今から運用する額は、それぞれのiDeCoの今の残高以下で入力してください。入力を確認できるまで、今の残高には運用益を加えません。"
             : growthBalance > 0 ? "運用するiDeCo残高は約" + fmt(growthBalance) + "円、65歳時点の現在残高分の見込みは合計約" + fmt(actualPaidAt65) + "円です。" : "";
           if ((ownGrowthBalance > 0 && ownHoldingFee > 0) || (spouseGrowthBalance > 0 && spouseHoldingFee > 0)) {
             paidGrowthNote.textContent += " すでに拠出が止まっているiDeCoの残高から、口座管理手数料を1人月" + fmt(idecoFees.holding) + "円差し引きます。";
@@ -3997,7 +4023,7 @@
             return (newSavings + (hasGrowthInput ? designated : existing)) * (idecoWaitGrowth - 1);
           }
           var basicWaitGain = canSetAnnuityYears
-            ? idecoWaitGain(idecoAtReceipt, paidAtReceipt, ownDesignatedAtReceipt + spouseDesignatedAtReceipt) : 0;
+            ? idecoWaitGain(idecoAtReceipt, currentOwnIdeco + currentSpouseIdeco + ownChangeAtReceipt + spouseChangeAtReceipt, ownDesignatedAtReceipt + spouseDesignatedAtReceipt) : 0;
           var usedIdecoWaitGrowth = basicWaitGain > 0;
           var frameAmount = idecoAtReceipt + paidAtReceipt + basicWaitGain + actualSmallFV;
           var idecoReceiptNote = !earlyIdeco ? "" : actIdeco <= 0
@@ -4177,24 +4203,16 @@
             || idecoFirstMonths !== 12 || smallFirstMonthInput !== "" || hasSmallClaimInput);
           var ownCashFlowFallback = useCashFlow && (cashFlowBlank[0] || cashFlowBlank[1]);
           var spouseCashFlowFallback = useCashFlow && separateAnnuity && (cashFlowBlank[2] || cashFlowBlank[3]);
-          var needSpouseBalance = separateReceipt && paidTotal > 0 && (!useCashFlow || ownCashFlowFallback || spouseCashFlowFallback);
-          var spouseBalance = needSpouseBalance ? readExitAmount("rAnnuitySpouseBalance", paidTotal) : 0;
-          var ownBalance = spouseBalance === null ? null : paidTotal - spouseBalance;
-          var needOwnSmallBalance = ownCashFlowFallback && ownBalance > 0 && expectedOwnSmall === null;
-          var needSpouseSmallBalance = spouseCashFlowFallback && spouseBalance > 0 && expectedSpouseSmall === null;
-          $("rCashFlowOwnSmallBalanceField").hidden = !needOwnSmallBalance;
-          $("rCashFlowSpouseSmallBalanceField").hidden = !needSpouseSmallBalance;
+          var spouseBalance = currentSpouseIdeco + spouseSmallBalance;
+          var ownBalance = paidTotal - spouseBalance;
           var spouseExistingAtReceipt = spouseBalance + spouseChangeAtReceipt;
-          var spouseWaitGain = canSetAnnuityYears ? idecoWaitGain(spouseIdecoAtReceipt, spouseExistingAtReceipt, spouseDesignatedAtReceipt) : 0;
-          var spouseFrame = spouseBalance === null ? null
-            : spouseIdecoAtReceipt + spouseExistingAtReceipt + spouseWaitGain + spouseSmallFV;
-          var ownFrame = spouseFrame === null ? null : Math.max(0, frameAmount - spouseFrame);
+          var spouseWaitGain = canSetAnnuityYears ? idecoWaitGain(spouseIdecoAtReceipt, currentSpouseIdeco + spouseChangeAtReceipt, spouseDesignatedAtReceipt) : 0;
+          var spouseFrame = spouseIdecoAtReceipt + spouseExistingAtReceipt + spouseWaitGain + spouseSmallFV;
+          var ownFrame = Math.max(0, frameAmount - spouseFrame);
           var ownInput = $("rLumpOwnDeduction");
           var ownDeductionEntered = ownInput.value.trim() !== "";
-          // 自営業の現在残高はiDeCoと共済の合計。早期停止の影響を切り分けられる場合だけ期間を短縮する。
-          var ownSmallPossible = state.attribute === "self"
-            && (ownSmallFV > 0 || (ownBalance > ownGrowthBalance && expectedOwnSmall === null));
-          var ownIdecoPossible = ownBalance > 0 || actualIdecoFV > spouseIdecoFV;
+          var ownSmallPossible = ownSmallFV > 0 || ownSmallBalance > 0;
+          var ownIdecoPossible = currentOwnIdeco > 0 || actualIdecoFV > spouseIdecoFV;
           var earlyMixedDeduction = pensionStopMonths > 0 && ownSmallPossible && ownIdecoPossible;
           var earlyIdecoDeduction = pensionStopMonths > 0 && !ownSmallPossible;
           var endContributionAge = earlyIdecoDeduction
@@ -4207,7 +4225,6 @@
             && (endContributionAge <= age || joinYearEl.value.trim() !== "");
           var remainDed = ownDeductionEntered ? readExitAmount("rLumpOwnDeduction", Infinity) : Math.max(0, exitDed - retirementAmt);
           $("rLumpOwnInputs").hidden = exitMethod !== "lump" || frameAmount <= 0 || ownFrame === 0;
-          $("rSpouseBalanceField").hidden = !needSpouseBalance;
           $("rAnnuityShares").hidden = !separateAnnuity;
           $("rAnnuitySpouseCorpField").hidden = !separateAnnuity || !needSpouseCorp;
           $("rAnnuitySpouseFundField").hidden = !separateAnnuity || e.fund <= 0;
@@ -4221,9 +4238,7 @@
           var lumpTax = null;
           if (exitMethod === "lump") {
             var spouseLumpDeduction = spouseFrame > 0 ? readExitAmount("rLumpSpouseDeduction", Infinity) : 0;
-            if (ownFrame === null) {
-              receiptShareNote = "世帯の現在の残高のうち、配偶者分を入力すると試算を続けられます。";
-            } else if (ownFrame > 0 && remainDed === null) {
+            if (ownFrame > 0 && remainDed === null) {
               receiptShareNote = "本人の退職所得控除の残額を0円以上の整数で入力してください。";
             } else if (ownSmallEstimate.cancellation && expectedOwnSmall > 0 && !ownDeductionEntered) {
               receiptShareNote = "任意解約の手当金を含む一時金に使える、本人の退職所得控除の残額を入力してください。";
@@ -4250,9 +4265,9 @@
           var annuityTaxTotal = annuityTaxOverYears(householdPension, annualFrame, annuityStart, annuityYears, ownReceiptIncome);
           var annuityPensionDetail = "ステップ1の年金を、各年の受給状況に応じて合算します。";
           if (separateAnnuity && !useCashFlow) {
-            if (!spousePension || spouseBalance === null) {
+            if (!spousePension) {
               annuityTaxTotal = null;
-              receiptShareNote = "配偶者分の年金月額・内訳と現在の残高を、それぞれ世帯の合計額の範囲内で入力してください。";
+              receiptShareNote = "配偶者分の年金月額と内訳を、世帯の年金月額の範囲内で入力してください。";
             } else {
               var spouseAnnualFrame = spouseFrame / annuityYears;
               var ownAnnuityTax = annuityTaxOverYears(ownPension, annualFrame - spouseAnnualFrame, annuityStart, annuityYears, ownReceiptIncome);
@@ -4270,14 +4285,13 @@
             annuityTaxTotal = null;
             receiptShareNote = "iDeCoの受取開始年齢は現在の年齢以降、かつ60〜74歳の整数で入力してください。";
           }
-          if (exitMethod === "annuity" && !useCashFlow && annuityTaxTotal !== null && actualSmallFV > 0) {
-            // 内訳不明の現在残高をすべて加えても、試算上の分割要件を満たせない場合を判定する。
-            var ownSmallUpper = ownSmallFV + (expectedOwnSmall === null ? Math.max(0, paidTotal - spouseBalance - ownGrowthBalance) : 0);
-            var spouseSmallUpper = spouseSmallFV + (expectedSpouseSmall === null ? Math.max(0, spouseBalance - spouseGrowthBalance) : 0);
-            if (ownSmallFV > 0 && ownSmallUpper < 3000000) {
+          if (exitMethod === "annuity" && !useCashFlow && annuityTaxTotal !== null) {
+            var ownSmallUpper = ownSmallFV + ownSmallBalance;
+            var spouseSmallUpper = spouseSmallFV + spouseSmallBalance;
+            if (ownSmallUpper > 0 && ownSmallUpper < 3000000) {
               annuityTaxTotal = null;
               receiptShareNote = "本人の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は計算していません。";
-            } else if (spouseSmallFV > 0 && spouseSmallUpper < 3000000) {
+            } else if (spouseSmallUpper > 0 && spouseSmallUpper < 3000000) {
               annuityTaxTotal = null;
               receiptShareNote = "配偶者の小規模企業共済は、試算上の分割受取に必要な300万円に届いていません。受取時の税金は計算していません。";
             }
@@ -4293,10 +4307,8 @@
             var smallYears = Number(cashFlowSmallYearsInput || 10);
             var idecoStart = Number(cashFlowIdecoStartInput || 65);
             var smallStart = Number(cashFlowSmallStartInput || 65);
-            var ownSmallBalance = needOwnSmallBalance ? readExitAmount("rCashFlowOwnSmallBalance", ownBalance) : 0;
-            var spouseSmallBalance = needSpouseSmallBalance ? readExitAmount("rCashFlowSpouseSmallBalance", spouseBalance) : 0;
-            var ownSmallEstimate = ownSmallFV + ownSmallBalance;
-            var spouseSmallEstimate = spouseSmallFV + spouseSmallBalance;
+            var ownSmallPrincipal = ownSmallFV + ownSmallBalance;
+            var spouseSmallPrincipal = spouseSmallFV + spouseSmallBalance;
             function smallInstallment(prefix, label, annualInput, estimatedPrincipal, estimateKnown) {
               var principalInput = $(prefix + "NetPrincipal").value.trim();
               var totalPrincipal = principalInput === "" ? estimatedPrincipal : readExitAmount(prefix + "NetPrincipal", Number.MAX_SAFE_INTEGER);
@@ -4368,7 +4380,7 @@
             var ownSmallInstallment = smallInstallment("rCashFlowOwnSmall", "本人", cashFlowBlank[1] ? null : cashFlow[1],
               ownSmallEstimate, expectedOwnSmall !== null);
             var spouseSmallInstallment = separateAnnuity
-              ? smallInstallment("rCashFlowSpouseSmall", "配偶者", cashFlowBlank[3] ? null : cashFlow[3], spouseSmallEstimate, expectedSpouseSmall !== null)
+              ? smallInstallment("rCashFlowSpouseSmall", "配偶者", cashFlowBlank[3] ? null : cashFlow[3], spouseSmallPrincipal, expectedSpouseSmall !== null)
               : { annual: 0, lump: 0, lumpTax: 0, error: "", note: "" };
             if (!Number.isInteger(idecoStart) || idecoStart < 60 || idecoStart < age || idecoStart > 74
               || !Number.isInteger(smallStart) || smallStart < 60 || smallStart < age || smallStart > 110) {
@@ -4380,11 +4392,6 @@
               receiptShareNote = "65歳前の共済金を試算する場合は、その開始年齢での分割受取年額を入力してください。";
             } else if (cashFlow.includes(null) || !spousePension || !Number.isInteger(idecoYears) || idecoYears < 5 || idecoYears > 20 || (smallYears !== 10 && smallYears !== 15)) {
               receiptShareNote = "受取年額は0円以上の整数、iDeCoの受取期間は5〜20年で入力してください。夫婦の場合は配偶者の年金月額と内訳も入力してください。";
-            } else if (spouseBalance === null || ownSmallBalance === null || spouseSmallBalance === null) {
-              receiptShareNote = "空欄の受取年額を試算するため、現在の残高の配偶者分や小規模企業共済分を、表示された欄に入力してください。該当する残高がなければ0円です。";
-            } else if ((cashFlowBlank[0] && ownGrowthBalance > ownBalance - ownSmallBalance)
-              || (cashFlowBlank[2] && spouseGrowthBalance > spouseBalance - spouseSmallBalance)) {
-              receiptShareNote = "運用に回すiDeCo残高は、各人の現在の残高から小規模企業共済分を引いた額以内で入力してください。";
             } else if (ownSmallInstallment.error || spouseSmallInstallment.error) {
               receiptShareNote = ownSmallInstallment.error || spouseSmallInstallment.error;
             }
@@ -4469,9 +4476,9 @@
           } else if (growthBalanceInvalid) {
             exitTax = null;
             receiptShareNote = "運用に回すiDeCo残高の入力を確認してください。";
-          } else if (needSpouseBalance && spouseBalance !== null && (spouseGrowthBalance > spouseBalance || ownGrowthBalance > ownBalance)) {
+          } else if (currentInvalid) {
             exitTax = null;
-            receiptShareNote = "運用に回すiDeCo残高は、本人と配偶者それぞれの現在の残高の範囲内で入力してください。";
+            receiptShareNote = "今の残高の入力を確認してください。";
           }
           $("rAnnuitySharesNote").textContent = receiptShareNote;
           document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.disabled = !canChooseReceipt; });
@@ -5098,12 +5105,15 @@
               $("rAnnuitySpousePension").value = "";
               $("rAnnuitySpouseFund").value = "";
               $("rAnnuitySpouseCorp").value = "";
-              $("rAnnuitySpouseBalance").value = "";
+              ["rPaidSpouseIdeco", "rPaidSpouseSmall"].forEach(function (id) {
+                $(id).value = "";
+                $(id + "Range").value = 0;
+              });
               $("rOwnIdecoGrowthBalance").value = "";
               $("rSpouseIdecoGrowthBalance").value = "";
               $("rLumpSpouseDeduction").value = "";
               $("rLumpOwnDeduction").value = "";
-              cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance", "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
+              cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
             }
             state.household = this.value;
             resetHousehold();
@@ -5325,7 +5335,22 @@
           if (jy.value !== digits) jy.value = digits;
           calcReverse();
         });
-        var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(Number(r.max), parseNum(pt)); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
+        ["rPaidOwnIdeco", "rPaidOwnSmall", "rPaidSpouseIdeco", "rPaidSpouseSmall"].forEach(function (id) {
+          var field = $(id), range = $(id + "Range");
+          field.addEventListener("input", function (ev) {
+            if (ev.isComposing) return;
+            range.value = Math.max(0, Math.min(Number(range.max), parseNum(field)));
+            calcReverse();
+          });
+          field.addEventListener("compositionend", function () {
+            range.value = Math.max(0, Math.min(Number(range.max), parseNum(field)));
+            calcReverse();
+          });
+          range.addEventListener("input", function () {
+            field.value = Number(range.value).toLocaleString("ja-JP");
+            calcReverse();
+          });
+        });
         $("rActualMonthly").addEventListener("input", function () {
           if (!/[0-9０-９]/.test(this.value)) delete this.dataset.touched;
           else this.dataset.touched = "1";
@@ -5334,7 +5359,7 @@
         $("rAnnuityYears").addEventListener("input", calcReverse);
         $("rAnnuityStartAge").addEventListener("input", calcReverse);
         $("rAnnuityTaxYear").addEventListener("change", calcReverse);
-        cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rCashFlowOwnSmallBalance", "rCashFlowSpouseSmallBalance").forEach(function (id) {
+        cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge").forEach(function (id) {
           $(id).addEventListener("input", calcReverse);
         });
         $("rCashFlowSmallYears").addEventListener("change", calcReverse);
@@ -5350,7 +5375,7 @@
         $("rAnnuitySpousePension").addEventListener("input", calcReverse);
         $("rAnnuitySpouseFund").addEventListener("input", calcReverse);
         $("rAnnuitySpouseCorp").addEventListener("input", calcReverse);
-        ["rAnnuitySpouseBalance", "rOwnIdecoGrowthBalance", "rSpouseIdecoGrowthBalance"].forEach(function (id) {
+        ["rOwnIdecoGrowthBalance", "rSpouseIdecoGrowthBalance"].forEach(function (id) {
           $(id).addEventListener("input", calcReverse);
         });
         $("rLumpSpouseDeduction").addEventListener("input", calcReverse);
@@ -5887,6 +5912,10 @@
               + row('受取方法の前提', /共済金は一括・分割併用/.test(txt('rExitDetail')) ? '年金（小規模企業共済は一括・分割併用）' : checkedLabel('rExitMethod'))
               + row('配偶者の企業年金月額', !document.getElementById('rAnnuitySpouseCorpField').hidden && val('rAnnuitySpouseCorp') ? val('rAnnuitySpouseCorp') + '円' : '')
               + row('配偶者の国民年金基金月額', !document.getElementById('rAnnuitySpouseFundField').hidden && val('rAnnuitySpouseFund') ? val('rAnnuitySpouseFund') + '円' : '')
+              + row('本人のiDeCoの今の残高', val('rPaidOwnIdeco') ? val('rPaidOwnIdeco') + '円' : '')
+              + row('本人の小規模企業共済の今の残高', val('rPaidOwnSmall') ? val('rPaidOwnSmall') + '円' : '')
+              + row('配偶者のiDeCoの今の残高', !document.getElementById('rPaidSpouseFields').hidden && val('rPaidSpouseIdeco') ? val('rPaidSpouseIdeco') + '円' : '')
+              + row('配偶者の小規模企業共済の今の残高', !document.getElementById('rPaidSpouseFields').hidden && val('rPaidSpouseSmall') ? val('rPaidSpouseSmall') + '円' : '')
               + row('運用する本人のiDeCo現在残高', val('rOwnIdecoGrowthBalance') ? val('rOwnIdecoGrowthBalance') + '円' : '')
               + row('運用する配偶者のiDeCo現在残高', !document.getElementById('rSpouseIdecoGrowthField').hidden && val('rSpouseIdecoGrowthBalance') ? val('rSpouseIdecoGrowthBalance') + '円' : '')
               + row('iDeCoの年金受取期間', !document.getElementById('rAnnuityYearsWrap').hidden ? (val('rAnnuityYears') || '20') + '年' : '')
@@ -6368,9 +6397,9 @@
         }
         // These are Yen fields only. Ranges share their text field's result scope.
         var estimateMoney = /^(estLiving|estRent|estLoanMonthly|estPension|estCorp|estFundPension|estSavings|estRetirement)$/;
-        var stepTwoMoney = /^(?:Target|ActualMonthly|PaidTotal|Income|Misc|SpouseIncome|(?:Own|Spouse)(?:NationalPensionPremium|SocialPremium(?:Inner)?|IdecoGrowthBalance)|Ideco(?:MonthlyFee|InitialFee|HoldingFee|Limit)?|Small(?:Limit)?|Nisa(?:AnnualRemaining|Remaining|Limit)|(?:Spouse)?Corp(?:Contrib|Own)|Kikin|Annuity(?:Own|Spouse)(?:SalaryIncome|SalaryDeduction|OtherIncome|SocialPremium)|AnnuitySpouse(?:Balance|Pension|Corp|Fund)|CashFlow(?:Spouse)?(?:Ideco|Small)Annual|CashFlow(?:Own|Spouse)Small(?:Balance|NetPrincipal|Lump|LumpDeduction|LumpTax)|Small(?:Own|Spouse)(?:Estimate|Cancellation(?:Monthly|Payout|Income|OtherGain|Deductions))|Lump(?:Own|Spouse)Deduction|Retirement)$/;
+        var stepTwoMoney = /^(?:Target|ActualMonthly|Paid(?:Own|Spouse)(?:Ideco|Small)|Income|Misc|SpouseIncome|(?:Own|Spouse)(?:NationalPensionPremium|SocialPremium(?:Inner)?|IdecoGrowthBalance)|Ideco(?:MonthlyFee|InitialFee|HoldingFee|Limit)?|Small(?:Limit)?|Nisa(?:AnnualRemaining|Remaining|Limit)|(?:Spouse)?Corp(?:Contrib|Own)|Kikin|Annuity(?:Own|Spouse)(?:SalaryIncome|SalaryDeduction|OtherIncome|SocialPremium)|AnnuitySpouse(?:Balance|Pension|Corp|Fund)|CashFlow(?:Spouse)?(?:Ideco|Small)Annual|CashFlow(?:Own|Spouse)Small(?:Balance|NetPrincipal|Lump|LumpDeduction|LumpTax)|Small(?:Own|Spouse)(?:Estimate|Cancellation(?:Monthly|Payout|Income|OtherGain|Deductions))|Lump(?:Own|Spouse)Deduction|Retirement)$/;
         function moneyKey(key, mode) {
-          var n = ({rActualRange:'rActualMonthly', rPaidRange:'rPaidTotal'})[key] || (key || '').replace(/Range$/, '');
+          var n = ({rActualRange:'rActualMonthly'})[key] || (key || '').replace(/Range$/, '');
           if (mode === 'estimate') return estimateMoney.test(n) ? n : '';
           if (n === 'rIdecoUse' || n === 'fIdecoUse') return 'IdecoUse';
           return n[0] === (mode === 'reverse' ? 'r' : 'f') && stepTwoMoney.test(n.slice(1)) ? n.slice(1) : '';
