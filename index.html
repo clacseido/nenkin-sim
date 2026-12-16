@@ -6206,6 +6206,22 @@
               return;
             }
             var infl = document.querySelector('#estInflSeg button.active');
+            function allocationChoice(plan, name) {
+              var box = document.getElementById('r' + plan + 'Use');
+              if (!box) return '';
+              if (box.disabled) return name + '：この設定では選べません';
+              if (!box.checked) return name + '：未選択';
+              // 配分結果や実際の予算ではなく、画面に反映済みの月額上限を使う。
+              var limit = val('r' + plan + 'LimitRange');
+              if (!/^\d+$/.test(limit)) return name + '：選択';
+              var state = window.__nenkinV3 && window.__nenkinV3.state;
+              var auto = state && state[plan.toLowerCase() + 'Limit'] === null;
+              var spouse = document.getElementById('rSpouseIdeco');
+              var household = plan !== 'Nisa' && spouse && spouse.checked;
+              return name + '：選択（' + (auto ? '自動・' : '') + (household ? '世帯で' : '') + '月' + Number(limit).toLocaleString('ja-JP') + '円まで）';
+            }
+            var spouseTaxRow = document.getElementById('rTaxSpouseRow');
+            var spouseIncomeField = document.getElementById('rSpouseIncomeField');
             var matching = document.getElementById('rCorpMatching');
             var matchingPrint = matching && matching.checked
               ? '本人のiDeCoは併用不可。' + txt('rCorpCapHint')
@@ -6263,7 +6279,7 @@
               + row('老後の目標額（貯蓄・退職金を引いた後）', val('rTarget') ? val('rTarget') + '円' : '')
               + row('現在の年齢', val('rAge') ? val('rAge') + '歳' : '')
               + row('積立期間（65歳まで）', txt('rPeriodLabel'))
-              + row('配分の条件', [txt('rIdecoUseLabel'), txt('rNisaUseLabel'), txt('rSmallUseLabel')].filter(Boolean).join('／'))
+              + row('配分の条件（この試算の月額上限）', [allocationChoice('Ideco', 'iDeCo'), allocationChoice('Nisa', 'NISA'), allocationChoice('Small', '小規模企業共済')].filter(Boolean).join('／'))
               + row('NISAの残り非課税保有限度額', val('rNisaRemaining') ? val('rNisaRemaining') + '円' : '')
               + row('NISAの今年の残り年間投資枠', val('rNisaAnnualRemaining') ? val('rNisaAnnualRemaining') + '円' : '')
               + row('NISAと枠外の年内配分', txt('rNisaYearAllocation'))
@@ -6288,7 +6304,7 @@
               + row('年間の節税額の目安', txt('rTaxTotal') ? txt('rTaxTotal') + '円' : '')
               + row('うち 青色申告特別控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxBlue') + '円' : '')
               + row('うち 掛金の所得控除による分', contributionSaving && contributionSaving !== '0' ? contributionSaving + '円' : '')
-              + row('うち 配偶者分の節税', txt('rTaxSpouse') ? txt('rTaxSpouse') + '円（' + txt('rTaxSpouseHint') + '）' : '')
+              + row('うち 配偶者分の節税', spouseTaxRow && !spouseTaxRow.hidden && txt('rTaxSpouse') ? txt('rTaxSpouse') + '円' + (txt('rTaxSpouseHint') ? '（' + txt('rTaxSpouseHint') + '）' : '') : '')
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分（所得割の標準税率で概算）', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
               + row('所得控除の対象になる掛金（年額）', txt('rDeduction') && txt('rDeduction') !== '0' ? txt('rDeduction') + '円' : '')
@@ -6327,7 +6343,7 @@
               + row('一時金の控除の前提', !document.getElementById('rLumpOwnInputs').hidden && !val('rLumpOwnDeduction') ? '受取順・受取年や期間の重複による調整は自動判定していません。' : '')
               + row('本人の退職所得控除の残額', !document.getElementById('rLumpOwnInputs').hidden && val('rLumpOwnDeduction') ? val('rLumpOwnDeduction') + '円' : '')
               + row('節税計算用の所得（入力額）', val('rIncome') ? val('rIncome') + '円' : '')
-              + row('配偶者の所得（入力額）', val('rSpouseIncome') ? val('rSpouseIncome') + '円' : '')
+              + row('配偶者の所得（入力額）', spouseIncomeField && !spouseIncomeField.hidden && val('rSpouseIncome') ? val('rSpouseIncome') + '円' : '')
               + row('本人の社会保険料控除（入力年額）', window.__nenkinV3 && window.__nenkinV3.state.ownSocialPremium != null ? window.__nenkinV3.state.ownSocialPremium.toLocaleString('ja-JP') + '円' : '')
               + row('配偶者の社会保険料控除（入力年額）', window.__nenkinV3 && window.__nenkinV3.state.spouseSocialPremium != null ? window.__nenkinV3.state.spouseSocialPremium.toLocaleString('ja-JP') + '円' : '')
               + row('その他の所得（雑所得・不動産所得など）', val('rMisc') ? val('rMisc') + '円' : '')
