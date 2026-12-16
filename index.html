@@ -367,6 +367,9 @@
 
       /* ---------- estimate block (v3) ---------- */
       .est-panel { margin-top: 24px; }
+      .est-current-age .age-input { flex: 0 1 7.5em; }
+      .est-current-age .age-years { margin: 2px 0 4px; font-size: 14px; }
+      .est-current-age .hint { margin-bottom: 6px; }
       .est-num {
         font-size: clamp(40px, 7.6vw, 62px); font-weight: 800; line-height: 1.12; white-space: nowrap;
         color: var(--accent-strong); margin: 4px 0 0; font-variant-numeric: tabular-nums;
@@ -447,9 +450,10 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "basis basis" "toggle toggle" "f1 out" "f2 out" "f3 out" "det out";
+          grid-template-areas: "title title" "age out" "basis out" "toggle out" "f1 out" "f2 out" "f3 out" "det out";
         }
         .est-title { grid-area: title; }
+        .est-current-age { grid-area: age; }
         .est-basis { grid-area: basis; }
         .est-mode-toggle { grid-area: toggle; }
         .est-f1 { grid-area: f1; }
@@ -864,15 +868,15 @@
             <button type="button" class="usage-btn" data-usage="usage-changelog" aria-pressed="false">更新情報</button>
           </nav>
           <div class="usage-panel" id="usage-overview">
-            <p class="lead">まず世帯の形を選ぶだけで、<strong>老後に必要な金額の目安</strong>が平均値から自動で出ます。その目安と<strong>年金でまかなえる額</strong>から、不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。自営業・会社員のどちらにも対応し、iDeCoなどへの配分と節税の目安までその場で計算します。掛金を入れて節税額と積立額を出す計算は、下の「順算モード」に切り替えて使えます。</p>
+            <p class="lead">今の年齢を入れ、世帯の形を選ぶと、<strong>老後に必要な金額の目安</strong>が平均値から自動で出ます。その目安と<strong>年金でまかなえる額</strong>から、不足分を埋めるのに毎月いくら積み立てればよいかを<strong>逆算</strong>します。自営業・会社員のどちらにも対応し、iDeCoなどへの配分と節税の目安までその場で計算します。掛金を入れて節税額と積立額を出す計算は、下の「順算モード」に切り替えて使えます。</p>
             <p class="lead-note">上の項目を押すと、そのセクションの説明だけが表示されます。パソコンでは、スライダーを動かすと影響する結果が画面外にある場合に該当部分へ自動でスクロールします（モバイルではスクロールしません）。金額は全角数字でも入力できます。開いた直後の数字は仮の条件（単身・国民年金、自営業、40歳、所得600万円）で計算した例です。ご自身の条件に変えてから読んでください。</p>
           </div>
           <div class="usage-panel" id="usage-step1" hidden>
-            <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
+            <p class="lead"><strong>ステップ1：必要額の目安を作る</strong>では、まず今の年齢を入れます。次に世帯タイプを選ぶと、老後の支出・年金の見込み・老後の不足額が平均値で自動計算されます。</p>
             <p class="lead-note">初期表示は「簡単モード」で、「詳細設定」は閉じた状態です。橙色の見出しを押すと開き、自分の金額に変えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜30万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
-            <p class="lead"><strong>ステップ2：逆算モード</strong>では、まず現在の年齢を入れます（積立期間は65歳まで。スライダーを動かすと右の積立期間と必要月額が変わります）。貯蓄・退職金を引いた目標額から、年金と入力済みの制度の残高を引いて<strong>老後の不足額</strong>を出します。65歳までに毎月いくら、どこに積み立てるかも表示します。</p>
+            <p class="lead"><strong>ステップ2：逆算モード</strong>では、ステップ1で入れた今の年齢を使います（ここでも変更できます）。積立期間は65歳までです。貯蓄・退職金を引いた目標額から、年金と入力済みの制度の残高を引いて<strong>老後の不足額</strong>を出します。65歳までに毎月いくら、どこに積み立てるかも表示します。</p>
             <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCo・NISAに適用。「枠外の積立も投資する」にチェックを入れると、枠外の積立にも適用。小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すとバーは0に戻り、必要月額と同額を積み立てる仮定で計算します。掛け金の合計金額は説明欄に明記します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
@@ -888,7 +892,7 @@
             <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（公的年金等の雑所得）」から選べます。会社員・第3号のiDeCoで年金を選ぶ場合、受取期間は5〜20年で試算できます。制度の枠内の積立がない間は、受取方法の選択肢は無効化されます。退職金がある場合は退職所得控除の枠を共有するため、退職金の見込額も反映されます。</p>
           </div>
           <div class="usage-panel" id="usage-forward" hidden>
-            <p class="lead"><strong>順算モード</strong>は、掛金を先に決めて節税額と積立額を出す計算です。開始年齢、iDeCoと小規模企業共済の月額掛金を入れると、節税の目安（年額と累計）、65歳までの積立元本、運用利回り別の参考試算、老齢基礎年金との対比が出ます。</p>
+            <p class="lead"><strong>順算モード</strong>は、掛金を先に決めて節税額と積立額を出す計算です。今の年齢と、iDeCo・小規模企業共済の月額掛金をもとに、節税の目安（年額と累計）、65歳までの積立元本、運用利回り別の参考試算、老齢基礎年金との対比が出ます。</p>
             <p class="lead-note">配分の条件と節税計算用の所得（任意）は逆算モードと共通です。所得を変えると、もう一方のモードにも反映されます。</p>
           </div>
           <div class="usage-panel" id="usage-pdf" hidden>
@@ -1050,6 +1054,17 @@
       <!-- ================= ステップ1（v3） ================= -->
       <section class="panel est-panel" aria-label="必要額の目安">
         <h2 class="est-title">ステップ1：必要額の目安を作る <span class="sub">世帯を選ぶと、生活費と年金の初期値が入ります</span></h2>
+        <div class="field est-current-age">
+          <label for="currentAge">あなたの今の年齢</label>
+          <div class="input-row">
+            <input type="number" id="currentAge" class="age-input" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="currentAgeHint currentAgeWarn" />
+            <span class="unit">歳</span>
+          </div>
+          <input type="range" id="currentAgeRange" min="20" max="64" step="1" value="40" aria-label="あなたの今の年齢（スライダー）" aria-describedby="currentAgeHint" />
+          <p class="age-years"><strong id="currentAgeYears">65歳まで、あと25年です。</strong></p>
+          <p class="hint" id="currentAgeHint">20〜64歳を入力してください。ステップ2では、この年数を積み立ての期間に使います。夫婦の場合も本人の年齢を入れてください。</p>
+          <div class="warn" id="currentAgeWarn" role="status"></div>
+        </div>
         <p class="lead-note est-basis">生活費の初期値は、総務省の家計調査がもとです。簡単モードに戻しても、入力した金額は試算に使われます。</p>
         <div class="est-mode-toggle" role="group" aria-label="表示モードの切替">
           <button type="button" id="estModeSimple" aria-pressed="false">簡単モード</button>
@@ -1314,13 +1329,13 @@
 
             <div class="field">
               <label for="rAge">現在の年齢</label>
-              <p class="hint">いまの年齢を入れてください。積立期間は65歳までとして計算します（20〜64歳）。スライダーを動かすと、右の積立期間と必要月額が変わります。</p>
+              <p class="hint">ステップ1と同じ年齢です（20〜64歳）。ここで変えると、65歳までの積立期間と毎月の必要額が変わります。</p>
               <div class="input-row">
-                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
+                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="rAgeWarn" />
                 <span class="unit">歳</span>
               </div>
               <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
-              <div class="warn" id="rAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+              <div class="warn" id="rAgeWarn" role="status"></div>
               <div id="rIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="rIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
                 <p class="hint">60歳以降の任意加入を予定せず、65歳まで老齢基礎年金を受け取らず、iDeCo第5号の条件を満たす場合に選びます。60歳以降の本人のiDeCo上限は月62,000円（企業年金の掛金相当額0円の場合）です。</p>
@@ -1943,14 +1958,14 @@
             <h2>あなたの条件 <span class="sub">入力すると自動で再計算</span></h2>
 
             <div class="field">
-              <label for="fAge">開始年齢</label>
-              <p class="hint">いまの年齢を入れてください。積立期間は65歳までとして計算します（20〜64歳）。</p>
+              <label for="fAge">現在の年齢</label>
+              <p class="hint">ステップ1と同じ年齢です（20〜64歳）。ここでも変更できます。積み立ては65歳までで試算します。</p>
               <div class="input-row">
-                <input type="number" id="fAge" inputmode="numeric" min="20" max="64" step="1" value="40" />
+                <input type="number" id="fAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="fAgeWarn" />
                 <span class="unit">歳</span>
               </div>
-              <input type="range" id="fAgeRange" min="20" max="64" step="1" value="40" aria-label="開始年齢（スライダー）" />
-              <div class="warn" id="fAgeWarn">年齢は20〜64歳の範囲で計算します。範囲外の値は端の値に丸めました。</div>
+              <input type="range" id="fAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
+              <div class="warn" id="fAgeWarn" role="status"></div>
               <div id="fIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="fIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
                 <p class="hint">60歳以降の任意加入を予定せず、65歳まで老齢基礎年金を受け取らず、iDeCo第5号の条件を満たす場合に選びます。60歳以降の本人のiDeCo上限は月62,000円（企業年金の掛金相当額0円の場合）です。</p>
@@ -2877,7 +2892,7 @@
           return state.idecoUse ? Math.min(IDECO_MAX_K1, roundDownIdeco(state.idecoLimit || 0)) : 0;
         }
         function usesFifthIdeco() {
-          return state.attribute === "self" && Math.round(parseNum($("rAge"))) >= 60 && state.idecoFifth;
+          return state.attribute === "self" && currentAge >= 60 && state.idecoFifth;
         }
         function canModelFutureFifth() {
           return Math.round(parseNum(estStartAge) || 65) >= 65;
@@ -2906,7 +2921,7 @@
         }
         function syncFifthIdecoInputs() {
           var self = state.attribute === "self";
-          var eligibleAge = self && Math.round(parseNum($("rAge"))) >= 60;
+          var eligibleAge = self && currentAge >= 60;
           var fifth = eligibleAge && state.idecoFifth;
           ["r", "f"].forEach(function (prefix) {
             $(prefix + "IdecoFifthField").hidden = !eligibleAge;
@@ -3082,7 +3097,8 @@
           });
         }
         function idecoCommonHTML(prefix) {
-          var labels = useLabelTexts((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12);
+          var monthsTo65 = (65 - Number(document.getElementById("currentAgeRange").value)) * 12;
+          var labels = useLabelTexts(monthsTo65);
           var h = '<label class="check-row"><input type="checkbox" id="' + prefix + 'IdecoUse"' + (state.idecoUse ? " checked" : "") + ' /> <span id="' + prefix + 'IdecoUseLabel">' + labels.ideco + '</span></label>';
           if (prefix === "r") {
             h += '<p class="hint">チェックすると積立先に加わります。月額を調整する場合は、金額欄かスライダーを操作してください。</p>' +
@@ -3102,8 +3118,8 @@
               '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaAnnualRemaining" inputmode="numeric" placeholder="空欄＝通常枠" value="' + (state.nisaAnnualRemaining == null ? "" : state.nisaAnnualRemaining.toLocaleString("ja-JP")) + '" /><span class="unit">円</span></div>' +
               '<label for="' + prefix + 'NisaLimit">NISAに充てる月額の上限（任意）</label>' +
               '<p class="hint">月30万円（年360万円）と、残りの総枠を65歳までの月数で割った額の小さい方を試算の上限にします。月額の上限を指定すると、積立期間全体に適用します。</p>' +
-              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
-              '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" max="300000" step="1" value="' + (state.nisaUse ? nisaMonthlyCeil((65 - Math.min(64, Math.max(20, Math.round(parseNum(document.getElementById("rAge")) || 40)))) * 12) : 0) + '" aria-label="NISAに充てる月額の上限（スライダー）" />' +
+              '<div class="input-row"><input type="text" class="money" id="' + prefix + 'NisaLimit" inputmode="numeric" placeholder="自動" value="' + (state.nisaLimit == null ? (state.nisaUse ? fmt(nisaMonthlyCeil(monthsTo65)) : "0") : fmt(state.nisaLimit)) + '" /><span class="unit">円／月</span></div>' +
+              '<input type="range" id="' + prefix + 'NisaLimitRange" min="0" max="300000" step="1" value="' + (state.nisaUse ? nisaMonthlyCeil(monthsTo65) : 0) + '" aria-label="NISAに充てる月額の上限（スライダー）" />' +
               '<div class="range-scale"><span>0円</span><span id="' + prefix + 'NisaLimitRangeMax"></span></div>';
           }
           if (state.household.indexOf("couple") === 0) {
@@ -3688,8 +3704,7 @@
         }
         /* ================= 逆算モード ================= */
         var rRate = 0;
-        var rAgeEl = $("rAge"), rAgeRange = $("rAgeRange"),
-            rTargetEl = $("rTarget"), rIncomeEl = $("rIncome");
+        var rTargetEl = $("rTarget"), rIncomeEl = $("rIncome");
 
         function readIdecoFees() {
           return {
@@ -3771,15 +3786,8 @@
           return "共済の受取見込み（" + estimates.join("・") + "）は、上の不足額には入れず、下の「積立後の老後の目標との差」に入れています。"
             + (excluded.length ? "同じ人の共済を2回数えないよう、共済の今の残高（" + excluded.join("・") + "）は足していません。" : "");
         }
-        function calcReverse(keepForwardAge) {
-          var ageRaw = parseNum(rAgeEl);
-          var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
-          $("rAgeWarn").classList.toggle("show", ageRaw !== age || ageRaw < 20 || ageRaw > 64);
-          rAgeRange.value = age;
-          if (keepForwardAge !== true) {
-            $("fAge").value = age;
-            $("fAgeRange").value = age;
-          }
+        function calcReverse() {
+          var age = currentAge;
           syncFifthIdecoInputs();
 
           var target = Math.max(0, parseNum(rTargetEl));
@@ -5146,8 +5154,7 @@
         }
 
         /* ================= 順算モード ================= */
-        var fAgeEl = $("fAge"), fAgeRange = $("fAgeRange"),
-            fIncomeEl = $("fIncome"),
+        var fIncomeEl = $("fIncome"),
             fIdecoEl = $("fIdeco"), fIdecoRange = $("fIdecoRange"),
             fSmallEl = $("fSmall"), fSmallRange = $("fSmallRange");
 
@@ -5165,10 +5172,7 @@
           if (el !== document.activeElement) el.value = fmt(amount);
         }
         function calcForward() {
-          var ageRaw = parseNum(fAgeEl);
-          var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
-          $("fAgeWarn").classList.toggle("show", ageRaw !== age || ageRaw < 20 || ageRaw > 64);
-          fAgeRange.value = age;
+          var age = currentAge;
           syncFifthIdecoInputs();
 
           var income = Math.max(0, parseNum(fIncomeEl));
@@ -5375,6 +5379,64 @@
         /* ================= イベント配線 ================= */
         function refreshAll() { renderEst(); calcReverse(); calcForward(); }
 
+        // STEP1 と STEP2 の両モードで、試算に使う本人の年齢を共有する。
+        var firstAgeInput = $("currentAge");
+        var ageMin = Number(firstAgeInput.min), ageMax = Number(firstAgeInput.max);
+        var defaultAge = Number(firstAgeInput.defaultValue), currentAge = defaultAge;
+        var ageControls = ["currentAge", "rAge", "fAge"];
+        function ageWarning(id, message, invalid) {
+          var warning = $(id + "Warn");
+          if (warning.textContent !== message) warning.textContent = message;
+          warning.classList.toggle("show", Boolean(message));
+          if (invalid) $(id).setAttribute("aria-invalid", "true");
+          else $(id).removeAttribute("aria-invalid");
+        }
+        function showSharedAge(editingId) {
+          var years = 65 - currentAge;
+          var message = "65歳まで、あと" + years + "年です。";
+          if ($("currentAgeYears").textContent !== message) $("currentAgeYears").textContent = message;
+          ageControls.forEach(function (id) {
+            if (id !== editingId && $(id).value !== String(currentAge)) $(id).value = currentAge;
+            var range = $(id + "Range");
+            range.value = currentAge;
+            range.setAttribute("aria-valuetext", currentAge + "歳。65歳まであと" + years + "年");
+          });
+        }
+        function applySharedAge(age, editingId) {
+          var changed = currentAge !== age;
+          currentAge = age;
+          ageControls.forEach(function (id) { ageWarning(id, "", false); });
+          showSharedAge(editingId);
+          if (changed) { calcReverse(); calcForward(); }
+        }
+        function commitAge(input) {
+          var age = input.valueAsNumber;
+          if (age === currentAge && !input.validity.badInput) return;
+          // 既存の入力確定と同様、空欄・0は初期値。範囲外は端へ丸める。
+          var used = Math.min(ageMax, Math.max(ageMin, Math.round(age || defaultAge)));
+          applySharedAge(used);
+          if (used !== age) {
+            var noValue = !Number.isFinite(age) || age === 0;
+            ageWarning(input.id, (noValue ? "最初の設定に戻し、" : "20〜64歳の整数で試算するため、") + used + "歳にしました。", false);
+          }
+        }
+        ageControls.forEach(function (id) {
+          var input = $(id), range = $(id + "Range");
+          range.addEventListener("input", function () { applySharedAge(range.valueAsNumber); });
+          input.addEventListener("input", function (ev) {
+            if (ev.isComposing) return;
+            var age = input.valueAsNumber;
+            if (Number.isInteger(age) && age >= ageMin && age <= ageMax) applySharedAge(age, id);
+            else {
+              ageWarning(id, "20〜64歳の整数を入力してください。入力中は" + currentAge + "歳で試算しています。",
+                input.value !== "" || input.validity.badInput);
+            }
+          });
+          input.addEventListener("change", function () { commitAge(input); });
+          input.addEventListener("blur", function () { commitAge(input); });
+        });
+        showSharedAge();
+
         // ステップ1
         var householdRadios = document.querySelectorAll('input[name="estHousehold"]');
         for (var i = 0; i < householdRadios.length; i++) {
@@ -5572,14 +5634,6 @@
           if (rv) rv.textContent = (parseFloat(rRateRange.value) % 1 === 0
             ? String(parseInt(rRateRange.value, 10)) : rRateRange.value) + "%";
           calcReverse();
-        });
-        rAgeRange.addEventListener("input", function () {
-          rAgeEl.value = rAgeRange.value;
-          refreshAll();
-        });
-        rAgeEl.addEventListener("change", function () {
-          var v = Math.min(64, Math.max(20, Math.round(parseNum(rAgeEl) || 40)));
-          rAgeEl.value = v; refreshAll();
         });
         document.addEventListener("click", function (ev) {
           var a = ev.target && ev.target.closest ? ev.target.closest("[data-jump]") : null;
@@ -5879,24 +5933,13 @@
           retirementField.value = Number(rRetirementRange.value).toLocaleString("ja-JP");
           calcReverse();
         });
-        [rAgeEl, rTargetEl, $("rActualMonthly"), retirementField].forEach(function (el) {
+        [rTargetEl, $("rActualMonthly"), retirementField].forEach(function (el) {
           if (!el) return;
           el.addEventListener("input", calcReverse);
           el.addEventListener("change", calcReverse);
         });
 
         // 順算モード
-        function bindRange(rangeEl, numEl, calc) {
-          rangeEl.addEventListener("input", function () { numEl.value = rangeEl.value; calc(); });
-        }
-        function syncAgeFromForward() {
-          rAgeEl.value = fAgeEl.value;
-          calcReverse(true);
-          calcForward();
-        }
-        bindRange(fAgeRange, fAgeEl, syncAgeFromForward);
-        fAgeEl.addEventListener("input", syncAgeFromForward);
-        fAgeEl.addEventListener("change", syncAgeFromForward);
         ["rIdecoFifth", "fIdecoFifth", "rIdecoFifthAt60", "fIdecoFifthAt60"].forEach(function (id) {
           $(id).addEventListener("change", function () {
             state.idecoFifth = this.checked;
@@ -6378,7 +6421,7 @@
               + '</table>';
             html += '<h3>毎月の掛金（ステップ2・逆算）</h3><table>'
               + row('老後の目標額（貯蓄・退職金を引いた後）', val('rTarget') ? val('rTarget') + '円' : '')
-              + row('現在の年齢', val('rAge') ? val('rAge') + '歳' : '')
+              + row('現在の年齢', val('rAgeRange') ? val('rAgeRange') + '歳' : '')
               + row('積立期間（65歳まで）', txt('rPeriodLabel'))
               + row('配分の条件（この試算の月額上限）', [allocationChoice('Ideco', 'iDeCo'), allocationChoice('Nisa', 'NISA'), allocationChoice('Small', '小規模企業共済')].filter(Boolean).join('／'))
               + row('NISAの残り非課税保有限度額', val('rNisaRemaining') ? val('rNisaRemaining') + '円' : '')
@@ -7345,6 +7388,10 @@
         }, true);
         document.addEventListener('input', function (ev) {
           if (!ev.isTrusted || !narrow.matches) return;
+          if (/^currentAge(?:Range)?$/.test(ev.target.id)) {
+            clearFeedback();
+            return;
+          }
           var info = controlInfo(ev.target, false);
           if (!info) return;
           if (pointer && ev.target === pointer.target) pointer.changed = true;
@@ -8245,7 +8292,7 @@
             rightPlan(null,message);
             return;
           }
-          const selfAge=main('rAge').valueAsNumber;
+          const selfAge=main('currentAgeRange').valueAsNumber;
           const retirementMoney=e.savings;
           const total=e.pensionBase;
           if(!spouseEdited){
@@ -8260,7 +8307,7 @@
           get('split').textContent='ステップ1の世帯の公的年金見込み：月'+yen(total)
             + (spouse!==null && spouse<=total?'。本人分：月'+yen(total-spouse)+'。':'。');
           let note='';
-          if (!Number.isInteger(selfAge)||selfAge<20||selfAge>64) note='ステップ2で本人の現在の年齢（20〜64歳）を確認してください。';
+          if (!Number.isInteger(selfAge)||selfAge<20||selfAge>64) note='本人の今の年齢（20〜64歳）を確認してください。';
           else if (!Number.isInteger(gapYears)||(direction&&gapYears===0)||selfAge+gapYears<18||selfAge+gapYears>75) note='配偶者の年齢差を確認してください。';
           else if (ages.some(a=>!validAge(a))) note='60歳〜64歳11か月、65歳ちょうど、または66歳〜75歳ちょうどを指定してください。';
           else if (ages[0]<selfAge*12||ages[1]<(selfAge+gapYears)*12) note='今の年齢より前には設定できません。年齢または受け取り方を確認してください。';
