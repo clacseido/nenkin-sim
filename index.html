@@ -367,6 +367,17 @@
 
       /* ---------- estimate block (v3) ---------- */
       .est-panel { margin-top: 24px; }
+      .pension-premise { margin-top: 10px; }
+      .pension-premise-line { margin: 0; color: var(--ink); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+      .pension-premise details > summary {
+        min-height: 44px; padding: 10px 4px 10px 0; color: var(--accent-strong);
+        font-size: 13px; font-weight: 700; cursor: pointer;
+      }
+      .pension-premise details > summary:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 2px;
+      }
+      .pension-premise details:not([open]) > :not(summary) { display: none; }
+      .pension-premise .hint { margin-bottom: 8px; }
       .est-current-age .age-input { flex: 0 1 7.5em; }
       .est-current-age .age-years { margin: 2px 0 4px; font-size: 14px; }
       .est-current-age .hint { margin-bottom: 6px; }
@@ -450,14 +461,13 @@
         .est-panel {
           display: grid; column-gap: 36px; align-items: start;
           grid-template-columns: 420px minmax(0, 1fr);
-          grid-template-areas: "title title" "age out" "basis out" "toggle out" "f1 out" "f2 out" "f3 out" "det out";
+          grid-template-areas: "title title" "age out" "basis out" "toggle out" "f1 out" "f3 out" "det out";
         }
         .est-title { grid-area: title; }
         .est-current-age { grid-area: age; }
         .est-basis { grid-area: basis; }
         .est-mode-toggle { grid-area: toggle; }
         .est-f1 { grid-area: f1; }
-        .est-f2 { grid-area: f2; }
         .est-f3 { grid-area: f3; }
         .est-details { grid-area: det; }
         .est-num { font-size: clamp(34px, 4.4vw, 56px); white-space: nowrap; }
@@ -1083,17 +1093,20 @@
             <label class="radio-row"><input type="radio" name="estHousehold" value="couple_one_emp" /> 夫婦（会社員・厚生年金、配偶者は専業主婦）</label>
             <label class="radio-row"><input type="radio" name="estHousehold" value="couple_both_emp" /> 夫婦（2人とも会社員・厚生年金）</label>
           </div>
-        </div>
-
-        <div class="field est-f2">
-          <span class="flabel" id="attrLabel">年金の種類</span>
-          <p class="hint">世帯にいる人の年金の種類にチェックが入ります。夫婦（会社員、配偶者は専業主婦）の場合は第2号と第3号の両方にチェックが入り、iDeCoの上限も2人分で計算します。</p>
-          <div class="radio-group" role="radiogroup" aria-labelledby="attrLabel">
-            <label class="radio-row"><input type="checkbox" name="attrSel" value="self" checked /> 国民年金（第1号）</label>
-            <label class="radio-row"><input type="checkbox" name="attrSel" value="employee" /> 厚生年金（第2号）</label>
-            <label class="radio-row"><input type="checkbox" name="attrSel" value="cat3" /> 国民年金（第3号）</label>
+          <div class="pension-premise">
+            <p class="pension-premise-line" role="status"><strong id="pensionKindsLabel">年金の種類：</strong><span id="pensionKindsSummary">国民年金（第1号）</span></p>
+            <details id="pensionKindsDetails">
+              <summary id="pensionKindsToggle">年金の前提を確認</summary>
+              <span class="flabel" id="attrLabel">掛金・節税の試算に使う年金の種類</span>
+              <p class="hint" id="pensionKindsHelp">変更する場合は、上で世帯タイプを選び直してください。</p>
+              <div class="radio-group" id="pensionKindsEditor" role="group" aria-labelledby="attrLabel" aria-describedby="pensionKindsHelp" hidden>
+                <label class="radio-row"><input type="checkbox" name="attrSel" value="self" checked /> 国民年金（第1号）</label>
+                <label class="radio-row"><input type="checkbox" name="attrSel" value="employee" /> 厚生年金（第2号）</label>
+                <label class="radio-row"><input type="checkbox" name="attrSel" value="cat3" /> 国民年金（第3号）</label>
+              </div>
+            </details>
+            <div class="warn" id="attrWarn">世帯タイプと年金の種類が合っていません。年金額の目安と、掛金の振り分け・節税の前提がずれている可能性があります。</div>
           </div>
-          <div class="warn" id="attrWarn">世帯タイプと年金の種類が合っていません。年金額の目安と、掛金の振り分け・節税の前提がずれている可能性があります。</div>
         </div>
 
         <div class="field est-f3">
@@ -3479,6 +3492,32 @@
           if (allowed.indexOf(state.attribute) < 0) {
             state.attribute = allowed[0];
           }
+          renderPensionKinds();
+        }
+        function renderPensionKinds() {
+          var canEdit = state.household === "couple_one_emp";
+          var label = { self: "国民年金（第1号）", employee: "厚生年金", cat3: "国民年金（扶養・第3号）" }[state.attribute];
+          var changedFromStandard = canEdit && !(state.attribute === "employee" && state.cat3Selected);
+          if (canEdit && !changedFromStandard) {
+            label = "本人：厚生年金／配偶者：国民年金（扶養・第3号）";
+          } else if (canEdit) {
+            label += "の条件で試算";
+          } else if ((state.household === "couple_kokumin" && state.attribute === "self")
+              || (state.household === "couple_both_emp" && state.attribute === "employee")) {
+            label = "2人とも" + label;
+          }
+          $("pensionKindsEditor").hidden = !canEdit;
+          var messages = {
+            pensionKindsLabel: changedFromStandard ? "掛金と節税：" : "年金の種類：",
+            pensionKindsSummary: label,
+            pensionKindsToggle: canEdit ? "年金の前提を変更" : "年金の前提を確認",
+            pensionKindsHelp: canEdit
+              ? "このチェックは掛金や節税の試算に使います。ステップ1の年金見込み額は変わりません。"
+              : "この試算では、選んだ世帯タイプで年金の種類が決まります。変えるには、上で世帯タイプを選び直してください。"
+          };
+          Object.keys(messages).forEach(function (id) {
+            if ($(id).textContent !== messages[id]) $(id).textContent = messages[id];
+          });
         }
         function updateAttrWarn() {
           var expectedAttr = { single_kokumin: ["self"], couple_kokumin: ["self"],
@@ -3487,6 +3526,7 @@
           $("attrWarn").classList.toggle("show", expectedAttr.indexOf(state.attribute) < 0);
         }
         function onAttributeChange() {
+          renderPensionKinds();
           updateAttrWarn();
           var emp = state.attribute !== "self";
           var cat3 = state.attribute === "cat3";
