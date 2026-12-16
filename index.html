@@ -782,7 +782,8 @@
           right: 12px; left: auto; width: min(260px, calc(100vw - 24px));
           max-height: min(60vh, var(--chat-panel-space, 60vh));
         }
-        body.chat-needs-space .mobile-summary { visibility: hidden; pointer-events: none; }
+        body.chat-needs-space .mobile-summary,
+        .mobile-summary[data-input-room] { visibility: hidden; pointer-events: none; }
       }
       .help-chat { text-align: left; margin: 14px 0 0; padding: 12px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; }
       .help-chat h3 { margin: 0 0 6px; font-size: 13px; }
@@ -6486,7 +6487,10 @@
               else document.body.style.removeProperty('--mobile-result-space');
             }
           };
-          new ResizeObserver(reserveSummary).observe(bar);
+          new ResizeObserver(function () {
+            reserveSummary();
+            queueFocusedFieldReveal(false);
+          }).observe(bar);
         }
         if ('MutationObserver' in window) {
           var obs = new MutationObserver(sync);
@@ -6515,11 +6519,61 @@
           var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
           bar.style.transform = kb > 0 ? 'translateY(' + (-(kb + 28)) + 'px)' : '';
         }
+        function activeCalculatorField() {
+          var field = document.activeElement;
+          while (field && field.shadowRoot && field.shadowRoot.activeElement) field = field.shadowRoot.activeElement;
+          if (!field || !field.matches('input:not([type="hidden"]), textarea, select')) return null;
+          var host = field.getRootNode().host;
+          return field.closest('.est-panel, #modeReverse, #modeForward') || (host && host.id === 'couplePensionComparison')
+            ? field : null;
+        }
+        function revealCalculatorField(includeOutside) {
+          if (!bar) return;
+          var viewport = window.visualViewport;
+          var field = activeCalculatorField();
+          if (!field || window.innerWidth > 879 || (viewport && viewport.scale > 1.01)) {
+            bar.removeAttribute('data-input-room');
+            return;
+          }
+          var top = viewport ? viewport.offsetTop : 0;
+          var visibleBottom = viewport ? Math.min(window.innerHeight, top + viewport.height) : window.innerHeight;
+          var fieldBox = field.getBoundingClientRect();
+          var barBox = bar.getBoundingClientRect();
+          var barVisible = barBox.height > 0 && !document.body.classList.contains('chat-needs-space');
+          var barTop = barVisible ? Math.min(visibleBottom, barBox.top) : visibleBottom;
+          var compact = barTop < visibleBottom && barTop - top < fieldBox.height + 16;
+          bar.toggleAttribute('data-input-room', compact);
+          var bottom = compact ? visibleBottom : barTop;
+          if (bottom - top < fieldBox.height || fieldBox.height <= 0) return;
+          // Don't pull the user back to a field they scrolled away from.
+          if (fieldBox.bottom <= top || (!includeOutside && fieldBox.top >= visibleBottom)) return;
+          var shift = Math.ceil(fieldBox.bottom - (bottom - 8));
+          if (shift > 0) window.scrollBy(0, shift);
+        }
+        var revealFrame = null, revealOutside = false;
+        function queueFocusedFieldReveal(includeOutside) {
+          if (includeOutside === true) revealOutside = true;
+          if (revealFrame !== null) return;
+          revealFrame = requestAnimationFrame(function () {
+            revealFrame = null;
+            var allowOutside = revealOutside;
+            revealOutside = false;
+            lift();
+            revealCalculatorField(allowOutside);
+          });
+        }
         if (window.visualViewport) {
-          window.visualViewport.addEventListener('resize', lift);
+          var lastOcclusion = 0;
+          window.visualViewport.addEventListener('resize', function () {
+            var vp = window.visualViewport;
+            var occlusion = Math.max(0, window.innerHeight - vp.height - vp.offsetTop);
+            var keyboardOpening = occlusion > 70 && occlusion > lastOcclusion + 1;
+            lastOcclusion = occlusion;
+            queueFocusedFieldReveal(keyboardOpening);
+          });
           window.visualViewport.addEventListener('scroll', lift);
         }
-        window.addEventListener('resize', lift);
+        window.addEventListener('resize', function () { queueFocusedFieldReveal(false); });
         window.addEventListener('scroll', lift, { passive: true });
         // 入力中は毎フレーム位置を追従させる（キーボード表示・画面スクロールに確実に付いていく）
         var liftRaf = null;
@@ -6528,7 +6582,7 @@
           if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) {
             if (!liftRaf) liftLoop();
           }
-          setTimeout(lift, 50);
+          queueFocusedFieldReveal(true);
         });
         document.addEventListener('focusout', function () {
           setTimeout(function () {
@@ -6537,6 +6591,7 @@
               if (liftRaf) { cancelAnimationFrame(liftRaf); liftRaf = null; }
               lift();
             }
+            queueFocusedFieldReveal(false);
           }, 50);
         });
 
