@@ -779,14 +779,17 @@
       .usage-fold-row { position: relative; margin: 14px 0; }
       .usage-fold-row > details.fold { margin: 0; }
       .usage-fold-row #usageFold > summary { box-sizing: border-box; min-height: 32px; padding-inline-end: 51%; }
-      .usage-last-updated { position: absolute; inset-block-start: 12px; inset-inline-end: 18px; display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0 .4em; max-width: calc(51% - 18px); min-height: 28px; text-align: right; font-size: .75rem; line-height: 1.4; }
+      .usage-stamp { position: absolute; inset-block-start: 12px; inset-inline-end: 18px; display: flex; align-items: center; justify-content: flex-end; gap: 0 .4em; max-width: calc(51% - 18px); min-height: 28px; text-align: right; font-size: .75rem; line-height: 1.4; }
+      .usage-last-updated { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0 .4em; min-height: 28px; }
       .usage-last-updated time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .usage-stamp-ref { font-family: ui-monospace, monospace; font-size: .95em; }
+      .usage-stamp-ref, .changelog-ref { -webkit-user-select: all; user-select: all; }
       @media (max-width: 520px) {
         .usage-last-updated .changelog-stamp-year { display: none; }
       }
-      @media (max-width: 360px) {
-        .usage-last-updated { display: block; inset-inline-end: 12px; max-width: calc(51% - 12px); }
-        .usage-last-updated time { display: block; }
+      @media (max-width: 370px) {
+        .usage-stamp { flex-direction: column; align-items: flex-end; inset-inline-end: 12px; max-width: calc(51% - 12px); }
+        .usage-fold-row #usageFold > summary { min-height: 3.2rem; }
       }
       .changelog { list-style: none; margin: 10px 0 4px; padding: 0; }
       .changelog li { padding: 10px 2px; border-top: 1px solid var(--line); line-height: 1.7; font-size: 14px; text-align: left; }
@@ -924,10 +927,10 @@
             </div>
             <!-- 公開履歴には試算の数値・適用条件に影響する変更だけを掲載。見た目・操作・印刷の表示のみは載せない。 -->
             <ul class="changelog" id="changelog-list">
-              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>老齢基礎年金を繰り上げる設定では、この試算に限り、小規模企業共済の新しい掛金も年金開始前までとしました。<a href="https://kyosai-faq.smrj.go.jp/skyosai/index.php?action=faq&amp;artlang=ja&amp;cat=39&amp;id=819">制度上は掛金を続けられます</a>。入力済みの残高や受取見込みは変更しません。</span> <time datetime="2026-12-17">2026-12-17</time></li>
-            <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>配偶者が一時金を受け取る試算で、使える<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm">退職所得控除</a>が分からないときは、初期設定で控除なしの概算を表示します。金額を入れた場合はその額を使い、仮試算はオフにできます。</span> <time datetime="2026-12-17">2026-12-17</time></li>
-            <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>生活費や年金額が未入力のとき、老後資金の達成判定を出さないようにしました。<a href="https://kyosai-web.smrj.go.jp/format/skyosai/a1665034918473.pdf#page=8">小規模企業共済の分割受取</a>にはiDeCoの期間を使わず、必要な条件がそろう範囲で税金を試算するようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
-              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>本人・配偶者のiDeCoと小規模企業共済の残高を分けて計算し、同じ人の<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/index_02.html">共済金の受取見込み</a>を入力したとき、今の共済残高を重ねて足さないようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>老齢基礎年金を繰り上げる設定では、この試算に限り、小規模企業共済の新しい掛金も年金開始前までとしました。<a href="https://kyosai-faq.smrj.go.jp/skyosai/index.php?action=faq&amp;artlang=ja&amp;cat=39&amp;id=819">制度上は掛金を続けられます</a>。入力済みの残高や受取見込みは変更しません。</span> <time datetime="2026-12-17T03:46:15+09:00">2026-12-17 03:46:15</time><span class="changelog-ref"> 24df427</span></li>
+            <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>配偶者が一時金を受け取る試算で、使える<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm">退職所得控除</a>が分からないときは、初期設定で控除なしの概算を表示します。金額を入れた場合はその額を使い、仮試算はオフにできます。</span> <time datetime="2026-12-17T03:30:11+09:00">2026-12-17 03:30:11</time><span class="changelog-ref"> 34f3c2d</span></li>
+            <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>生活費や年金額が未入力のとき、老後資金の達成判定を出さないようにしました。<a href="https://kyosai-web.smrj.go.jp/format/skyosai/a1665034918473.pdf#page=8">小規模企業共済の分割受取</a>にはiDeCoの期間を使わず、必要な条件がそろう範囲で税金を試算するようにしました。</span> <time datetime="2026-12-17T02:08:41+09:00">2026-12-17 02:08:41</time><span class="changelog-ref"> e7ed647</span></li>
+              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>本人・配偶者のiDeCoと小規模企業共済の残高を分けて計算し、同じ人の<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/index_02.html">共済金の受取見込み</a>を入力したとき、今の共済残高を重ねて足さないようにしました。</span> <time datetime="2026-12-17T01:40:26+09:00">2026-12-17 01:40:26</time><span class="changelog-ref"> 00d8aab</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るかを別々に設定し、預貯金で備えるために必要な毎月の積立額と、老後に足りない金額を試算できるようにしました。</span> <time datetime="2026-12-16T03:36:31+09:00">2026-12-16 03:36:31</time><span class="changelog-ref"> 70a01d5</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>を令和8年分と令和9年分で切り替え、年分に応じた控除額を節税の試算に反映するようにしました。</span> <time datetime="2026-12-16T02:35:30+09:00">2026-12-16 02:35:30</time><span class="changelog-ref"> 392985f</span></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>iDeCoの積立分が拠出終了後の手数料で65歳までに尽きる場合でも、残高がある時点での<a href="https://www.ideco-koushiki.jp/join/benefits.html">年金受取</a>を試算できるようにしました。</span> <time datetime="2026-12-15T22:30:21+09:00">2026-12-15 22:30:21</time><span class="changelog-ref"> ac33c89</span></li>
@@ -1020,7 +1023,10 @@
             </ul>
           </div>
         </details>
-        <a class="usage-last-updated" id="usage-last-updated" href="#usage-changelog" aria-label="更新履歴を開く。計算の最終更新 2026-12-16 03:36:31 日本時間"><span>計算の最終更新</span> <time datetime="2026-12-16T03:36:31+09:00"><span class="changelog-stamp-year">2026-</span>12-16 03:36:31</time></a>
+        <div class="usage-stamp">
+          <a class="usage-last-updated" id="usage-last-updated" href="#usage-changelog" aria-label="更新履歴を開く。計算の最終更新 2026-12-17 03:46:15 日本時間"><span>計算の最終更新</span> <time datetime="2026-12-17T03:46:15+09:00"><span class="changelog-stamp-year">2026-</span>12-17 03:46:15</time></a>
+          <span class="usage-stamp-ref" id="usage-last-ref">24df427</span>
+        </div>
         </div>
       <p class="privacy-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong><br />
               ヘルプチャットを使うと、質問文はAIサービスに送信されます。個人情報は書かないでください。</p>
@@ -7776,6 +7782,12 @@
           if (fullTime && updated) {
             var time = updated.querySelector('time');
             var shown = fullTime.textContent.trim();
+            var currentRef = document.getElementById('usage-last-ref');
+            var firstRef = rows[0].querySelector('.changelog-ref');
+            if (currentRef) {
+              currentRef.textContent = firstRef ? firstRef.textContent.trim() : '';
+              currentRef.hidden = !currentRef.textContent;
+            }
             updated.setAttribute('aria-label', '更新履歴を開く。計算の最終更新 ' + shown + ' 日本時間');
             time.setAttribute('datetime', fullTime.getAttribute('datetime'));
             time.replaceChildren();
