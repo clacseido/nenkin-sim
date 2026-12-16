@@ -901,7 +901,8 @@
             </div>
             <!-- 公開履歴には試算の数値・適用条件に影響する変更だけを掲載。見た目・操作・印刷の表示のみは載せない。 -->
             <ul class="changelog" id="changelog-list">
-              <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>生活費や年金額が未入力のとき、老後資金の達成判定を出さないようにしました。<a href="https://kyosai-web.smrj.go.jp/format/skyosai/a1665034918473.pdf#page=8">小規模企業共済の分割受取</a>にはiDeCoの期間を使わず、必要な条件がそろう範囲で税金を試算するようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
+              <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span>配偶者が一時金を受け取る試算で、使える<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm">退職所得控除</a>が分からないときは、初期設定で控除なしの概算を表示します。金額を入れた場合はその額を使い、仮試算はオフにできます。</span> <time datetime="2026-12-17">2026-12-17</time></li>
+            <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>生活費や年金額が未入力のとき、老後資金の達成判定を出さないようにしました。<a href="https://kyosai-web.smrj.go.jp/format/skyosai/a1665034918473.pdf#page=8">小規模企業共済の分割受取</a>にはiDeCoの期間を使わず、必要な条件がそろう範囲で税金を試算するようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
               <li data-changelog-category="model"><span class="changelog-category">試算の前提・計算</span> <span>本人・配偶者のiDeCoと小規模企業共済の残高を分けて計算し、同じ人の<a href="https://kyosai-web.smrj.go.jp/customer/skyosai/claim/index_02.html">共済金の受取見込み</a>を入力したとき、今の共済残高を重ねて足さないようにしました。</span> <time datetime="2026-12-17">2026-12-17</time></li>
               <li data-changelog-category="benefits"><span class="changelog-category">年金・受取</span> <span>ステップ2で、本人と配偶者の年金をいつから受け取るかを別々に設定し、預貯金で備えるために必要な毎月の積立額と、老後に足りない金額を試算できるようにしました。</span> <time datetime="2026-12-16T03:36:31+09:00">2026-12-16 03:36:31</time><span class="changelog-ref"> 70a01d5</span></li>
               <li data-changelog-category="tax"><span class="changelog-category">税金・控除</span> <span><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm">青色申告特別控除</a>を令和8年分と令和9年分で切り替え、年分に応じた控除額を節税の試算に反映するようにしました。</span> <time datetime="2026-12-16T02:35:30+09:00">2026-12-16 02:35:30</time><span class="changelog-ref"> 392985f</span></li>
@@ -1683,8 +1684,10 @@
               </div>
               <div id="rLumpSpouseInputs" hidden>
                 <label for="rLumpSpouseDeduction">配偶者の退職所得控除の残額</label>
-                <p class="hint">退職金などとの重複調整後に、配偶者の一時金に使える控除額を入力してください。残額がない場合は0円です。</p>
-                <div class="input-row"><input type="text" class="money" id="rLumpSpouseDeduction" inputmode="numeric" /><span class="unit">円</span></div>
+                <p class="hint" id="rLumpSpouseDeductionHint">配偶者の退職金なども考えて、一時金の税金を計算するときに差し引ける額を入れてください。残りがないと分かっている場合は0円です。</p>
+                <div class="input-row"><input type="text" class="money" id="rLumpSpouseDeduction" inputmode="numeric" aria-describedby="rLumpSpouseDeductionHint" /><span class="unit">円</span></div>
+                <label class="check-row"><input type="checkbox" id="rLumpSpouseAssumeNoDeduction" aria-describedby="rLumpSpouseAssumeHint" checked /> 控除なしで仮に試算する</label>
+                <p class="hint" id="rLumpSpouseAssumeHint">金額が分からなければ、空欄のままで大丈夫です。初期設定では控除を0円と仮定します。金額を入れると、入力した額を使います。</p>
               </div>
               <p class="hint" id="rAnnuitySharesNote" aria-live="polite"></p>
               <label for="rJoinYear">本人が加入した年（任意）</label>
@@ -1868,11 +1871,11 @@
                 <span class="val" id="rTaxBenefit">約0円</span>
               </div>
               <div class="row">
-                <span class="name">制度の受取時の税金を引いた積立見込額<small>iDeCo・小規模企業共済の受取時の税金が対象です</small></span>
+                <span class="name">制度の受取時の税金を引いた積立見込額<small>iDeCo・小規模企業共済の受取時の税金が対象です</small><small id="rProjectedNetBasis" hidden></small></span>
                 <span class="val" id="rProjectedNet">約0円</span>
               </div>
               <div class="row" id="rNetGapRow" hidden>
-                <span class="name">制度の受取時の税金を引いた後の目標額との差</span>
+                <span class="name">制度の受取時の税金を引いた後の目標額との差<small id="rNetGapBasis" hidden></small></span>
                 <span class="val" id="rNetGap"></span>
               </div>
               <div class="row" id="rSavingsRow" hidden>
@@ -4270,7 +4273,14 @@
           $("rAnnuityShares").hidden = !separateAnnuity;
           $("rAnnuitySpouseCorpField").hidden = !separateAnnuity || !needSpouseCorp;
           $("rAnnuitySpouseFundField").hidden = !separateAnnuity || e.fund <= 0;
-          $("rLumpSpouseInputs").hidden = !separateLump || !(spouseFrame > 0);
+          var spouseLumpInputs = $("rLumpSpouseInputs");
+          spouseLumpInputs.hidden = !separateLump || !(spouseFrame > 0);
+          var blankSpouseLumpDeduction = $("rLumpSpouseDeduction").value.trim() === "";
+          var spouseLumpAssumeOption = $("rLumpSpouseAssumeNoDeduction");
+          if (spouseLumpAssumeOption) spouseLumpAssumeOption.disabled = spouseLumpInputs.hidden || !blankSpouseLumpDeduction;
+          var assumeSpouseLumpNoDeduction = !!(spouseLumpAssumeOption && !spouseLumpAssumeOption.disabled && spouseLumpAssumeOption.checked);
+          var spouseLumpBasisShort = "控除なしで仮に試算（配偶者分）";
+          var receiptTaxMissing = "受取時の税金が未計算のため。";
           var receiptShareNote = "";
           var ownDeductionDetail = ownDeductionEntered ? "本人は入力した控除残額を使用。"
             : "本人の控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円"
@@ -4280,7 +4290,8 @@
           var jointLumpDetail = "";
           var lumpTax = null;
           if (exitMethod === "lump") {
-            var spouseLumpDeduction = spouseFrame > 0 ? readExitAmount("rLumpSpouseDeduction", Infinity) : 0;
+            var spouseLumpDeduction = spouseFrame > 0 && !assumeSpouseLumpNoDeduction
+              ? readExitAmount("rLumpSpouseDeduction", Infinity) : 0;
             if (ownFrame > 0 && remainDed === null) {
               receiptShareNote = "本人の退職所得控除の残額を0円以上の整数で入力してください。";
             } else if (ownSmallEstimate.cancellation && expectedOwnSmall > 0 && !ownDeductionEntered) {
@@ -4290,7 +4301,9 @@
             } else if (ownFrame > 0 && !ownDeductionEntered && missingEarlyJoinYear) {
               receiptShareNote = "iDeCoに加入した年を拠出終了年以前の西暦4桁で入力するか、本人の退職所得控除の残額を入力してください。";
             } else if (spouseLumpDeduction === null) {
-              receiptShareNote = spouseDeductionPrompt = "配偶者の退職所得控除の残額を入力すると、一時金の税額を試算できます。";
+              receiptShareNote = spouseDeductionPrompt = blankSpouseLumpDeduction
+                ? "配偶者の控除残額を入力してください。分からなければ「控除なしで仮に試算する」を選べます。"
+                : "配偶者の控除残額を0円以上の整数で入力してください。";
             } else {
               var ownLumpTax = ownFrame > 0 ? lumpSumTax(ownFrame, remainDed) : 0;
               var spouseLumpTax = lumpSumTax(spouseFrame, spouseLumpDeduction);
@@ -4565,6 +4578,10 @@
             exitDetail = (exitMethod === "lump" ? lumpDetail : annuityDetail) + idecoReceiptNote + "いま選択中は" + (exitMethod === "lump" ? "一時金" : combinedLump > 0 ? "共済の一括・分割併用を含む年金" : "年金") + "受取で、税引き後の額にはこちらを反映しています。";
           }
           if (receiptShareNote && (frameAmount <= 0 || exitTax === null)) exitDetail = receiptShareNote;
+          var spouseLumpAssumptionUsed = assumeSpouseLumpNoDeduction && exitTax !== null;
+          if (spouseLumpAssumptionUsed) {
+            exitDetail = "配偶者の退職所得控除が0円と仮定した試算です。この前提を夫婦合計にも使っています。 " + exitDetail;
+          }
           var differentCurrentBalanceDate = ownChangeAtReceipt !== actualOwnIdeco.existingChange || spouseChangeAtReceipt !== actualSpouseIdeco.existingChange;
           if (differentCurrentBalanceDate && exitTax !== null) {
             exitDetail += " 65歳時点の目標額との差は、上の65歳時点の試算に表示します。";
@@ -4835,8 +4852,8 @@
           animateNum($("rExitTax"), exitTax, "円", "約");
           var receiptJump = $("rExitInputJump");
           if (receiptJump) {
-            var needsSpouseDeduction = !!spouseDeductionPrompt && exitTax === null
-              && receiptShareNote === spouseDeductionPrompt && !$("rLumpSpouseInputs").hidden;
+            var needsSpouseDeduction = spouseLumpAssumptionUsed || (!!spouseDeductionPrompt && exitTax === null
+              && receiptShareNote === spouseDeductionPrompt && !spouseLumpInputs.hidden);
             var receiptJumpTarget = needsSpouseDeduction ? "#rLumpSpouseDeduction" : "#rReceiptOptions";
             var receiptJumpLabel = needsSpouseDeduction ? "配偶者の控除残額を入力する" : "受け取り方を見直す";
             receiptJump.hidden = !canChooseReceipt;
@@ -4845,6 +4862,13 @@
           }
           $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は計算していません。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
+          var netBasisText = exitTax === null ? receiptTaxMissing : spouseLumpAssumptionUsed ? spouseLumpBasisShort : "";
+          ["rProjectedNetBasis", "rNetGapBasis"].forEach(function (id) {
+            var note = $(id);
+            if (!note) return;
+            note.hidden = !netBasisText;
+            if (note.textContent !== netBasisText) note.textContent = netBasisText;
+          });
           var netGapRow = $("rNetGapRow");
           var netGap = $("rNetGap");
           netGapRow.hidden = !targetValid || ((usedIdecoWaitGrowth || differentCurrentBalanceDate) && exitTax !== null) || (exitTax === 0 && cashFlowTotal === null && !earlyIdeco);
@@ -4896,14 +4920,15 @@
             fund:kikinMonthly, matching:householdMatching, cap:cap, deduction:deductionAnnual,
             saving:tb.contrib, blue:tb.blue, taxAll:tb.total, cumulative:savingTotal,
             idecoSaving:idecoSaving,
-            exit:exitTax, net:projectedNet, receipts:cashFlowTotal,
+            exit:exitTax, net:projectedNet, receipts:cashFlowTotal, spouseLumpAssumed:spouseLumpAssumptionUsed,
             extra:targetValid && hasActual && Math.round(difference) < 0 && Math.round(rawMonthly) > Math.round(actualMonthly)
               && !invalidCancellation && !growthBalanceInvalid && actualMonthly >= kikinMonthly
               ? Math.round(rawMonthly) - Math.round(actualMonthly) : null
           }, cancellationFeedback));
           animateNum($("rTaxBenefit"), exitTax === null ? null : savingTotal - exitTax, "円", "約");
-          $("rTaxBenefitDetail").textContent = exitTax === null ? receiptShareNote
-            : (householdMatching > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます";
+          $("rTaxBenefitDetail").textContent = exitTax === null ? receiptTaxMissing
+            : (householdMatching > 0 ? "企業型DCは掛金の節税のみ反映し、受取時の税金は含みません。 " : "") + "積立期間の節税総額 約" + fmt(savingTotal) + "円（" + savingPeriodDetail + "）− 受取時の税金 約" + fmt(exitTax) + "円。受取方法を変えるとここが動きます。"
+              + (spouseLumpAssumptionUsed ? " " + spouseLumpBasisShort + "。" : "");
           var eh = $("rExitHint");
           if (eh) eh.textContent = (state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo") + "の受取税の目安を表示します。加入した年は西暦4桁で入力します。"
             + (earlyMixedDeduction ? "繰上げ受給を設定し、本人の一時金にiDeCoと共済が含まれる場合は、本人の退職所得控除の残額を入力してください。"
@@ -5195,6 +5220,8 @@
               $("rOwnIdecoGrowthBalance").value = "";
               $("rSpouseIdecoGrowthBalance").value = "";
               $("rLumpSpouseDeduction").value = "";
+              var spouseLumpAssumeOption = $("rLumpSpouseAssumeNoDeduction");
+              if (spouseLumpAssumeOption) spouseLumpAssumeOption.checked = true;
               $("rLumpOwnDeduction").value = "";
               cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
             }
@@ -5498,6 +5525,7 @@
           $(id).addEventListener("input", calcReverse);
         });
         $("rLumpSpouseDeduction").addEventListener("input", calcReverse);
+        $("rLumpSpouseAssumeNoDeduction").addEventListener("change", calcReverse);
         $("rLumpOwnDeduction").addEventListener("input", calcReverse);
         document.querySelectorAll("[data-start-age]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -6198,6 +6226,7 @@
               + row('年金と合わせた合計見込額', txt('rOutlookTotal') ? txt('rOutlookTotal') + '円' : '')
               + row('上限を超えた分を毎月積み立てたときの金額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
               + row('受取時の税金の目安', txt('rExitTax'))
+              + (txt('rProjectedNetBasis').indexOf('控除なしで仮に試算') === 0 ? row('配偶者の一時金の前提','退職所得控除0円と仮定。夫婦合計にもこの仮定を使用。') : '')
               + row('税制メリットの差し引き目安', txt('rTaxBenefit') + '（' + txt('rTaxBenefitDetail') + '）')
               + row('制度の受取時の税金を引いた積立見込額', txt('rProjectedNet'))
               + row('制度の受取時の税金を引いた後の目標額との差', txt('rNetGap'))
@@ -6763,6 +6792,7 @@
           var n = ({rActualRange:'rActualMonthly'})[key] || (key || '').replace(/Range$/, '');
           if (mode === 'estimate') return estimateMoney.test(n) ? n : '';
           if (n === 'rIdecoUse' || n === 'fIdecoUse') return 'IdecoUse';
+          if (mode === 'reverse' && n === 'rLumpSpouseAssumeNoDeduction') return 'LumpSpouseAssumeNoDeduction';
           return n[0] === (mode === 'reverse' ? 'r' : 'f') && stepTwoMoney.test(n.slice(1)) ? n.slice(1) : '';
         }
         function moneyStamp(mode) {
@@ -6831,7 +6861,10 @@
             function gapText(n) { return n < 0 ? '約'+changeMoney(n)+'不足' : n > 0 ? '約'+changeMoney(n)+'余り' : '不足なし'; }
             return label[0]+'：'+(a === null ? '' : gapText(a)+' → ')+gapText(b)+'。';
           }
-          return label[0]+'：'+(a === null ? '' : label[1]+changeMoney(a)+' → ')+label[1]+changeMoney(b)+'（目安）。';
+          var receiptMetric = metric === 'exit' || metric === 'net';
+          var beforeBasis = receiptMetric && before.spouseLumpAssumed ? '（配偶者の控除なしで仮試算）' : '';
+          var afterBasis = receiptMetric && after.spouseLumpAssumed ? '（配偶者の控除なしで仮試算）' : '（目安）';
+          return label[0]+'：'+(a === null ? '' : label[1]+changeMoney(a)+beforeBasis+' → ')+label[1]+changeMoney(b)+afterBasis+'。';
         }
         function idecoGuidance(x) {
           if (!(x.ideco > 0) || !Number.isFinite(x.idecoSaving)) return '';
