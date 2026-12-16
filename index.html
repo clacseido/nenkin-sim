@@ -1070,7 +1070,7 @@
           </div>
           <input type="range" id="currentAgeRange" min="20" max="64" step="1" value="40" aria-label="あなたの今の年齢（スライダー）" aria-describedby="currentAgeHint" />
           <p class="age-years"><strong id="currentAgeYears">65歳まで、あと25年です。</strong></p>
-          <p class="hint" id="currentAgeHint">20〜64歳を入力してください。ステップ2では、この年数を積み立ての期間に使います。夫婦の場合も本人の年齢を入れてください。</p>
+          <p class="hint" id="currentAgeHint">本人の年齢（20〜64歳）を入れてください。今の年齢はステップ2の積立期間に使います。ステップ1の老後の不足額は変わりません。</p>
           <div class="warn" id="currentAgeWarn" role="status"></div>
         </div>
         <p class="lead-note est-basis">生活費の初期値は、総務省の家計調査がもとです。簡単モードに戻しても、入力した金額は試算に使われます。</p>
@@ -1340,12 +1340,13 @@
 
             <div class="field">
               <label for="rAge">現在の年齢</label>
-              <p class="hint">ステップ1と同じ年齢です（20〜64歳）。ここで変えると、65歳までの積立期間と毎月の必要額が変わります。</p>
+              <p class="hint" id="rAgeHint">ステップ1と同じ年齢です（20〜64歳）。老後の目標に向け、毎月いくら積み立てればよいかの試算に使います。</p>
               <div class="input-row">
-                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="rAgeWarn" />
+                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="rAgeHint rAgeWarn" />
                 <span class="unit">歳</span>
               </div>
               <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
+              <p class="hint" id="rAgeEarly" hidden></p>
               <div class="warn" id="rAgeWarn" role="status"></div>
               <div id="rIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="rIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
@@ -1970,12 +1971,13 @@
 
             <div class="field">
               <label for="fAge">現在の年齢</label>
-              <p class="hint">ステップ1と同じ年齢です（20〜64歳）。ここでも変更できます。積み立ては65歳までで試算します。</p>
+              <p class="hint" id="fAgeHint">ステップ1と同じ年齢です（20〜64歳）。今の掛金で、65歳までにいくら積み立てられるかの試算に使います。</p>
               <div class="input-row">
-                <input type="number" id="fAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="fAgeWarn" />
+                <input type="number" id="fAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="fAgeHint fAgeWarn" />
                 <span class="unit">歳</span>
               </div>
               <input type="range" id="fAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
+              <p class="hint" id="fAgeEarly" hidden></p>
               <div class="warn" id="fAgeWarn" role="status"></div>
               <div id="fIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="fIdecoFifthAt60" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
@@ -2923,6 +2925,15 @@
           if (coupleText) coupleText.hidden = String(state.household).indexOf("couple_") !== 0;
           if (!guide.hidden && ageText && ageText.textContent !== String(estimate.startAge)) {
             ageText.textContent = estimate.startAge;
+          }
+          var ageNote = $(id.charAt(0) + "AgeEarly");
+          if (ageNote) {
+            ageNote.hidden = guide.hidden;
+            var plans = state.attribute === "self" ? "iDeCo・小規模企業共済" : "iDeCo";
+            var message = guide.hidden ? "" : currentAge < estimate.startAge
+              ? "繰上げの試算では、" + plans + "の掛金は" + estimate.startAge + "歳の年金開始前までです。"
+              : "繰上げの試算では、" + plans + "のこれからの掛金は0円です。";
+            if (ageNote.textContent !== message) ageNote.textContent = message;
           }
         }
         function fundPremiumMonthly(age, estimate) {
@@ -5094,7 +5105,7 @@
             ? tb.contrib - householdTaxBreakdown(smallSplit.own + kikinMonthly, smallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0;
           renderIdecoZeroSaving("r", taxIdecoMonthly, idecoSaving);
           $("rTaxTotal").dataset.moneyFeedback = JSON.stringify(Object.assign({
-            need:targetValid ? rawMonthly : null, budget:hasActual ? actualMonthly : null,
+            age:age, need:targetValid ? rawMonthly : null, budget:hasActual ? actualMonthly : null,
             balance:actualPaidAt65, base:base, shortfall:targetValid ? shortfall : null,
             projected:targetValid ? projected : null, gap:targetValid ? difference : null,
             ideco:taxIdecoMonthly, small:taxSmallMonthly, nisa:hasActual ? actNisa - actualShift * monthsThisYear / months : allocNisa,
@@ -5402,7 +5413,7 @@
             ? tb.contrib - householdTaxBreakdown(fSmallSplit.own + kikinMonthly, fSmallSplit.spouse, income, 0, idecoAlreadyStopped).contrib : 0;
           renderIdecoZeroSaving("f", ideco, idecoSaving);
           $("fTotalSaving").dataset.moneyFeedback = JSON.stringify({
-            ideco:ideco, small:small, fund:kikinMonthly, matching:matchingTotal, cap:cap,
+            age:age, ideco:ideco, small:small, fund:kikinMonthly, matching:matchingTotal, cap:cap,
             month:annualContribution / 12, deduction:annualContribution,
             saving:totalSaving, blue:tb.blue, taxAll:tb.total, cumulative:cumulativeSaving,
             idecoSaving:idecoSaving,
@@ -6994,7 +7005,7 @@
         var last = null, pointer = null, cancelledRange = null, queued = false;
         var actualGesture = null, estimateGesture = null, taxGesture = null, moneyGesture = null, rangeCancelled = false;
         function captureMoney(info) {
-          if (!info || !info.moneyKey) { moneyGesture = null; return; }
+          if (!info || !(info.moneyKey || info.ageFeedback)) { moneyGesture = null; return; }
           if (!moneyGesture || moneyGesture.target !== info.target) {
             moneyGesture = {target:info.target, before:moneyStamp(info.mode)};
           }
@@ -7173,10 +7184,25 @@
             : '毎月の積立や老後の生活費を変えると、目標までの不足額を見直せます。';
           return [next, idecoGuidance(x)].filter(Boolean).join('\n');
         }
+        function ageChangeNote(mode, before, after) {
+          if (!Number.isInteger(before.age) || !Number.isInteger(after.age) || before.age === after.age) return '';
+          var years = '65歳まで：' + (65 - before.age) + '年 → ' + (65 - after.age) + '年。';
+          var reverse = mode === 'reverse', key = reverse ? 'need' : 'principal';
+          var a = Number.isFinite(before[key]) ? Math.round(before[key]) : null;
+          var b = Number.isFinite(after[key]) ? Math.round(after[key]) : null;
+          if (b === null) return years + '試算に使う入力を確認すると、毎月の必要額を出せます。';
+          var label = reverse ? '毎月の必要額（目安）' : 'iDeCo・共済の掛金合計（運用益を除く）';
+          if (a === b) return years + (reverse ? '毎月の必要額は変わりません。' : b === 0
+            ? '掛金を入れると、積み立てる額が分かります。'
+            : '掛金の合計は変わりません。');
+          var unit = reverse ? '月' : '';
+          return years + label + '：' + (a === null ? '' : unit + changeMoney(a) + ' → ') + unit + changeMoney(b) + '。';
+        }
         function moneyChangeNote(info, afterStamp) {
           if (!info.moneyBefore || !afterStamp) return '';
-          if (!info.moneyValid) return '金額の入力を確認してください。';
+          if (!info.moneyValid) return info.ageFeedback ? '' : '金額の入力を確認してください。';
           var before = JSON.parse(info.moneyBefore), after = JSON.parse(afterStamp);
+          if (info.ageFeedback) return ageChangeNote(info.mode, before, after);
           var metrics = moneyMetrics(info.moneyKey, info.mode);
           if (!before.blue && !after.blue) metrics = metrics.filter(function (metric) { return metric !== 'taxAll'; });
           var changes = metrics.map(function (metric) { return compareMoney(metric, before, after); }).filter(Boolean);
@@ -7217,7 +7243,9 @@
             taxScheme = key.indexOf('Ideco') > 0 ? 'iDeCo' : '小規模企業共済';
           }
           return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey, taxScheme:taxScheme,
-            moneyKey:button ? '' : moneyKey(key, mode), target:target} : null;
+            moneyKey:button ? '' : moneyKey(key, mode),
+            ageFeedback:!button && ((mode === 'reverse' && /^rAge(?:Range)?$/.test(key))
+              || (mode === 'forward' && /^fAge(?:Range)?$/.test(key))), target:target} : null;
         }
         function explanation(key, mode) {
           var n = (key || '').replace(/Range$/, '');
@@ -7244,7 +7272,7 @@
           if (n[0] !== modeChar) return '';
           n = n.slice(1);
           if (n === 'ActualMonthly' || n === 'Actual') return 'actual';
-          if (n === 'Age') return 'いまの年齢から、65歳まであと何年積み立てられるかが分かります。';
+          if (n === 'Age') return '現在の年齢で積立期間を試算します。';
           if (n === 'Target') return '老後にあといくら足りないか、毎月いくら貯めればいいかが変わります。';
           if (n === 'StartAgePreset') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
           if (n === 'OutInvest') return '制度を使わずに貯める分にも、運用で増える想定を入れるか選びます。';
@@ -7300,7 +7328,9 @@
             message = (advice + outcome).trim();
           }
           if (last && last.moneyBefore && last.moneyAfter === undefined) last.moneyAfter = moneyStamp(last.mode) || '';
-          if (message && last.moneyBefore && last.moneyAfter === moneyStamp(last.mode)) {
+          if (message && last.ageFeedback) {
+            message = last.moneyAfter && last.moneyAfter === moneyStamp(last.mode) ? moneyChangeNote(last, last.moneyAfter) : '';
+          } else if (message && last.moneyBefore && last.moneyAfter === moneyStamp(last.mode)) {
             message = moneyChangeNote(last, last.moneyAfter) || message;
           }
           var comparison = document.getElementById('msCoupleResults');
@@ -7321,11 +7351,19 @@
         }
         function commitFeedback(info) {
           if (!narrow.matches || !info) return;
-          if (info.moneyKey && !moneyGesture && last && last.moneyBefore && last.moneyKey === info.moneyKey
+          // WebKit can send range change before the scheduled read of its pointer-up result.
+          if (info.ageFeedback && !moneyGesture && last && last.ageFeedback
+              && last.target === info.target && last.moneyBefore
+              && (last.moneyAfter === undefined || last.moneyAfter === moneyStamp(info.mode))) return;
+          if ((info.moneyKey || info.ageFeedback) && !moneyGesture && last && last.moneyBefore
+            && last.moneyKey === info.moneyKey && last.ageFeedback === info.ageFeedback
             && last.mode === info.mode && last.moneyAfter === moneyStamp(info.mode)) return;
-          if (info.moneyKey && moneyGesture && moneyGesture.target === info.target) {
+          if ((info.moneyKey || info.ageFeedback) && moneyGesture && moneyGesture.target === info.target) {
             info.moneyBefore = moneyGesture.before;
-            info.moneyValid = info.target.type === 'checkbox' || amountInput(info.target, info.moneyKey);
+            var ageInput = info.ageFeedback ? info.target.valueAsNumber : NaN;
+            info.moneyValid = info.ageFeedback
+              ? Number.isInteger(ageInput) && ageInput >= 20 && ageInput <= 64
+              : info.target.type === 'checkbox' || amountInput(info.target, info.moneyKey);
           }
           moneyGesture = null;
           if (info.note === 'actual') {
