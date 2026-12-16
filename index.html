@@ -1717,6 +1717,7 @@
                 <button type="button" data-start-age="75">75歳 繰下げ<br />+84.0%</button>
               </div>
               <p class="hint" id="rStartAgeNote"></p>
+              <p class="hint" id="rEarlyIdecoGuide" hidden><strong>この試算では、老齢基礎年金を繰り上げる<span data-early-ideco-age></span>歳からiDeCoの掛金は0円です。</strong> 今ある残高は残り、自動で受け取りが始まるわけではありません。小規模企業共済はこの年齢で打ち切りません。一時金の税金と控除は別です。<span data-early-ideco-couple hidden> 夫婦の通常試算では、共通の開始年齢を2人のiDeCoに使います。</span> <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">年金機構の説明</a></p>
               </div>
             </div>
           </section>
@@ -2019,6 +2020,7 @@
             <div class="field">
               <label for="fIdeco">iDeCo 月額掛金</label>
               <p class="hint" id="fIdecoHint">上限は月7万5,000円。国民年金基金の掛金・付加保険料との合算枠です（第1号被保険者の場合）。</p>
+              <p class="hint" id="fEarlyIdecoGuide" hidden><strong>この試算では、老齢基礎年金を繰り上げる<span data-early-ideco-age></span>歳からiDeCoの掛金は0円です。</strong> 今ある残高は残り、自動で受け取りが始まるわけではありません。小規模企業共済はこの年齢で打ち切りません。一時金の税金と控除は別です。<span data-early-ideco-couple hidden> 夫婦の通常試算では、共通の開始年齢を2人のiDeCoに使います。</span> <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html">年金機構の説明</a></p>
               <div class="input-row">
                 <input type="text" class="money" id="fIdeco" inputmode="numeric" min="0" max="75000" step="1000" value="75000" />
                 <span class="unit">円／月</span>
@@ -2117,7 +2119,7 @@
                 <span class="val"><span id="fPrincipalTotal">43,500,000</span>円</span>
               </div>
               <div class="row">
-                <span class="name">iDeCo 元本 <a class="result-input-jump" href="#fIdeco">iDeCoの掛金を変える</a><small>運用益は下の参考試算を参照</small></span>
+                <span class="name">iDeCo 元本 <a class="result-input-jump" href="#fIdeco">iDeCoの掛金を変える</a><small id="fEarlyIdecoPrincipalNote" hidden></small><small>運用益は下の参考試算を参照</small></span>
                 <span class="val"><span id="fIdecoPrincipal">22,500,000</span>円</span>
               </div>
               <div class="row" id="fSmallRow">
@@ -2798,6 +2800,17 @@
         }
         function monthsAfterEarlyPension(age, estimate) {
           return estimate.pensionBase > 0 ? Math.max(0, 65 - Math.max(age, estimate.startAge)) * 12 : 0;
+        }
+        function renderEarlyIdecoGuide(id, estimate, stopMonths) {
+          var guide = $(id);
+          if (!guide) return;
+          guide.hidden = !estimate.inputsValid || !(stopMonths > 0);
+          var ageText = guide.querySelector("[data-early-ideco-age]");
+          var coupleText = guide.querySelector("[data-early-ideco-couple]");
+          if (coupleText) coupleText.hidden = String(state.household).indexOf("couple_") !== 0;
+          if (!guide.hidden && ageText && ageText.textContent !== String(estimate.startAge)) {
+            ageText.textContent = estimate.startAge;
+          }
         }
         function fundPremiumMonthly(age, estimate) {
           var afterEarlyPension = estimate.pensionBase > 0 && estimate.startAge < 65 && age >= estimate.startAge;
@@ -3821,6 +3834,7 @@
           if (growthBalanceInvalid) ownGrowthBalance = spouseGrowthBalance = 0;
           var growthBalance = ownGrowthBalance + spouseGrowthBalance;
           var pensionStopMonths = monthsAfterEarlyPension(age, e);
+          renderEarlyIdecoGuide("rEarlyIdecoGuide", e, pensionStopMonths);
           var idecoAlreadyStopped = pensionStopMonths === months;
           var idecoFees = readIdecoFees();
           var ownHoldingFee = idecoAlreadyStopped || usesMatching() ? idecoFees.holding : 0;
@@ -4671,7 +4685,9 @@
           animateNum($("rAllocOut"), allocOut);
           var assetNote = function (futureValue, label) { return futureValue > 0 ? "65歳時点で約" + fmt(futureValue) + "円（" + label + "）" : ""; };
           var idecoFeeLabel = idecoFees.monthly > 0 || idecoFees.initial > 0 || (pensionStopMonths > 0 && idecoFees.holding > 0) ? "・入力した手数料を反映" : "・手数料なし";
-          $("rIdecoAsset").textContent = assetNote(plannedIdecoFV, "運用利回り 年" + (rRate * 100) + "%前提" + idecoFeeLabel);
+          var plannedIdecoAssetNote = assetNote(plannedIdecoFV, "運用利回り 年" + (rRate * 100) + "%前提" + idecoFeeLabel);
+          $("rIdecoAsset").textContent = plannedIdecoAssetNote
+            + (pensionStopMonths && allocIdeco > 0 ? (plannedIdecoAssetNote ? "。" : "") + "月の掛金は" + e.startAge + "歳の年金開始前まで" : "");
           $("rSmallAsset").textContent = assetNote(plannedSmallFV, hasSmallEstimate ? "入力した受取見込みを反映" : "予定利率 年1.0%前提");
           $("rNisaAsset").textContent = assetNote(plannedNisaFV, "運用利回り 年" + (rRate * 100) + "%前提");
           $("rOutAsset").textContent = assetNote(plannedOutFV, state.outInvest ? "運用利回り 年" + (rRate * 100) + "%前提" : "運用益なし");
@@ -4760,6 +4776,7 @@
           // Presentation only. Reuse the amounts already calculated above.
           renderActualTaxAllocation({hasActual: hasActual, budget: actualMonthly, ideco: actIdeco,
             small: actSmall, nisa: actNisa, outside: actOut, shift: actualShift, kikin: kikinMonthly,
+            earlyIdecoAge: pensionStopMonths && actIdeco > 0 ? e.startAge : null,
             matching: matchingMonthly(), spouseMatching: spouseMatchingMonthly(), deduction: deductionAnnual, saving: tb.contrib});
           function renderActualTaxAllocation(x) {
             var basis = $("rActualTaxBasis"), list = $("rActualTaxShares"), note = $("rActualTaxNote");
@@ -4778,7 +4795,8 @@
             }
             var deductible = "（所得控除の対象）", noDeduction = "（掛金の所得控除なし）";
             add("国民年金基金・付加保険料", x.kikin, "（社会保険料控除の対象）");
-            add("iDeCo", x.ideco, deductible);
+            add("iDeCo", x.ideco, x.earlyIdecoAge == null ? deductible
+              : "（" + x.earlyIdecoAge + "歳の年金開始前まで、掛金は所得控除の対象）");
             add("小規模企業共済", x.small, deductible);
             add("企業型DCマッチング拠出（予算とは別枠）", x.matching, deductible);
             add("配偶者の企業型DCマッチング拠出（予算とは別枠）", x.spouseMatching, deductible);
@@ -5046,6 +5064,7 @@
           var years = 65 - age;
           var months = years * 12;
           var pensionStopMonths = monthsAfterEarlyPension(age, pension);
+          renderEarlyIdecoGuide("fEarlyIdecoGuide", pension, pensionStopMonths);
           var idecoAlreadyStopped = pensionStopMonths === months;
           var cap = idecoAlreadyStopped ? 0 : idecoCap();
           var idecoRaw = state.idecoUse ? readForwardAmount(fIdecoEl) : 0;
@@ -5171,6 +5190,13 @@
           $("fPeriodLabel").textContent = age + "歳から" + years + "年間（65歳まで）";
           animateNum($("fPrincipalTotal"), principalTotal);
           animateNum($("fIdecoPrincipal"), idecoPrincipal);
+          var fEarlyPrincipalNote = $("fEarlyIdecoPrincipalNote");
+          if (fEarlyPrincipalNote) {
+            fEarlyPrincipalNote.hidden = !pensionStopMonths || !(idecoPrincipal > 0);
+            if (!fEarlyPrincipalNote.hidden) {
+              fEarlyPrincipalNote.textContent = pension.startAge + "歳の年金開始前までに積み立てた掛金の合計です。";
+            }
+          }
           animateNum($("fSmallPrincipal"), smallPrincipal);
           animateNum($("fKikinPrincipal"), kikinPaidTotal);
           $("fKikinRow").hidden = kikinMonthly <= 0;
