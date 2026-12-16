@@ -378,6 +378,27 @@
       }
       .pension-premise details:not([open]) > :not(summary) { display: none; }
       .pension-premise .hint { margin-bottom: 8px; }
+      .est-current-age {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;
+        align-items: start; scroll-margin-top: 16px;
+      }
+      @media screen and (max-width: 879px) and (max-height: 480px) and (orientation: landscape) {
+        .est-current-age:has(.age-return:not([hidden])) { scroll-margin-top: 0; padding-top: 0; }
+      }
+      .est-current-age > * { grid-column: 1 / -1; }
+      .est-current-age > label { grid-column: 1; grid-row: 1; align-self: center; }
+      .est-current-age > .age-return:not([hidden]) { grid-column: 2; grid-row: 1; align-self: center; }
+      .est-current-age:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+      .age-nav-link:not([hidden]) {
+        display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px;
+        font-size: 13px; font-weight: 700; color: var(--accent-strong);
+        text-underline-offset: .15em;
+      }
+      .age-nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .step2-age-summary { display: flex; align-items: center; column-gap: 14px; flex-wrap: wrap; }
+      @media (min-width: 720px) {
+        .step2-age-summary .age-nav-link { scroll-margin-top: 104px; }
+      }
       .est-current-age .age-input { flex: 0 1 7.5em; }
       .est-current-age .age-years { margin: 2px 0 4px; font-size: 14px; }
       .est-current-age .hint { margin-bottom: 6px; }
@@ -885,7 +906,7 @@
             <p class="lead-note">初期表示は「簡単モード」で、「詳細設定」は閉じた状態です。橙色の見出しを押すと開き、自分の金額に変えられます。生活費の初期値の根拠は、総務省「家計調査報告［家計収支編］2025年（令和7年）平均結果の概要」の65歳以上の無職世帯の支出合計（消費支出＋税金・社会保険料などの非消費支出）で、単身は月161,435円、夫婦は月296,829円です。詳細設定では、生活費、年金の見込み月額、受給期間、受給開始年齢、貯蓄・退職金の見込み、住居（賃貸の場合は家賃を月0〜30万円・1,000円単位のスライダーでも調整でき、持ち家の場合は住宅ローンの欄が出ます）、物価上昇率の前提、介護費用を含めるかどうかを自分の数字に変えられます。ここで作った目安が、ステップ2の目標額に自動で入ります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
           </div>
           <div class="usage-panel" id="usage-reverse" hidden>
-            <p class="lead"><strong>ステップ2：逆算モード</strong>では、ステップ1で入れた今の年齢を使います（ここでも変更できます）。積立期間は65歳までです。貯蓄・退職金を引いた目標額から、年金と入力済みの制度の残高を引いて<strong>老後の不足額</strong>を出します。65歳までに毎月いくら、どこに積み立てるかも表示します。</p>
+            <p class="lead"><strong>ステップ2：逆算モード</strong>では、ステップ1で入れた今の年齢を使います。年齢を変えるときは「変更する」からステップ1に戻れます。積立期間は65歳までです。貯蓄・退職金を引いた目標額から、年金と入力済みの制度の残高を引いて<strong>老後の不足額</strong>を出します。65歳までに毎月いくら、どこに積み立てるかも表示します。</p>
             <p class="lead-note">運用益の前提はスライダーで年0〜14%まで変えられます（上限は、TOPIX（配当込み）の過去10年の年間平均リターン約13.7%・2026年10月末基準に合わせています。過去の実績であり、将来の成果を保証するものではありません。iDeCo・NISAに適用。「枠外の積立も投資する」にチェックを入れると、枠外の積立にも適用。小規模企業共済は年1.0%で固定）。「実際に毎月積み立てられる額（任意）」を入れると、65歳時点の見込みと目標額との差がその額で計算されます。目標額を超える場合は、余りを生活費の月額の余裕に換算して表示します。空欄に戻すとバーは0に戻り、必要月額と同額を積み立てる仮定で計算します。掛け金の合計金額は説明欄に明記します。繰上げ・繰下げ受給のボタンで受給開始年齢も試せます。</p>
           </div>
           <div class="usage-panel" id="usage-alloc" hidden>
@@ -1062,16 +1083,18 @@
       <!-- ================= ステップ1（v3） ================= -->
       <section class="panel est-panel" aria-label="必要額の目安">
         <h2 class="est-title">ステップ1：必要額の目安を作る <span class="sub">世帯を選ぶと、生活費と年金の初期値が入ります</span></h2>
-        <div class="field est-current-age">
-          <label for="currentAge">あなたの今の年齢</label>
+        <div class="field est-current-age" id="currentAgeField" role="group" aria-labelledby="currentAgeLabel" tabindex="-1">
+          <label for="currentAge" id="currentAgeLabel">あなたの今の年齢</label>
           <div class="input-row">
-            <input type="number" id="currentAge" class="age-input" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="currentAgeHint currentAgeWarn" />
+            <input type="number" id="currentAge" class="age-input" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="currentAgeHint currentAgeEarly currentAgeWarn" />
             <span class="unit">歳</span>
           </div>
           <input type="range" id="currentAgeRange" min="20" max="64" step="1" value="40" aria-label="あなたの今の年齢（スライダー）" aria-describedby="currentAgeHint" />
           <p class="age-years"><strong id="currentAgeYears">65歳まで、あと25年です。</strong></p>
           <p class="hint" id="currentAgeHint">本人の年齢（20〜64歳）を入れてください。今の年齢はステップ2の積立期間に使います。ステップ1の老後の不足額は変わりません。</p>
+          <p class="hint" id="currentAgeEarly" hidden></p>
           <div class="warn" id="currentAgeWarn" role="status"></div>
+          <a class="age-nav-link age-return" id="currentAgeReturn" href="#step2Title" hidden>ステップ2に戻る</a>
         </div>
         <p class="lead-note est-basis">生活費の初期値は、総務省の家計調査がもとです。簡単モードに戻しても、入力した金額は試算に使われます。</p>
         <div class="est-mode-toggle" role="group" aria-label="表示モードの切替">
@@ -1319,7 +1342,7 @@
         </details>
       </section>
 
-      <h2 class="step2-title" id="step2Title">ステップ2：毎月必要な掛金と貯蓄を計算する <span class="sub">ステップ1の目安が、目標額に自動で入ります</span></h2>
+      <h2 class="step2-title" id="step2Title" tabindex="-1">ステップ2：毎月必要な掛金と貯蓄を計算する <span class="sub">ステップ1の目安が、目標額に自動で入ります</span></h2>
       <div class="mode-tabs" role="tablist" aria-label="計算モードの切替">
         <button type="button" class="mode-tab active" id="tabReverse" role="tab" aria-selected="true" aria-controls="modeReverse">
           <span class="t">逆算モード</span>
@@ -1339,15 +1362,11 @@
             <h2>あなたの条件 <span class="sub">入力すると自動で再計算</span></h2>
 
             <div class="field">
-              <label for="rAge">現在の年齢</label>
-              <p class="hint" id="rAgeHint">ステップ1と同じ年齢です（20〜64歳）。老後の目標に向け、毎月いくら積み立てればよいかの試算に使います。</p>
-              <div class="input-row">
-                <input type="number" id="rAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="rAgeHint rAgeWarn" />
-                <span class="unit">歳</span>
+              <div class="step2-age-summary">
+                <span class="flabel">現在の年齢：<strong id="rAgeValue">40歳</strong></span>
+                <a class="age-nav-link" id="rAgeChange" href="#currentAgeField" aria-label="ステップ1で現在の年齢を変更する">変更する</a>
               </div>
-              <input type="range" id="rAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
               <p class="hint" id="rAgeEarly" hidden></p>
-              <div class="warn" id="rAgeWarn" role="status"></div>
               <div id="rIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="rIdecoFifthAt60" aria-describedby="rIdecoFifthAt60Hint" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
                 <p class="hint" id="rIdecoFifthAt60Hint">iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が対象です。老齢基礎年金・iDeCoの老齢給付金をどちらも受け取っておらず、企業型DCに自分で掛金を上乗せしていないことなどが条件です。この試算では、60歳以降の本人分は最長65歳まで。月62,000円が上限です（企業年金の掛金相当額0円の場合）。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
@@ -1970,15 +1989,11 @@
             <h2>あなたの条件 <span class="sub">入力すると自動で再計算</span></h2>
 
             <div class="field">
-              <label for="fAge">現在の年齢</label>
-              <p class="hint" id="fAgeHint">ステップ1と同じ年齢です（20〜64歳）。今の掛金で、65歳までにいくら積み立てられるかの試算に使います。</p>
-              <div class="input-row">
-                <input type="number" id="fAge" inputmode="numeric" min="20" max="64" step="1" value="40" aria-describedby="fAgeHint fAgeWarn" />
-                <span class="unit">歳</span>
+              <div class="step2-age-summary">
+                <span class="flabel">現在の年齢：<strong id="fAgeValue">40歳</strong></span>
+                <a class="age-nav-link" id="fAgeChange" href="#currentAgeField" aria-label="ステップ1で現在の年齢を変更する">変更する</a>
               </div>
-              <input type="range" id="fAgeRange" min="20" max="64" step="1" value="40" aria-label="現在の年齢（スライダー）" />
               <p class="hint" id="fAgeEarly" hidden></p>
-              <div class="warn" id="fAgeWarn" role="status"></div>
               <div id="fIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="fIdecoFifthAt60" aria-describedby="fIdecoFifthAt60Hint" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
                 <p class="hint" id="fIdecoFifthAt60Hint">iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が対象です。老齢基礎年金・iDeCoの老齢給付金をどちらも受け取っておらず、企業型DCに自分で掛金を上乗せしていないことなどが条件です。この試算では、60歳以降の本人分は最長65歳まで。月62,000円が上限です（企業年金の掛金相当額0円の場合）。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
@@ -2934,6 +2949,13 @@
               ? "繰上げの試算では、" + plans + "の掛金は" + estimate.startAge + "歳の年金開始前までです。"
               : "繰上げの試算では、" + plans + "のこれからの掛金は0円です。";
             if (ageNote.textContent !== message) ageNote.textContent = message;
+            var activeMode = id.charAt(0) === "f" ? "forward" : "reverse";
+            if (currentMode === activeMode) {
+              var stepOneAgeNote = $("currentAgeEarly");
+              stepOneAgeNote.hidden = guide.hidden;
+              var stepOneMessage = message ? "通常の試算：" + message : "";
+              if (stepOneAgeNote.textContent !== stepOneMessage) stepOneAgeNote.textContent = stepOneMessage;
+            }
           }
         }
         function fundPremiumMonthly(age, estimate) {
@@ -5428,11 +5450,11 @@
         /* ================= イベント配線 ================= */
         function refreshAll() { renderEst(); calcReverse(); calcForward(); }
 
-        // STEP1 と STEP2 の両モードで、試算に使う本人の年齢を共有する。
+        // 本人の年齢の入力は STEP1 のみ。STEP2 の2モードには採用済みの値を表示する。
         var firstAgeInput = $("currentAge");
         var ageMin = Number(firstAgeInput.min), ageMax = Number(firstAgeInput.max);
         var defaultAge = Number(firstAgeInput.defaultValue), currentAge = defaultAge;
-        var ageControls = ["currentAge", "rAge", "fAge"];
+        var ageControls = ["currentAge"];
         function ageWarning(id, message, invalid) {
           var warning = $(id + "Warn");
           if (warning.textContent !== message) warning.textContent = message;
@@ -5444,6 +5466,9 @@
           var years = 65 - currentAge;
           var message = "65歳まで、あと" + years + "年です。";
           if ($("currentAgeYears").textContent !== message) $("currentAgeYears").textContent = message;
+          ["rAgeValue", "fAgeValue"].forEach(function (id) {
+            if ($(id).textContent !== currentAge + "歳") $(id).textContent = currentAge + "歳";
+          });
           ageControls.forEach(function (id) {
             if (id !== editingId && $(id).value !== String(currentAge)) $(id).value = currentAge;
             var range = $(id + "Range");
@@ -5485,6 +5510,33 @@
           input.addEventListener("blur", function () { commitAge(input); });
         });
         showSharedAge();
+
+        var ageReturnLink = $("currentAgeReturn"), ageLinkOrigin = null;
+        function ageNavClick(event) {
+          return !event.defaultPrevented && event.button === 0 &&
+            !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey);
+        }
+        function goToAgeSection(target) {
+          target.focus({preventScroll:true});
+          target.scrollIntoView({behavior:"instant", block:"start", inline:"nearest"});
+        }
+        ["rAgeChange", "fAgeChange"].forEach(function (id) {
+          $(id).addEventListener("click", function (event) {
+            if (!ageNavClick(event)) return;
+            event.preventDefault();
+            ageLinkOrigin = this;
+            ageReturnLink.hidden = false;
+            goToAgeSection($("currentAgeField"));
+          });
+        });
+        ageReturnLink.addEventListener("click", function (event) {
+          if (!ageNavClick(event)) return;
+          event.preventDefault();
+          var target = ageLinkOrigin && !ageLinkOrigin.closest("[hidden]") ? ageLinkOrigin : $("step2Title");
+          ageLinkOrigin = null;
+          ageReturnLink.hidden = true;
+          goToAgeSection(target);
+        });
 
         // ステップ1
         var householdRadios = document.querySelectorAll('input[name="estHousehold"]');
@@ -5731,11 +5783,11 @@
           estRetirementRange: "estOwn", estPeriodRange: "estOwn", estStartAgeRange: "estOwn",
           estPensionRange: "estOwn", estLoanMonthlyRange: "estOwn", estLoanEndAgeRange: "estOwn", estCorpRange: "estOwn",
           rTargetRange: "rMonthlyTotal", rCorpContribRange: "rMonthlyTotal", rCorpOwnRange: "rTaxTotal", rSmallLimitRange: "rMonthlyTotal",
-          rAgeRange: "rMonthlyTotal", rRateRange: "rMonthlyTotal",
+          rRateRange: "rMonthlyTotal",
           rIdecoLimitRange: "rMonthlyTotal", rNisaLimitRange: "rMonthlyTotal", rKikinRange: "rMonthlyTotal",
           rActualRange: "rGapText", rIncomeRange: "rTaxTotal", rMiscRange: "rTaxTotal", rSpouseIncomeRange: "rTaxTotal",
           rRetirementRange: "rExitTax",
-          fAgeRange: "fMonthlyTotal", fIdecoRange: "fMonthlyTotal", fSmallRange: "fMonthlyTotal",
+          fIdecoRange: "fMonthlyTotal", fSmallRange: "fMonthlyTotal",
           fIncomeRange: "fMonthlyTotal", fMiscRange: "fMonthlyTotal", fSpouseIncomeRange: "fMonthlyTotal"
         };
         document.addEventListener("input", function (ev) {
@@ -6470,7 +6522,7 @@
               + '</table>';
             html += '<h3>毎月の掛金（ステップ2・逆算）</h3><table>'
               + row('老後の目標額（貯蓄・退職金を引いた後）', val('rTarget') ? val('rTarget') + '円' : '')
-              + row('現在の年齢', val('rAgeRange') ? val('rAgeRange') + '歳' : '')
+              + row('現在の年齢', val('currentAgeRange') ? val('currentAgeRange') + '歳' : '')
               + row('積立期間（65歳まで）', txt('rPeriodLabel'))
               + row('配分の条件（この試算の月額上限）', [allocationChoice('Ideco', 'iDeCo'), allocationChoice('Nisa', 'NISA'), allocationChoice('Small', '小規模企業共済')].filter(Boolean).join('／'))
               + row('NISAの残り非課税保有限度額', val('rNisaRemaining') ? val('rNisaRemaining') + '円' : '')
@@ -7191,7 +7243,7 @@
           var a = Number.isFinite(before[key]) ? Math.round(before[key]) : null;
           var b = Number.isFinite(after[key]) ? Math.round(after[key]) : null;
           if (b === null) return years + '試算に使う入力を確認すると、毎月の必要額を出せます。';
-          var label = reverse ? '毎月の必要額（目安）' : 'iDeCo・共済の掛金合計（運用益を除く）';
+          var label = reverse ? 'ステップ2の毎月の必要額（目安）' : 'ステップ2のiDeCo・共済の掛金合計（運用益を除く）';
           if (a === b) return years + (reverse ? '毎月の必要額は変わりません。' : b === 0
             ? '掛金を入れると、積み立てる額が分かります。'
             : '掛金の合計は変わりません。');
@@ -7235,7 +7287,12 @@
             else if (target.hasAttribute('data-rate')) key = 'rRate';
             else if (key !== 'estApply') return null;
           }
-          var note = explanation(key, mode);
+          var ageFeedback = !button && mode === 'estimate' && /^currentAge(?:Range)?$/.test(key);
+          if (ageFeedback) {
+            var calculationPanel = document.getElementById('modeForward');
+            mode = calculationPanel && !calculationPanel.hidden ? 'forward' : 'reverse';
+          }
+          var note = ageFeedback ? '現在の年齢で積立期間を試算します。' : explanation(key, mode);
           var estimateKey = mode === 'estimate' && /^estLiving(?:Range)?$/.test(key) ? 'living'
             : (mode === 'estimate' && /^estStartAge(?:Range)?$/.test(key)) || (mode === 'reverse' && key === 'rStartAgePreset') ? 'pensionAge' : '';
           var taxScheme = '';
@@ -7243,9 +7300,7 @@
             taxScheme = key.indexOf('Ideco') > 0 ? 'iDeCo' : '小規模企業共済';
           }
           return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey, taxScheme:taxScheme,
-            moneyKey:button ? '' : moneyKey(key, mode),
-            ageFeedback:!button && ((mode === 'reverse' && /^rAge(?:Range)?$/.test(key))
-              || (mode === 'forward' && /^fAge(?:Range)?$/.test(key))), target:target} : null;
+            moneyKey:button ? '' : moneyKey(key, mode), ageFeedback:ageFeedback, target:target} : null;
         }
         function explanation(key, mode) {
           var n = (key || '').replace(/Range$/, '');
@@ -7272,7 +7327,6 @@
           if (n[0] !== modeChar) return '';
           n = n.slice(1);
           if (n === 'ActualMonthly' || n === 'Actual') return 'actual';
-          if (n === 'Age') return '現在の年齢で積立期間を試算します。';
           if (n === 'Target') return '老後にあといくら足りないか、毎月いくら貯めればいいかが変わります。';
           if (n === 'StartAgePreset') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
           if (n === 'OutInvest') return '制度を使わずに貯める分にも、運用で増える想定を入れるか選びます。';
@@ -7465,10 +7519,6 @@
         }, true);
         document.addEventListener('input', function (ev) {
           if (!ev.isTrusted || !narrow.matches) return;
-          if (/^currentAge(?:Range)?$/.test(ev.target.id)) {
-            clearFeedback();
-            return;
-          }
           var info = controlInfo(ev.target, false);
           if (!info) return;
           if (pointer && ev.target === pointer.target) pointer.changed = true;
