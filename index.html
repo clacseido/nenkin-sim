@@ -5898,7 +5898,7 @@
           <div class="ms-item" id="msGapCell"><span class="ms-label" id="msGapLabel">老後の目標額との差</span><span class="ms-val" id="msGap">—</span><span class="ms-goal-stamp" id="msGoalStamp" hidden>試算では目標に到達</span></div>
           <div class="ms-item" id="msTargetCell"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
           <div class="ms-item" id="msTaxCell"><span class="ms-label">節税効果（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
-          <div class="ms-item" id="msOwnCell"><span class="ms-label">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
+          <div class="ms-item" id="msOwnCell"><span class="ms-label" id="msOwnLabel">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
           <div class="ms-item" id="msActualCell"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
         </div>
       </div>
@@ -6574,6 +6574,7 @@
           });
           var own = document.getElementById('msOwnCell');
           if (own) own.style.gridColumn = isForward ? '1 / -1' : '';
+          setSummaryText(document.getElementById('msOwnLabel'), isForward ? '積立前の不足額' : '老後に備える額');
           var normal = document.getElementById('msNormalResults');
           if (!normal || normal.hasAttribute('data-forward') === isForward) return;
           normal.toggleAttribute('data-forward', isForward);
