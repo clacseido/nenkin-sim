@@ -4763,6 +4763,8 @@
                 ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
                 : state.attribute === "employee" && state.corpContrib > 0
                 ? "合算枠 月62,000円から企業年金の掛金相当額 月" + fmt(state.corpContrib) + "円を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
+                : !state.idecoUse && !idecoAlreadyStopped && idecoCapMax() > 0
+                ? "iDeCoは選んでいません。この試算では、新しい掛金は月0円です。"
                 : "制度の上限額が入っています。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。";
             }
             var kh = $(pfx + "KikinHint");
