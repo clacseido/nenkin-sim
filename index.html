@@ -618,6 +618,26 @@
       .val, .hero-num, .gap-num { display: inline-block; transition: color .18s ease; }
       .num-anim, .ms-item .ms-val.num-anim { color: #a8540f; }
       .val[data-arrow]::before, .hero-num[data-arrow]::before, .gap-num[data-arrow]::before { content: attr(data-arrow); font-size: .55em; margin-right: .3em; vertical-align: .35em; color: #c96a1e; }
+      @media screen {
+        #mobileSummary .ms-item.result-motion-light, .rows .row.result-motion-light,
+        .result-motion-light { background-color: rgba(217, 123, 43, .15); border-radius: 5px; }
+        @supports (content: attr(data-result-motion-value) / "") {
+          [data-result-motion-value] { position: relative; -webkit-text-fill-color: transparent; }
+          [data-result-motion-value] * { -webkit-text-fill-color: transparent; }
+          [data-result-motion-value]::after {
+            content: attr(data-result-motion-value) / ""; position: absolute; inset: 0;
+            color: inherit; -webkit-text-fill-color: currentColor; pointer-events: none;
+            font-variant-numeric: tabular-nums; white-space: inherit;
+          }
+          .row .val[data-result-motion-value]::after, #rCoupleRightValues [data-result-motion-value]::after { inset-inline-start: auto; white-space: nowrap; }
+          .fv-table td[data-result-motion-value]::after { padding: inherit; }
+          #mobileSummary [data-result-motion-value]::after { overflow-wrap: anywhere; }
+        }
+      }
+      @media screen and (prefers-reduced-motion: reduce), screen and (forced-colors: active) {
+        [data-result-motion-value], [data-result-motion-value] * { -webkit-text-fill-color: currentColor; }
+        [data-result-motion-value]::after { display: none; }
+      }
       /* 詳細設定への誘導：入力してほしい欄なので橙色の枠で目立たせる */
       .est-details { border-top: none; }
       .est-details summary {
@@ -5270,32 +5290,6 @@
           var el = $(a.getAttribute("data-jump"));
           if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { el.focus({ preventScroll: true }); }, 600); }
         });
-        // スライダー操作時、影響する結果が画面外なら該当部分へ戻す
-        var sliderTargets = {
-          estLivingRange: "estOwn", estRentRange: "estOwn",
-          estRetirementRange: "estOwn", estPeriodRange: "estOwn", estStartAgeRange: "estOwn",
-          estPensionRange: "estOwn", estLoanMonthlyRange: "estOwn", estLoanEndAgeRange: "estOwn", estCorpRange: "estOwn",
-          rTargetRange: "rMonthlyTotal", rCorpContribRange: "rMonthlyTotal", rCorpOwnRange: "rTaxTotal", rSmallLimitRange: "rMonthlyTotal",
-          rAgeRange: "rMonthlyTotal", rRateRange: "rMonthlyTotal",
-          rIdecoLimitRange: "rMonthlyTotal", rNisaLimitRange: "rMonthlyTotal", rKikinRange: "rMonthlyTotal",
-          rActualRange: "rGapText", rIncomeRange: "rTaxTotal", rMiscRange: "rTaxTotal", rSpouseIncomeRange: "rTaxTotal",
-          rRetirementRange: "rExitTax",
-          fAgeRange: "fMonthlyTotal", fIdecoRange: "fMonthlyTotal", fSmallRange: "fMonthlyTotal",
-          fIncomeRange: "fMonthlyTotal", fMiscRange: "fMonthlyTotal", fSpouseIncomeRange: "fMonthlyTotal"
-        };
-        document.addEventListener("input", function (ev) {
-          var t = ev.target;
-          if (!t || t.type !== "range") return;
-          if (window.innerWidth <= 879) return; // モバイルでは自動スクロールしない
-          var targetId = sliderTargets[t.id];
-          if (!targetId) return;
-          var el = $(targetId);
-          if (!el) return;
-          var r = el.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > window.innerHeight) {
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        });
         var rActualRange = $("rActualRange");
         if (rActualRange) rActualRange.addEventListener("input", function () { var a = $("rActualMonthly"); a.dataset.touched = "1"; a.value = Number(rActualRange.value).toLocaleString("ja-JP"); calcReverse(); });
         var jy = $("rJoinYear");
@@ -6789,131 +6783,218 @@
     </script>
   <script>
       (function () {
-        if (!window.MutationObserver) return;
-        var resultSelector = '.val, .hero-num, .gap-num';
-        var targets = document.querySelectorAll(resultSelector);
-        var previous = new WeakMap();
-        var pulseEnd = new WeakMap();
-        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-        targets.forEach(function (el) { previous.set(el, el.textContent); });
-        function amount(text) {
-          var m = String(text).replace(/[,\s]/g, '').match(/([-−]?)([0-9]+(?:\.[0-9]+)?)(億)?([0-9]*)?(万)?([0-9]*)?/);
-          if (!m) return null;
-          var sign = m[1] ? -1 : 1;
-          if (m[3]) return sign * (Number(m[2]) * 100000000 + (m[5] ? Number(m[4]) * 10000 + Number(m[6]) : Number(m[4] || 0)));
-          if (m[5]) return sign * (Number(m[2]) * 10000 + Number(m[6] || 0));
-          return sign * Number(m[2]);
-        }
-        function pulse(el) {
-          if (reducedMotion && reducedMotion.matches) return;
-          el.classList.add('num-anim');
-          pulseEnd.set(el, setTimeout(function () {
-            el.classList.remove('num-anim');
-            pulseEnd.delete(el);
-          }, 260));
-        }
-        function clearPulse(el) {
-          if (!pulseEnd.has(el)) return;
-          clearTimeout(pulseEnd.get(el));
-          pulseEnd.delete(el);
-          el.classList.remove('num-anim');
-        }
-        // Show the actual calculated value immediately; mark its net change once input pauses.
-        function changeQueue(mark) {
-          var pending = new Map(), timer = null;
-          return {
-            add: function (key, before, after) {
-              var first = pending.get(key);
-              pending.set(key, { before: first ? first.before : before, after: after });
-              clearTimeout(timer);
-              timer = setTimeout(function () {
-                pending.forEach(function (pair, el) { mark(el, pair.before, pair.after); });
-                pending.clear();
-                timer = null;
-              }, 160);
-            },
-            drop: function (key) { pending.delete(key); },
-            reset: function () { clearTimeout(timer); timer = null; pending.clear(); }
-          };
-        }
-        var results = changeQueue(function (el, from, to) {
-          var before = amount(from), after = amount(to);
-          if (before === null || after === null || before === after || el.closest('[hidden]')) return;
-          el.setAttribute('data-arrow', after > before ? '▲' : '▼');
-          pulse(el);
-        });
-        var obs = new MutationObserver(function (muts) {
-          muts.forEach(function (m) {
-            var target = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-            var el = target && target.closest(resultSelector);
-            if (!el) return;
-            var now = el.textContent, before = previous.get(el);
-            if (before === now) return;
-            results.add(el, before, now);
-            previous.set(el, now);
-            clearPulse(el);
-            el.removeAttribute('data-arrow');
-          });
-        });
-        targets.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
-
-        // The footer uses the same timing, with separate queues for each displayed surface.
-        var footer = document.getElementById('mobileSummary');
-        var mode = document.getElementById('modeForward');
-        if (!footer || !mode || !window.matchMedia) return;
+        if (!window.MutationObserver || !window.requestAnimationFrame || !window.matchMedia) return;
+        var duration = 400, settle = 55;
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var overlay = window.CSS && CSS.supports('content', 'attr(data-result-motion-value) / ""')
+          && !window.matchMedia('(forced-colors: active)').matches;
         var mobile = window.matchMedia('(max-width: 879px)');
-        var footerCells = footer.querySelectorAll('.ms-item');
-        var previousFooter = new WeakMap();
-        function footerAmount(text) {
-          var m = text.replace(/[,\s]/g, '').match(/^(?:約)?(?:月)?([-−]?)(?=\d)(?:(\d+)億)?(?:(\d+)万)?(\d*)円$/);
-          if (!m) return null;
-          return (m[1] ? -1 : 1) * (Number(m[2] || 0) * 100000000 + Number(m[3] || 0) * 10000 + Number(m[4] || 0));
-        }
-        var footerChanges = changeQueue(function (cell, a, b) {
-          if (!mobile.matches || cell.closest('[hidden]') || a === b) return;
-          cell.setAttribute('data-mobile-arrow', b > a ? '▲' : '▼');
-          pulse(cell.querySelector('.ms-val'));
-        });
-        function footerSnapshot(cell, mark) {
-          var label = cell.querySelector('.ms-label').textContent;
-          var el = cell.querySelector('.ms-val');
-          var text = el.textContent;
-          var before = previousFooter.get(cell);
-          previousFooter.set(cell, { label: label, text: text });
-          if (mark && before && label === before.label && text === before.text) return;
-          cell.removeAttribute('data-mobile-arrow');
-          clearPulse(el);
-          if (!mark || !mobile.matches || !before || label !== before.label || cell.closest('[hidden]')) {
-            footerChanges.drop(cell);
-            return;
+        var selector = '.est-num, .hero-num, .gap-num, .row .val, #mobileSummary .ms-val, '
+          + '#fMonthlyTotal, #fCumulativeSaving, #rCoupleRightValues dd strong, .fv-table td[id]';
+        var targets = Array.from(document.querySelectorAll(selector));
+        var states = new Map(), held = new Map(), flying = new Map(), highlighted = new Set();
+        var field = null, pointerId = null, pointerField = null, timer = 0, frame = 0, clearLight = 0;
+        var numberFormat = new Intl.NumberFormat('ja-JP');
+        function parseMotionAmount(text) {
+          var str = text.trim().replace(/\s+/g, ' ');
+          var m = str.match(/^(あと約|約月|月約|約|月)?([+−-]?)([\d,]+(?:\.\d+)?)(億|万)?([\d,]*(?:万[\d,]*)?) *(円(?: *不足|（物価調整前）)?|)$/);
+          if (!m || (!m[4] && m[5]) || (!m[4] && m[3].includes('.'))) return null;
+          var n = Number(m[3].replace(/,/g, ''));
+          var rest = m[5].replace(/,/g, '');
+          if (m[4] === '億') {
+            var extra = rest.split('万');
+            n = n * 100000000 + (extra.length === 2 ? Number(extra[0]) * 10000 + Number(extra[1]) : Number(rest));
           }
-          var a = footerAmount(before.text), b = footerAmount(text);
-          if (a === null || b === null) footerChanges.drop(cell);
-          else if (a !== b) footerChanges.add(cell, a, b);
-        }
-        function resetFooterMarks() {
-          footerChanges.reset();
-          footerCells.forEach(function (cell) { footerSnapshot(cell, false); });
-        }
-        resetFooterMarks();
-        if (mobile.addEventListener) mobile.addEventListener('change', resetFooterMarks);
-        else mobile.addListener(resetFooterMarks);
-        var footerObserver = new MutationObserver(function (records) {
-          if (records.some(function (record) { return record.type === 'attributes'; })) {
-            resetFooterMarks();
-            return;
+          if (m[4] === '万') {
+            if (rest.includes('万')) return null;
+            n = n * 10000 + Number(rest);
           }
-          var cells = new Set();
-          records.forEach(function (record) {
-            var target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
-            var cell = target && target.closest('.ms-item');
-            if (cell) cells.add(cell);
+          var minus = m[2] === '-' || m[2] === '−';
+          return Number.isSafeInteger(n)
+            ? {raw:str, n:minus ? -n : n, prefix:m[1] || '', unit:m[6], plus:m[2] === '+',
+              compact: Boolean(m[4]), compactUnit:m[4], precision: m[3].includes('.') ? m[3].split('.')[1].length : 0} : null;
+        }
+        function renderMotionAmount(n, format) {
+          var value = Math.abs(n), result;
+          if (format.compact && format.precision) {
+            result = (value / (format.compactUnit === '億' ? 100000000 : 10000)).toFixed(Math.min(4, format.precision)) + format.compactUnit;
+          } else if (format.compact) {
+            var oku = Math.floor(value / 100000000), man = Math.floor((value % 100000000) / 10000), rest = value % 10000;
+            result = (oku ? numberFormat.format(oku) + '億' : '') + (man ? numberFormat.format(man) + '万' : '')
+              + (rest || !value || (!oku && !man) ? numberFormat.format(rest) : '');
+          } else result = numberFormat.format(value);
+          return format.prefix + (n < 0 ? '−' : format.plus && n > 0 ? '+' : '') + result + format.unit;
+        }
+        function sample(el) {
+          var label = el.closest('.ms-item');
+          var name = label && label.querySelector('.ms-label');
+          if (!name && el.id === 'rCoupleRightPension') name = document.getElementById('rCoupleRightPensionLabel');
+          return {text:el.textContent, amount:parseMotionAmount(el.textContent), context:name ? name.textContent : ''};
+        }
+        function onscreen(el) {
+          if (el.closest('[hidden]') || (mobile.matches && el.closest('#mobileSummary [hidden]'))) return false;
+          if (!mobile.matches && el.closest('#mobileSummary')) return false;
+          if (!el.getClientRects().length) return false;
+          var b = el.getBoundingClientRect(), panel = !mobile.matches && el.closest('.layout > .panel, .est-result');
+          var bounds = panel && panel.getBoundingClientRect();
+          return b.bottom > (bounds ? Math.max(0,bounds.top) : 0)
+            && b.top < (bounds ? Math.min(window.innerHeight,bounds.bottom) : window.innerHeight);
+        }
+        function compatible(a,b) {
+          return a && b && a.context === b.context && a.amount && b.amount
+            && a.amount.unit === b.amount.unit && a.amount.prefix === b.amount.prefix;
+        }
+        function clearValue(el) { el.removeAttribute('data-result-motion-value'); }
+        function paint(el, s) { if (el.getAttribute('data-result-motion-value') !== s) el.setAttribute('data-result-motion-value', s); }
+        function clearLights() {
+          clearTimeout(clearLight);
+          highlighted.forEach(function (el) { el.classList.remove('result-motion-light'); });
+          highlighted.clear();
+        }
+        function reset() {
+          clearTimeout(timer); timer = 0;
+          if (frame) cancelAnimationFrame(frame);
+          frame = 0;
+          held.forEach(function (_, el) { clearValue(el); }); held.clear();
+          flying.forEach(function (_, el) { clearValue(el); }); flying.clear();
+          field = pointerField = null; pointerId = null;
+          clearLights();
+        }
+        function tick(ts) {
+          frame = 0;
+          flying.forEach(function (job, el) {
+            var t = Math.max(0, Math.min(1, (ts - job.start) / duration));
+            if (t >= 1 || reduced.matches) {
+              clearValue(el); flying.delete(el); return;
+            }
+            var n = Math.round(job.from + (job.to - job.from) * (1 - Math.pow(1-t, 3)));
+            job.last = n;
+            paint(el, t === 0 ? job.raw : renderMotionAmount(n, job.format));
           });
-          cells.forEach(function (cell) { footerSnapshot(cell, true); });
+          if (flying.size) frame = requestAnimationFrame(tick);
+        }
+        function light(el) {
+          var box = el.closest('.ms-item, .row, .hero-result, .est-result, #rCoupleRightValues > div') || el;
+          box.classList.add('result-motion-light'); highlighted.add(box);
+        }
+        function commit() {
+          timer = 0;
+          if (pointerId !== null) return;
+          field = null;
+          var changed = false, started = performance.now();
+          held.forEach(function (job, el) {
+            var now = sample(el);
+            if (!onscreen(el) || !compatible(job.before,now) || job.before.amount.n === now.amount.n) {
+              clearValue(el); return;
+            }
+            light(el); changed = true;
+            if (!overlay || reduced.matches || el.querySelector('br') || job.from === now.amount.n) {clearValue(el); return;}
+            flying.set(el, {start:started, from:job.from, to:now.amount.n, format:now.amount, raw:job.raw, last:job.from});
+          });
+          held.clear();
+          if (changed) {
+            clearTimeout(clearLight);
+            clearLight = setTimeout(clearLights, 820);
+          }
+          if (flying.size && !frame) frame = requestAnimationFrame(tick);
+        }
+        function schedule() {
+          clearTimeout(timer);
+          timer = setTimeout(commit, settle);
+        }
+        function capture(el, visible) {
+          var before = states.get(el), now = sample(el);
+          states.set(el, now);
+          if (before && before.text === now.text && before.context === now.context) return;
+          var pending = held.get(el), old = flying.get(el);
+          if (old) flying.delete(el);
+          if (!field || !visible || !compatible(pending ? pending.before : before,now)) {
+            clearValue(el); held.delete(el); return;
+          }
+          if (!pending) {
+            pending = {before:before, from:old ? old.last : before.amount.n,
+              raw:el.getAttribute('data-result-motion-value') || before.amount.raw};
+            held.set(el, pending);
+          }
+          if (overlay && !reduced.matches && !el.querySelector('br')) paint(el, pending.raw);
+        }
+        var observer = new MutationObserver(function (records) {
+          var affected = new Set();
+          records.forEach(function (record) {
+            var node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+            var label = node && node.closest('.ms-label, #rCoupleRightPensionLabel');
+            var el = label ? (label.id === 'rCoupleRightPensionLabel' ? document.getElementById('rCoupleRightPension')
+              : label.closest('.ms-item').querySelector('.ms-val')) : node && node.closest(selector);
+            if (el && states.has(el)) affected.add(el);
+          });
+          var visible = field ? new Set(Array.from(affected).filter(onscreen)) : new Set();
+          affected.forEach(function (el) { capture(el,visible.has(el)); });
         });
-        footerObserver.observe(footer, { childList: true, characterData: true, subtree: true,
-          attributes: true, attributeFilter: ['data-couple-preview'] });
-        footerObserver.observe(mode, { attributes: true, attributeFilter: ['hidden'] });
+        targets.forEach(function (el) {
+          states.set(el, sample(el));
+          observer.observe(el, {childList:true, characterData:true, subtree:true});
+        });
+        document.querySelectorAll('#mobileSummary .ms-label, #rCoupleRightPensionLabel').forEach(function (label) {
+          observer.observe(label, {childList:true, characterData:true, subtree:true});
+        });
+        function eventControl(ev) {
+          var node = ev.composedPath ? ev.composedPath()[0] : ev.target;
+          if (!node || !node.matches || !node.matches('input, select, button')) return null;
+          var root = node.getRootNode();
+          return node.closest('.est-panel, .panel-inputs') || (root.host && root.host.id === 'couplePensionComparison') ? node : null;
+        }
+        function begin(el) {
+          if (field && field !== el) reset();
+          field = el;
+        }
+        function onInput(ev) {
+          if (!ev.isTrusted) return;
+          var el = eventControl(ev);
+          if (!el) return;
+          if (el.name === 'estHousehold' || el.type === 'radio') {reset(); return;}
+          begin(el);
+          if (pointerId !== null) return;
+          if (ev.type === 'change' || el.matches('select') || /^(range|checkbox)$/.test(el.type)) schedule();
+        }
+        document.addEventListener('input', onInput, true);
+        document.addEventListener('change', onInput, true);
+        document.addEventListener('pointerdown', function (ev) {
+          var el = eventControl(ev);
+          if (ev.isTrusted && el && el.type === 'range') {
+            begin(el); clearTimeout(timer); timer = 0;
+            pointerId = ev.pointerId; pointerField = el;
+          }
+        }, true);
+        window.addEventListener('pointerup', function (ev) {
+          if (ev.isTrusted && ev.pointerId === pointerId) { pointerId = null; pointerField = null; schedule(); }
+        }, true);
+        window.addEventListener('pointercancel', function (ev) {
+          if (ev.pointerId === pointerId && pointerField) reset();
+        }, true);
+        document.addEventListener('focusout', function (ev) {
+          if (field === eventControl(ev) && pointerId === null) schedule();
+        }, true);
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' && field === eventControl(ev) && pointerId === null) schedule();
+          if (ev.key === 'Escape' && field) reset();
+        }, true);
+        document.addEventListener('click', function (ev) {
+          if (!ev.isTrusted) return;
+          var outer = ev.target && ev.target.closest && ev.target.closest('#tabReverse,#tabForward,#estModeSimple,#estModeDetail,summary');
+          if (outer) {reset(); return;}
+          var el = eventControl(ev);
+          if (el && el.type === 'button') { begin(el); schedule(); }
+        }, true);
+        var summary = document.getElementById('mobileSummary'), forward = document.getElementById('modeForward');
+        var mode = new MutationObserver(function () { reset(); targets.forEach(function (el) { states.set(el,sample(el)); }); });
+        if (summary) mode.observe(summary,{attributes:true,attributeFilter:['data-couple-preview']});
+        if (forward) mode.observe(forward,{attributes:true,attributeFilter:['hidden']});
+        [mobile,reduced].forEach(function (mq) {
+          if (mq.addEventListener) mq.addEventListener('change', reset); else if (mq.addListener) mq.addListener(reset);
+        });
+        window.addEventListener('beforeprint', reset);
+        window.addEventListener('blur', reset);
+        document.addEventListener('visibilitychange', function () { if (document.hidden) reset(); });
       })();
     </script>
     <script>
@@ -6942,8 +7023,6 @@
               var delta = rowY - inputY;
               if (Math.abs(delta) > 40) panel.scrollBy({ top: delta, behavior: 'smooth' });
             }
-            row.classList.add('flash');
-            setTimeout(function () { row.classList.remove('flash'); }, 900);
           }, 50);
         }
         document.addEventListener('change', align);
