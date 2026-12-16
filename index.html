@@ -5279,7 +5279,10 @@
           var e = calcEst();
           if (!e.inputsValid) return;
           rTargetEl.value = Math.round(e.target);
-          if (document.body.dataset.autoApply) { calcReverse(); } else { setMode("reverse"); }
+          var appliedTarget = Number(rTargetEl.value);
+          var auto = !!document.body.dataset.autoApply;
+          if (auto) { calcReverse(); } else { setMode("reverse"); }
+          this.dispatchEvent(new CustomEvent("estimate-target-applied", { detail: { target: appliedTarget, manual: !auto } }));
           $("estApplied").hidden = false;
           var panel = $("modeReverse");
           if (panel && panel.scrollIntoView && !document.body.dataset.autoApply) panel.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -5723,14 +5726,20 @@
         var lastApplied = null;
         var targetTouched = false;
         var rTarget = document.getElementById('rTarget');
-        if (rTarget) rTarget.addEventListener('input', function () { targetTouched = true; });
         var appliedNote = document.getElementById('estApplied');
+        if (rTarget) rTarget.addEventListener('input', function () {
+          targetTouched = true;
+          if (appliedNote) appliedNote.hidden = true;
+        });
+        applyBtn.addEventListener('estimate-target-applied', function (ev) {
+          if (ev.detail.manual) targetTouched = false;
+          lastApplied = ev.detail.target;
+        });
         // ステップ1の設定が変わったら、手動編集していない限り目標額へ自動で再反映する
         function reapply() {
-          if (targetTouched || !window.__estLast || !window.__estLast.inputsValid) return;
+          if (targetTouched || applyBtn.disabled || !window.__estLast || !window.__estLast.inputsValid) return;
           var current = Math.round(window.__estLast.target);
           if (current === lastApplied) return;
-          lastApplied = current;
           document.body.dataset.autoApply = '1';
           applyBtn.click();
           delete document.body.dataset.autoApply;
