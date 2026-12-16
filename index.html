@@ -824,7 +824,17 @@
       .help-row button { padding: 10px 16px; border: 0; border-radius: 8px; background: #c96a1e; color: #fff; font-weight: 700; cursor: pointer; }
       .help-row button:disabled { opacity: .5; cursor: wait; }
       .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: left; }
-    input[type=range]{transition:opacity .3s}</style>
+    input[type=range]{transition:opacity .3s}      /* 短い横画面でも、結果とフクロウの説明を残したまま欄を縮める。 */
+      @media screen and (min-width: 568px) and (max-width: 879px) and (max-height: 480px) and (orientation: landscape) {
+        .mobile-summary {
+          gap: 4px;
+          padding: 4px max(9px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
+        }
+        .ms-normal:not([data-forward]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 8px; }
+        .ms-feedback { gap: 6px; padding: 4px 6px; }
+        .ms-feedback-owl { width: 23px; height: 23px; flex-basis: 23px; }
+      }
+</style>
   </head>
   <body>
     <div class="wrap">
