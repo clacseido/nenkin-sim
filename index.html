@@ -1605,8 +1605,9 @@
               </div>
               <label for="rPaidTotal">iDeCo・小規模企業共済の現在の残高（任意）</label>
               <div class="input-row"><input type="text" class="money" id="rPaidTotal" inputmode="numeric" /><span class="unit">円</span></div>
-              <input type="range" id="rPaidRange" min="0" max="10000000" step="1" value="0" aria-label="iDeCo・小規模企業共済の現在の残高（スライダー）" />
-              <div class="range-scale"><span>0円</span><span>500万円</span><span>1,000万円</span></div>
+              <input type="range" id="rPaidRange" min="0" max="30000000" step="1" value="0" aria-label="iDeCo・小規模企業共済の現在の残高（スライダー）" />
+              <div class="range-scale"><span>0円</span><span>1,500万円</span><span>3,000万円</span></div>
+              <p class="hint">3,000万円を超える場合は、金額欄に直接入力できます。</p>
               <details>
                 <summary>現在のiDeCo残高を運用する（任意）</summary>
                 <p class="hint">上の残高に含まれるiDeCoのうち、今から設定利回りで運用する額を入力します。指定した残高は受取開始まで月複利で運用し、残りは65歳時点の額で固定します。入力欄がすべて空欄の場合は、65歳以降に限り、受取試算でiDeCoとして扱う残高の全額を運用します。マッチング拠出の選択や老齢基礎年金の繰上げ受給でiDeCoの拠出が止まる場合は、設定した口座管理手数料を65歳または先に受取を始める年齢まで反映します。</p>
@@ -5324,7 +5325,7 @@
           if (jy.value !== digits) jy.value = digits;
           calcReverse();
         });
-        var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(10000000, parseNum(pt)); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
+        var pt=$("rPaidTotal"); if(pt) pt.addEventListener("input", function(){ var r=$("rPaidRange"); if(r) r.value=Math.min(Number(r.max), parseNum(pt)); calcReverse(); }); var pr=$("rPaidRange"); if(pr) pr.addEventListener("input", function(){ var pt2=$("rPaidTotal"); if(pt2) pt2.value=Number(pr.value).toLocaleString("ja-JP"); calcReverse(); });
         $("rActualMonthly").addEventListener("input", function () {
           if (!/[0-9０-９]/.test(this.value)) delete this.dataset.touched;
           else this.dataset.touched = "1";
