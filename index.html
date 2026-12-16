@@ -4756,7 +4756,8 @@
               iu2.disabled = idecoBlocked;
               iu2.checked = !idecoBlocked && state.idecoUse;
             }
-            var ih = $(pfx + "IdecoHint");
+            // 順算の掛金の説明は、目標額の自動反映時も calcForward に任せる。
+            var ih = pfx === "r" ? $("rIdecoHint") : null;
             if (ih) {
               ih.textContent = usesMatching() ? matchingHint() : usesFifthIdeco() ? fifthIdecoHint() : state.attribute === "self" && (state.kikin > 0 || state.fuka)
                 ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(idecoCapMax()) + "円です。金額を下げると、その額までしかiDeCoに充てず、残りは次の配分先へ回ります。"
