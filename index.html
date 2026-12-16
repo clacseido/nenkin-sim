@@ -798,8 +798,7 @@
       .usage-stamp { position: absolute; inset-block-start: 12px; inset-inline-end: 18px; display: flex; align-items: center; justify-content: flex-end; gap: 0 .4em; max-width: calc(51% - 18px); min-height: 28px; text-align: right; font-size: .75rem; line-height: 1.4; }
       .usage-last-updated { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0 .4em; min-height: 28px; }
       .usage-last-updated time { font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .usage-stamp-ref { font-family: ui-monospace, monospace; font-size: .95em; }
-      .usage-stamp-ref, .changelog-ref { -webkit-user-select: all; user-select: all; }
+      .changelog-ref { -webkit-user-select: all; user-select: all; }
       @media (max-width: 520px) {
         .usage-last-updated .changelog-stamp-year { display: none; }
       }
@@ -1041,7 +1040,6 @@
         </details>
         <div class="usage-stamp">
           <a class="usage-last-updated" id="usage-last-updated" href="#usage-changelog" aria-label="更新履歴を開く。計算の最終更新 2026-12-17 03:46:15 日本時間"><span>計算の最終更新</span> <time datetime="2026-12-17T03:46:15+09:00"><span class="changelog-stamp-year">2026-</span>12-17 03:46:15</time></a>
-          <span class="usage-stamp-ref" id="usage-last-ref">24df427</span>
         </div>
         </div>
       <p class="privacy-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong><br />
@@ -7940,12 +7938,6 @@
           if (fullTime && updated) {
             var time = updated.querySelector('time');
             var shown = fullTime.textContent.trim();
-            var currentRef = document.getElementById('usage-last-ref');
-            var firstRef = rows[0].querySelector('.changelog-ref');
-            if (currentRef) {
-              currentRef.textContent = firstRef ? firstRef.textContent.trim() : '';
-              currentRef.hidden = !currentRef.textContent;
-            }
             updated.setAttribute('aria-label', '更新履歴を開く。計算の最終更新 ' + shown + ' 日本時間');
             time.setAttribute('datetime', fullTime.getAttribute('datetime'));
             time.replaceChildren();
