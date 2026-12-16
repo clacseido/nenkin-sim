@@ -67,16 +67,17 @@ test('missing target does not produce a tax-adjusted surplus',()=>{
   assert.ok(html.includes('if (netGapRow.hidden) {\n            netGap.textContent = "";'));
 });
 
-test('money formatting leaves invalid target text intact until the user corrects it',()=>{
-  const {render}=harness();
-  const formatEl=vm.runInNewContext(block('function formatEl(', '        function formatAll(') + '\nformatEl', {
-    window: {__nenkinV3: {isValidShortfallTarget:value=>render(0,0,1,0,value)}},
-    fmtVal:value=>value.replace(/[^0-9]/g,''), document: {activeElement:null},
+test('money formatting leaves malformed numbers intact outside a validated keyboard edit',()=>{
+  const formatEl=vm.runInNewContext(block('function widthDigits(', '        function formatAll(') + '\nformatEl', {
+    document: {activeElement:null}
   });
-  const target={id:'rTarget',value:'1,2'};
-  formatEl(target);
-  assert.equal(target.value,'1,2');
-  const other={id:'rOther',value:'1,2'};
-  formatEl(other);
-  assert.equal(other.value,'12');
+  for (const id of ['rTarget', 'estLiving', 'estPension', 'rOther']) {
+    for (const value of ['1,2','1.5','-10000','−10000','１．５','−１，０００','ruby2', '9,007,199,254,740,992']) {
+      const el={id,value}; formatEl(el,false); assert.equal(el.value,value);
+    }
+  }
+  const valid={id:'rOther',value:'１，０００'};
+  formatEl(valid,false); assert.equal(valid.value,'1,000');
+  const regrouped={id:'rTarget',value:'1,00'};
+  formatEl(regrouped,true); assert.equal(regrouped.value,'100');
 });

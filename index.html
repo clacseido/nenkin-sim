@@ -150,6 +150,8 @@
         border: 1.5px solid transparent; border-radius: 14px; padding: 10px 14px;
         transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
       }
+      .money-paste-note { color: #8b2d26; }
+      @media print { .money-paste-note { display: none !important; } }
       .input-row input[type="number"]:focus, .input-row input:is(.money, .premium-input):focus {
         outline: none; border-color: var(--accent); background: var(--surface);
         box-shadow: 0 0 0 4px var(--accent-soft);
@@ -2991,10 +2993,10 @@
             if (state.household === "couple_both_emp") {
               h += '<label for="' + prefix + 'SpouseCorpContrib">配偶者の勤務先の企業年金の掛金相当額（月額・任意）</label>' +
                 '<p class="hint">配偶者の勤務先の企業型DCの事業主掛金とDB等の掛金相当額の合計を入力します。空欄は0円として計算します。</p>' +
-                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SpouseCorpContrib" inputmode="numeric" value="' + (state.spouseCorpContrib > 0 ? fmt(state.spouseCorpContrib) : "") + '" /><span class="unit">円／月</span></div>' +
+                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SpouseCorpContrib" inputmode="numeric" value="' + (state.spouseCorpContrib > 0 ? Math.round(state.spouseCorpContrib).toLocaleString("ja-JP") : "") + '" /><span class="unit">円／月</span></div>' +
                 '<label class="check-row"><input type="checkbox" id="' + prefix + 'SpouseCorpMatching"' + (state.spouseCorpMatching ? " checked" : "") + ' /> 配偶者が企業型DCのマッチング拠出を選択している</label>' +
                 '<label for="' + prefix + 'SpouseCorpOwn">配偶者のマッチング拠出額（月額・任意）</label>' +
-                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SpouseCorpOwn" inputmode="numeric" value="' + (state.spouseCorpOwn > 0 ? fmt(state.spouseCorpOwn) : "") + '" /><span class="unit">円／月</span></div>' +
+                '<div class="input-row"><input type="text" class="money" id="' + prefix + 'SpouseCorpOwn" inputmode="numeric" value="' + (state.spouseCorpOwn > 0 ? Math.round(state.spouseCorpOwn).toLocaleString("ja-JP") : "") + '" /><span class="unit">円／月</span></div>' +
                 '<p class="hint" id="' + prefix + 'SpouseMatchingHint" aria-live="polite"></p>' +
                 '<p class="hint" id="' + prefix + 'SpouseIdecoCapHint" aria-live="polite"></p>';
             }
@@ -3008,13 +3010,13 @@
               (state.corpPension
                 ? '<label for="' + prefix + 'CorpContrib">企業年金の掛金相当額（月額）</label>' +
                   '<p class="hint">企業型DCの事業主掛金とDB等の掛金相当額の合計です。本人のマッチング拠出は下の欄に分けて入力してください。iDeCoと合わせて月' + fmt(IDECO_MAX_K2) + '円が上限の枠です（令和8年12月1日施行）。</p>' +
-                  '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpContrib" inputmode="numeric" value="' + fmt(state.corpContrib) + '" /><span class="unit">円／月</span></div>' +
+                  '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpContrib" inputmode="numeric" value="' + Math.round(state.corpContrib).toLocaleString("ja-JP") + '" /><span class="unit">円／月</span></div>' +
                   '<input type="range" id="' + prefix + 'CorpContribRange" min="0" max="62000" step="1" value="' + Math.min(62000, state.corpContrib) + '" aria-label="企業年金の掛金相当額（スライダー）" />' +
                   '<div class="range-scale"><span>0円</span><span>31,000円</span><span>62,000円</span></div>' +
                   '<label class="check-row"><input type="checkbox" id="' + prefix + 'CorpMatching"' + ((state.corpMatching || state.corpOwn > 0) ? " checked" : "") + ' /> 本人が企業型DCのマッチング拠出を選択している</label>' +
                   '<label for="' + prefix + 'CorpOwn">企業型DCのマッチング拠出額（月額・本人負担分）</label>' +
                   '<p class="hint"><a href="https://www.ideco-koushiki.jp/faq/" target="_blank" rel="noopener">本人のiDeCoとマッチング拠出は併用できません</a>。金額が未定でも、選択済みならチェックしてください。DBの本人負担分などはここには入れません。</p>' +
-                  '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpOwn" inputmode="numeric" value="' + fmt(state.corpOwn) + '" /><span class="unit">円／月</span></div>' +
+                  '<div class="input-row"><input type="text" class="money" id="' + prefix + 'CorpOwn" inputmode="numeric" value="' + Math.round(state.corpOwn).toLocaleString("ja-JP") + '" /><span class="unit">円／月</span></div>' +
                   '<input type="range" id="' + prefix + 'CorpOwnRange" min="0" max="62000" step="1" value="' + Math.min(62000, state.corpOwn) + '" aria-label="企業型DCのマッチング拠出額（スライダー）" />' +
                   '<div class="range-scale"><span>0円</span><span>31,000円</span><span>62,000円</span></div>'
                 : '<p class="hint">企業年金がない勤務先では、iDeCoの上限 月' + fmt(IDECO_MAX_K2) + '円をそのまま使えます（令和8年12月1日施行）。</p>') +
@@ -5753,22 +5755,32 @@
 
     <script>
       (function () {
-        function fmtVal(v) {
-          var digits = String(v).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
-          if (digits === '') return '';
-          return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        function widthDigits(text) {
+          return text.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
         }
-        function formatEl(el) {
-          // Preserve malformed required inputs so the calculator and visible fields agree.
-          if ((el.id === 'rTarget' || el.id === 'estLiving' || el.id === 'estPension') && el.value.trim() && window.__nenkinV3
-            && !window.__nenkinV3.isValidShortfallTarget(el.value)) return;
-          var f = fmtVal(el.value);
-          if (f === el.value) return;
+        function moneyDigits(value, regroup) {
+          var text = widthDigits(String(value).trim()).replace(/，/g, ',');
+          if (text === '') return '';
+          // Separators already on screen may shift while a user edits. A pasted number
+          // must make sense on its own (including its thousands separators).
+          if (!(regroup ? /^[0-9,]+$/ : /^[0-9]+$|^[0-9]{1,3}(?:,[0-9]{3})+$/).test(text)) return null;
+          var digits = text.replace(/,/g, '');
+          return Number.isSafeInteger(Number(digits)) ? digits.replace(/^0+(?=\d)/, '') : null;
+        }
+        function fmtVal(v, regroup) {
+          var digits = moneyDigits(v, regroup);
+          return digits === null ? null : digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+        function formatEl(el, regroup) {
+          var f = fmtVal(el.value, regroup);
+          if (f === null || f === el.value) return;
           if (el === document.activeElement && typeof el.selectionStart === 'number') {
-            var before = el.value.slice(0, el.selectionStart).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9]/g, '').length;
+            var before = widthDigits(el.value.slice(0, el.selectionStart)).replace(/[^0-9]/g, '').length;
+            var old = el.selectionStart;
             el.value = f;
             var pos = 0, seen = 0;
             while (pos < f.length && seen < before) { if (/[0-9]/.test(f[pos])) seen++; pos++; }
+            if (pos < f.length && f[pos] === ',' && old > pos) pos++;
             try { el.setSelectionRange(pos, pos); } catch (e) {}
           } else {
             el.value = f;
@@ -5777,22 +5789,118 @@
         function formatAll(except) {
           var els = document.querySelectorAll('input.money');
           for (var i = 0; i < els.length; i++) {
-            if (els[i] !== except) formatEl(els[i]);
+            var el = els[i];
+            if (el !== except && !composing.has(el)) formatEl(el, false);
+            if (el !== except) dropOldMessage(el);
           }
         }
+        var composing = new WeakSet();
+        var pending = new WeakMap();
+        var confirmedPaste = new WeakSet();
+        var fallback = new WeakMap();
+        var messages = new WeakMap();
+        var note = '貼り付けられません。0円以上の金額を、数字だけで入れてください（桁を区切るカンマは使えます）。前の入力は変えていません。';
+        function fieldFor(ev) {
+          var el = ev.target;
+          return el && el.tagName === 'INPUT' && el.classList.contains('money') ? el : null;
+        }
+        function save(el) {
+          return {value:el.value, start:el.selectionStart, end:el.selectionEnd};
+        }
+        function reset(el, old) {
+          if (!old) return;
+          el.value = old.value;
+          if (typeof old.start === 'number' && typeof old.end === 'number') el.setSelectionRange(old.start, old.end);
+        }
+        function reject(el) {
+          var record = messages.get(el);
+          if (!record) {
+            var status = document.createElement('p');
+            status.className = 'hint money-paste-note';
+            status.id = el.id + 'MoneyPasteNote';
+            status.setAttribute('role', 'status');
+            (el.closest('.input-row') || el).insertAdjacentElement('afterend', status);
+            var desc = el.getAttribute('aria-describedby');
+            el.setAttribute('aria-describedby', desc ? desc + ' ' + status.id : status.id);
+            record = {status:status, value:''};
+            messages.set(el, record);
+          }
+          record.value = el.value;
+          record.status.textContent = note;
+          record.status.hidden = false;
+        }
+        function clearMessage(el) {
+          var record = messages.get(el);
+          if (record) { record.status.textContent = ''; record.status.hidden = true; }
+        }
+        function dropOldMessage(el) {
+          var record = messages.get(el);
+          if (record && record.value !== el.value) clearMessage(el);
+        }
+        function isTransfer(type) {
+          return type === 'insertFromPaste' || type === 'insertFromPasteAsQuotation' || type === 'insertFromDrop';
+        }
+        document.addEventListener('focusin', function (ev) {
+          var el = fieldFor(ev);
+          if (el) fallback.set(el, save(el));
+        });
+        document.addEventListener('paste', function (ev) {
+          var el = fieldFor(ev);
+          if (!el || !ev.clipboardData) return;
+          var text = ev.clipboardData.getData('text/plain');
+          if (!text) return;
+          var old = save(el);
+          var digits = moneyDigits(text, false);
+          var all = old.value.slice(0, old.start) + text + old.value.slice(old.end);
+          if (!digits || moneyDigits(all, true) === null) {
+            ev.preventDefault();
+            reject(el);
+            return;
+          }
+          confirmedPaste.add(el);
+          fallback.set(el, old);
+        }, true);
+        document.addEventListener('beforeinput', function (ev) {
+          var el = fieldFor(ev);
+          if (el && !ev.isComposing) pending.set(el, save(el));
+        }, true);
+        document.addEventListener('input', function (ev) {
+          var el = fieldFor(ev);
+          if (!el || ev.isComposing || composing.has(el)) return;
+          var old = pending.get(el);
+          pending.delete(el);
+          var preset = confirmedPaste.delete(el);
+          var transfer = isTransfer(ev.inputType) || preset;
+          var inheritCommas = old && /[,，]/.test(old.value) && moneyDigits(old.value, false) !== null;
+          var regroup = preset || !!inheritCommas && (/^delete/.test(ev.inputType || '')
+            || ev.inputType === 'insertText' && /^[0-9０-９]+$/.test(ev.data || ''));
+          if (transfer && moneyDigits(el.value, regroup) === null) {
+            reset(el, old || fallback.get(el) || {value:''});
+            reject(el);
+            ev.stopImmediatePropagation();
+            return;
+          }
+          formatEl(el, regroup);
+          fallback.set(el, save(el));
+          clearMessage(el);
+        }, true);
+        document.addEventListener('compositionstart', function (ev) {
+          var el = fieldFor(ev);
+          if (el) composing.add(el);
+        }, true);
+        document.addEventListener('compositionend', function (ev) {
+          var el = fieldFor(ev);
+          if (el) {
+            composing.delete(el);
+            formatEl(el, false);
+            fallback.set(el, save(el));
+            clearMessage(el);
+          }
+          formatAll(el);
+        }, true);
         formatAll(null);
         document.addEventListener('input', function (ev) {
-          if (ev.isComposing) return; // IME変換中は整形しない（全角入力で桁が増える問題の対策）
-          if (ev.target && ev.target.classList && ev.target.classList.contains('money')) {
-            formatEl(ev.target);
-          }
-          formatAll(ev.target);
-        });
-        document.addEventListener('compositionend', function (ev) {
-          if (ev.target && ev.target.classList && ev.target.classList.contains('money')) {
-            formatEl(ev.target);
-          }
-          formatAll(ev.target);
+          if (!ev.isComposing) formatAll(ev.target);
         });
         document.addEventListener('change', function () { formatAll(null); });
         document.addEventListener('click', function () { formatAll(null); });

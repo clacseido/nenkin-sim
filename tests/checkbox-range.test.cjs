@@ -83,3 +83,13 @@ test('keyboard crosses the first and second saver contribution boundary',()=>{
  r.keydown({key:'ArrowUp',preventDefault(){}});assert.equal(r.value,71000);
  r.keydown({key:'ArrowDown',preventDefault(){}});assert.equal(r.value,70000);
 });
+
+test('four pre-filled workplace amounts keep a yen-only format across panels',()=>{
+  for (const field of ['corpContrib','corpOwn','spouseCorpContrib','spouseCorpOwn']) {
+    const row = h.split('\n').find(line=>line.includes('class="money"')&&line.includes('Math.round(state.'+field+')'));
+    assert.ok(row,field);
+    const expr = row.match(/Math\.round\(state\.\w+\)\.toLocaleString\("ja-JP"\)/)[0];
+    const state = {[field]:100010000};
+    assert.equal(vm.runInNewContext(expr,{state}),'100,010,000');
+  }
+});

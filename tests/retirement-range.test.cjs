@@ -7,7 +7,7 @@ const extract = (re) => {
   const m = html.match(re); assert.ok(m, String(re)); return m[0];
 };
 const parse = extract(/        function parseNum\(el\) \{[\s\S]*?\n        \}/);
-const fmt = extract(/        function fmtVal\(v\) \{[\s\S]*?\n        \}/);
+const fmt = html.slice(html.indexOf('        function widthDigits('), html.indexOf('        function formatEl('));
 const handler = extract(/        if \(rRetirementRange && retirementField\) rRetirementRange.addEventListener\("input", function \(\) \{[\s\S]*?\n        \}\);/);
 const amount = extract(/          var retirementAmt = state.attribute !== "employee" \? 0[\s\S]*?: e.retirementEst;/);
 const deduction = extract(/          var remainDed = ownDeductionEntered[^;]+;/);
