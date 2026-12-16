@@ -558,7 +558,7 @@
         background: var(--accent-soft, #e2efe7); border-left: 4px solid #2e6942; border-radius: 0 8px 8px 0;
       }
       .mobile-summary { display: none; }
-      #msCoupleResults[hidden], #mobileSummary[data-couple-preview] > .ms-row:not(#msCoupleResults) { display:none !important; }
+      #msCoupleResults[hidden], #mobileSummary[data-couple-preview] > .ms-normal { display:none !important; }
       #msCoupleResults .ms-item { min-width:0; }
       #msCoupleResults .ms-val { white-space:normal; overflow-wrap:anywhere; }
       .range-row { margin-top: 10px; }
@@ -566,7 +566,7 @@
       .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
       .detail-body { overflow-x: auto; }
       @media (max-width: 879px) {
-        body { padding-bottom: 148px; }
+        body { padding-bottom: max(148px, var(--mobile-result-space, 0px)); }
         .mobile-summary {
           display: flex; flex-direction: column; gap: 6px;
           position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
@@ -585,9 +585,19 @@
         .ms-feedback:not([hidden]) { display: flex; align-items: flex-start; gap: 8px; }
         .ms-feedback-owl { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; object-fit: cover; }
         .ms-feedback .hint { max-height: min(8em, 24vh); overflow-y: auto; white-space: pre-line; min-width: 0; margin: 0; font-size: inherit; color: inherit; overflow-wrap: break-word; }
-        body.has-mobile-actual-feedback { padding-bottom: max(calc(224px + env(safe-area-inset-bottom)), var(--money-feedback-footer, 0px)); }
+        body.has-mobile-actual-feedback { padding-bottom: max(calc(224px + env(safe-area-inset-bottom)), var(--money-feedback-footer, 0px), var(--mobile-result-space, 0px)); }
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
-        .ms-row--primary { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 6px; }
+        .ms-normal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 5px; }
+        .ms-normal[data-forward] { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 6px; row-gap: 6px; }
+        .ms-caption { grid-column: 1 / -1; font-size: 10px; color: var(--muted); font-weight: 700; line-height: 1.3; }
+        .ms-normal:not([data-forward]) .ms-item { border-top: 1px solid var(--line); padding-top: 2px; }
+        .ms-normal:not([data-forward]) .ms-val { white-space: normal; overflow-wrap: anywhere; overflow: visible; color: var(--warn-ink); }
+        .ms-normal:not([data-forward]) .ms-val.num-anim { color: #a8540f; }
+        .ms-normal:not([data-forward]) #msMonthly { font-size: clamp(16px, 5.3vw, 22px); line-height: 1.2; }
+        .ms-normal:not([data-forward]) #msMonthlyLabel { font-size: clamp(10px, 3vw, 12px); }
+        .ms-normal:not([data-forward]) .ms-item[data-mobile-arrow]::after { top: 1.55em; bottom: auto; }
+        .ms-goal-stamp { align-self: flex-start; color: #28623d; border: 1px solid currentColor; border-radius: 4px; font-size: 10px; font-weight: 800; line-height: 1.2; padding: 1px 4px; }
+        .ms-normal [hidden] { display: none !important; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
         .ms-item[data-mobile-arrow] { position: relative; }
         .ms-item[data-mobile-arrow]::after {
@@ -5594,15 +5604,14 @@
           <div class="ms-item"><span class="ms-label">老後の不足額</span><span class="ms-val" id="msCoupleShortage">—</span></div>
           <div class="ms-item"><span class="ms-label" id="msCouplePensionLabel">2人分の年金（税引前）</span><span class="ms-val" id="msCouplePension">—</span></div>
         </div>
-        <div class="ms-row ms-row--primary">
-          <div class="ms-item"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
-          <div class="ms-item"><span class="ms-label">節税効果（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
-          <div class="ms-item"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
-        </div>
-        <div class="ms-row" id="msOwnRow">
+        <div class="ms-normal" id="msNormalResults">
+          <div class="ms-caption" id="msEstimateCaption">試算の目安 ・ — は未入力 ・ 不足額は受取時の税引前</div>
+          <div class="ms-item" id="msMonthlyCell"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
+          <div class="ms-item" id="msGapCell"><span class="ms-label" id="msGapLabel">老後の目標額との差</span><span class="ms-val" id="msGap">—</span><span class="ms-goal-stamp" id="msGoalStamp" hidden>試算では目標に到達</span></div>
+          <div class="ms-item" id="msTargetCell"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
+          <div class="ms-item" id="msTaxCell"><span class="ms-label">節税効果（65歳まで）</span><span class="ms-val" id="msTax">—</span></div>
           <div class="ms-item" id="msOwnCell"><span class="ms-label">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
           <div class="ms-item" id="msActualCell"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
-          <div class="ms-item" id="msGapCell"><span class="ms-label" id="msGapLabel">老後の目標額との差</span><span class="ms-val" id="msGap">—</span></div>
         </div>
       </div>
     <script>
@@ -6075,6 +6084,15 @@
           });
           var own = document.getElementById('msOwnCell');
           if (own) own.style.gridColumn = isForward ? '1 / -1' : '';
+          var normal = document.getElementById('msNormalResults');
+          if (!normal || normal.hasAttribute('data-forward') === isForward) return;
+          normal.toggleAttribute('data-forward', isForward);
+          var caption = document.getElementById('msEstimateCaption');
+          if (caption) caption.hidden = isForward;
+          // Match the visual and reading order in each mode.
+          var order = isForward ? ['msTargetCell','msTaxCell','msMonthlyCell','msOwnCell','msActualCell','msGapCell']
+            : ['msMonthlyCell','msGapCell','msTargetCell','msTaxCell','msOwnCell','msActualCell'];
+          order.forEach(function (id) { normal.appendChild(document.getElementById(id)); });
         }
         function setSummaryText(el, value) {
           if (el && el.textContent !== value) el.textContent = value;
@@ -6100,11 +6118,19 @@
             default: return {label:result.actual === null ? '必要額を積み立てた場合' : '老後の目標額との差',text:'届く計算'};
           }
         }
+        function summaryGoalReached(result, outcome) {
+          return Boolean(result && result.target > 0 && Number.isFinite(result.actual)
+            && (result.kind === 'covered' || result.kind === 'reaches')
+            && outcome && outcome[3] === true && outcome[0] === result.target
+            && outcome[1] === result.actual && Number.isFinite(outcome[2]) && outcome[2] >= 0);
+        }
         function reverseSummaryTax(tax) {
-          if (!tax || tax.dataset.cumulativeContribSaving == null) return null;
-          var n = Number(tax.dataset.cumulativeContribSaving);
+          var raw = tax && tax.dataset.cumulativeContribSaving;
+          if (raw == null || !raw.trim()) return null;
+          var n = Number(raw);
           return Number.isFinite(n) ? n : null;
         }
+        function fmtSummaryYen(value) { return fmtAmtHTML(value) + '円'; }
         function sync() {
           var t = document.getElementById('estTarget');
           var mt = document.getElementById('msTarget');
@@ -6135,29 +6161,59 @@
             var tax = document.getElementById('rTaxTotal');
             if (m && mm) renderSummaryAmount(mm, parseAmt(m.textContent), function (v) { return '月' + fmtAmtHTML(v) + '円'; });
             var total = reverseSummaryTax(tax);
-            if (total !== null && mx) renderSummaryAmount(mx, total, function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+            if (total !== null && mx) renderSummaryAmount(mx, total, fmtSummaryYen);
+            else setSummaryText(mx, '—');
           }
           var own = document.getElementById('estOwn');
           var mo = document.getElementById('msOwn');
           if (own && mo) {
             if (own.textContent.trim() === '生活費・年金額を確認') {
               if (mo.textContent !== '入力を確認') mo.textContent = '入力を確認';
-            } else renderSummaryAmount(mo, parseAmt(own.textContent), function (v) { return '約' + fmtAmtHTML(v) + '円'; });
+            } else renderSummaryAmount(mo, parseAmt(own.textContent), function (v) {
+              return (isForward ? '約' : '') + fmtSummaryYen(v);
+            });
           }
           if (!isForward) {
             var ma = document.getElementById('msActual');
             if (reverse && Number.isFinite(reverse.actual)) {
               renderSummaryAmount(ma, reverse.actual, function (v) { return '月' + summaryYen(v); });
-            } else setSummaryText(ma, '未入力');
+            } else setSummaryText(ma, '—');
+            var outcome = document.getElementById('rActualOutcome');
+            var snapshot = outcome && outcome.dataset.actualSnapshot;
+            var reached = summaryGoalReached(reverse, snapshot ? JSON.parse(snapshot) : null);
             var display = reverseGapDisplay(reverse);
-            setSummaryText(document.getElementById('msGapLabel'), display.label);
+            var zeroGap = reverse && (reverse.kind === 'covered' || reached);
+            var gap = zeroGap ? 0 : display.gap;
+            var label = (reached ? '老後の不足額' : display.label) + (Number.isFinite(gap) ? '（合計）' : '');
+            setSummaryText(document.getElementById('msGapLabel'), label);
             var mg = document.getElementById('msGap');
-            if (Number.isFinite(display.gap)) renderSummaryAmount(mg, display.gap, function (v) { return '約' + summaryYen(v); });
-            else setSummaryText(mg, display.text);
+            if (Number.isFinite(gap)) {
+              renderSummaryAmount(mg, gap, summaryYen);
+              mg.title = '積み立てたお金を受け取るときの税金を引く前';
+            } else {
+              setSummaryText(mg, display.text);
+              if (mg.hasAttribute('title')) mg.removeAttribute('title');
+            }
+            var stamp = document.getElementById('msGoalStamp');
+            if (stamp) stamp.hidden = !reached;
           }
         }
         var bar = document.getElementById('mobileSummary');
         sync();
+        if (bar && window.ResizeObserver && window.matchMedia) {
+          var summaryNarrow = window.matchMedia('(max-width: 879px)');
+          var reserveSummary = function () {
+            var reserve = summaryNarrow.matches && !bar.hasAttribute('data-couple-preview')
+              && document.getElementById('modeForward').hidden;
+            var size = reserve ? Math.ceil(bar.getBoundingClientRect().height) + 8 : 0;
+            var value = size ? size + 'px' : '';
+            if (document.body.style.getPropertyValue('--mobile-result-space') !== value) {
+              if (value) document.body.style.setProperty('--mobile-result-space', value);
+              else document.body.style.removeProperty('--mobile-result-space');
+            }
+          };
+          new ResizeObserver(reserveSummary).observe(bar);
+        }
         if ('MutationObserver' in window) {
           var obs = new MutationObserver(sync);
           ['estTarget', 'estOwn', 'rMonthlyTotal', 'rTaxTotal', 'rActualTotal', 'rGapText', 'fMonthlyTotal', 'fCumulativeSaving'].forEach(function (id) {
@@ -6167,6 +6223,8 @@
           var summaryMode = document.getElementById('modeForward');
           var summaryTax = document.getElementById('rTaxTotal');
           var summaryAmounts = document.getElementById('rGapText');
+          var summaryOutcome = document.getElementById('rActualOutcome');
+          if (summaryOutcome) obs.observe(summaryOutcome, {attributes:true,attributeFilter:['data-actual-snapshot']});
           if (summaryAmounts) obs.observe(summaryAmounts, {attributes:true,attributeFilter:['data-reverse-summary']});
           if (summaryMode) obs.observe(summaryMode, {attributes:true,attributeFilter:['hidden']});
           if (summaryTax) obs.observe(summaryTax, {attributes:true,attributeFilter:['data-cumulative-contrib-saving']});
