@@ -1018,8 +1018,8 @@
 
       <!-- ================= ステップ1（v3） ================= -->
       <section class="panel est-panel" aria-label="必要額の目安">
-        <h2 class="est-title">ステップ1：必要額の目安を作る <span class="sub">まず世帯の形を選んでください。あとは平均値で自動計算します</span></h2>
-        <p class="lead-note est-basis">簡単モードの標準基準消費は、総務省「家計調査報告」2025年平均の65歳以上・無職世帯の支出合計（消費支出＋税金・社会保険料など）で、単身は月161,435円、夫婦は月296,829円です。詳細設定で後から、自分の金額に変更できます。</p>
+        <h2 class="est-title">ステップ1：必要額の目安を作る <span class="sub">世帯を選ぶと、生活費と年金の初期値が入ります</span></h2>
+        <p class="lead-note est-basis">生活費の初期値は、総務省の家計調査がもとです。簡単モードに戻しても、入力した金額は試算に使われます。</p>
         <div class="est-mode-toggle" role="group" aria-label="表示モードの切替">
           <button type="button" id="estModeSimple" aria-pressed="false">簡単モード</button>
           <button type="button" id="estModeDetail" class="active" aria-pressed="true">詳細設定</button>
@@ -1104,7 +1104,7 @@
         </div>
 
         <details class="est-details" id="estDetails">
-          <summary>自分の数字で計算する（詳細設定）<small id="estDetailSummarySub"></small></summary>
+          <summary>生活費・年金などを変える（詳細設定）<small id="estDetailSummarySub">ご自身の見込みに合わせて変えられます。</small></summary>
           <div>
             <div class="field">
               <label for="estLiving">老後の支出の目安（月額）</label>
@@ -2645,24 +2645,26 @@
           animateNum($("estTarget"), e.target);
           manYen($("estSavingsMan"), e.savings);
 
-          // 前提の注記（デフォルトのままの項目を列挙）
-          var defs = [];
-          if (!touched.living) defs.push("生活費は家計調査の平均");
-          if (!touched.pension) defs.push("年金額は世帯タイプの標準");
-          if (e.startAge === 65) defs.push("受給開始は65歳");
-          if (e.period === 30) defs.push("受給期間は30年");
-          if (state.inflation === 0.02) defs.push("物価上昇率は年2%");
-          if (e.savings === 0) defs.push("貯蓄・退職金は0円");
-          if (e.loanAdd === 0) defs.push("ローンの上乗せはなし");
-          if (e.careAdd === 0) defs.push("介護費用は含めない");
-          $("estDetailSummarySub").textContent = !touched.living
-            ? "いま表示されている不足額は、生活費に総務省「家計調査報告」の65歳以上・無職世帯の平均支出を使った目安です。ここで、ご自身の暮らしに合った金額に変えることをおすすめします。"
-            : "生活費は、入力した金額で計算しています。年金の見込みや受給期間なども、ご自身の見込みに合わせて変えられます。";
-          $("estPremise").textContent = defs.length >= 6
-            ? "いまの目安は平均・標準の前提で計算しています（" + defs.join("／") + "）。詳細設定で自分の数字に変えられます。"
-            : defs.length
-            ? "いまの目安は、一部の前提が平均・標準のままです（" + defs.join("／") + "）。詳細設定で自分の数字に変えられます。"
-            : "いまの目安は、詳細設定で入力した自分の数字で計算しています。";
+          // 実際に試算に使う額とその出どころを、項目ごとに表示する。
+          var rented = radioVal("estHousing") === "rented";
+          var livingBasis = touched.living ? "入力した額" : "家計調査の平均";
+          if (rented && !touched.living) {
+            livingBasis += Math.max(0, parseNum(estRent)) === RENT_AVG ? "と平均家賃" : "に家賃の設定を反映";
+          } else if (rented && e.living !== Math.max(0, parseNum(estLiving))) {
+            livingBasis += "に家賃の変更を反映";
+          }
+          var pensionBasis = touched.pension ? "入力した額"
+            : estPreset.value === "avg" ? "基礎年金は平均額"
+            : estPreset.value === "reduced" ? "基礎年金は満額の75%"
+            : state.household === "couple_one_emp" ? "会社員と専業の配偶者の標準例"
+            : isEmpHousehold() ? "厚生年金の平均額がもと"
+            : "基礎年金の満額";
+          var pensionStartBasis = e.startAge === 65 ? "65歳から、" + pensionBasis
+            : e.startAge + "歳から。65歳開始なら月" + fmt(e.pensionBase) + "円、" + pensionBasis;
+          $("estPremise").textContent = e.inputsValid
+            ? "試算に使う生活費：月" + fmt(e.living) + "円（" + livingBasis + "）。"
+              + "公的年金：月" + fmt(e.pensionAdj) + "円（" + pensionStartBasis + "）。"
+            : "生活費と公的年金は、それぞれ0円以上の金額を入れてください。";
 
           // 開始年齢の補正表示
           var sNote = "65歳開始の場合と同額です。";
@@ -2674,7 +2676,6 @@
           $("estStartNote").textContent = sNote;
 
           // 生活費の根拠表示（結果欄と詳細設定の両方）
-          var rented = radioVal("estHousing") === "rented";
           var refOwned = householdLiving(state.household, false);
           var refRented = householdLiving(state.household, true);
           var isSingle = HOUSEHOLDS[state.household].single;
@@ -5373,7 +5374,7 @@
           if (estPreset.value === "avg") unit = PENSION_AVG_MONTH;
           if (estPreset.value === "reduced") unit = PENSION_REDUCED_MONTH;
           estPension.value = h.kokumin * unit + h.extra;
-          touched.pension = estPreset.value !== "standard";
+          touched.pension = false; // プリセットで入った額は手入力と区別する。
           refreshAll();
         });
         estPension.addEventListener("input", function () {
