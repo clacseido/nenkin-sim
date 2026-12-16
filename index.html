@@ -589,15 +589,13 @@
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
         .ms-row--primary { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 6px; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
-        .ms-item[data-mobile-arrow] .ms-label { position: relative; }
-        .ms-item[data-mobile-arrow] .ms-label::after {
-          content: ""; position: absolute; inset-inline-start: -6px; top: calc(100% + 5px);
-          border-inline: 2.5px solid transparent; pointer-events: none;
+        .ms-item[data-mobile-arrow] { position: relative; }
+        .ms-item[data-mobile-arrow]::after {
+          content: attr(data-mobile-arrow); position: absolute; inset-inline-start: -6px; bottom: 4px; width: 6px; text-align: center;
+          font-size: clamp(5.3px, 1.6vw, 6px); color: #c96a1e; pointer-events: none;
         }
-        .ms-item[data-mobile-arrow="up"] .ms-label::after { border-bottom: 4px solid #a8540f; }
-        .ms-item[data-mobile-arrow="down"] .ms-label::after { border-top: 4px solid #a8540f; }
         .ms-label { font-size: clamp(9px, 2.6vw, 10.5px); color: var(--muted); font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
-        .ms-val { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transform-origin: left center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(9.5px, 2.9vw, 13px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ms-val { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transform-origin: left center; transition: color .18s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(9.5px, 2.9vw, 13px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .range-row { margin-top: 10px; }
         .range-row input[type="range"] { width: 100%; accent-color: #2e6942; height: 28px; cursor: pointer; }
         .range-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #7a6a4f); }
@@ -608,7 +606,7 @@
       .est-num { transform-origin: left center; }
       .rows .row { transition: background-color .9s ease; }
       .val, .hero-num, .gap-num { display: inline-block; transition: color .18s ease; }
-      .num-anim, .ms-val.num-anim { color: #a8540f; }
+      .num-anim, .ms-item .ms-val.num-anim { color: #a8540f; }
       .val[data-arrow]::before, .hero-num[data-arrow]::before, .gap-num[data-arrow]::before { content: attr(data-arrow); font-size: .55em; margin-right: .3em; vertical-align: .35em; color: #c96a1e; }
       /* 詳細設定への誘導：入力してほしい欄なので橙色の枠で目立たせる */
       .est-details { border-top: none; }
@@ -6159,31 +6157,9 @@
           }
         }
         var bar = document.getElementById('mobileSummary');
-        var summaryNarrow = window.matchMedia('(max-width: 879px)');
-        var summaryTimer = null;
-        function showSummary() {
-          clearTimeout(summaryTimer);
-          summaryTimer = null;
-          sync();
-          bar.removeAttribute('data-normal-pending');
-        }
-        function scheduleSummary(records) {
-          var contextChanged = records && records.some(function (record) {
-            return record.attributeName === 'hidden' || record.attributeName === 'data-couple-preview';
-          });
-          if (contextChanged || !summaryNarrow.matches || bar.hasAttribute('data-couple-preview')) {
-            showSummary();
-            return;
-          }
-          clearTimeout(summaryTimer);
-          bar.setAttribute('data-normal-pending', '');
-          summaryTimer = setTimeout(showSummary, 300);
-        }
-        showSummary();
-        if (summaryNarrow.addEventListener) summaryNarrow.addEventListener('change', showSummary);
-        else summaryNarrow.addListener(showSummary);
+        sync();
         if ('MutationObserver' in window) {
-          var obs = new MutationObserver(scheduleSummary);
+          var obs = new MutationObserver(sync);
           ['estTarget', 'estOwn', 'rMonthlyTotal', 'rTaxTotal', 'rActualTotal', 'rGapText', 'fMonthlyTotal', 'fCumulativeSaving'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) obs.observe(el, { childList: true, characterData: true, subtree: true });
@@ -6197,7 +6173,7 @@
           obs.observe(bar, {attributes:true,attributeFilter:['data-couple-preview']});
         } else {
           ['input', 'change', 'click'].forEach(function (type) {
-            document.addEventListener(type, function () { setTimeout(showSummary, 0); });
+            document.addEventListener(type, function () { setTimeout(sync, 0); });
           });
         }
         // 数値入力中はキーボードの上へバーを移動して、数字が見えるようにする
@@ -6548,9 +6524,6 @@
           if (comparison && !comparison.hidden) {
             if (canShow && !(message && last?.coupleHost)) message = coupleHost?.dataset.coupleSummary || '';
           } else if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
-          // Keep the comment and the displayed amounts on the same settled result.
-          var pendingAttribute = comparison && !comparison.hidden ? 'data-couple-pending' : 'data-normal-pending';
-          if (canShow && feedbackFooter?.hasAttribute?.(pendingAttribute)) return;
           if (output.textContent !== message) output.textContent = message;
           row.hidden = !message;
           document.body.classList.toggle('has-mobile-actual-feedback', !!message);
@@ -6734,9 +6707,6 @@
             var el = document.getElementById(id);
             if (el) observer.observe(el, {attributes:true, attributeFilter:['hidden','data-money-feedback']});
           });
-          new MutationObserver(updateLater).observe(feedbackFooter, {
-            attributes:true, attributeFilter:['data-normal-pending','data-couple-pending']
-          });
           updateLater();
         }
         document.addEventListener('focusin', updateLater);
@@ -6766,7 +6736,6 @@
         var targets = document.querySelectorAll(resultSelector);
         var previous = new WeakMap();
         var pulseEnd = new WeakMap();
-        var pending = new Map(), settleTimer = null;
         var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
         targets.forEach(function (el) { previous.set(el, el.textContent); });
         function amount(text) {
@@ -6791,37 +6760,46 @@
           pulseEnd.delete(el);
           el.classList.remove('num-anim');
         }
-        function settleResults() {
-          settleTimer = null;
-          pending.forEach(function (from, el) {
-            var before = amount(from), after = amount(previous.get(el));
-            if (before === null || after === null || before === after || el.closest('[hidden]')) return;
-            el.setAttribute('data-arrow', after > before ? '▲' : '▼');
-            pulse(el);
-          });
-          pending.clear();
+        // Show the actual calculated value immediately; mark its net change once input pauses.
+        function changeQueue(mark) {
+          var pending = new Map(), timer = null;
+          return {
+            add: function (key, before, after) {
+              var first = pending.get(key);
+              pending.set(key, { before: first ? first.before : before, after: after });
+              clearTimeout(timer);
+              timer = setTimeout(function () {
+                pending.forEach(function (pair, el) { mark(el, pair.before, pair.after); });
+                pending.clear();
+                timer = null;
+              }, 160);
+            },
+            drop: function (key) { pending.delete(key); },
+            reset: function () { clearTimeout(timer); timer = null; pending.clear(); }
+          };
         }
+        var results = changeQueue(function (el, from, to) {
+          var before = amount(from), after = amount(to);
+          if (before === null || after === null || before === after || el.closest('[hidden]')) return;
+          el.setAttribute('data-arrow', after > before ? '▲' : '▼');
+          pulse(el);
+        });
         var obs = new MutationObserver(function (muts) {
-          var changed = false;
           muts.forEach(function (m) {
             var target = m.target.nodeType === 1 ? m.target : m.target.parentElement;
             var el = target && target.closest(resultSelector);
             if (!el) return;
             var now = el.textContent, before = previous.get(el);
             if (before === now) return;
-            if (!pending.has(el)) pending.set(el, before);
+            results.add(el, before, now);
             previous.set(el, now);
             clearPulse(el);
             el.removeAttribute('data-arrow');
-            changed = true;
           });
-          if (!changed) return;
-          if (settleTimer !== null) clearTimeout(settleTimer);
-          settleTimer = setTimeout(settleResults, 160);
         });
         targets.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
 
-        // The mobile footer has already waited for input to settle before writing these values.
+        // The footer uses the same timing, with separate queues for each displayed surface.
         var footer = document.getElementById('mobileSummary');
         var mode = document.getElementById('modeForward');
         if (!footer || !mode || !window.matchMedia) return;
@@ -6833,6 +6811,11 @@
           if (!m) return null;
           return (m[1] ? -1 : 1) * (Number(m[2] || 0) * 100000000 + Number(m[3] || 0) * 10000 + Number(m[4] || 0));
         }
+        var footerChanges = changeQueue(function (cell, a, b) {
+          if (!mobile.matches || cell.closest('[hidden]') || a === b) return;
+          cell.setAttribute('data-mobile-arrow', b > a ? '▲' : '▼');
+          pulse(cell.querySelector('.ms-val'));
+        });
         function footerSnapshot(cell, mark) {
           var label = cell.querySelector('.ms-label').textContent;
           var el = cell.querySelector('.ms-val');
@@ -6842,13 +6825,16 @@
           if (mark && before && label === before.label && text === before.text) return;
           cell.removeAttribute('data-mobile-arrow');
           clearPulse(el);
-          if (!mark || !mobile.matches || !before || label !== before.label || cell.closest('[hidden]')) return;
+          if (!mark || !mobile.matches || !before || label !== before.label || cell.closest('[hidden]')) {
+            footerChanges.drop(cell);
+            return;
+          }
           var a = footerAmount(before.text), b = footerAmount(text);
-          if (a === null || b === null || a === b) return;
-          cell.setAttribute('data-mobile-arrow', b > a ? 'up' : 'down');
-          pulse(el);
+          if (a === null || b === null) footerChanges.drop(cell);
+          else if (a !== b) footerChanges.add(cell, a, b);
         }
         function resetFooterMarks() {
+          footerChanges.reset();
           footerCells.forEach(function (cell) { footerSnapshot(cell, false); });
         }
         resetFooterMarks();
@@ -7251,26 +7237,7 @@
           const note=coupleFeedback(before,latestPlan,latestReason,yen);
           host.dispatchEvent(new CustomEvent('couple-pension-feedback',{detail:{note,stamp}}));
         }
-        const mobileBar=main('mobileSummary');
-        const coupleNarrow=window.matchMedia('(max-width: 879px)');
-        let coupleTimer=null, coupleMobileStamp=null, pendingCouple=null;
-        function showCoupleMobile(){
-          clearTimeout(coupleTimer);
-          coupleTimer=null;
-          const next=pendingCouple;
-          pendingCouple=null;
-          if(next && !main('msCoupleResults').hidden){
-            coupleMobileStamp=next.stamp;
-            const value=next.value,timing=next.timing;
-            main('msCoupleMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'—';
-            main('msCoupleShortage').textContent=value ? (value.shortage!==null ? yen(value.shortage):'積立額 未入力') : '—';
-            main('msCouplePensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
-            main('msCouplePension').textContent=value ? '月'+yen(value.bothMonthly):'—';
-          }
-          mobileBar.removeAttribute('data-couple-pending');
-        }
-        if(coupleNarrow.addEventListener)coupleNarrow.addEventListener('change',showCoupleMobile);
-        else coupleNarrow.addListener(showCoupleMobile);
+        let coupleMobileStamp=null;
         function rightVisible(active){
           main('rCoupleRight').hidden=!active;
           main('rCoupleNormalHint').hidden=!active;
@@ -7279,9 +7246,7 @@
           main('mobileSummary').toggleAttribute('data-couple-preview',active);
           if(opening)host.dispatchEvent(new CustomEvent('couple-pension-feedback',{detail:{opened:true}}));
           if(!active){
-            pendingCouple=null;
             coupleMobileStamp=null;
-            showCoupleMobile();
             main('rCoupleRightValues').hidden=true;
             main('rCoupleRightStatus').textContent='';
             latestPlan=null;
@@ -7307,15 +7272,12 @@
           main('rCoupleRightShortage').textContent=value && value.shortage!==null ? yen(value.shortage):'実際の積立額を入力すると表示';
           main('rCoupleRightPensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
           main('rCoupleRightPension').textContent=value ? '月'+yen(value.bothMonthly)+'（物価調整前）':'';
-          if(pendingCouple?.stamp===stamp || (!pendingCouple && coupleMobileStamp===stamp))return;
-          pendingCouple={value,timing,stamp};
-          if(!value || !coupleNarrow.matches || coupleMobileStamp===null || coupleMobileStamp===stamp){
-            showCoupleMobile();
-          }else{
-            clearTimeout(coupleTimer);
-            mobileBar.setAttribute('data-couple-pending','');
-            coupleTimer=setTimeout(showCoupleMobile,300);
-          }
+          if(coupleMobileStamp===stamp)return;
+          coupleMobileStamp=stamp;
+          main('msCoupleMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'—';
+          main('msCoupleShortage').textContent=value ? (value.shortage!==null ? yen(value.shortage):'積立額 未入力') : '—';
+          main('msCouplePensionLabel').textContent=value ? timing.label : '2人分の年金（税引前）';
+          main('msCouplePension').textContent=value ? '月'+yen(value.bothMonthly):'—';
         }
         function render() {
           const ages=ids.map(age);
