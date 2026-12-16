@@ -29,7 +29,7 @@ test('reverse mobile tax uses the same already calculated cumulative gross savin
 
 test('mobile gap retains actual, outside-scheme and assumed outcomes without parsing text',()=>{
   const {ctx}=helpers();
-  for(const [kind,label,amount] of [['outside','制度の枠外で用意',117196276],['actual-short','老後の不足額',1],['assumed-short','仮の積立での不足額',5000]]) {
+  for(const [kind,label,amount] of [['outside','制度の枠外で用意',117196276],['actual-short','積立後の老後の不足額',1],['assumed-short','仮の積立での不足額',5000]]) {
     const display=ctx.reverseGapDisplay({kind,gap:amount});
     assert.equal(display.label,label);
     assert.equal(display.gap,amount);

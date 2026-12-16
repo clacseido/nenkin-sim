@@ -1733,7 +1733,7 @@
             </section>
             <p class="hint" id="rCoupleNormalHint" hidden>以下は今までの通常試算です。夫婦別の受け取り開始年齢は、上の「夫婦それぞれの受け取り開始を変えた結果」に反映します。</p>
             <div class="hero-result">
-              <p class="hero-label">老後の不足額（目標額 − 年金 − 入力した制度の残高） <a class="result-input-jump" href="#rTarget">目標額を見直す</a></p>
+              <p class="hero-label"><span id="rShortfallStageLabel">これからの積立を入れる前の老後の不足額</span> <a class="result-input-jump" href="#rTarget">目標額を見直す</a></p>
               <div class="shortfall-headline">
                 <p class="hero-num" id="rShortfallAmount"><span id="rShortfallApprox">約</span><span id="rShortfall">5,765,600</span><span class="yen" id="rShortfallUnit">円</span></p>
                 <small class="shortfall-headroom" id="rShortfallHeadroom" hidden></small>
@@ -1741,6 +1741,7 @@
               <p class="note" id="rShortfallNote" hidden>老後資金はクリアしています。</p>
               <p class="hero-sub" id="rPremiseSummary"></p>
               <p class="hero-sub" id="rHeroSub">目標額 <b>20,000,000円</b> − 年金でまかなえる額 <b>14,234,400円</b></p>
+              <p class="hint" id="rSmallReceiptPlacement" role="status" hidden></p>
               <div class="covered" id="rCovered" hidden>設定した目標額に対する試算です。余裕額に今後の新規積立は含めず、制度の受取時の税金は引いていません。</div>
             </div>
 
@@ -1879,7 +1880,7 @@
                 <span class="val">約<span id="rSavingsNeeded">0</span>円</span>
               </div>
               <div class="row gap-row">
-                <span class="name">受取時の税金を引く前の目標額との差 <a class="result-input-jump" href="#rActualMonthly">毎月の積立額を変える</a></span>
+                <span class="name"><span id="rGapStageLabel">積立後の老後の目標との差（受取時の税金を引く前）</span> <a class="result-input-jump" href="#rActualMonthly">毎月の積立額を変える</a></span>
                 <p class="gap-num" id="rGapText">目標額に届く計算です</p>
                 <p class="hint" id="rGapSurplus" hidden></p>
                 <div id="rGapAdvice" class="gap-advice" hidden></div>
@@ -3651,6 +3652,22 @@
           return valid;
         }
 
+        function smallReceiptPlacement(items) {
+          function yen(n) {
+            return n > 0 && n % 10000 === 0
+              ? (n / 10000).toLocaleString("ja-JP") + "万円"
+              : n.toLocaleString("ja-JP") + "円";
+          }
+          var estimates = [], excluded = [];
+          items.forEach(function (item) {
+            if (item.estimate.invalid || !Number.isFinite(item.estimate.amount)) return;
+            estimates.push(item.label + yen(item.estimate.amount));
+            if (item.balance > 0) excluded.push(item.label + yen(item.balance));
+          });
+          if (!estimates.length) return "";
+          return "共済の受取見込み（" + estimates.join("・") + "）は、上の不足額には入れず、下の「積立後の老後の目標との差」に入れています。"
+            + (excluded.length ? "同じ人の共済を2回数えないよう、共済の今の残高（" + excluded.join("・") + "）は足していません。" : "");
+        }
         function calcReverse(keepForwardAge) {
           var ageRaw = parseNum(rAgeEl);
           var age = Math.min(64, Math.max(20, Math.round(ageRaw)));
@@ -4575,6 +4592,13 @@
           var targetValid = e.inputsValid
             ? renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value)
             : renderShortfallHeadline(shortfall, 0, periodYears, state.inflation, "");
+          var receiptPlacement = $("rSmallReceiptPlacement");
+          var placement = targetValid ? smallReceiptPlacement([
+            {label:"本人", estimate:ownSmallEstimate, balance:currentOwnSmall},
+            {label:"配偶者", estimate:spouseSmallEstimateInput, balance:currentSpouseSmall}
+          ]) : "";
+          receiptPlacement.hidden = !placement;
+          if (receiptPlacement.textContent !== placement) receiptPlacement.textContent = placement;
           $("rActualOutcome").dataset.actualSnapshot = targetValid && Number.isFinite(difference)
             ? JSON.stringify([target, actualMonthly, difference, Boolean(hasActual)]) : "";
           renderActualOutcome(hasActual, targetValid, difference, periodYears, state.inflation);
@@ -6098,7 +6122,7 @@
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
             var shortfallText = txt('rShortfall');
             var shortfallKpi = shortfallText === '目標額を確認' ? shortfallText : (shortfallText === '0' ? '0円' : '約' + shortfallText + '円');
-            html += '<div class="ps-kpi"><div><span>老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
+            html += '<div class="ps-kpi"><div><span>積立前の老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
             html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
               + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
@@ -6177,7 +6201,8 @@
               + row('税制メリットの差し引き目安', txt('rTaxBenefit') + '（' + txt('rTaxBenefitDetail') + '）')
               + row('制度の受取時の税金を引いた積立見込額', txt('rProjectedNet'))
               + row('制度の受取時の税金を引いた後の目標額との差', txt('rNetGap'))
-              + row('受取時の税金を引く前の目標額との差', txt('rGapText'))
+              + row('共済の受取見込みの扱い', txt('rSmallReceiptPlacement'))
+              + row('積立後の老後の目標との差（受取時の税金を引く前）', txt('rGapText'))
               + row('現在の残高と年金でまかなった場合の余裕（受取税前）', txt('rShortfallHeadroom'))
               + row('生活費の余裕', txt('rGapSurplus'))
               + row('受取方法の前提', /共済金は一括・分割併用/.test(txt('rExitDetail')) ? '年金（小規模企業共済は一括・分割併用）' : checkedLabel('rExitMethod'))
@@ -6436,10 +6461,10 @@
           switch (result.kind) {
             case 'invalid': return {label:'老後の目標額との差',text:'目標額を確認'};
             case 'outside': return {label:'制度の枠外で用意',gap:result.gap};
-            case 'actual-short': return {label:'老後の不足額',gap:result.gap};
+            case 'actual-short': return {label:'積立後の老後の不足額',gap:result.gap};
             case 'assumed-short': return {label:'仮の積立での不足額',gap:result.gap};
             case 'covered': return {label:'老後の不足額',text:'不足なし'};
-            default: return {label:result.actual === null ? '必要額を積み立てた場合' : '老後の目標額との差',text:'届く計算'};
+            default: return {label:result.actual === null ? '必要額を積み立てた場合' : '積立後の老後の目標額との差',text:'届く計算'};
           }
         }
         function summaryGoalReached(result, outcome) {
@@ -6516,7 +6541,7 @@
             var display = reverseGapDisplay(reverse);
             var zeroGap = reverse && (reverse.kind === 'covered' || reached);
             var gap = zeroGap ? 0 : display.gap;
-            var label = (reached ? '老後の不足額' : display.label) + (Number.isFinite(gap) ? '（合計）' : '');
+            var label = (reached ? '積立後の老後の不足額' : display.label) + (Number.isFinite(gap) ? '（合計）' : '');
             setSummaryText(document.getElementById('msGapLabel'), label);
             var mg = document.getElementById('msGap');
             if (Number.isFinite(gap)) {
