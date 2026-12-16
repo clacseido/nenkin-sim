@@ -589,6 +589,13 @@
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
         .ms-row--primary { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 6px; }
         .ms-item { display: flex; flex-direction: column; min-width: 0; }
+        .ms-item[data-mobile-arrow] .ms-label { position: relative; }
+        .ms-item[data-mobile-arrow] .ms-label::after {
+          content: ""; position: absolute; inset-inline-start: -6px; top: calc(100% + 5px);
+          border-inline: 2.5px solid transparent; pointer-events: none;
+        }
+        .ms-item[data-mobile-arrow="up"] .ms-label::after { border-bottom: 4px solid #a8540f; }
+        .ms-item[data-mobile-arrow="down"] .ms-label::after { border-top: 4px solid #a8540f; }
         .ms-label { font-size: clamp(9px, 2.6vw, 10.5px); color: var(--muted); font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
         .ms-val { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transform-origin: left center; transition: color .15s ease; line-height: 1.45; padding-bottom: 2px; font-size: clamp(9.5px, 2.9vw, 13px); font-weight: 800; color: #e07f2e; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .range-row { margin-top: 10px; }
@@ -6755,7 +6762,7 @@
   <script>
       (function () {
         if (!window.MutationObserver) return;
-        var resultSelector = '.val, .hero-num, .gap-num, .ms-val';
+        var resultSelector = '.val, .hero-num, .gap-num';
         var targets = document.querySelectorAll(resultSelector);
         var previous = new WeakMap();
         var pulseEnd = new WeakMap();
@@ -6770,19 +6777,27 @@
           if (m[5]) return sign * (Number(m[2]) * 10000 + Number(m[6] || 0));
           return sign * Number(m[2]);
         }
+        function pulse(el) {
+          if (reducedMotion && reducedMotion.matches) return;
+          el.classList.add('num-anim');
+          pulseEnd.set(el, setTimeout(function () {
+            el.classList.remove('num-anim');
+            pulseEnd.delete(el);
+          }, 260));
+        }
+        function clearPulse(el) {
+          if (!pulseEnd.has(el)) return;
+          clearTimeout(pulseEnd.get(el));
+          pulseEnd.delete(el);
+          el.classList.remove('num-anim');
+        }
         function settleResults() {
           settleTimer = null;
           pending.forEach(function (from, el) {
             var before = amount(from), after = amount(previous.get(el));
             if (before === null || after === null || before === after || el.closest('[hidden]')) return;
-            if (!el.classList.contains('ms-val')) el.setAttribute('data-arrow', after > before ? '▲' : '▼');
-            if (!reducedMotion || !reducedMotion.matches) {
-              el.classList.add('num-anim');
-              pulseEnd.set(el, setTimeout(function () {
-                el.classList.remove('num-anim');
-                pulseEnd.delete(el);
-              }, 260));
-            }
+            el.setAttribute('data-arrow', after > before ? '▲' : '▼');
+            pulse(el);
           });
           pending.clear();
         }
@@ -6796,11 +6811,7 @@
             if (before === now) return;
             if (!pending.has(el)) pending.set(el, before);
             previous.set(el, now);
-            if (pulseEnd.has(el)) {
-              clearTimeout(pulseEnd.get(el));
-              pulseEnd.delete(el);
-              el.classList.remove('num-anim');
-            }
+            clearPulse(el);
             el.removeAttribute('data-arrow');
             changed = true;
           });
@@ -6809,6 +6820,56 @@
           settleTimer = setTimeout(settleResults, 160);
         });
         targets.forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
+
+        // The mobile footer has already waited for input to settle before writing these values.
+        var footer = document.getElementById('mobileSummary');
+        var mode = document.getElementById('modeForward');
+        if (!footer || !mode || !window.matchMedia) return;
+        var mobile = window.matchMedia('(max-width: 879px)');
+        var footerCells = footer.querySelectorAll('.ms-item');
+        var previousFooter = new WeakMap();
+        function footerAmount(text) {
+          var m = text.replace(/[,\s]/g, '').match(/^(?:約)?(?:月)?([-−]?)(?=\d)(?:(\d+)億)?(?:(\d+)万)?(\d*)円$/);
+          if (!m) return null;
+          return (m[1] ? -1 : 1) * (Number(m[2] || 0) * 100000000 + Number(m[3] || 0) * 10000 + Number(m[4] || 0));
+        }
+        function footerSnapshot(cell, mark) {
+          var label = cell.querySelector('.ms-label').textContent;
+          var el = cell.querySelector('.ms-val');
+          var text = el.textContent;
+          var before = previousFooter.get(cell);
+          previousFooter.set(cell, { label: label, text: text });
+          if (mark && before && label === before.label && text === before.text) return;
+          cell.removeAttribute('data-mobile-arrow');
+          clearPulse(el);
+          if (!mark || !mobile.matches || !before || label !== before.label || cell.closest('[hidden]')) return;
+          var a = footerAmount(before.text), b = footerAmount(text);
+          if (a === null || b === null || a === b) return;
+          cell.setAttribute('data-mobile-arrow', b > a ? 'up' : 'down');
+          pulse(el);
+        }
+        function resetFooterMarks() {
+          footerCells.forEach(function (cell) { footerSnapshot(cell, false); });
+        }
+        resetFooterMarks();
+        if (mobile.addEventListener) mobile.addEventListener('change', resetFooterMarks);
+        else mobile.addListener(resetFooterMarks);
+        var footerObserver = new MutationObserver(function (records) {
+          if (records.some(function (record) { return record.type === 'attributes'; })) {
+            resetFooterMarks();
+            return;
+          }
+          var cells = new Set();
+          records.forEach(function (record) {
+            var target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+            var cell = target && target.closest('.ms-item');
+            if (cell) cells.add(cell);
+          });
+          cells.forEach(function (cell) { footerSnapshot(cell, true); });
+        });
+        footerObserver.observe(footer, { childList: true, characterData: true, subtree: true,
+          attributes: true, attributeFilter: ['data-couple-preview'] });
+        footerObserver.observe(mode, { attributes: true, attributeFilter: ['hidden'] });
       })();
     </script>
     <script>
