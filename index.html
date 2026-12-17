@@ -858,14 +858,15 @@
         outline: 2px solid var(--accent); outline-offset: 2px;
       }
       @media (max-width: 600px) {
+        .usage-fold-row > details.fold { padding-block: 8px; }
         .usage-fold-row #usageFold > summary {
-          min-height: 44px; padding-inline-end: 0; margin-block-end: 48px;
+          min-height: 44px; padding: 6px 0 0; margin-block-end: 48px;
         }
         .usage-stamp {
-          inset-block-start: 58px; inset-inline: 19px;
+          inset-block-start: 54px; inset-inline: 19px;
           max-width: none; justify-content: flex-start; text-align: left;
         }
-        .usage-last-updated { min-height: 44px; justify-content: flex-start; }
+        .usage-last-updated { min-height: 44px; justify-content: flex-start; box-sizing: border-box; padding-block-end: 8px; }
       }
       @media (max-width: 285px) {
         .usage-fold-row #usageFold > summary { margin-block-end: 0; }
