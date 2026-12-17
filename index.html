@@ -1475,7 +1475,7 @@
 
             <div class="field">
               <span class="flabel">年金の受給期間</span>
-              <p class="hint">上のステップ1の受給期間を使います。</p>
+              <p class="hint" id="rPeriodBasis"></p>
               <div class="sync-box"><span id="rPeriodSync">30年分</span><small><a href="#estPeriod" data-jump="estPeriod">受給期間をステップ1の「詳細設定」で再設定する</a></small></div>
             </div>
 
@@ -4903,6 +4903,13 @@
             "ステップ1の設定（受給開始 " + e.startAge + "歳・企業年金を含む）から自動で反映しています。<a href=\"#estPension\" data-jump=\"estPension\">年金額をステップ1で再設定する</a>";
           $("rPeriodSync").textContent = e.period === null ? "受給期間を確認"
             : periodYears + "年分" + (e.periodDefaulted ? "（空欄のため）" : "");
+          var periodBasis = $("rPeriodBasis");
+          if (periodBasis) {
+            var periodBasisText = e.period === null
+              ? "ステップ1の「詳細設定」で、受給期間を1〜35年の整数で入力してください。"
+              : "通常の試算では、" + e.startAge + "歳から" + (e.startAge + periodYears) + "歳になるまでの生活費と年金を比べます。";
+            if (periodBasis.textContent !== periodBasisText) periodBasis.textContent = periodBasisText;
+          }
           $("rMainResults").toggleAttribute("data-step1-invalid", !e.inputsValid);
           $("rPrerequisite").hidden = e.inputsValid;
           var prerequisiteMessage = e.inputNotice + "入力がそろうと試算が表示されます。";
