@@ -1114,7 +1114,7 @@
           </div>
         </details>
         <div class="usage-stamp">
-          <a class="usage-last-updated" id="usage-last-updated" href="#usage-changelog" aria-label="更新履歴を開く。計算の最終更新 2026-12-17 03:46:15 日本時間"><span>計算の最終更新</span> <time datetime="2026-12-17T03:46:15+09:00"><span class="changelog-stamp-year">2026-</span>12-17 03:46:15</time></a>
+          <a class="usage-last-updated" id="usage-last-updated" href="#usage-changelog" aria-label="更新履歴を開く。計算ロジックの更新 2026-12-17 03:46:15 日本時間"><span>計算ロジックの更新</span> <time datetime="2026-12-17T03:46:15+09:00"><span class="changelog-stamp-year">2026-</span>12-17 03:46:15</time></a>
         </div>
         </div>
       <p class="privacy-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong><br />
@@ -8357,7 +8357,7 @@
           if (fullTime && updated) {
             var time = updated.querySelector('time');
             var shown = fullTime.textContent.trim();
-            updated.setAttribute('aria-label', '更新履歴を開く。計算の最終更新 ' + shown + ' 日本時間');
+            updated.setAttribute('aria-label', '更新履歴を開く。計算ロジックの更新 ' + shown + ' 日本時間');
             time.setAttribute('datetime', fullTime.getAttribute('datetime'));
             time.replaceChildren();
             var parts = shown.match(/^(\d{4}-)(.*)$/);
