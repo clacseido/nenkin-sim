@@ -218,7 +218,13 @@
         transition: border-color .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease);
       }
       .radio-row:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
-      .household-group .radio-row { text-align: left; }
+      .household-group .radio-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); text-align: left; align-items: center; min-height: 48px; }
+      .household-group .radio-row:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .household-card-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+      .household-kind { border-radius: 4px; padding: 0 6px; background: var(--accent-soft); color: var(--accent-strong); white-space: nowrap; }
+      .household-coverage { display: grid; min-width: 0; line-height: 1.4; }
+      .household-coverage span { overflow-wrap: anywhere; }
+      .household-coverage .household-detail { font-weight: 500; }
       .radio-row:has(input:disabled) { opacity: .45; cursor: not-allowed; }
       .radio-row input[type="radio"], .radio-row input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
       .radio-row .amt { font-variant-numeric: tabular-nums; }
@@ -1108,11 +1114,11 @@
           <span class="flabel" id="estHouseholdLabel">世帯タイプ</span>
           <p class="hint">いまの世帯の形に一番近いものを選んでください。年金額と生活費の初期値と、ステップ2の属性が切り替わります。子どもや親と同居している場合は、その分の生活費を詳細設定の生活費に上乗せしてください。同居家族の収入や年金は、この計算には含みません。</p>
           <div class="radio-group household-group" role="radiogroup" aria-labelledby="estHouseholdLabel">
-            <label class="radio-row"><input type="radio" name="estHousehold" value="single_kokumin" checked /> 単身（国民年金）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="single_emp" /> 単身（会社員・厚生年金）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_kokumin" /> 夫婦（2人とも国民年金）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_one_emp" /> 夫婦（会社員・厚生年金、配偶者は専業主婦）</label>
-            <label class="radio-row"><input type="radio" name="estHousehold" value="couple_both_emp" /> 夫婦（2人とも会社員・厚生年金）</label>
+            <label class="radio-row" data-print-label="単身（国民年金）"><input type="radio" name="estHousehold" value="single_kokumin" checked /><span class="household-card-text"><span class="household-kind">単身</span> <span class="household-coverage"><span>国民年金</span> </span></span></label>
+            <label class="radio-row" data-print-label="単身（会社員・厚生年金）"><input type="radio" name="estHousehold" value="single_emp" /><span class="household-card-text"><span class="household-kind">単身</span> <span class="household-coverage"><span>厚生年金</span> </span></span></label>
+            <label class="radio-row" data-print-label="夫婦（2人とも国民年金）"><input type="radio" name="estHousehold" value="couple_kokumin" /><span class="household-card-text"><span class="household-kind">夫婦</span> <span class="household-coverage"><span>2人とも国民年金</span> </span></span></label>
+            <label class="radio-row" data-print-label="夫婦（会社員・厚生年金、配偶者は専業主婦）"><input type="radio" name="estHousehold" value="couple_one_emp" /><span class="household-card-text"><span class="household-kind">夫婦</span> <span class="household-coverage"><span>片方が厚生年金</span> <span class="household-detail">配偶者は扶養</span></span></span></label>
+            <label class="radio-row" data-print-label="夫婦（2人とも会社員・厚生年金）"><input type="radio" name="estHousehold" value="couple_both_emp" /><span class="household-card-text"><span class="household-kind">夫婦</span> <span class="household-coverage"><span>2人とも厚生年金</span> </span></span></label>
           </div>
           <div class="pension-premise">
             <p class="pension-premise-line" role="status"><strong id="pensionKindsLabel">年金の種類：</strong><span id="pensionKindsSummary">国民年金（第1号）</span></p>
@@ -6379,7 +6385,7 @@
             var r = document.querySelector('input[name="' + name + '"]:checked');
             if (!r) return '';
             var lab = r.closest('label');
-            return lab ? lab.textContent.trim().replace(/\s+/g, ' ') : r.value;
+            return lab ? lab.getAttribute('data-print-label') || lab.textContent.trim().replace(/\s+/g, ' ') : r.value;
           }
           function row(name, v, hero) {
             if (!v) return '';
