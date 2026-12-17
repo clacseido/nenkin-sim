@@ -7414,9 +7414,23 @@
               && (before.ideco !== after.ideco || before.idecoSaving !== after.idecoSaving)) {
             changes.unshift(idecoGuidance(after));
           }
-          if (changes.length) return changes.slice(0,3).join('\n');
+          var nisaText = '';
+          var inputText = typeof info.target?.value === 'string' ? info.target.value.trim().normalize('NFKC').replace(/,/g, '') : null;
+          if (inputText !== null && (inputText === '' || /^0+$/.test(inputText))) {
+            if (info.moneyKey === 'NisaRemaining') nisaText = inputText
+              ? 'NISAの総枠は残りなしとして試算。' : '空欄のため、NISAの通常の総枠で試算。';
+            if (info.moneyKey === 'NisaAnnualRemaining') nisaText = inputText
+              ? '今年はNISAの枠が残っていない前提です。' : '空欄のため、今年も通常の年間枠で試算。';
+          }
+          if (changes.length) {
+            var shown = changes.slice(0,3);
+            if (nisaText) shown.splice(1, 0, nisaText);
+            return shown.join('\n');
+          }
           var first = metrics.find(function (metric) { return moneyLabels[metric] && Number.isFinite(after[metric]); });
-          return first ? 'この設定では、'+moneyLabels[first][0]+'は変わりません。' : '';
+          var stable = first ? 'この設定では、'+moneyLabels[first][0]+'は変わりません。' : '';
+          var scoped = /^(?:Nisa(?:Remaining|AnnualRemaining|Limit)|(?:Spouse)?Corp(?:Contrib|Own)|Ideco(?:Monthly|Initial|Holding)Fee)$/.test(info.moneyKey);
+          return [stable, nisaText || (scoped ? info.note : '')].filter(Boolean).join('\n');
         }
         function controlInfo(target, button) {
           if (!target || !target.closest) return null;
@@ -7437,7 +7451,7 @@
             var calculationPanel = document.getElementById('modeForward');
             mode = calculationPanel && !calculationPanel.hidden ? 'forward' : 'reverse';
           }
-          var note = ageFeedback ? '現在の年齢で積立期間を試算します。' : explanation(key, mode, target.value);
+          var note = ageFeedback ? '現在の年齢で積立期間を試算します。' : explanation(key, mode, target.value, target);
           var estimateKey = mode === 'estimate' && /^estLiving(?:Range)?$/.test(key) ? 'living'
             : (mode === 'estimate' && /^estStartAge(?:Range)?$/.test(key)) || (mode === 'reverse' && key === 'rStartAgePreset') ? 'pensionAge' : '';
           var taxScheme = '';
@@ -7447,23 +7461,45 @@
           return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey, taxScheme:taxScheme,
             moneyKey:button ? '' : moneyKey(key, mode), ageFeedback:ageFeedback, target:target} : null;
         }
-        function explanation(key, mode, value) {
+        function explanation(key, mode, value, target) {
           var n = (key || '').replace(/Range$/, '');
           if (!n) return '';
           if (mode === 'estimate') {
-            if (/^(estHousehold|attrSel)$/.test(n)) return '誰と暮らすかで、年金や生活費の目安、使える制度が変わることがあります。';
-            if (/^est(Living|Housing|Rent)/.test(n)) return '生活費や住まいにかかるお金を、老後に使うお金の計算に入れます。';
-            if (/^est(Savings|Retirement)/.test(n)) return '貯金や退職金の見込みを差し引いて、これから備えるお金を出します。';
-            if (/^est(Loan|Care)/.test(n)) return 'ローンの返済や介護にかかるお金を、老後に使うお金の計算に入れます。';
-            if (n === 'estInflation') return '物の値段がどれくらい上がるかをもとに、将来の生活費と年金を見積もります。';
+            if (n === 'estHousehold') return '世帯タイプを変えると、生活費と公的年金がその世帯の初期値に戻ります。ご自身の金額に合わせるなら、詳細設定で調整できます。';
+            if (n === 'attrSel') return '選んだ年金の種類を、ステップ2で使う積立制度や掛金の上限の試算に反映します。';
+            if (n === 'estHousing') return target?.value === 'rented'
+              ? '賃貸を選ぶと家賃を生活費に含めます。住宅ローンは加えません。'
+              : '持ち家を選ぶと家賃は加えません。65歳以降にも住宅ローンが残る場合は、専用の欄で入力できます。';
+            if (n === 'estRent') return '入力した家賃を、賃貸で暮らす場合の生活費に反映します。';
+            if (n === 'estLiving') return 'この月額をもとに、老後に使うお金を試算します。家賃や物価など、選んだ前提も反映します。';
+            if (n === 'estRetirementKokumin') return 'これから受け取る勤務先の退職金の手取りです。貯蓄欄に入れた分や、iDeCo・共済の受取額は重ねて入れません。';
+            if (n === 'estRetirement') return '65歳のときに使える勤務先の退職金の見込みです。同じ金額を貯蓄欄に重ねて入れません。';
+            if (n === 'estSavings') return '65歳のときに用意できている貯蓄を入力します。この欄の金額に、ここからさらに運用益は足しません。';
+            if (/^estLoan/.test(n)) return n === 'estLoanHas' && target?.value === 'no'
+              ? '住宅ローンの返済を、老後の支出に足さない設定にしました。'
+              : '65歳以降に残る返済のうち、試算する期間内の分を老後の支出の合計に足します。毎月の返済額は、物価が上がっても同じとします。';
+            if (n === 'estCare') return !target ? '介護費用を含めるか選べます。'
+              : target.checked ? '世帯の人数に合わせて、介護費の目安を老後の支出に足す設定です。'
+              : '介護費の目安を老後の支出に足さない設定にしました。';
+            if (n === 'estInflation') {
+              var rate = target && target.getAttribute('data-infl');
+              if (rate === '0') return '物価が上がらない前提で試算します。物価による年金の増額も見込みません。';
+              return '物価が上がると、同じ暮らしにも将来はお金がかかります。設定した割合は、ステップ1の試算結果の下で確認できます。';
+            }
             if (n === 'estPeriod') {
               var estimatePeriod = window.__estLast;
               if (estimatePeriod && estimatePeriod.period === null) return '受給期間を1〜35年の整数で入力すると、老後の不足額を試算できます。';
               if (estimatePeriod && estimatePeriod.periodDefaulted) return '受給期間が空欄なので、老後に使うお金と年金を30年分で試算します。';
-              return '老後に使うお金と年金を、何年分で計算するかを設定します。';
+              return '年金をもらい始める年齢から、生活費と年金を何年分で比べるかを決めます。長生きした場合に備えるなら、年数を延ばして比べられます。';
             }
             if (n === 'estStartAge') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
-            if (/^est(Preset|Pension|Corp|Fuka|Fund)/.test(n)) return '年金で、老後に使うお金のうちどれだけ払えるかを計算します。';
+            if (n === 'estPreset') return 'ここで選ぶのは、公的年金の月額の目安です。ご自身の見込みが分かる場合は、金額の欄で調整できます。';
+            if (n === 'estPension') return '65歳から受け取るときの公的年金の月額を入れます。開始年齢を変えると、その条件の月額で試算します。';
+            if (n === 'estCorp') return '老後に受け取る企業年金の月額を入れます。会社が今払う掛金とは別です。';
+            if (n === 'estCorpStartAge') return '企業年金を受け取り始める年齢です。空欄なら公的年金と同じ年齢で試算します。';
+            if (/^estFuka(?:Spouse)?Months$/.test(n)) return '付加保険料を納めた月数を入力すると、将来の年金に付加年金の目安を足します。';
+            if (n === 'estFundPension') return '老後に受け取る国民年金基金の月額です。今払っている掛金とは別です。';
+            if (/^estFund(?:Start|End)Age$/.test(n)) return '国民年金基金を受け取る期間のうち、今回の老後の試算期間と重なる分を足します。';
             if (n === 'estApply') return 'ステップ1で出した金額を、ステップ2の目標に入れました。';
             return /^est/.test(n) ? '老後にいくら必要かを計算するときに使います。' : '';
           }
@@ -7472,27 +7508,71 @@
           if (n[0] !== modeChar) return '';
           n = n.slice(1);
           if (n === 'ActualMonthly' || n === 'Actual') return 'actual';
-          if (n === 'Target') return '老後にあといくら足りないか、毎月いくら貯めればいいかが変わります。';
+          if (n === 'Target') return 'ここに入れるのは、老後の支出から貯蓄・退職金を引いた目標額です。受け取る年金は、このあと試算で差し引きます。';
           if (n === 'StartAgePreset') return '年金をもらい始める年齢を、年金額や何歳から計算するかに使います。';
-          if (n === 'OutInvest') return '制度を使わずに貯める分にも、運用で増える想定を入れるか選びます。';
-          if (n === 'Rate') return '運用でどれくらい増えると見込むかを、毎月必要なお金や積立後の見込みを出すときに使います。';
-          if (/^Ideco(MonthlyFee|InitialFee|HoldingFee)$/.test(n)) return '手数料を入力すると、iDeCoで将来受け取れるお金の見込みに反映します。';
-          if (/^(Paid|OwnIdecoGrowth|SpouseIdecoGrowth)/.test(n)) return '今あるお金と、そのうち運用する分を、65歳のお金の見込みに入れます。';
+          if (n === 'OutInvest') return target?.checked
+            ? '制度の枠に入らない積立にも、選んだ利回りを使います。'
+            : '制度の枠に入らない積立は、運用で増えない前提で試算します。';
+          if (n === 'Rate') return 'この利回りはiDeCo・NISAの運用の試算に使います。「枠外の積立も投資する」を選ぶと、枠外にも使います。';
+          if (n === 'IdecoMonthlyFee') return 'iDeCoに積み立てている間、毎月かかる手数料です。積立後のお金の見込みから差し引きます。';
+          if (n === 'IdecoInitialFee') return 'iDeCoを始めるときに一度だけかかる手数料です。毎月分とは別に試算します。';
+          if (n === 'IdecoHoldingFee') return 'iDeCoの掛金を止めたあとも、口座を持っている間に毎月かかる手数料です。';
+          if (/^(Own|Spouse)IdecoGrowthBalance$/.test(n)) return '先に入れたiDeCo残高のうち、これから運用する分です。今の残高にこの金額を足すわけではありません。';
+          if (/^Paid/.test(n)) return 'すでにある残高を入力します。これから積み立てる掛金とは別に、老後のお金の見込みに入れます。';
           if (key === 'rExitMethod') {
             return value === 'annuity'
               ? '年金は何年かに分けて受け取る方法です。その年の国民年金や厚生年金などと合わせて、公的年金等控除の対象になります。'
               : '一時金はまとめて受け取ります。原則、退職所得控除を引いた残りの半分が税金の計算対象です。ほかの退職金の受取時期などで、控除が減ることがあります。';
           }
-          if (/^(Annuity|CashFlow|Lump|JoinYear|Retirement$|Small(?:Own|Spouse))/.test(n)) return 'いつ、どう受け取るかなどをもとに、受け取るお金と税金を見積もります。';
+          if (n === 'JoinYear') return '加入した年から、受け取るときの退職所得控除の目安を計算します。受け取る順番や加入・勤続期間の重なりに応じた調整は含みません。';
+          if (n === 'Retirement') return '勤務先の退職金の見込みです。ほかに受け取る一時金の税金を見積もるときにも使います。';
+          if (n === 'LumpSpouseAssumeNoDeduction') return target?.checked
+            ? '配偶者の一時金は、退職所得控除を使わない前提で仮試算します。'
+            : '配偶者の一時金を試算するには、使える控除の残りを入力してください。';
+          if (/^Lump(?:Own|Spouse)Deduction$/.test(n)) return '一時金に使える退職所得控除の残りを入れます。退職金の受取額そのものではありません。';
+          if (n === 'AnnuityTaxYear') return '受け取るときの税金に使う制度を選びます。今の掛金による節税の試算とは別です。';
+          if (/^(Annuity|CashFlow).*(?:FirstMonth[s]?|PublicMonths)$/.test(n)) return '受け取りを始める年に何か月分あるかを入れます。年の途中からなら、その年の受取額が変わります。';
+          if (/^(Annuity|CashFlow).*(?:Years|StartAge)$/.test(n)) return '受取の年数と開始時期から、各年の受取額や、その年のほかの年金と重なるかを試算します。';
+          if (/^Annuity(?:Own|Spouse)(?:SalaryIncome|SalaryDeduction|OtherIncome|SocialPremium)$/.test(n)) return '年金を受け取る人ごとに、その年の所得や保険料を入れます。積立中の節税の入力とは別です。';
+          if (/^AnnuitySpouse(?:Pension|Corp|Fund)$/.test(n)) return '配偶者が受け取る年金です。配偶者本人の受取時の税金の試算に使い、本人の年金には足しません。';
+          if (/^CashFlow(?:Spouse)?(?:Ideco|Small)Annual$/.test(n)) return 'まとめて受け取る額ではなく、1年に受け取る額を入れます。';
+          if (/^CashFlow(?:Own|Spouse)Small(?:ClaimType|ClaimAge)$/.test(n)) return '共済金を請求する理由と、その時点の年齢を、分けて受け取れる条件の確認に使います。';
+          if (/^CashFlow(?:Own|Spouse)SmallNetPrincipal$/.test(n)) return '一括分を引く前の共済金を入れます。未返済の貸付や未納の掛金などは引いた額です。';
+          if (/^CashFlow(?:Own|Spouse)SmallLump(?:Tax|Deduction)?$/.test(n)) return '共済金のうち一括で受け取る部分を、分割分と分けて試算します。欄に書いてある額だけを入れてください。';
+          if (/^Small(?:Own|Spouse)Cancellation/.test(n)) return '共済を途中で解約する条件です。通常の共済金とは分けて、税金と手取りを見積もります。';
+          if (/^Small(?:Own|Spouse)Estimate$/.test(n)) return '受け取る予定の共済金の見込みです。今ある共済の残高と重ねて足さないようにします。';
+          if (/^(Annuity|CashFlow|Lump|Small(?:Own|Spouse))/.test(n)) return 'この条件は、受け取る年ごとの金額と税金の目安を計算するときに使います。';
           if (n === 'TaxYear') return '本人の青色申告特別控除の選択肢が変わります。国民年金保険料の試算年は変わりません。';
           if (/NationalPensionPayer$/.test(n)) return '国民年金の保険料は、払った人の税金がどれくらい減るかの計算に入れます。';
-          if (/^(Filing|Income$|Misc$|SpouseIncome$)|(?:NationalPension|SocialPremium)/.test(n)) return '所得や控除を、積み立てている間に税金がどれくらい減るかの計算に使います。';
+          if (n === 'Filing') return '本人の申告方法を、青色申告特別控除を含めた税金の試算に使います。掛金だけで減る税金は別に表示します。';
+          if (n === 'SpouseIncome') return '配偶者本人の年額を入力します。本人の所得と足し合わせず、配偶者自身の節税額の試算に使います。';
+          if (n === 'Income') return 'この年額は本人の節税の試算に使います。給与収入か事業所得かは、入力欄のすぐ上に表示しています。';
+          if (n === 'Misc') return '給与や事業のほかにある所得の年額です。欄の説明に沿って、経費などを引いたあとの額を入れます。';
+          if (/SocialPremium/.test(n)) return '保険料を払う本人・配偶者それぞれの税金の試算に使います。世帯の合計ではなく、欄に書いてある人の分を入れます。';
+          if (/NationalPension/.test(n)) return '国民年金の保険料は、払った人の税金がどれくらい減るかの試算に使います。';
           if (/Kikin|^Fuka$/.test(n)) return '国民年金基金や付加保険料は、毎月の支払いと税金の計算に入れます。貯金には足しません。';
           if (n === 'IdecoFifthAt60') return 'iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が、条件を満たすとiDeCoを続けられる区分です。';
-          if (/Corp(?:Matching|Contrib|Own|Pension)|IdecoFifth|SpouseIdeco/.test(n)) return '会社の年金や加入条件から、iDeCoを使えるか、いくらまで払えるかなどを確認します。';
-          if (/^Nisa/.test(n)) return '毎月積み立てるお金のうち、NISAにいくら回すかの計算に使います。';
-          if (/^Ideco/.test(n)) return 'iDeCoにいくら積み立てるか、将来いくらになるか、税金がいくら減るかを計算します。';
-          if (/^Small/.test(n)) return '共済にいくら払い、将来いくら受け取り、税金がいくら減るかを見積もります。';
+          if (/^(Spouse)?CorpMatching$/.test(n)) return target?.checked
+            ? '企業型DCの掛金を自分のお金で上乗せする人は、この試算ではiDeCoに掛金を回しません。'
+            : '企業型DCに自分の掛金を上乗せしない設定です。iDeCoの上限は勤務先の企業年金などの条件で決まります。';
+          if (/^(Spouse)?CorpContrib$/.test(n)) return '勤務先の企業年金の掛金相当額です。その人のiDeCoの上限の計算に使います。老後に受け取る企業年金の月額ではありません。';
+          if (/^(Spouse)?CorpOwn$/.test(n)) return '企業型DCに自分のお金から上乗せする月額です。その人の節税の試算に使います。会社が出す掛金とは別です。';
+          if (n === 'CorpPension') return '勤務先に企業年金があるかを、その人のiDeCo上限の試算に使います。実際に受け取る年金額はステップ1で入力します。';
+          if (n === 'IdecoFifth') return '60歳以降に国民年金へ任意加入せず、条件を満たしてiDeCoを続ける場合の試算です。';
+          if (n === 'SpouseIdeco') return target?.checked
+            ? '配偶者の分も、配偶者自身の加入条件と掛金の上限で試算します。'
+            : '配偶者の掛金は、この試算の制度への配分に含めない設定です。';
+          if (n === 'NisaAnnualRemaining') return '今年だけ使える残り枠です。枠に入らない分は別の積立に回し、翌年からは通常の年間枠で試算します。';
+          if (n === 'NisaRemaining') return 'これから使えるNISA全体の残り枠です。空欄なら通常の総枠、0円なら残りなしとして試算します。';
+          if (n === 'NisaLimit') return '積立期間全体で、毎月いくらまでNISAに回すかを決めます。今年だけの残り枠とは別です。';
+          if (n === 'NisaUse') return target?.checked
+            ? '残っているNISA枠に積立の一部を回します。積立時に所得税・住民税が減る制度ではありません。'
+            : 'これからの積立はNISAに回さない設定です。';
+          if (n === 'IdecoLimit' || n === 'SmallLimit') return 'この制度に回す月額の上限です。空欄は自動、0円はこの制度には回さない設定です。';
+          if (n === 'IdecoUse' || n === 'SmallUse') return target?.checked
+            ? 'この制度を積立先に加えます。使う掛金は結果欄で確認できます。'
+            : 'これからの積立はこの制度に回さない設定です。';
+          if (n === 'Ideco' || n === 'Small') return 'いま入力した毎月の掛金で、65歳までに積み立てるお金と、掛金で減る税金を見積もります。';
           return mode === 'forward' ? '積み立てたお金と、減る税金の目安を計算するときに使います。' : '老後の目標に届くかを計算するときに使います。';
         }
         function editingText() {
@@ -7546,6 +7626,10 @@
           var keyboardRaised = vp && window.innerHeight - vp.height - vp.offsetTop > 70;
           var canShow = narrow.matches && !editingText() && !keyboardRaised;
           var message = canShow && last && !last.panel.hidden ? last.note : '';
+          // Check the committed period, not the value before a slider or text edit.
+          if (message && last.mode === 'estimate' && /^estPeriod(?:Range)?$/.test(last.target?.id || '')) {
+            message = explanation('estPeriod', 'estimate', last.target.value, last.target);
+          }
           if (message && last.coupleHost && (last.coupleHost.hidden
               || last.coupleHost.dataset.coupleFeedbackStamp !== last.coupleStamp)) message = '';
           if (last && last.note === 'actual' && last.after === undefined) {

@@ -11,7 +11,7 @@ function harness(e={}) {
   const panel={estimate:{id:''},reverse:{id:'modeReverse'},forward:{id:'modeForward'}};
   const control=(mode,id,type='text',tagName='INPUT',attrs={})=>({id,type,tagName,
     closest:s=>s==='[hidden]'?null:s==='button'?(tagName==='BUTTON'?control(mode,id,type,tagName,attrs):null):panel[mode],
-    hasAttribute:n=>Object.hasOwn(attrs,n)});
+    hasAttribute:n=>Object.hasOwn(attrs,n), getAttribute:n=>attrs[n]??null});
   const field=control('reverse','rActualMonthly'), range=control('reverse','rActualRange','range');
   const source={hidden:false,dataset:{},textContent:'この金額を毎月積み立てた場合（受取時の税金を引く前）：毎月の余裕生活費は約10,000円'};
   const row={hidden:true},output={textContent:''},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
@@ -38,13 +38,13 @@ test('reverse actual range commits once after release using the computed numeric
 test('Step 1 fields, unnamed radios, and forward choices display different context',()=>{
   const x=harness();
   const living=x.control('estimate','estLivingRange','range');x.doc.on('change',{target:living});x.flush();
-  assert.match(x.output.textContent,/生活費や住まい/);
+  assert.match(x.output.textContent,/この月額をもとに、老後に使うお金/);
   const tax=x.control('forward','','radio');tax.name='fFiling';x.doc.on('change',{target:tax});x.flush();
-  assert.match(x.output.textContent,/積み立てている間に税金/);
+  assert.match(x.output.textContent,/青色申告特別控除を含めた税金/);
   const rx=x.control('reverse','rAnnuityOwnSalaryIncome');x.doc.on('change',{target:rx});x.flush();
-  assert.match(x.output.textContent,/受け取るお金と税金/);
+  assert.match(x.output.textContent,/年金を受け取る人ごとに、その年の所得や保険料/);
   const dynamic=x.control('reverse','rSpouseCorpMatching','checkbox');x.doc.on('change',{target:dynamic});x.flush();
-  assert.match(x.output.textContent,/iDeCoを使えるか/);
+  assert.match(x.output.textContent,/iDeCoの上限は勤務先の企業年金/);
 });
 test('text feedback is hidden until focus and the software keyboard close',()=>{
   const x=harness();
@@ -69,8 +69,17 @@ test('approved calculation buttons update feedback but automatic apply and navig
   const x=harness();const apply=x.control('estimate','estApply','button','BUTTON');
   x.doc.on('click',{target:apply,isTrusted:false});x.flush();assert.ok(x.row.hidden);
   x.doc.on('click',{target:x.control('estimate','','button','BUTTON',{'data-infl':'0.02'})});x.flush();
-  assert.match(x.output.textContent,/物の値段/);
+  assert.match(x.output.textContent,/物価が上がると、同じ暮らし/);
   x.doc.on('click',{target:x.control('forward','tabForward','button','BUTTON')});x.flush();assert.ok(x.row.hidden);
+});
+test('zero inflation and care opt-out explain the committed assumptions',()=>{
+  const x=harness();
+  x.doc.on('click',{target:x.control('estimate','','button','BUTTON',{'data-infl':'0'})});x.flush();
+  assert.match(x.output.textContent,/物価による年金の増額も見込みません/);
+  const care=x.control('estimate','estCare','checkbox');care.checked=true;
+  x.doc.on('change',{target:care});x.flush();assert.match(x.output.textContent,/人数に合わせて/);
+  care.checked=false;
+  x.doc.on('change',{target:care});x.flush();assert.match(x.output.textContent,/足さない設定/);
 });
 test('clearing actual and switching layout do not restore old guidance',()=>{
   const x=harness();x.doc.on('change',{target:x.range});x.flush();assert.ok(!x.row.hidden);
