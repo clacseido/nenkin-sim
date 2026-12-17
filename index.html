@@ -80,6 +80,15 @@
         line-height: 1.28; margin: 0 0 18px; letter-spacing: -.02em;
       }
       .hero-title-part, .hero-question { display: inline-block; }
+      .hero-title-part:first-of-type { display: inline-flex; align-items: baseline; }
+      .hero-owl {
+        display: inline-block; flex: none; align-self: center;
+        width: clamp(24px, .8em, 38px); height: clamp(24px, .8em, 38px);
+        margin-inline-end: clamp(6px, .22em, 12px); border-radius: 50%;
+        background: center / cover no-repeat url("icon-192.png");
+      }
+      @media screen and (max-width: 349px) { .hero-owl { display: none; } }
+      @media print { .hero-owl { display: none; } }
       .lead { color: var(--muted); font-size: 15.5px; margin: 0 auto; max-width: 44em; line-height: 1.85; text-align: left; }
       .lead strong { color: var(--ink); }
 
@@ -552,6 +561,7 @@
         border: 1.5px solid var(--line-strong); border-radius: 8px;
         box-shadow: var(--shadow);
       }
+      header h1 { font-weight: 900; }
       header h1, .panel h2 {
         font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
         letter-spacing: .01em;
@@ -904,7 +914,7 @@
     <div class="wrap">
       <header>
         <a class="kicker" href="https://note.com/clacseido" target="_blank" rel="noopener">くらしの制度メモ</a>
-        <h1 aria-label="老後資金シミュレーター"><span class="hero-title-part">老後資金</span><wbr /><span class="hero-title-part">シミュレーター</span></h1>
+        <h1 aria-label="老後資金シミュレーター"><span class="hero-title-part"><span class="hero-owl" aria-hidden="true"></span>老後資金</span><wbr /><span class="hero-title-part">シミュレーター</span></h1>
         <p class="h1-sub"><span class="hero-question">老後にあといくら必要？</span> <span class="hero-question">毎月いくら貯めればいい？</span></p>
         <div class="usage-fold-row">
         <details class="fold" id="usageFold">
