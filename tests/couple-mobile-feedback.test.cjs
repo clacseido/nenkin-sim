@@ -24,7 +24,7 @@ test('no change, zero and not-yet-calculated are not confused',()=>{
 });
 test('mobile mini results update from the same rightPlan, and restore the original summary on close',()=>{
  assert.match(html,/id="msCoupleResults"[^>]*hidden/);
- assert.match(html,/#mobileSummary\[data-couple-preview\] > \.ms-row:not\(#msCoupleResults\)/);
+ assert.match(html,/#mobileSummary\[data-couple-preview\] > \.ms-normal/);
  assert.match(script,/main\('msCoupleResults'\)\.hidden=!active/);
  assert.ok(script.includes("main('msCoupleShortage').textContent=value ? (value.shortage!==null ? yen(value.shortage):'積立額 未入力') : '—'"));
 });

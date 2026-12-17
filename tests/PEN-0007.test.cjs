@@ -24,6 +24,7 @@ function buildPrintSheet(blue, contribution, outInvest = false) {
     rAnnuitySpouseCorpField: { hidden: true },
     rAnnuitySpouseFundField: { hidden: true },
     rSpouseIdecoGrowthField: { hidden: true },
+    rPaidSpouseFields: { hidden: true },
     rAnnuityYearsWrap: { hidden: true },
     rLumpOwnInputs: { hidden: true },
     rOwnSocialPremiumField: { hidden: true },
