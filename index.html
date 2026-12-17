@@ -7702,7 +7702,8 @@
           if ((info.moneyKey || info.ageFeedback) && !moneyGesture && last && last.moneyBefore
             && last.moneyKey === info.moneyKey && last.ageFeedback === info.ageFeedback
             && last.mode === info.mode && (last.moneyAfter === moneyStamp(info.mode)
-              || (info.moneyKey === 'estRetirementKokumin' && last.target === info.target && last.moneyAfter === undefined))) return;
+              || (last.target === info.target && last.moneyAfter === undefined
+                && (info.moneyKey === 'estRetirementKokumin' || info.target.id === 'estSavingsRange')))) return;
           if ((info.moneyKey || info.ageFeedback) && moneyGesture && moneyGesture.target === info.target) {
             info.moneyBefore = moneyGesture.before;
             info.ageHouseholdChoice = moneyGesture.ageHouseholdChoice;

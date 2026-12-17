@@ -359,3 +359,39 @@ test('changing income to trigger zero iDeCo saving explains the distinction even
   x.doc.on('change',{target:t});x.flush();
   assert.doesNotMatch(x.output.textContent,/今払う税金は減りません/);
 });
+
+test('PEN-9002 savings drag or tap preserves before/after through a trailing range change',()=>{
+  const x=harness(), savings=x.control('estimate','estSavingsRange','range');
+  const begin=(id)=>x.doc.on('pointerdown',{target:savings,pointerId:id});
+  const amount=(v)=>{savings.value=String(v);x.doc.on('input',{target:savings},()=>moneyState(x,'estimate',{shortfall:50000000-v,available:v,target:75000000-v}));};
+  const end=(id)=>x.doc.on('pointerup',{target:savings,pointerId:id});
+  const change=()=>x.doc.on('change',{target:savings});
+  moneyState(x,'estimate',{shortfall:50000000,available:0,target:75000000});
+  begin(1);amount(5000000);amount(10000000);x.flush();
+  assert.ok(x.row.hidden);
+  end(1);change();x.flush();
+  assert.match(x.output.textContent,/老後に足りないお金の合計：5,000万円 → 4,000万円/);
+  assert.match(x.output.textContent,/貯金・退職金の合計：0円 → 1,000万円/);
+  // While a prior timer is still pending, the second action must use its own starting figures.
+  begin(2);amount(15000000);end(2);change();
+  begin(3);amount(22000000);change();end(3);change();x.flush();
+  assert.match(x.output.textContent,/老後に足りないお金の合計：3,500万円 → 2,800万円/);
+  const last=x.output.textContent;
+  begin(4);end(4);x.flush();assert.equal(x.output.textContent,last);
+});
+
+test('PEN-9002 cancelled savings drag does not publish a false delta; trusted keyboard recovers',()=>{
+  const x=harness(), savings=x.control('estimate','estSavingsRange','range');
+  moneyState(x,'estimate',{shortfall:50000000,available:0,target:75000000});
+  x.doc.on('pointerdown',{target:savings,pointerId:1});
+  savings.value='5000000';
+  x.doc.on('input',{target:savings},()=>moneyState(x,'estimate',{shortfall:45000000,available:5000000,target:70000000}));
+  x.doc.on('pointercancel',{target:savings,pointerId:1});
+  x.doc.on('change',{target:savings});x.flush();
+  assert.ok(x.row.hidden);
+  x.doc.on('keydown',{target:savings,key:'Home'});
+  savings.value='0';
+  x.doc.on('input',{target:savings},()=>moneyState(x,'estimate',{shortfall:50000000,available:0,target:75000000}));
+  x.doc.on('change',{target:savings});x.flush();
+  assert.match(x.output.textContent,/貯金・退職金の合計：500万円 → 0円/);
+});
