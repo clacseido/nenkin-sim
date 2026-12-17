@@ -211,6 +211,13 @@
         border: 1px solid var(--warn-line); border-radius: 12px; padding: 10px 14px;
       }
       .warn.show { display: block; }
+      /* Only actionable input errors; ordinary shortfalls and print keep their own colors. */
+      @media screen {
+        :root { --calc-input-error: #9a4200; }
+        [data-calc-input-error], #estPeriodError, #rPrerequisite, #fPeriodPrerequisite, #msPrerequisite {
+          color: var(--calc-input-error) !important;
+        }
+      }
       .input-row #estPeriod[aria-invalid="true"] { border-color: var(--warn-ink); }
       .est-result[data-period-invalid] .est-period-unit { display: none; }
       .monthly-total {
@@ -2399,6 +2406,35 @@
         var SOCIAL_RATE_EMP = 0.0495 + 0.0081 + 0.0915 + 0.0050;
 
         var $ = function (id) { return document.getElementById(id); };
+        function markInputError(node, active) {
+          if (node) node.toggleAttribute("data-calc-input-error", Boolean(active));
+        }
+        // Highlight only the actionable part of an existing, text-only explanation.
+        function accentInputReason(node, reasons) {
+          if (!node) return;
+          var text = node.textContent;
+          var parts = (Array.isArray(reasons) ? reasons : [reasons]).filter(function(reason) {
+            return reason && text.includes(reason);
+          });
+          var whole = parts.includes(text);
+          markInputError(node, whole);
+          if (whole || !parts.length) {
+            if (node.querySelector("span[data-calc-input-error]")) node.textContent = text;
+            return;
+          }
+          var chunks = [], offset = 0;
+          parts.sort(function(a,b){ return text.indexOf(a) - text.indexOf(b); });
+          parts.forEach(function(reason) {
+            var at = text.indexOf(reason, offset);
+            if (at < 0) return;
+            var span = document.createElement("span");
+            markInputError(span, true);
+            span.textContent = reason;
+            chunks.push(text.slice(offset, at), span);
+            offset = at + reason.length;
+          });
+          node.replaceChildren(...chunks, text.slice(offset));
+        }
         var fmt = function (n) {
           var v = Math.round(n);
           if (Math.abs(v) >= 1000000) {
@@ -2814,6 +2850,7 @@
             else animateNum($(id), amount);
           }
           var ownStatus = renderEstShortfall(e, state.inflation);
+          ["estOwn","estOwnReal"].forEach(function(id){ markInputError($(id), !ownStatus.valid); });
           $("estApply").disabled = !e.inputsValid;
           if (!e.inputsValid) $("estApplied").hidden = true;
           $("estOwn").dataset.moneyFeedback = ownStatus.valid ? JSON.stringify({
@@ -3010,11 +3047,21 @@
         function matchingInputInvalid() {
           return usesMatching() && (state.corpOwn + state.corpContrib > IDECO_MAX_K2);
         }
+        var matchingLimitIssue = "企業年金の掛金相当額とマッチング拠出額の合計が上限を超えています。金額を確認してください。マッチング拠出による節税額は計算していません。";
+        function accentMatchingReasons(prefix) {
+          var reason = matchingInputInvalid() ? matchingLimitIssue : "";
+          ["CorpCapHint","IdecoHint","IdecoWarn","TaxNote","IdecoCapNote"].forEach(function (key) {
+            accentInputReason($(prefix + key), reason);
+          });
+          var spouseIssue = state.household === "couple_both_emp" && state.spouseCorpMatching &&
+            state.spouseCorpOwn + state.spouseCorpContrib > IDECO_MAX_K2;
+          markInputError($(prefix + "SpouseMatchingHint"), spouseIssue);
+        }
         function matchingHint() {
           if (!usesMatching()) return "";
           var hint = "本人が企業型DCのマッチング拠出を選択しているため、本人のiDeCoは月0円で計算します。";
           if (spouseIdecoCap() > 0) hint += "配偶者のiDeCo枠は別です（上限 月" + fmt(spouseIdecoCap()) + "円）。";
-          if (matchingInputInvalid()) return hint + " 企業年金の掛金相当額とマッチング拠出額の合計が上限を超えています。金額を確認してください。マッチング拠出による節税額は計算していません。";
+          if (matchingInputInvalid()) return hint + " " + matchingLimitIssue;
           if (matchingMonthly() <= 0) return hint + " マッチング拠出額が未入力のため、その節税額は計算していません。";
           return hint + " マッチング拠出は所得控除に反映し、追加で積み立てる額・積立見込額・受取時の税額には含めません。";
         }
@@ -4045,6 +4092,7 @@
             $(cancellationId + "Fields").hidden = !cancellation;
             $(cancellationId + "TemporaryFields").hidden = !before65;
             $(prefix + "TemporaryIncomeResult").textContent = before65 ? temporaryIncomeEstimate(cancellationId) : "";
+            markInputError($(prefix + "TemporaryIncomeResult"), before65 && cancellationFeedback[(prefix === "rSmallOwn" ? "own" : "spouse") + "Tax"] == null);
             var amount = visible ? readExitAmount(estimateId, Infinity) : null;
             var invalidEstimate = visible && amount === null && $(estimateId).value.trim() !== "";
             if (!cancellation || before65) return { amount: amount, cancellation: false, note: "", invalid: invalidEstimate };
@@ -4073,6 +4121,9 @@
             smallEstimateNote += " 共済金の見込み額は0円以上の整数で入力してください。入力を確認できない欄は、掛金から概算します。";
           }
           $("rSmallEstimateNote").textContent = smallEstimateNote || (hasSmallEstimate ? "入力した共済金見込みを使用します。空欄の人は掛金から概算します。" : "");
+          accentInputReason($("rSmallEstimateNote"), [ownSmallEstimate, spouseSmallEstimateInput]
+            .filter(function(item){ return item.cancellation && item.invalid; })
+            .map(function(item){ return item.note; }));
           var months = (65 - age) * 12;
           var spouseHasSeparateTax = spouseTaxAttr() !== null;
           $("rPaidSpouseFields").hidden = !spouseHasSeparateTax;
@@ -4095,6 +4146,7 @@
             ? "残高は0円以上の整数で入力してください。確認できない欄は試算に入れていません。"
             : "今の残高の合計：" + fmt(grossBalance) + "円"
               + (grossBalance === paidTotal ? "。" : "。同じ人の共済の受取見込みを使うため、共済の今の残高は重ねて足しません。");
+          markInputError($("rPaidTotalSummary"), currentInvalid);
           $("rSpouseIdecoGrowthField").hidden = !spouseHasSeparateTax;
           var hasOwnGrowthInput = $("rOwnIdecoGrowthBalance").value.trim() !== "";
           var hasSpouseGrowthInput = spouseHasSeparateTax && $("rSpouseIdecoGrowthBalance").value.trim() !== "";
@@ -4290,6 +4342,7 @@
           paidGrowthNote.textContent = growthBalanceInvalid
             ? "今から運用する額は、それぞれのiDeCoの今の残高以下で入力してください。入力を確認できるまで、今の残高には運用益を加えません。"
             : growthBalance > 0 ? "運用するiDeCo残高は約" + fmt(growthBalance) + "円、65歳時点の現在残高分の見込みは合計約" + fmt(actualPaidAt65) + "円です。" : "";
+          markInputError(paidGrowthNote, growthBalanceInvalid);
           if ((ownGrowthBalance > 0 && ownHoldingFee > 0) || (spouseGrowthBalance > 0 && spouseHoldingFee > 0)) {
             paidGrowthNote.textContent += " すでに拠出が止まっているiDeCoの残高から、口座管理手数料を1人月" + fmt(idecoFees.holding) + "円差し引きます。";
           }
@@ -4580,6 +4633,9 @@
           var spouseLumpBasisShort = "控除なしで仮に試算（配偶者分）";
           var receiptTaxMissing = "受取時の税金が未計算のため。";
           var receiptShareNote = "";
+          // Keep input errors separate from unsupported cases, even when a later validation wins.
+          var inputReasons = new Set();
+          function receiptInputReason(text) { inputReasons.add(text); return text; }
           var ownDeductionDetail = ownDeductionEntered ? "本人は入力した控除残額を使用。"
             : "本人の控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円"
               + (retirementAmt > 0 ? "から退職金の見込額 " + fmt(retirementAmt) + "円を差し引いて概算。" : "を使用。")
@@ -4592,17 +4648,17 @@
             var spouseLumpDeduction = spouseFrame > 0 && !assumeSpouseLumpNoDeduction
               ? readExitAmount("rLumpSpouseDeduction", Infinity) : 0;
             if (ownFrame > 0 && remainDed === null) {
-              receiptShareNote = "本人の退職所得控除の残額を0円以上の整数で入力してください。";
+              receiptShareNote = receiptInputReason("本人の退職所得控除の残額を0円以上の整数で入力してください。");
             } else if (ownSmallEstimate.cancellation && expectedOwnSmall > 0 && !ownDeductionEntered) {
-              receiptShareNote = "任意解約の手当金を含む一時金に使える、本人の退職所得控除の残額を入力してください。";
+              receiptShareNote = receiptInputReason("任意解約の手当金を含む一時金に使える、本人の退職所得控除の残額を入力してください。");
             } else if (ownFrame > 0 && !ownDeductionEntered && earlyMixedDeduction) {
-              receiptShareNote = "iDeCoと小規模企業共済の拠出期間が異なる可能性があるため、本人の一時金に使える退職所得控除の残額を入力してください。";
+              receiptShareNote = receiptInputReason("iDeCoと小規模企業共済の拠出期間が異なる可能性があるため、本人の一時金に使える退職所得控除の残額を入力してください。");
             } else if (ownFrame > 0 && !ownDeductionEntered && missingEarlyJoinYear) {
-              receiptShareNote = "iDeCoに加入した年を拠出終了年以前の西暦4桁で入力するか、本人の退職所得控除の残額を入力してください。";
+              receiptShareNote = receiptInputReason("iDeCoに加入した年を拠出終了年以前の西暦4桁で入力するか、本人の退職所得控除の残額を入力してください。");
             } else if (spouseLumpDeduction === null) {
               receiptShareNote = spouseDeductionPrompt = blankSpouseLumpDeduction
-                ? "配偶者の控除残額を入力してください。分からなければ「控除なしで仮に試算する」を選べます。"
-                : "配偶者の控除残額を0円以上の整数で入力してください。";
+                ? receiptInputReason("配偶者の控除残額を入力してください。分からなければ「控除なしで仮に試算する」を選べます。")
+                : receiptInputReason("配偶者の控除残額を0円以上の整数で入力してください。");
             } else {
               var ownLumpTax = ownFrame > 0 ? lumpSumTax(ownFrame, remainDed) : 0;
               var spouseLumpTax = lumpSumTax(spouseFrame, spouseLumpDeduction);
@@ -4622,7 +4678,7 @@
           if (separateAnnuity && !useCashFlow) {
             if (!spousePension) {
               annuityTaxTotal = null;
-              receiptShareNote = "配偶者分の年金月額と内訳を、世帯の年金月額の範囲内で入力してください。";
+              receiptShareNote = receiptInputReason("配偶者分の年金月額と内訳を、世帯の年金月額の範囲内で入力してください。");
             } else {
               var spouseAnnualFrame = spouseFrame / annuityYears;
               var ownAnnuityTax = annuityTaxOverYears(ownPension, annualFrame - spouseAnnualFrame, annuityStart, annuityYears, ownReceiptIncome);
@@ -4634,11 +4690,11 @@
           }
           if (exitMethod === "annuity" && frameAmount > 0 && !validAnnuityYears) {
             annuityTaxTotal = null;
-            receiptShareNote = "iDeCoの年金受取期間は5〜20年の整数で入力してください。";
+            receiptShareNote = receiptInputReason("iDeCoの年金受取期間は5〜20年の整数で入力してください。");
           }
           if (exitMethod === "annuity" && frameAmount > 0 && !validAnnuityStart) {
             annuityTaxTotal = null;
-            receiptShareNote = "iDeCoの受取開始年齢は現在の年齢以降、かつ60〜74歳の整数で入力してください。";
+            receiptShareNote = receiptInputReason("iDeCoの受取開始年齢は現在の年齢以降、かつ60〜74歳の整数で入力してください。");
           }
           if (exitMethod === "annuity" && !useCashFlow && annuityTaxTotal !== null) {
             var ownSmallUpper = ownSmallFV + ownSmallBalance;
@@ -4673,17 +4729,17 @@
               var lump = combined ? readExitAmount(prefix + "Lump", Number.MAX_SAFE_INTEGER) : 0;
               var result = { annual: 0, lump: 0, lumpTax: 0, error: "", note: "" };
               if (!combined && (taxEntered || deductionEntered)) {
-                result.error = label + "の一括受取額を入力してください。";
+                result.error = receiptInputReason(label + "の一括受取額を入力してください。");
               } else if (combined && (lump === null || lump < 300000)) {
-                result.error = label + "の一括分は30万円以上の整数で入力してください。";
+                result.error = receiptInputReason(label + "の一括分は30万円以上の整数で入力してください。");
               } else if ((combined || annualInput !== 0) && !Number.isFinite(totalPrincipal)) {
-                result.error = label + "の分割前の共済金を0円以上の整数で入力してください。";
+                result.error = receiptInputReason(label + "の分割前の共済金を0円以上の整数で入力してください。");
               } else if (combined && principalInput === "" && smallStart !== 65) {
-                result.error = label + "は65歳以外で受け取る場合、その時点の共済金の総額を入力してください。";
+                result.error = receiptInputReason(label + "は65歳以外で受け取る場合、その時点の共済金の総額を入力してください。");
               } else if (combined && totalPrincipal - lump < 3000000) {
-                result.error = label + "の分割分は300万円以上です。一括分を差し引いた後の額を確認してください。";
+                result.error = receiptInputReason(label + "の分割分は300万円以上です。一括分を差し引いた後の額を確認してください。");
               } else if (combined && annualInput === 0) {
-                result.error = label + "の分割受取年額は空欄にするか、確認した年額を入力してください。";
+                result.error = receiptInputReason(label + "の分割受取年額は空欄にするか、確認した年額を入力してください。");
               }
               if (result.error || annualInput === 0) return result;
               var principal = totalPrincipal - lump;
@@ -4696,13 +4752,13 @@
               var claimAge = $(prefix + "ClaimAge").value.trim() === "" ? smallStart : readExitAmount(prefix + "ClaimAge", 110);
               var claimType = $(prefix + "ClaimType").value;
               if (claimAge === null || claimAge > smallStart) {
-                result.error = label + "は、受取開始年齢以下の整数で請求事由が生じた時点の年齢を入力してください。";
+                result.error = receiptInputReason(label + "は、受取開始年齢以下の整数で請求事由が生じた時点の年齢を入力してください。");
               } else if (claimAge < 60) {
                 result.error = label + "の小規模企業共済は、請求事由が生じた時点で60歳以上の場合に分割で受け取れます。";
               } else if (claimType === "ineligible") {
                 result.error = label + "の小規模企業共済は、死亡による請求を除く共済金A・共済金Bの場合に分割で受け取れます。";
               } else if (claimType !== "eligible") {
-                result.error = label + "の共済金の種類を確認してください。分割は死亡以外の共済金A・Bが対象です。";
+                result.error = receiptInputReason(label + "の共済金の種類を確認してください。分割は死亡以外の共済金A・Bが対象です。");
               } else if (principal < 3000000) {
                 result.error = label + "の分割前の共済金が300万円に届かず、受取時の税金は計算していません。";
               } else {
@@ -4713,7 +4769,7 @@
                     if (deduction !== null) tax = lumpSumTax(lump, deduction);
                   }
                   if (tax === null) {
-                    result.error = label + "の退職所得控除額か、一括分で増える税額を0円以上の整数で入力してください。";
+                    result.error = receiptInputReason(label + "の退職所得控除額か、一括分で増える税額を0円以上の整数で入力してください。");
                     return result;
                   }
                   result.lump = lump;
@@ -4741,21 +4797,21 @@
               : { annual: 0, lump: 0, lumpTax: 0, error: "", note: "" };
             if (!Number.isInteger(idecoStart) || idecoStart < 60 || idecoStart < age || idecoStart > 74
               || !Number.isInteger(smallStart) || smallStart < 60 || smallStart < age || smallStart > 110) {
-              receiptShareNote = "受取開始年齢は現在の年齢以降で、iDeCoは60〜74歳、共済は60〜110歳の整数で入力してください。";
+              receiptShareNote = receiptInputReason("受取開始年齢は現在の年齢以降で、iDeCoは60〜74歳、共済は60〜110歳の整数で入力してください。");
             } else if (smallStart < 65 && actSmall > 0) {
-              receiptShareNote = "65歳前に小規模企業共済を受け取る場合は、共済の追加掛金を0円にして試算してください。";
+              receiptShareNote = receiptInputReason("65歳前に小規模企業共済を受け取る場合は、共済の追加掛金を0円にして試算してください。");
             } else if (smallStart < 65 && ((cashFlowBlank[1] && expectedOwnSmall > 0 && $("rCashFlowOwnSmallNetPrincipal").value.trim() === "")
               || (cashFlowBlank[3] && expectedSpouseSmall > 0 && $("rCashFlowSpouseSmallNetPrincipal").value.trim() === ""))) {
-              receiptShareNote = "65歳前の共済金を試算する場合は、その開始年齢での分割受取年額を入力してください。";
+              receiptShareNote = receiptInputReason("65歳前の共済金を試算する場合は、その開始年齢での分割受取年額を入力してください。");
             } else if (cashFlow.includes(null) || !spousePension || !Number.isInteger(idecoYears) || idecoYears < 5 || idecoYears > 20 || (smallYears !== 10 && smallYears !== 15)) {
-              receiptShareNote = "受取年額は0円以上の整数、iDeCoの受取期間は5〜20年で入力してください。夫婦の場合は配偶者の年金月額と内訳も入力してください。";
+              receiptShareNote = receiptInputReason("受取年額は0円以上の整数、iDeCoの受取期間は5〜20年で入力してください。夫婦の場合は配偶者の年金月額と内訳も入力してください。");
             } else if (ownSmallInstallment.error || spouseSmallInstallment.error) {
               receiptShareNote = ownSmallInstallment.error || spouseSmallInstallment.error;
             }
             if (idecoFirstMonths === null) {
-              receiptShareNote = "iDeCoの開始年の受取月数は、0〜12の整数で入力してください。";
+              receiptShareNote = receiptInputReason("iDeCoの開始年の受取月数は、0〜12の整数で入力してください。");
             } else if (![1, 3, 5, 7, 9, 11].includes(smallFirstMonth)) {
-              receiptShareNote = "小規模企業共済の初回支給月は、1・3・5・7・9・11月から指定してください。";
+              receiptShareNote = receiptInputReason("小規模企業共済の初回支給月は、1・3・5・7・9・11月から指定してください。");
             }
             if (receiptShareNote) {
               annuityTaxTotal = null;
@@ -4809,19 +4865,19 @@
           }
           if (exitMethod === "annuity" && annuityIncomes.includes(null)) {
             annuityTaxTotal = null;
-            receiptShareNote = "年金受取期間中の給与所得とその他の所得は、0円以上の整数で入力してください。";
+            receiptShareNote = receiptInputReason("年金受取期間中の給与所得とその他の所得は、0円以上の整数で入力してください。");
           } else if (annuityFirstMonths === null) {
             annuityTaxTotal = null;
-            receiptShareNote = "iDeCoの開始年の受取月数は、0〜12の整数で入力してください。";
+            receiptShareNote = receiptInputReason("iDeCoの開始年の受取月数は、0〜12の整数で入力してください。");
           } else if (annuityPublicMonths.includes(null)) {
             annuityTaxTotal = null;
-            receiptShareNote = "公的年金の開始年の月数は、0〜12の整数で入力してください。";
+            receiptShareNote = receiptInputReason("公的年金の開始年の月数は、0〜12の整数で入力してください。");
           } else if (annuitySocialPremiums.includes(null)) {
             annuityTaxTotal = null;
-            receiptShareNote = "年金受取期間中の社会保険料控除額は、0円以上の整数で入力してください。";
+            receiptShareNote = receiptInputReason("年金受取期間中の社会保険料控除額は、0円以上の整数で入力してください。");
           } else if (annuitySalaryDeductions.includes(null)) {
             annuityTaxTotal = null;
-            receiptShareNote = "令和9年分の試算で給与所得がある場合は、給与所得控除額を1円以上195万円以下の整数で入力してください。";
+            receiptShareNote = receiptInputReason("令和9年分の試算で給与所得がある場合は、給与所得控除額を1円以上195万円以下の整数で入力してください。");
           }
           var hasSmallReceipt = ownSmallFV + ownSmallBalance > 0 || spouseSmallFV + spouseSmallBalance > 0
             || (useCashFlow && ["rCashFlowSmallAnnual", "rCashFlowOwnSmallNetPrincipal", "rCashFlowOwnSmallLump"].concat(
@@ -4831,7 +4887,7 @@
             annuityTaxTotal = cashFlowTotal = null;
             if (!receiptShareNote || (useCashFlow && ![10, 15].includes(Number(cashFlowSmallYearsInput)))) receiptShareNote = canSetAnnuityYears
               ? "この世帯設定では、小規模企業共済を分割で受け取る場合の税金と手取りは未試算です。iDeCoの受取年数は共済に使いません。"
-              : "共済を分けて受け取る場合は、受取の詳細で共済の分割期間（10年か15年）を選んでください。それまでは税金と手取りは未試算です。";
+              : receiptInputReason("共済を分けて受け取る場合は、受取の詳細で共済の分割期間（10年か15年）を選んでください。それまでは税金と手取りは未試算です。");
           }
           if ((annuityTaxTotal !== null && !Number.isFinite(annuityTaxTotal)) ||
               (cashFlowTotal !== null && !Number.isFinite(cashFlowTotal))) {
@@ -4841,18 +4897,20 @@
           exitTax = exitMethod === "lump" ? lumpTax : annuityTaxTotal;
           if (invalidCancellation) {
             exitTax = null;
-            receiptShareNote = "任意解約の解約手当金を試算するため、受取見込みの入力を確認してください。";
+            receiptShareNote = receiptInputReason("任意解約の解約手当金を試算するため、受取見込みの入力を確認してください。");
           } else if (exitMethod === "annuity" && hasCancellationPayout) {
             exitTax = null;
             receiptShareNote = "任意解約の解約手当金は一括で受け取ります。受取方法を一時金にすると税額を試算できます。";
           } else if (growthBalanceInvalid) {
             exitTax = null;
-            receiptShareNote = "運用に回すiDeCo残高の入力を確認してください。";
+            receiptShareNote = receiptInputReason("運用に回すiDeCo残高の入力を確認してください。");
           } else if (currentInvalid) {
             exitTax = null;
-            receiptShareNote = "今の残高の入力を確認してください。";
+            receiptShareNote = receiptInputReason("今の残高の入力を確認してください。");
           }
           $("rAnnuitySharesNote").textContent = receiptShareNote;
+          var receiptInputError = exitTax === null && inputReasons.has(receiptShareNote);
+          markInputError($("rAnnuitySharesNote"), receiptInputError);
           document.querySelectorAll('input[name="rExitMethod"]').forEach(function (el) { el.disabled = !canChooseReceipt; });
           var exitHintEl = $("rExitDisabledHint");
           if (exitHintEl) exitHintEl.hidden = canChooseReceipt;
@@ -4912,6 +4970,7 @@
             if (periodBasis.textContent !== periodBasisText) periodBasis.textContent = periodBasisText;
           }
           $("rMainResults").toggleAttribute("data-step1-invalid", !e.inputsValid);
+          ["rPeriodSync","rPeriodBasis"].forEach(function(id){ markInputError($(id), e.period === null); });
           $("rPrerequisite").hidden = e.inputsValid;
           var prerequisiteMessage = e.inputNotice + "入力がそろうと試算が表示されます。";
           if ($("rPrerequisite").textContent !== prerequisiteMessage) $("rPrerequisite").textContent = prerequisiteMessage;
@@ -4926,6 +4985,7 @@
             $("rTargetReview").hidden = e.inputsValid;
             $("rTargetSource").toggleAttribute("hidden", !e.inputsValid);
           }
+          ["rShortfall","rTargetOverview","rGapText"].forEach(function(id){ markInputError($(id), !targetValid); });
           var receiptPlacement = $("rSmallReceiptPlacement");
           var placement = targetValid ? smallReceiptPlacement([
             {label:"本人", estimate:ownSmallEstimate, balance:currentOwnSmall},
@@ -4937,6 +4997,7 @@
             ? JSON.stringify([target, actualMonthly, difference, Boolean(hasActual)]) : "";
           renderActualOutcome(hasActual, targetValid, difference, periodYears, state.inflation);
           if (!e.inputsValid && hasActual) $("rActualOutcome").textContent = e.inputNotice;
+          markInputError($("rActualOutcome"), hasActual && !targetValid);
           $("rHeroSub").innerHTML = "目標額 <b>" + fmt(target) + "円</b> − 年金でまかなえる額 <b>" + fmt(base) + "円</b>"
             + (paidTotal > 0 ? " − " + (growthBalance > 0 ? "現在の残高の65歳時点の見込み" : "現在の残高") + " <b>" + fmt(paidAt65) + "円</b>" : "");
           var san = $("rStartAgeNote");
@@ -5192,6 +5253,11 @@
             if (receiptJump.textContent !== receiptJumpLabel) receiptJump.textContent = receiptJumpLabel;
           }
           $("rExitDetail").textContent = exitDetail; var inlineEl = $("rExitTaxInline"); if (inlineEl) inlineEl.textContent = (exitTax === null ? "受取時の税金は計算していません。" : "受取時の税金の目安：約" + fmt(exitTax) + "円。") + exitDetail;
+          accentInputReason($("rExitDetail"), receiptInputError ? receiptShareNote : "");
+          accentInputReason(inlineEl, receiptInputError ? receiptShareNote : "");
+          ["rExitTax","rTaxBenefit","rProjectedNet","rNetGap","rTaxBenefitDetail","rProjectedNetBasis","rNetGapBasis"].forEach(function(id){
+            markInputError($(id), receiptInputError);
+          });
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
           var netBasisText = exitTax === null ? receiptTaxMissing : spouseLumpAssumptionUsed ? spouseLumpBasisShort : "";
           ["rProjectedNetBasis", "rNetGapBasis"].forEach(function (id) {
@@ -5342,6 +5408,7 @@
               adv.innerHTML = "";
             }
           }
+          accentMatchingReasons("r");
 
           if (currentMode === "reverse") {
             $("taxCalculationDetails").hidden = e.period === null;
@@ -5484,6 +5551,7 @@
             ? "配偶者分の掛金（年" + fmt(tb.spouseContribution) + "円）は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算しています。" + (state.spouseIncome <= 0 ? "配偶者の所得が0円のため、配偶者分の節税は0円です。配偶者の所得を入れると反映します。" : "") + (spouseTaxAttr() === "self" ? "青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。" : "")
             : "";
           if (fTaxNote && usesMatching()) fTaxNote.textContent += " " + matchingHint();
+          accentMatchingReasons("f");
           $("fYearsLabel1").textContent = years;
           var hasNationalPensionInput = state.ownNationalPensionPremium != null || state.spouseNationalPensionPremium != null;
           var projectedAnnualSaving = hasNationalPensionInput
@@ -7028,6 +7096,7 @@
           }
           var source = document.getElementById('rGapText');
           var reverse = reverseSummaryAmounts(source);
+          if (mt) mt.toggleAttribute('data-calc-input-error', isForward ? invalidStep1 : !!reverse && !Number.isFinite(reverse.target));
           setSummaryText(document.getElementById('msTargetLabel'), isForward ? 'ステップ1の目標額' : '老後の目標額');
           if (isForward && t && mt) {
             if (invalidStep1) setSummaryText(mt, window.__estLast.period === null ? '受給期間を確認' : '入力を確認');
@@ -7056,6 +7125,7 @@
           }
           var own = document.getElementById('estOwn');
           var mo = document.getElementById('msOwn');
+          if (mo) mo.toggleAttribute('data-calc-input-error', invalidStep1);
           if (own && mo) {
             if (invalidStep1) {
               setSummaryText(mo, window.__estLast.period === null ? '受給期間を確認' : '入力を確認');
@@ -7077,6 +7147,7 @@
             var label = (reached ? '積立後の老後の不足額' : display.label) + (Number.isFinite(gap) ? '（合計）' : '');
             setSummaryText(document.getElementById('msGapLabel'), label);
             var mg = document.getElementById('msGap');
+            if (mg) mg.toggleAttribute('data-calc-input-error', !!reverse && reverse.kind === 'invalid');
             if (Number.isFinite(gap)) {
               renderSummaryAmount(mg, gap, summaryYen);
               mg.title = '積み立てたお金を受け取るときの税金を引く前';
@@ -7788,6 +7859,8 @@
             }
             output.textContent = message;
           }
+          output.toggleAttribute('data-calc-input-error', Boolean(message && coupleHost?.hasAttribute('data-calc-input-error-source')
+            && comparison && !comparison.hidden && message === coupleHost.dataset.coupleSummary));
           row.hidden = !message;
           if (newMessage && message) output.scrollTop = message === lastReadMessage ? lastReadOffset : 0;
           updateFeedbackMore();
@@ -8734,6 +8807,7 @@
           + 'p{margin:.5rem 0;line-height:1.5}label{display:block;margin:.3rem 0}input,select{width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:.25rem}'
           + '.buttons{display:flex;flex-wrap:wrap;gap:.3rem}button{font:inherit;padding:.3rem .4rem;border:1px solid #64806a;border-radius:6px;background:#fff;color:#264532}'
           + 'button[aria-pressed=true]{background:#315d43;color:white}input[type=checkbox]{display:inline-block;width:auto}'
+          + '@media screen{[data-calc-input-error]{color:var(--calc-input-error,#9a4200)!important}}'
           + '[hidden]{display:none!important}.start-slide input{display:block;margin:.15rem 0;min-height:2rem;accent-color:#315d43}'
           + '.age-fields label{display:flex;flex-direction:column;justify-content:space-between;gap:.25rem;min-height:4.75rem}'
           + '.age-fields input{height:2.5rem;flex:none}' 
@@ -8801,6 +8875,9 @@
             coupleMobileStamp=null;
             main('rCoupleRightValues').hidden=true;
             main('rCoupleRightStatus').textContent='';
+            get('status').removeAttribute('data-calc-input-error');
+            main('rCoupleRightStatus').removeAttribute('data-calc-input-error');
+            host.removeAttribute('data-calc-input-error-source');
             latestPlan=null;
             latestReason='';
             delete host.dataset.coupleSummary;
@@ -8812,13 +8889,16 @@
             }
           }
         }
-        function rightPlan(value,message,timing){
+        function rightPlan(value,message,timing,inputError){
           latestPlan=value ? {additionalMonthly:value.additionalMonthly,shortage:value.shortage,bothMonthly:value.bothMonthly,timing:timing.summary,pensionLabel:timing.label} : null;
           latestReason=value ? '' : message;
           host.dataset.coupleSummary=value ? [coupleConclusion(value,yen),'預貯金のみ・年金は税引前。',timing.summary].filter(Boolean).join('\n') : message;
           const stamp=JSON.stringify([latestPlan,message]);
           if(host.dataset.coupleFeedbackStamp!==stamp)host.dataset.coupleFeedbackStamp=stamp;
           main('rCoupleRightStatus').textContent=message;
+          get('status').toggleAttribute('data-calc-input-error', !!inputError);
+          main('rCoupleRightStatus').toggleAttribute('data-calc-input-error', !!inputError);
+          host.toggleAttribute('data-calc-input-error-source', !!inputError);
           main('rCoupleRightValues').hidden=!value;
           main('rCoupleRightMonthly').textContent=value && value.additionalMonthly!==null ? '月'+yen(value.additionalMonthly):'試算できません';
           main('rCoupleRightShortage').textContent=value && value.shortage!==null ? yen(value.shortage):'実際の積立額を入力すると表示';
@@ -8848,7 +8928,7 @@
             const message=e.inputNotice;
             get('split').textContent='';
             get('status').textContent=message;
-            rightPlan(null,message);
+            rightPlan(null,message,null,true);
             return;
           }
           const selfAge=main('currentAgeRange').valueAsNumber;
@@ -8876,8 +8956,9 @@
           else if (spouse===null||spouse>total) note='配偶者の年金月額は、0円から夫婦2人の合計月額までの数字を入力してください。';
           else if (money(main('estLiving').value)===null) note='ステップ1の月の生活費を確認してください。';
           else if (typedMonthly!==''&&monthly===null) note='ステップ2の実際に毎月積み立てられる額を確認してください。';
-          else if (e.corp||e.fund||e.fukaAnnual) note='企業年金・国民年金基金・付加年金が入っている場合、この簡易試算は未対応です。上の通常試算をご確認ください。';
-          if (note) {get('status').textContent=note;rightPlan(null,note);return;}
+          const inputError=Boolean(note);
+          if (!note && (e.corp||e.fund||e.fukaAnnual)) note='企業年金・国民年金基金・付加年金が入っている場合、この簡易試算は未対応です。上の通常試算をご確認ください。';
+          if (note) {get('status').textContent=note;rightPlan(null,note,null,inputError);return;}
           const options={savings:retirementMoney,living:e.living,horizonMonths:e.period*12,inflation:api.state.inflation,
             pensionGrowth:e.pensionGrowth,care:e.careAdd,loan:e.loanAdd>0?money(main('estLoanMonthly').value)||0:0,
             loanMonths:e.loanAdd>0?Math.max(0,+main('estLoanEndAge').value-65)*12:0,

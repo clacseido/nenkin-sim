@@ -14,7 +14,7 @@ function harness(e={}) {
     hasAttribute:n=>Object.hasOwn(attrs,n), getAttribute:n=>attrs[n]??null});
   const field=control('reverse','rActualMonthly'), range=control('reverse','rActualRange','range');
   const source={hidden:false,dataset:{},textContent:'この金額を毎月積み立てた場合（受取時の税金を引く前）：毎月の余裕生活費は約10,000円'};
-  const row={hidden:true},output={textContent:'',getBoundingClientRect:()=>({height:e.noteHeight || 0})},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
+  const row={hidden:true},output={textContent:'',attributes:new Set(),toggleAttribute(n,on){if(on)this.attributes.add(n);else this.attributes.delete(n);},getBoundingClientRect:()=>({height:e.noteHeight || 0})},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
   let pad=false;
   const estimate={dataset:{}};
   const taxes={reverse:{dataset:{}},forward:{dataset:{}}};
