@@ -71,7 +71,7 @@ test('reuse an explicit 65-year pension only when all income is comparable',()=>
   assert.equal(amount('80000',{...e,pensionAdj:200001}),null);
 });
 test('the staggered plan has a dedicated reverse results panel and not a stale step-one entry',()=>{
-  assert.match(html,/<section class="panel" aria-label="逆算モードの試算結果">\s*<section id="rCoupleRight".*hidden/);
+  assert.match(html,/<section class="panel" id="rMainResults" aria-label="逆算モードの試算結果">\s*<p[^>]*id="rPrerequisite"[^>]*>[^<]*<\/p>\s*<section id="rCoupleRight"[^>]*hidden/);
   assert.doesNotMatch(html,/ステップ1で、夫婦それぞれの公的年金の受取開始を比較できるようにしました。/);
   assert.match(html,/ステップ2で、本人と配偶者の年金をいつから受け取るか/);
 });

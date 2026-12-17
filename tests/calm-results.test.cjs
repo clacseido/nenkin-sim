@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'), vm=require('node:vm');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
 const main=html.match(/        var animateNum = function \(el, value, suffix, prefix\) \{[\s\S]*?\n        \};/)[0];
-const cues=html.match(/        if \(!window.MutationObserver\) return;\n        var resultSelector[\s\S]*?(?=      \}\)\(\);)/)[0];
+const cues=html.match(/        if \(!window.MutationObserver\) return;\n        var pc = [^\n]*\n        var resultSelector[\s\S]*?(?=      \}\)\(\);)/)[0];
 function sample(mobile=false,reduced=false) {
   const attrs=new Map(),classes=new Set(mobile?['ms-val']:[]),timers=new Map();
   let mutated,tick=0,next=0;
@@ -21,7 +21,7 @@ function sample(mobile=false,reduced=false) {
     }
     tick=until;
   }
-  const c={document:{querySelectorAll:()=>[el]},window:{MutationObserver:true,matchMedia:()=>({matches:reduced})},
+  const c={document:{querySelectorAll:()=>[el]},window:{MutationObserver:true,matchMedia:query=>({matches:query.includes("min-width") ? !mobile : reduced})},
     MutationObserver:class{constructor(f){mutated=f;}observe(){}},setTimeout:fakeSetTimeout,clearTimeout:id=>timers.delete(id)};
   vm.runInNewContext('(function(){'+cues+'})();',c);
   return {attrs,classes,advance,change(text){el.textContent=text;mutated([{target:el}]);}};
