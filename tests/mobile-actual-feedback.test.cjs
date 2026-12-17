@@ -395,3 +395,25 @@ test('PEN-9002 cancelled savings drag does not publish a false delta; trusted ke
   x.doc.on('change',{target:savings});x.flush();
   assert.match(x.output.textContent,/貯金・退職金の合計：500万円 → 0円/);
 });
+
+for (const [id,key,caption] of [
+  ['estRetirementRange','available','貯金・退職金の合計'],
+  ['estCorpRange','pension','年金でまかなう合計'],
+]) test(id+' preserves exact values for a completed gesture but not a cancelled one',()=>{
+  const x=harness(), range=x.control('estimate',id,'range');
+  const start=(id)=>x.doc.on('pointerdown',{target:range,pointerId:id});
+  const input=(value)=>{range.value=String(value);x.doc.on('input',{target:range},()=>moneyState(x,'estimate',{shortfall:0,[key]:value}));};
+  const end=(type,id)=>x.doc.on(type,{target:range,pointerId:id});
+  const change=()=>x.doc.on('change',{target:range});
+  moneyState(x,'estimate',{shortfall:0,[key]:0});
+  start(1);input(10000);input(20000);x.flush();assert.ok(x.row.hidden);
+  end('pointerup',1);change();x.flush();
+  assert.ok(x.output.textContent.includes(caption+'：0円 → 2万円'));
+  start(2);input(30000);end('pointerup',2);change();
+  start(3);input(40000);change();end('pointerup',3);change();x.flush();
+  assert.ok(x.output.textContent.includes(caption+'：3万円 → 4万円'));
+  start(4);input(50000);end('pointercancel',4);change();x.flush();
+  assert.ok(x.row.hidden);
+  x.doc.on('keydown',{target:range,key:'Home'});input(0);change();x.flush();
+  assert.ok(x.output.textContent.includes(caption+'：5万円 → 0円'));
+});

@@ -7710,7 +7710,8 @@
             && last.moneyKey === info.moneyKey && last.ageFeedback === info.ageFeedback
             && last.mode === info.mode && (last.moneyAfter === moneyStamp(info.mode)
               || (last.target === info.target && last.moneyAfter === undefined
-                && (info.moneyKey === 'estRetirementKokumin' || info.target.id === 'estSavingsRange')))) return;
+                && (info.moneyKey === 'estRetirementKokumin' || info.target.id === 'estSavingsRange'
+                  || info.target.id === 'estRetirementRange' || info.target.id === 'estCorpRange')))) return;
           if ((info.moneyKey || info.ageFeedback) && moneyGesture && moneyGesture.target === info.target) {
             info.moneyBefore = moneyGesture.before;
             info.ageHouseholdChoice = moneyGesture.ageHouseholdChoice;
