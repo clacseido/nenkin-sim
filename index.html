@@ -4907,7 +4907,8 @@
           if (periodBasis) {
             var periodBasisText = e.period === null
               ? "ステップ1の「詳細設定」で、受給期間を1〜35年の整数で入力してください。"
-              : "通常の試算では、" + e.startAge + "歳から" + (e.startAge + periodYears) + "歳になるまでの生活費と年金を比べます。";
+              : "通常の試算では、" + e.startAge + "歳から" + (e.startAge + periodYears) + "歳になるまでの生活費と年金を比べます。"
+                + (periodYears === 30 ? "長生きに備えて、試算期間の初期設定は30年です。" : "");
             if (periodBasis.textContent !== periodBasisText) periodBasis.textContent = periodBasisText;
           }
           $("rMainResults").toggleAttribute("data-step1-invalid", !e.inputsValid);
