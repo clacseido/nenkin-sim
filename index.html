@@ -1446,15 +1446,25 @@
             </div>
 
             <div class="field">
-              <label for="rTarget">老後の目標額（貯蓄・退職金を引いた後）</label>
-              <p class="hint">ステップ1から入るのは、老後に使うお金から貯蓄と退職金を引いた額です。自分で入力するときも、貯蓄と退職金を引いてください。入力した額で計算します。年金と、下で入力するiDeCo・小規模企業共済の残高は、ここでは引かなくて大丈夫です。計算で自動的に引きます。</p>
-              <div class="input-row">
-                <input type="text" class="money" id="rTarget" inputmode="numeric" min="0" step="100000" value="20000000" />
-                <span class="unit">円</span>
+              <span class="flabel">老後の目標額</span>
+              <div class="sync-box">
+                <strong id="rTargetOverview" aria-live="polite">—</strong>
+                <small id="rTargetSource"></small>
+                <a href="#estDetailsHeading" id="rTargetReview" data-jump="estDetailsHeading" hidden>ステップ1の入力を確認する</a>
               </div>
-                <input type="range" id="rTargetRange" min="0" max="200000000" step="1" value="20000000" aria-label="老後の目標額（貯蓄・退職金を引いた後・スライダー）" />
-                <div class="range-scale"><span>0円</span><span>1億円</span><span>2億円</span></div>
-              <div class="man-yen" id="rTargetMan"></div>
+              <p class="hint">貯蓄と退職金を引いた後の金額です。年金でまかなえる分は、このあと差し引きます。</p>
+              <details class="income-fold" id="rTargetFold">
+                <summary>目標額を自分で設定する</summary>
+                <label for="rTarget">老後の目標額（貯蓄・退職金を引いた後）</label>
+                <p class="hint">老後に使うお金から貯蓄と退職金を引いた額を入れてください。年金や、このあと入力するiDeCo・小規模企業共済の残高は、ここで引かなくて大丈夫です。</p>
+                <div class="input-row">
+                  <input type="text" class="money" id="rTarget" inputmode="numeric" min="0" step="100000" value="20000000" />
+                  <span class="unit">円</span>
+                </div>
+                  <input type="range" id="rTargetRange" min="0" max="200000000" step="1" value="20000000" aria-label="老後の目標額（貯蓄・退職金を引いた後・スライダー）" />
+                  <div class="range-scale"><span>0円</span><span>1億円</span><span>2億円</span></div>
+                <div class="man-yen" id="rTargetMan"></div>
+              </details>
             </div>
 
             <div class="field">
@@ -4901,6 +4911,13 @@
           var targetValid = e.inputsValid
             ? renderShortfallHeadline(shortfall, base + paidAt65 - target, periodYears, state.inflation, rTargetEl.value)
             : renderShortfallHeadline(shortfall, 0, periodYears, state.inflation, "");
+          var targetOverview = $("rTargetOverview");
+          if (targetOverview) {
+            var overviewText = !e.inputsValid ? "試算に必要な入力が未完了" : targetValid ? fmt(target) + "円" : "目標額を確認";
+            if (targetOverview.textContent !== overviewText) targetOverview.textContent = overviewText;
+            $("rTargetReview").hidden = e.inputsValid;
+            $("rTargetSource").toggleAttribute("hidden", !e.inputsValid);
+          }
           var receiptPlacement = $("rSmallReceiptPlacement");
           var placement = targetValid ? smallReceiptPlacement([
             {label:"本人", estimate:ownSmallEstimate, balance:currentOwnSmall},
@@ -6287,12 +6304,21 @@
         var targetTouched = false;
         var rTarget = document.getElementById('rTarget');
         var appliedNote = document.getElementById('estApplied');
+        var targetSource = document.getElementById('rTargetSource');
+        function showTargetSource() {
+          if (!targetSource) return;
+          var text = targetTouched ? '手動設定' : 'ステップ1から自動反映';
+          if (targetSource.textContent !== text) targetSource.textContent = text;
+        }
+        showTargetSource();
         if (rTarget) rTarget.addEventListener('input', function () {
           targetTouched = true;
+          showTargetSource();
           if (appliedNote) appliedNote.hidden = true;
         });
         applyBtn.addEventListener('estimate-target-applied', function (ev) {
           if (ev.detail.manual) targetTouched = false;
+          showTargetSource();
           lastApplied = ev.detail.target;
         });
         // ステップ1の設定が変わったら、手動編集していない限り目標額へ自動で再反映する

@@ -14,7 +14,7 @@ function fixture() {
     dispatchEvent(ev) { for (const fn of this.listeners[ev.type]||[]) fn.call(this,ev); }
     click() { if (!this.disabled) this.dispatchEvent({type:'click'}); }
   }
-  const nodes = Object.fromEntries(['estApply','step2Title','estPanel','estApplied','rTarget','modeReverse'].map(id=>[id,new Control()]));
+  const nodes = Object.fromEntries(['estApply','step2Title','estPanel','estApplied','rTarget','rTargetSource','modeReverse'].map(id=>[id,new Control()]));
   const $ = id => nodes[id];
   const doc = {getElementById:$, body:{dataset:{}}, querySelector:sel=>sel==='.est-panel'?nodes.estPanel:null};
   const win = {__estLast:{target:60000000,inputsValid:true}};
@@ -59,4 +59,15 @@ test('editing Step 2 removes the prior manual-apply notice', () => {
   const {nodes,edit}=fixture();
   nodes.estApply.click(); assert.equal(nodes.estApplied.hidden,false);
   edit(12345); assert.equal(nodes.estApplied.hidden,true);
+});
+
+
+test('collapsed manual target keeps original ids and shows actual source switching',()=>{
+  const {nodes,edit,step1}=fixture();
+  assert.match(html,/<details class="income-fold" id="rTargetFold">\s*<summary>目標額を自分で設定する<\/summary>[\s\S]*?id="rTarget"[\s\S]*?id="rTargetRange"[\s\S]*?<\/details>/);
+  assert.equal(nodes.rTargetSource.textContent,'ステップ1から自動反映');
+  edit(60000000);assert.equal(nodes.rTargetSource.textContent,'手動設定');
+  step1(61000000);assert.equal(nodes.rTarget.value,60000000);
+  nodes.estApply.click();assert.equal(nodes.rTargetSource.textContent,'ステップ1から自動反映');
+  assert.equal(nodes.rTarget.value,61000000);
 });
