@@ -907,6 +907,13 @@
       .help-row input { box-sizing: border-box; min-width: 0; flex: 1; padding: 8px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 13px; }
       .help-row button { padding: 10px 16px; border: 0; border-radius: 8px; background: #c96a1e; color: #fff; font-weight: 700; cursor: pointer; }
       .help-row button:disabled { opacity: .5; cursor: wait; }
+      @media screen and (max-width: 879px) {
+        .privacy-note br { display: none; }
+        /* 入力中にチャットボタンが戻ってもステップ1を動かさないよう、44pxの枠は残す。 */
+        .help-anchor { margin-top: 0; }
+        .wrap > header { padding-bottom: 2px; }
+        header + .est-panel { margin-top: 2px; }
+      }
       .privacy-note { margin: 14px 0 0; padding: 10px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.7; text-align: left; }
     input[type=range]{transition:opacity .3s}      /* 短い横画面でも、結果とフクロウの説明を残したまま欄を縮める。 */
       @media screen and (min-width: 568px) and (max-width: 879px) and (max-height: 480px) and (orientation: landscape) {
