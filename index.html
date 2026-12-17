@@ -631,6 +631,11 @@
         display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
       }
       .step2-title .sub { font-size: 12.5px; font-weight: 500; color: var(--muted); font-family: inherit; }
+      .est-basis-fold { margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 4px; padding: 0 12px; }
+      .est-basis-fold > summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 700; color: var(--accent-strong); }
+      .est-basis-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .est-basis-fold:not([open]) > :not(summary) { display: none; }
+      .est-basis-fold > p:last-child { margin-bottom: 12px; }
       .h1-sub { margin: -8px 0 18px; font-size: clamp(14px, 3vw, 20px); font-weight: 600; line-height: 1.5; letter-spacing: .02em; }
     
       /* ---------- モバイル用サマリーバー ---------- */
@@ -1209,9 +1214,12 @@
               <span class="val"><span id="estTarget">106,858,440</span><span class="est-period-unit">円</span></span>
             </div>
           </div>
-          <p class="note" id="estLivingBasis"></p>
-          <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 老後の不足額 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は物価上昇率からマクロ経済スライド分0.3%を引いた伸び（物価年2%なら年1.7%程度）で積み上げます。なお、初期設定は物価上昇率年2%のインフレ想定です。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
           <p class="premise" id="estPremise"></p>
+          <details class="est-basis-fold" id="estBasisFold">
+            <summary>生活費の根拠・計算式</summary>
+            <p class="note" id="estLivingBasis"></p>
+            <p class="note">計算式：総支出 ＝ 生活費 × 12か月 × 受給期間（物価上昇率を入れた場合は年ごとに積み上げ。ローンの返済と介護費用は上乗せ）／ 目標額に反映する金額 ＝ 総支出 − 貯蓄・退職金 ／ 老後の不足額 ＝ 総支出 − 年金でまかなえる額 − 貯蓄・退職金。年金は物価上昇率からマクロ経済スライド分0.3%を引いた伸び（物価年2%なら年1.7%程度）で積み上げます。なお、初期設定は物価上昇率年2%のインフレ想定です。必要な金額を現金のまま置いておくと、物価が上がる分だけ実質的な価値は目減りします。</p>
+          </details>
           <button type="button" class="apply-btn" id="estApply">この目安を目標額に反映する</button>
           <p class="note" id="estApplied" hidden>下の逆算モードの「老後の目標額（貯蓄・退職金を引いた後）」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
           <p class="note">受給期間の初期値30年（95歳まで）は、平均寿命・平均余命から逆算した期間ではありません。65歳時点の平均余命は男性19.5年・女性24.4年（平均寿命は男性81歳・女性87歳）ですが、長生きした場合に資金が尽きないよう、余裕を持たせた期間で計算しています。65歳から95歳まで生きる人は、男性で約1割・女性で約2.5割です。</p>
@@ -2847,6 +2855,7 @@
           $("estPremise").textContent = e.moneyInputsValid
             ? "試算に使う生活費：月" + fmt(e.living) + "円（" + livingBasis + "）。"
               + "公的年金：月" + fmt(e.pensionAdj) + "円（" + pensionStartBasis + "）。"
+              + "物価上昇率：年" + (state.inflation * 100) + "%で試算。"
               + (e.periodDefaulted ? "受給期間は空欄のため30年で試算します。" : "")
             : "生活費と公的年金は、それぞれ0円以上の金額を入れてください。";
 
