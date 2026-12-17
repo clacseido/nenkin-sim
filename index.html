@@ -375,14 +375,18 @@
       .est-panel { margin-top: 24px; }
       .pension-premise { margin-top: 10px; }
       .pension-premise-line { margin: 0; color: var(--ink); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
-      .pension-premise details > summary {
+      .pension-premise details > summary, .retirement-option > summary {
         min-height: 44px; padding: 10px 4px 10px 0; color: var(--accent-strong);
         font-size: 13px; font-weight: 700; cursor: pointer;
       }
-      .pension-premise details > summary:focus-visible {
+      .pension-premise details > summary:focus-visible, .retirement-option > summary:focus-visible {
         outline: 2px solid var(--accent); outline-offset: 2px;
       }
-      .pension-premise details:not([open]) > :not(summary) { display: none; }
+      .pension-premise details:not([open]) > :not(summary), .retirement-option:not([open]) > :not(summary) { display: none; }
+      .retirement-option { margin-top: 8px; }
+      .retirement-option > summary { overflow-wrap: anywhere; }
+      .retirement-option .hint { margin-bottom: 8px; }
+      #estRetirementKokuminWarn { color: var(--ink); }
       .pension-premise .hint { margin-bottom: 8px; }
       .est-current-age {
         display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;
@@ -925,7 +929,7 @@
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
             <p class="lead"><strong>65歳時点の見込み</strong>では、積立の見込みと、年金を合わせた額が分かります。その下に、受け取るときの税金、積み立て中に減る税金との差、積立と残高の手取り見込みを表示します。手取りは選んだ受取時期で試算します。</p>
-            <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（公的年金等の雑所得）」から選べます。会社員・第3号のiDeCoで年金を選ぶ場合、受取期間は5〜20年で試算できます。制度の枠内の積立がない間は、受取方法の選択肢は無効化されます。退職金がある場合は退職所得控除の枠を共有するため、退職金の見込額も反映されます。</p>
+            <p class="lead-note">受取方法は「一時金で受け取る（退職所得）」と「年金で受け取る（公的年金等の雑所得）」から選べます。会社員・第3号のiDeCoで年金を選ぶ場合、受取期間は5〜20年で試算できます。制度の枠内の積立がない間は、受取方法の選択肢は無効化されます。会社員の一時金の概算では、ステップ1の退職金の見込額を使います。国民年金で入力した勤務先の退職金の手取りは、受取時の税金に自動で反映しません。</p>
           </div>
           <div class="usage-panel" id="usage-forward" hidden>
             <p class="lead"><strong>順算モード</strong>は、掛金を先に決めて節税額と積立額を出す計算です。今の年齢と、iDeCo・小規模企業共済の月額掛金をもとに、節税の目安（年額と累計）、65歳までの積立元本、運用利回り別の参考試算、老齢基礎年金との対比が出ます。</p>
@@ -1137,8 +1141,8 @@
         </div>
 
         <div class="field est-f3">
-          <label for="estSavings">貯蓄の見込み（65歳時点・退職金を除く）</label>
-          <p class="hint">65歳時点で用意できている見込みの資産です。この額には運用益の前提をかけません。運用で増える分を見込む場合は、その分も含めた65歳時点の見込み額を入れてください。退職金は受取時の税金計算に使うため、下の欄に分けて入れてください。</p>
+          <label id="estSavingsLabel" for="estSavings">貯蓄の見込み（65歳時点・退職金を除く）</label>
+          <p class="hint">65歳時点で用意できている見込みの資産です。この額には運用益の前提をかけません。運用で増える分を見込む場合は、その分も含めた65歳時点の見込み額を入れてください。<span id="estSavingsRetirementGuide">退職金は受取時の税金計算に使うため、下の欄に分けて入れてください。</span></p>
           <div class="input-row">
             <input type="text" class="money" id="estSavings" inputmode="numeric" min="0" step="100000" value="0" />
             <span class="unit">円</span>
@@ -1155,6 +1159,17 @@
           <input type="range" id="estRetirementRange" min="0" max="50000000" step="1" value="0" aria-label="退職金の見込み（65歳時点）" />
           <div class="range-scale"><span>0円</span><span>2,500万円</span><span>5,000万円</span></div>
           <div class="man-yen" id="estRetirementMan"></div></div>
+          <details id="estRetirementKokuminOption" class="retirement-option" hidden>
+            <summary>本人の勤務先の退職金を足す（任意）<span id="estRetirementKokuminApplied"></span></summary>
+            <label for="estRetirementKokumin">退職金の手取り見込み</label>
+            <p class="hint" id="estRetirementKokuminHint">本人がこれから勤務先の退職金を受け取り、65歳のときに老後に使える見込みの額を入れてください。税金を引いた後の額です。貯蓄に入れた分、iDeCo、小規模企業共済の受取額は入れません。</p>
+            <p class="hint">この欄の金額は老後資金に足します。iDeCoなどを一時金で受け取るときの税金には、自動で反映しません。</p>
+            <div class="input-row"><input id="estRetirementKokumin" class="money" type="text" inputmode="numeric" value="0" aria-describedby="estRetirementKokuminHint" /><span class="unit">円</span></div>
+            <input id="estRetirementKokuminRange" type="range" min="0" max="50000000" step="1" value="0" aria-label="退職金の手取り見込み（スライダー）" />
+            <div class="range-scale"><span>0円</span><span>2,500万円</span><span>5,000万円</span></div>
+            <div class="man-yen" id="estRetirementKokuminMan"></div>
+            <p class="hint" id="estRetirementKokuminWarn" role="status" hidden>金額は0円以上の整数で入れてください。試算は最後に入れた有効な金額のままです。</p>
+          </details>
         </div>
 
         <div class="est-result" id="estResult">
@@ -1765,7 +1780,7 @@
               </div>
               <div id="rLumpOwnInputs" hidden>
                 <label for="rLumpOwnDeduction">本人の退職所得控除の残額（任意）</label>
-                <p class="hint">退職金などとの調整後に、本人の一時金に使える控除額が分かる場合に入力します。残額がなければ0円です。空欄の場合は加入年数と退職金の見込額から概算します。</p>
+                <p class="hint">退職金などとの調整後に、本人の一時金に使える控除額が分かる場合に入力します。残額がなければ0円です。<span id="rLumpOwnRetirementGuide">空欄の場合は加入年数と退職金の見込額から概算します。</span></p>
                 <p class="hint" id="rRetirementAdjustmentLimit">現状の概算は、iDeCo等の老齢一時金と退職金の受取順・受取年や期間の重複による調整を自動判定しません。同年に受け取る場合も含め、調整後の控除残額が分かる場合は入力してください。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm">別年の取扱い</a>・<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2735.htm">同年の取扱い</a></p>
                 <div class="input-row"><input type="text" class="money" id="rLumpOwnDeduction" aria-describedby="rRetirementAdjustmentLimit" inputmode="numeric" /><span class="unit">円</span></div>
               </div>
@@ -2547,14 +2562,27 @@
         var touched = { living: false, pension: false, period: false, startAge: false, savings: false, loan: false, care: false, housing: false, inflation: false, corp: false };
         var rentAtLivingInput = RENT_AVG;
         var retirementByHousehold = Object.create(null);
+        function usesOptionalWorkRetirement() {
+          return state.household === "single_kokumin" || state.household === "couple_kokumin";
+        }
+        function optionalWorkRetirementAmount() {
+          return usesOptionalWorkRetirement() ? Number($("estRetirementKokumin").dataset.validAmount || "0") : 0;
+        }
         function switchRetirementHousehold(nextHousehold) {
-          var estimate = $("estRetirement"), receipt = $("rRetirement");
+          var estimate = $("estRetirement"), receipt = $("rRetirement"), optional = $("estRetirementKokumin");
           retirementByHousehold[state.household] = {
             estimate: estimate.value,
+            futureWorkTakeHome: optional.dataset.validAmount || "0",
             receiptOverride: receipt.dataset.touched ? receipt.value : null
           };
           var next = retirementByHousehold[nextHousehold];
           estimate.value = next ? next.estimate : "0";
+          optional.dataset.validAmount = next ? next.futureWorkTakeHome : "0";
+          optional.value = Number(optional.dataset.validAmount).toLocaleString("ja-JP");
+          optional.removeAttribute("aria-invalid");
+          optional.setAttribute("aria-describedby", "estRetirementKokuminHint");
+          $("estRetirementKokuminWarn").hidden = true;
+          $("estRetirementKokuminOption").open = false;
           receipt.value = next && next.receiptOverride !== null ? next.receiptOverride : "0";
           if (next && next.receiptOverride !== null) receipt.dataset.touched = "1";
           else delete receipt.dataset.touched;
@@ -2597,7 +2625,8 @@
               : "ステップ1の生活費・年金額と受給期間を確認してください。"
             : "ステップ1の生活費と年金額を確認してください。";
           var retirementEst = state.attribute === "employee" ? Math.max(0, parseNum($("estRetirement"))) : 0;
-          var savings = Math.max(0, parseNum(estSavings)) + retirementEst;
+          var optionalRetirementEst = optionalWorkRetirementAmount();
+          var savings = Math.max(0, parseNum(estSavings)) + retirementEst + optionalRetirementEst;
           var corp = isEmpHousehold() ? Math.max(0, parseNum(estCorp)) : 0;
           var corpStartAge = corp > 0 ? Math.max(50, Math.min(75, Math.round(parseNum($("estCorpStartAge")) || startAge))) : startAge;
           var fund = Math.max(0, parseNum($("estFundPension")));
@@ -2671,7 +2700,7 @@
             fukaAnnual: fukaAnnual, ownFukaMonths: ownFukaMonths, spouseFukaMonths: spouseFukaMonths, spouseFukaAnnual: spouseFukaAnnual,
             fund: fund, fundStartAge: fundStartAge, fundEndAge: fundEndAge, fundYears: periodValid ? fundYears : null,
             corpYears: periodValid ? Math.max(0, period - corpDelay) : null,
-            adjRate: adjRate, period: periodInput.years, periodDefaulted: periodInput.defaulted, savings: savings, retirementEst: retirementEst,
+            adjRate: adjRate, period: periodInput.years, periodDefaulted: periodInput.defaulted, savings: savings, retirementEst: retirementEst, optionalRetirementEst: optionalRetirementEst,
             totalSpend: periodValid ? totalSpend : null, loanAdd: periodValid ? loanAdd : null, careAdd: careAdd, pensionGrowth: pensionGrowth,
             gross: periodValid ? gross : null, pensionCover: periodValid ? pensionCover : null, target: periodValid ? target : null,
             own: periodValid ? own : null, ownReal: periodValid ? ownReal : null,
@@ -2773,8 +2802,20 @@
           if (er) er.disabled = state.attribute !== "employee";
           if (err) { err.disabled = state.attribute !== "employee"; if (document.activeElement !== err) err.value = Math.min(50000000, e.retirementEst); }
           manYen($("estRetirementMan"), e.retirementEst);
+          var optional = usesOptionalWorkRetirement(), optionalRange = $("estRetirementKokuminRange");
+          $("estRetirementKokuminOption").hidden = !optional;
+          $("estRetirementKokumin").disabled = !optional;
+          optionalRange.disabled = !optional;
+          if (document.activeElement !== optionalRange) syncAmountRange(optionalRange, Math.min(50000000, e.optionalRetirementEst));
+          var appliedWorkAmount = $("estRetirementKokuminApplied");
+          appliedWorkAmount.textContent = e.optionalRetirementEst > 0 ? "：" + e.optionalRetirementEst.toLocaleString("ja-JP") + "円を反映中" : "";
+          manYen($("estRetirementKokuminMan"), e.optionalRetirementEst);
+          $("estSavingsLabel").textContent = optional ? "貯蓄の見込み（65歳時点）" : "貯蓄の見込み（65歳時点・退職金を除く）";
+          $("estSavingsRetirementGuide").textContent = optional
+            ? "すでに受け取って残っている退職金は、この貯蓄に含められます。これから受け取る分を、下の欄と両方に入れないでください。"
+            : "退職金は受取時の税金計算に使うため、下の欄に分けて入れてください。";
           showPeriodAmount("estTarget", e.target);
-          manYen($("estSavingsMan"), e.savings);
+          manYen($("estSavingsMan"), optional ? Math.max(0, parseNum(estSavings)) : e.savings);
 
           // 実際に試算に使う額とその出どころを、項目ごとに表示する。
           var rented = radioVal("estHousing") === "rented";
@@ -4464,6 +4505,10 @@
           var missingEarlyJoinYear = earlyIdecoDeduction && !validJoinYear
             && (endContributionAge <= age || joinYearEl.value.trim() !== "");
           var remainDed = ownDeductionEntered ? readExitAmount("rLumpOwnDeduction", Infinity) : Math.max(0, exitDed - retirementAmt);
+          $("rLumpOwnRetirementGuide").textContent = e.optionalRetirementEst > 0
+            ? "ステップ1に入れた勤務先の退職金との調整は、自動では行いません。"
+            : usesOptionalWorkRetirement() ? "空欄なら加入年数から概算します。勤務先の退職金は自動で差し引きません。"
+            : "空欄の場合は加入年数と退職金の見込額から概算します。";
           $("rLumpOwnInputs").hidden = exitMethod !== "lump" || frameAmount <= 0 || ownFrame === 0;
           $("rAnnuityShares").hidden = !separateAnnuity;
           $("rAnnuitySpouseCorpField").hidden = !separateAnnuity || !needSpouseCorp;
@@ -4480,7 +4525,8 @@
           var ownDeductionDetail = ownDeductionEntered ? "本人は入力した控除残額を使用。"
             : "本人の控除は加入" + joinYears + "年分 " + fmt(exitDed) + "円"
               + (retirementAmt > 0 ? "から退職金の見込額 " + fmt(retirementAmt) + "円を差し引いて概算。" : "を使用。")
-              + (earlyIdecoDeduction ? " iDeCoは" + endContributionAge + "歳までの拠出期間を使います。" : "") + " 受取順・受取年や期間の重複による調整は自動判定していません。";
+              + (earlyIdecoDeduction ? " iDeCoは" + endContributionAge + "歳までの拠出期間を使います。" : "") + " 受取順・受取年や期間の重複による調整は自動判定していません。"
+              + (e.optionalRetirementEst > 0 ? " ステップ1の勤務先の退職金との調整は含まれていません。" : "");
           var spouseDeductionPrompt = "";
           var jointLumpDetail = "";
           var lumpTax = null;
@@ -5667,6 +5713,29 @@
         if (estRetirementEl) estRetirementEl.addEventListener("input", function () { var r = $("rRetirement"); if (r) delete r.dataset.touched; refreshAll(); });
         var estRetirementRangeEl = $("estRetirementRange");
         if (estRetirementRangeEl) estRetirementRangeEl.addEventListener("input", function () { var e2 = $("estRetirement"); e2.value = Number(estRetirementRangeEl.value).toLocaleString("ja-JP"); var r = $("rRetirement"); if (r) delete r.dataset.touched; refreshAll(); });
+        var kokuminRetirementEl = $("estRetirementKokumin");
+        var kokuminRetirementRangeEl = $("estRetirementKokuminRange");
+        function refreshKokuminRetirement() {
+          if (!usesOptionalWorkRetirement()) return;
+          var rawWorkAmount = kokuminRetirementEl.value.trim(), workAmount = parseNum(kokuminRetirementEl);
+          var workAmountValid = rawWorkAmount === "" || (isValidShortfallTarget(rawWorkAmount) && Number.isSafeInteger(workAmount));
+          $("estRetirementKokuminWarn").hidden = workAmountValid;
+          if (!workAmountValid) {
+            kokuminRetirementEl.setAttribute("aria-invalid", "true");
+            kokuminRetirementEl.setAttribute("aria-describedby", "estRetirementKokuminHint estRetirementKokuminWarn");
+            return;
+          }
+          kokuminRetirementEl.removeAttribute("aria-invalid");
+          kokuminRetirementEl.setAttribute("aria-describedby", "estRetirementKokuminHint");
+          kokuminRetirementEl.dataset.validAmount = String(rawWorkAmount === "" ? 0 : workAmount);
+          refreshAll();
+        }
+        kokuminRetirementEl.addEventListener("input", refreshKokuminRetirement);
+        kokuminRetirementEl.addEventListener("change", refreshKokuminRetirement);
+        kokuminRetirementRangeEl.addEventListener("input", function () {
+          kokuminRetirementEl.value = Number(this.value).toLocaleString("ja-JP");
+          refreshKokuminRetirement();
+        });
         estCorp.addEventListener("input", function () { touched.corp = true; refreshAll(); });
         ["estFundPension", "estFundStartAge", "estFundEndAge", "estFukaMonths", "estFukaSpouseMonths"].forEach(function (id) {
           $(id).addEventListener("input", refreshAll);
@@ -6518,15 +6587,17 @@
               + row('物価上昇率の想定', infl ? infl.textContent.trim() : '')
               + row('住居', checkedLabel('estHousing'))
               + row('家賃（月額）', (document.querySelector('input[name="estHousing"]:checked') || {}).value === 'rented' ? val('estRent') + '円' : '')
-              + row('貯蓄の見込み（65歳時点・退職金を除く）', val('estSavings') ? val('estSavings') + '円' : '')
+              + row(txt('estSavingsLabel'), val('estSavings') ? val('estSavings') + '円' : '')
               + row('退職金の見込み（65歳時点）', estimate && estimate.retirementEst > 0 ? estimate.retirementEst.toLocaleString('ja-JP') + '円' : '')
+              + row('本人の勤務先の退職金（65歳時点・手取り）', estimate && estimate.optionalRetirementEst > 0
+                ? estimate.optionalRetirementEst.toLocaleString('ja-JP') + '円（老後資金に反映。受取時の税金には自動反映しない）' : '')
               + row('住宅ローン返済（月額）', (document.querySelector('input[name="estHousing"]:checked') || {}).value !== 'rented' && (document.querySelector('input[name="estLoanHas"]:checked') || {}).value === 'yes' ? val('estLoanMonthly') + '円（' + val('estLoanEndAge') + '歳まで）' : '')
               + row('介護費用', (document.getElementById('estCare') || {}).checked ? '含める（1人 約542万円 × 人数分）' : '含めない')
               + '</table>';
             html += '<h3>老後の必要額（ステップ1）</h3><table>'
               + row('総支出の目安', txt('estGross') ? '約' + txt('estGross') + '円' : '')
               + row('年金でまかなえる額', txt('estPensionCover') ? '約' + txt('estPensionCover') + '円' : '')
-              + row('貯蓄でまかなえる額', txt('estSavingsCover') ? '約' + txt('estSavingsCover') + '円' : '')
+              + row(estimate && estimate.optionalRetirementEst > 0 ? '貯蓄・退職金でまかなえる額' : '貯蓄でまかなえる額', txt('estSavingsCover') ? '約' + txt('estSavingsCover') + '円' : '')
               + row('老後の不足額', txt('estOwn') ? '約' + txt('estOwn') + '円' : '', true)
               + '</table>';
             html += '<h3>毎月の掛金（ステップ2・逆算）</h3><table>'
@@ -7149,7 +7220,7 @@
           return change + '老後に使えるお金の合計が約' + changeMoney(delta) + (delta > 0 ? '増えました' : '減りました') + '（受取時の税金を引く前）。';
         }
         // These are Yen fields only. Ranges share their text field's result scope.
-        var estimateMoney = /^(estLiving|estRent|estLoanMonthly|estPension|estCorp|estFundPension|estSavings|estRetirement)$/;
+        var estimateMoney = /^(estLiving|estRent|estLoanMonthly|estPension|estCorp|estFundPension|estSavings|estRetirement|estRetirementKokumin)$/;
         var stepTwoMoney = /^(?:Target|ActualMonthly|Paid(?:Own|Spouse)(?:Ideco|Small)|Income|Misc|SpouseIncome|(?:Own|Spouse)(?:NationalPensionPremium|SocialPremium(?:Inner)?|IdecoGrowthBalance)|Ideco(?:MonthlyFee|InitialFee|HoldingFee|Limit)?|Small(?:Limit)?|Nisa(?:AnnualRemaining|Remaining|Limit)|(?:Spouse)?Corp(?:Contrib|Own)|Kikin|Annuity(?:Own|Spouse)(?:SalaryIncome|SalaryDeduction|OtherIncome|SocialPremium)|AnnuitySpouse(?:Balance|Pension|Corp|Fund)|CashFlow(?:Spouse)?(?:Ideco|Small)Annual|CashFlow(?:Own|Spouse)Small(?:Balance|NetPrincipal|Lump|LumpDeduction|LumpTax)|Small(?:Own|Spouse)(?:Estimate|Cancellation(?:Monthly|Payout|Income|OtherGain|Deductions))|Lump(?:Own|Spouse)Deduction|Retirement)$/;
         function moneyKey(key, mode) {
           var n = ({rActualRange:'rActualMonthly'})[key] || (key || '').replace(/Range$/, '');
@@ -7440,7 +7511,8 @@
               && (last.moneyAfter === undefined || last.moneyAfter === moneyStamp(info.mode))) return;
           if ((info.moneyKey || info.ageFeedback) && !moneyGesture && last && last.moneyBefore
             && last.moneyKey === info.moneyKey && last.ageFeedback === info.ageFeedback
-            && last.mode === info.mode && last.moneyAfter === moneyStamp(info.mode)) return;
+            && last.mode === info.mode && (last.moneyAfter === moneyStamp(info.mode)
+              || (info.moneyKey === 'estRetirementKokumin' && last.target === info.target && last.moneyAfter === undefined))) return;
           if ((info.moneyKey || info.ageFeedback) && moneyGesture && moneyGesture.target === info.target) {
             info.moneyBefore = moneyGesture.before;
             info.ageHouseholdChoice = moneyGesture.ageHouseholdChoice;
