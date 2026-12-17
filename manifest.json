@@ -1,5 +1,5 @@
 {
-  "name": "老後資金シミュレーター（逆算式）",
+  "name": "老後資金シミュレーター",
   "short_name": "老後資金シミュ",
   "start_url": "./index.html",
   "scope": "./",
