@@ -663,6 +663,13 @@
         }
         .ms-feedback:not([hidden]) { display: flex; align-items: flex-start; gap: 8px; }
         .ms-feedback-owl { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; object-fit: cover; }
+        .ms-feedback-guide { position: relative; display: flex; flex: 0 0 28px; flex-direction: column; align-items: center; }
+        .ms-feedback-more {
+          position: absolute; inset-inline: 0; top: calc(100% + 3px);
+          color: var(--accent-strong); font-size: 10px; font-weight: 700; line-height: 1.1;
+          text-align: center; white-space: nowrap; pointer-events: none; user-select: none;
+        }
+        .ms-feedback .hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
         .ms-feedback .hint { max-height: min(8em, 24vh); overflow-y: auto; white-space: pre-line; min-width: 0; margin: 0; font-size: inherit; color: inherit; overflow-wrap: break-word; }
         body.has-mobile-actual-feedback { padding-bottom: max(calc(224px + env(safe-area-inset-bottom)), var(--money-feedback-footer, 0px), var(--mobile-result-space, 0px)); }
         .ms-row { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 10px; }
@@ -882,6 +889,7 @@
         .ms-normal:not([data-forward]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 8px; }
         .ms-feedback { gap: 6px; padding: 4px 6px; }
         .ms-feedback-owl { width: 23px; height: 23px; flex-basis: 23px; }
+        .ms-feedback-guide { flex-basis: 23px; }
       }
 </style>
   </head>
@@ -6187,7 +6195,10 @@
       <div class="mobile-summary" id="mobileSummary">
         <p class="hint" id="msPrerequisite" role="status" hidden>ステップ1の生活費と年金額を確認してください。</p>
         <div class="ms-feedback" id="msActualFeedback" hidden>
-          <img class="ms-feedback-owl" src="icon-192.png" width="28" height="28" alt="" aria-hidden="true" />
+          <div class="ms-feedback-guide" aria-hidden="true">
+            <img class="ms-feedback-owl" src="icon-192.png" width="28" height="28" alt="" aria-hidden="true" />
+            <span class="ms-feedback-more" id="msFeedbackMore" hidden>続き<br />↓</span>
+          </div>
           <p class="hint" id="msActualFeedbackText" aria-live="polite"></p>
         </div>
         <div class="ms-row" id="msCoupleResults" aria-label="夫婦別の試算（預貯金のみ・年金は税引前）" hidden>
@@ -7132,6 +7143,8 @@
         var row = document.getElementById('msActualFeedback');
         var output = document.getElementById('msActualFeedbackText');
         var feedbackFooter = document.getElementById('mobileSummary');
+        var feedbackMore = document.getElementById('msFeedbackMore');
+        var lastReadMessage = '', lastReadOffset = 0;
         if (!source || !row || !output || !window.matchMedia) return;
         var narrow = window.matchMedia('(max-width: 879px)');
         var last = null, pointer = null, cancelledRange = null, queued = false;
@@ -7450,6 +7463,46 @@
           return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' ||
             (a.tagName === 'INPUT' && /^(text|number|search|tel|email|url|password)$/.test(a.type)));
         }
+        function updateFeedbackMore() {
+          if (!feedbackMore) return;
+          var limit = output.scrollHeight - output.clientHeight;
+          var overflow = !row.hidden && output.clientHeight > 0 && limit > 0;
+          feedbackMore.hidden = !overflow || output.scrollTop >= limit - 1;
+          // Make the existing scroll region reachable only when there is more to read.
+          if (overflow && !output.hasAttribute('tabindex')) {
+            output.tabIndex = 0;
+            output.setAttribute('role', 'region');
+            output.setAttribute('aria-label', 'フクロウの説明（上下にスクロールできます）');
+          } else if (!overflow && output.hasAttribute('tabindex')) {
+            output.removeAttribute('tabindex');
+            output.removeAttribute('role');
+            output.removeAttribute('aria-label');
+          }
+        }
+        if (feedbackMore) {
+          output.addEventListener('scroll', updateFeedbackMore, {passive:true});
+          output.addEventListener('keydown', function (ev) {
+            if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey
+                || document.activeElement !== output || row.hidden || !output.hasAttribute('tabindex')) return;
+            var limit = output.scrollHeight - output.clientHeight;
+            if (limit <= 0) return;
+            if (!/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End)$/.test(ev.key)) return;
+            var line = parseFloat(window.getComputedStyle(output).lineHeight) || 17;
+            var page = Math.max(line, output.clientHeight - line);
+            var top = output.scrollTop;
+            switch (ev.key) {
+              case 'Home': top = 0; break;
+              case 'End': top = limit; break;
+              case 'ArrowUp': top -= line; break;
+              case 'ArrowDown': top += line; break;
+              case 'PageUp': top -= page; break;
+              case 'PageDown': top += page; break;
+            }
+            // Do not scroll the page when the focused note reaches its end.
+            ev.preventDefault();
+            output.scrollTop = Math.max(0, Math.min(limit, top));
+          });
+        }
         function updateFeedback() {
           var vp = window.visualViewport;
           var keyboardRaised = vp && window.innerHeight - vp.height - vp.offsetTop > 70;
@@ -7491,8 +7544,17 @@
           if (comparison && !comparison.hidden) {
             if (canShow && !(message && last?.coupleHost)) message = coupleHost?.dataset.coupleSummary || '';
           } else if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
-          if (output.textContent !== message) output.textContent = message;
+          var newMessage = output.textContent !== message;
+          if (newMessage) {
+            if (output.textContent) {
+              lastReadMessage = output.textContent;
+              lastReadOffset = output.scrollTop;
+            }
+            output.textContent = message;
+          }
           row.hidden = !message;
+          if (newMessage && message) output.scrollTop = message === lastReadMessage ? lastReadOffset : 0;
+          updateFeedbackMore();
           document.body.classList.toggle('has-mobile-actual-feedback', !!message);
           if (feedbackFooter && message) {
             document.body.style.setProperty('--money-feedback-footer', Math.ceil(feedbackFooter.getBoundingClientRect().height)+'px');
