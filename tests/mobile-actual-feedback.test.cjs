@@ -21,7 +21,8 @@ function harness(e={}) {
   const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output,estOwn:estimate,rTaxTotal:taxes.reverse,fTotalSaving:taxes.forward};
   if(e.idle){panel.reverse.hidden=false;panel.forward.hidden=true;nodes.modeReverse=panel.reverse;nodes.modeForward=panel.forward;}
   nodes.idecoZeroSavingCopy={content:{textContent:/<template id="idecoZeroSavingCopy">([^<]+)<\/template>/.exec(h)[1]}};
-  const doc=events({body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
+  if (e.stage) nodes.step2Title={getBoundingClientRect:()=>({top:e.stage.top})};
+  const doc=events({querySelector:(s)=>e.stage && s==='.est-panel'?panel.estimate:null,body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
   const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800});
   const helpers=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
   const flush=()=>{while(q.length)q.shift()();};
@@ -416,4 +417,20 @@ for (const [id,key,caption] of [
   assert.ok(x.row.hidden);
   x.doc.on('keydown',{target:range,key:'Home'});input(0);change();x.flush();
   assert.ok(x.output.textContent.includes(caption+'：5万円 → 0円'));
+});
+
+
+test('idle guidance follows the actual mobile step, not the default reverse calculation',()=>{
+  const stage={top:3200}, x=harness({idle:true,stage});
+  moneyState(x,'reverse',{shortfall:200000,gap:-200000,budget:null});
+  x.win.on('resize');x.flush();
+  assert.match(x.output.textContent,/まず、あなたの世帯に近いものを選んで/);
+  assert.doesNotMatch(x.output.textContent,/無理なく続けられる/);
+  stage.top=0;x.win.on('scroll');x.flush();
+  assert.match(x.output.textContent,/無理なく続けられる/);
+  const field=x.control('reverse','rTarget');
+  x.doc.on('change',{target:field});x.flush();
+  stage.top=3200;x.win.on('scroll');x.flush();
+  assert.match(x.output.textContent,/まず、あなたの世帯に近いものを選んで/);
+  assert.doesNotMatch(x.output.textContent,/無理なく続けられる/);
 });

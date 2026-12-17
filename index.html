@@ -7195,7 +7195,8 @@
         }
         function setAgeHouseholdChoice(choice) {
           ageHouseholdChoice = choice;
-          if (last && last.ageFeedback) { last = null; updateLater(); }
+          if (last && last.ageFeedback) last = null;
+          if (stepOnePanel) updateLater();
         }
         function rememberAgeHousehold(input) {
           if (!isHouseholdRadio(input) || !input.checked) return;
@@ -7361,6 +7362,25 @@
           }
           if (x.idecoSaving < 0) return '';
           return 'ほかの掛金が同じなら、iDeCoに月'+changeMoney(x.ideco)+'積み立てると、税金が年約'+changeMoney(x.idecoSaving)+'少なくなる試算です。';
+        }
+        var stepTwoHeading = document.getElementById('step2Title');
+        var stepOnePanel = stepTwoHeading && document.querySelector?.('.est-panel');
+        function stepTwoInView() {
+          if (!stepTwoHeading || !stepTwoHeading.getBoundingClientRect) return true;
+          var height = window.visualViewport?.height || window.innerHeight;
+          return stepTwoHeading.getBoundingClientRect().top <= Math.min(220, height * .3);
+        }
+        function estimateIdleNote() {
+          if (!ageHouseholdChoice || !ageHouseholdChoice.input.checked) {
+            return '年金だけでは足りない老後の生活費を見積もります。まず、あなたの世帯に近いものを選んでください。';
+          }
+          var estimate = window.__estLast;
+          if (estimate?.period === null) return '受給期間に1〜35年の整数を入れると、老後に足りない額を試算できます。';
+          if (!estimate?.inputsValid || !Number.isFinite(estimate.startAge) || !Number.isFinite(estimate.period)) {
+            return '老後の生活費と年金の見込みを確認すると、いくら備えればいいか分かります。';
+          }
+          return '今の設定では、' + estimate.startAge + '歳から' + estimate.period
+            + '年分の老後の生活費を試算しています。年金・貯金・退職金をあてた後に、あといくら必要か確認できます。';
         }
         function idleMoneyNote() {
           var forward = document.getElementById('modeForward');
@@ -7632,7 +7652,10 @@
           var vp = window.visualViewport;
           var keyboardRaised = vp && window.innerHeight - vp.height - vp.offsetTop > 70;
           var canShow = narrow.matches && !editingText() && !keyboardRaised;
-          var message = canShow && last && !last.panel.hidden ? last.note : '';
+          var inStepTwo = stepTwoInView();
+          lastStepTwoVisibility = inStepTwo;
+          var matchingPanel = !stepOnePanel || (last?.panel === stepOnePanel) !== inStepTwo;
+          var message = canShow && last && !last.panel.hidden && matchingPanel ? last.note : '';
           // Check the committed period, not the value before a slider or text edit.
           if (message && last.mode === 'estimate' && /^estPeriod(?:Range)?$/.test(last.target?.id || '')) {
             message = explanation('estPeriod', 'estimate', last.target.value, last.target);
@@ -7675,10 +7698,12 @@
             message += '小規模企業共済の任意解約は一括受け取りのみです。';
           }
           var comparison = document.getElementById('msCoupleResults');
-          if (comparison && !comparison.hidden) {
+          if (inStepTwo && comparison && !comparison.hidden) {
             if (receiptHelp) message += '夫婦別の比較には反映しません。';
             else if (canShow && !(message && last?.coupleHost)) message = coupleHost?.dataset.coupleSummary || '';
-          } else if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
+          } else if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) {
+            message = inStepTwo ? idleMoneyNote() : estimateIdleNote();
+          }
           var newMessage = output.textContent !== message;
           if (newMessage) {
             if (output.textContent) {
@@ -7926,6 +7951,14 @@
           if(pending) commitFeedback(controlInfo(field,false));
         },true);
         document.addEventListener('focusout', updateLater);
+        var lastStepTwoVisibility = stepTwoInView();
+        window.addEventListener('scroll', function () {
+          if (!narrow.matches) return;
+          var inStepTwo = stepTwoInView();
+          if (inStepTwo === lastStepTwoVisibility) return;
+          lastStepTwoVisibility = inStepTwo;
+          updateLater();
+        }, { passive: true });
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', updateLater);
           window.visualViewport.addEventListener('scroll', updateLater);
