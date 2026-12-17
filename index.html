@@ -7437,7 +7437,7 @@
             var calculationPanel = document.getElementById('modeForward');
             mode = calculationPanel && !calculationPanel.hidden ? 'forward' : 'reverse';
           }
-          var note = ageFeedback ? '現在の年齢で積立期間を試算します。' : explanation(key, mode);
+          var note = ageFeedback ? '現在の年齢で積立期間を試算します。' : explanation(key, mode, target.value);
           var estimateKey = mode === 'estimate' && /^estLiving(?:Range)?$/.test(key) ? 'living'
             : (mode === 'estimate' && /^estStartAge(?:Range)?$/.test(key)) || (mode === 'reverse' && key === 'rStartAgePreset') ? 'pensionAge' : '';
           var taxScheme = '';
@@ -7447,7 +7447,7 @@
           return note ? {panel:panel, mode:mode, note:note, estimateKey:estimateKey, taxScheme:taxScheme,
             moneyKey:button ? '' : moneyKey(key, mode), ageFeedback:ageFeedback, target:target} : null;
         }
-        function explanation(key, mode) {
+        function explanation(key, mode, value) {
           var n = (key || '').replace(/Range$/, '');
           if (!n) return '';
           if (mode === 'estimate') {
@@ -7478,7 +7478,12 @@
           if (n === 'Rate') return '運用でどれくらい増えると見込むかを、毎月必要なお金や積立後の見込みを出すときに使います。';
           if (/^Ideco(MonthlyFee|InitialFee|HoldingFee)$/.test(n)) return '手数料を入力すると、iDeCoで将来受け取れるお金の見込みに反映します。';
           if (/^(Paid|OwnIdecoGrowth|SpouseIdecoGrowth)/.test(n)) return '今あるお金と、そのうち運用する分を、65歳のお金の見込みに入れます。';
-          if (/^(Annuity|CashFlow|ExitMethod|Lump|JoinYear|Retirement$|Small(?:Own|Spouse))/.test(n)) return 'いつ、どう受け取るかなどをもとに、受け取るお金と税金を見積もります。';
+          if (key === 'rExitMethod') {
+            return value === 'annuity'
+              ? '年金は何年かに分けて受け取る方法です。その年の国民年金や厚生年金などと合わせて、公的年金等控除の対象になります。'
+              : '一時金はまとめて受け取ります。原則、退職所得控除を引いた残りの半分が税金の計算対象です。ほかの退職金の受取時期などで、控除が減ることがあります。';
+          }
+          if (/^(Annuity|CashFlow|Lump|JoinYear|Retirement$|Small(?:Own|Spouse))/.test(n)) return 'いつ、どう受け取るかなどをもとに、受け取るお金と税金を見積もります。';
           if (n === 'TaxYear') return '本人の青色申告特別控除の選択肢が変わります。国民年金保険料の試算年は変わりません。';
           if (/NationalPensionPayer$/.test(n)) return '国民年金の保険料は、払った人の税金がどれくらい減るかの計算に入れます。';
           if (/^(Filing|Income$|Misc$|SpouseIncome$)|(?:NationalPension|SocialPremium)/.test(n)) return '所得や控除を、積み立てている間に税金がどれくらい減るかの計算に使います。';
@@ -7573,9 +7578,15 @@
           } else if (message && last.moneyBefore && last.moneyAfter === moneyStamp(last.mode)) {
             message = moneyChangeNote(last, last.moneyAfter) || message;
           }
+          var receiptHelp = message && last.target?.name === 'rExitMethod';
+          if (receiptHelp && last.target.value === 'annuity'
+              && document.getElementById('rAnnuitySharesNote')?.textContent.includes('任意解約')) {
+            message += '小規模企業共済の任意解約は一括受け取りのみです。';
+          }
           var comparison = document.getElementById('msCoupleResults');
           if (comparison && !comparison.hidden) {
-            if (canShow && !(message && last?.coupleHost)) message = coupleHost?.dataset.coupleSummary || '';
+            if (receiptHelp) message += '夫婦別の比較には反映しません。';
+            else if (canShow && !(message && last?.coupleHost)) message = coupleHost?.dataset.coupleSummary || '';
           } else if (!message && canShow && !pointer && !moneyGesture && !rangeCancelled) message = idleMoneyNote();
           var newMessage = output.textContent !== message;
           if (newMessage) {
@@ -7777,6 +7788,11 @@
         }, true);
         document.addEventListener('click', function (ev) {
           if (!ev.isTrusted || !narrow.matches || !ev.target.closest) return;
+          // Tapping the selected receipt option again does not fire change.
+          if (!ev.defaultPrevented && ev.target.name === 'rExitMethod' && ev.target.checked) {
+            commitFeedback(controlInfo(ev.target, false));
+            return;
+          }
           var button = ev.target.closest('button');
           if (!button) return;
           if (/^(tabReverse|tabForward|estModeSimple|estModeDetail)$/.test(button.id)) {
@@ -7801,7 +7817,12 @@
           });
           updateLater();
         }
-        document.addEventListener('focusin', updateLater);
+        document.addEventListener('focusin', function (ev) {
+          if (ev.isTrusted && narrow.matches && ev.target?.name === 'rExitMethod' && ev.target.checked) {
+            commitFeedback(controlInfo(ev.target, false));
+          }
+          updateLater();
+        });
         document.addEventListener('focusout', function (ev) {
           // WebKit may omit change when money grouping rewrites the input during typing.
           var field=ev.target;
