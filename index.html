@@ -7382,6 +7382,43 @@
           return '今の設定では、' + estimate.startAge + '歳から' + estimate.period
             + '年分の老後の生活費を試算しています。年金・貯金・退職金をあてた後に、あといくら必要か確認できます。';
         }
+        var budgetField = document.getElementById('rActualMonthly');
+        var budgetLauncher = document.getElementById('helpFab');
+        var budgetInView = false, budgetMayAppend = false;
+        function budgetHasSupplement() {
+          if (!document.getElementById('modeForward')?.hidden) return false;
+          var stamp = moneyStamp('reverse');
+          if (!stamp) return false;
+          var estimate = JSON.parse(stamp);
+          return estimate.budget === null && estimate.shortfall > 0 && !!idecoGuidance(estimate);
+        }
+        function budgetFieldVisible() {
+          if (!budgetField?.getBoundingClientRect) return false;
+          var rect = budgetField.getBoundingClientRect();
+          var viewport = window.visualViewport;
+          var top = viewport?.offsetTop || 0;
+          var left = viewport?.offsetLeft || 0;
+          var right = left + (viewport?.width || window.innerWidth);
+          var bottom = top + (viewport?.height || window.innerHeight);
+          var bar = feedbackFooter?.getBoundingClientRect();
+          if (bar?.height > 0 && bar.top < bottom) bottom = bar.top;
+          // Allow for a line wrapping in the fixed note when it changes.
+          var padding = budgetInView ? 0 : 24;
+          var lowerPadding = padding;
+          if (!budgetInView && budgetMayAppend) {
+            // Match the note's existing height cap, so its extra iDeCo line(s)
+            // cannot shift the fixed controls over the field on entry.
+            var font = parseFloat(window.getComputedStyle?.(output)?.fontSize) || 16;
+            var cap = Math.min(8 * font, window.innerHeight * .24);
+            lowerPadding = Math.max(padding, cap - (output.getBoundingClientRect?.().height || 0) + 4);
+          }
+          if (!(rect.width > 0 && rect.height > 0 && rect.top >= top + padding && rect.bottom <= bottom - lowerPadding
+            && rect.left >= left && rect.right <= right)) return false;
+          var launcher = budgetLauncher?.getBoundingClientRect();
+          return !(launcher?.width > 0 && launcher.height > 0
+            && rect.left < launcher.right && rect.right > launcher.left
+            && rect.top < launcher.bottom + padding && rect.bottom > launcher.top - lowerPadding);
+        }
         function idleMoneyNote() {
           var forward = document.getElementById('modeForward');
           var reverse = document.getElementById('modeReverse');
@@ -7397,6 +7434,9 @@
           if (mode === 'forward') return idecoGuidance(x) ||
             '毎月の掛金を入れると、65歳のお金の見込みと、1年で減る税金が分かります。';
           if (x.gap === null || !Number.isFinite(x.shortfall)) return 'まず、老後の生活費と年金の見込みを入力してみましょう。';
+          if (x.budget === null && x.shortfall > 0 && !budgetInView) {
+            return 'ここでは、老後のために毎月いくら備えるとよいかを試算します。';
+          }
           var next = x.budget === null && x.shortfall > 0
             ? '「実際に毎月積み立てられる額」に、無理なく続けられる金額を入れてみましょう。'
             : Number.isFinite(x.extra) ? '老後の目標まで、今より月約'+changeMoney(x.extra)+'多く積み立てるのが目安です（受取時の税を引く前）。'
@@ -7654,6 +7694,8 @@
           var canShow = narrow.matches && !editingText() && !keyboardRaised;
           var inStepTwo = stepTwoInView();
           lastStepTwoVisibility = inStepTwo;
+          budgetMayAppend = inStepTwo && canShow && budgetHasSupplement();
+          budgetInView = inStepTwo && canShow && budgetFieldVisible();
           var matchingPanel = !stepOnePanel || (last?.panel === stepOnePanel) !== inStepTwo;
           var message = canShow && last && !last.panel.hidden && matchingPanel ? last.note : '';
           // Check the committed period, not the value before a slider or text edit.
@@ -7955,9 +7997,8 @@
         window.addEventListener('scroll', function () {
           if (!narrow.matches) return;
           var inStepTwo = stepTwoInView();
-          if (inStepTwo === lastStepTwoVisibility) return;
-          lastStepTwoVisibility = inStepTwo;
-          updateLater();
+          var visible = inStepTwo && budgetFieldVisible();
+          if (inStepTwo !== lastStepTwoVisibility || visible !== budgetInView) updateLater();
         }, { passive: true });
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', updateLater);

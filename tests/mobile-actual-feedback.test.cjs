@@ -14,16 +14,19 @@ function harness(e={}) {
     hasAttribute:n=>Object.hasOwn(attrs,n), getAttribute:n=>attrs[n]??null});
   const field=control('reverse','rActualMonthly'), range=control('reverse','rActualRange','range');
   const source={hidden:false,dataset:{},textContent:'この金額を毎月積み立てた場合（受取時の税金を引く前）：毎月の余裕生活費は約10,000円'};
-  const row={hidden:true},output={textContent:''},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
+  const row={hidden:true},output={textContent:'',getBoundingClientRect:()=>({height:e.noteHeight || 0})},mq={matches:true},viewport=events({height:800,offsetTop:0}),q=[];
   let pad=false;
   const estimate={dataset:{}};
   const taxes={reverse:{dataset:{}},forward:{dataset:{}}};
   const nodes={rActualOutcome:source,msActualFeedback:row,msActualFeedbackText:output,estOwn:estimate,rTaxTotal:taxes.reverse,fTotalSaving:taxes.forward};
   if(e.idle){panel.reverse.hidden=false;panel.forward.hidden=true;nodes.modeReverse=panel.reverse;nodes.modeForward=panel.forward;}
   nodes.idecoZeroSavingCopy={content:{textContent:/<template id="idecoZeroSavingCopy">([^<]+)<\/template>/.exec(h)[1]}};
+  nodes.rActualMonthly={getBoundingClientRect:()=>e.budgetRect || {top:200,bottom:256,left:33,right:260,width:227,height:56}};
+  if (e.launcherRect) nodes.helpFab={getBoundingClientRect:()=>e.launcherRect};
+  if (e.footerRect) nodes.mobileSummary={getBoundingClientRect:()=>e.footerRect};
   if (e.stage) nodes.step2Title={getBoundingClientRect:()=>({top:e.stage.top})};
-  const doc=events({querySelector:(s)=>e.stage && s==='.est-panel'?panel.estimate:null,body:{classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
-  const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800});
+  const doc=events({querySelector:(s)=>e.stage && s==='.est-panel'?panel.estimate:null,body:{style:{setProperty(){}, removeProperty(){}},classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
+  const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800,innerWidth:390});
   const helpers=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
   const flush=()=>{while(q.length)q.shift()();};
   return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,estimate,taxes,pad:()=>pad,explain:helpers.explanation,moneyKey:helpers.moneyKey};
@@ -433,4 +436,38 @@ test('idle guidance follows the actual mobile step, not the default reverse calc
   stage.top=3200;x.win.on('scroll');x.flush();
   assert.match(x.output.textContent,/まず、あなたの世帯に近いものを選んで/);
   assert.doesNotMatch(x.output.textContent,/無理なく続けられる/);
+});
+
+
+test('blank budget prompt waits for the field, above fixed overlays and without re-entry flicker',()=>{
+  const stage={top:150}, budgetRect={left:33,right:261,width:228,height:56};
+  const x=harness({idle:true,stage,budgetRect,footerRect:{top:349,height:219},
+    launcherRect:{left:199,right:308,top:300,bottom:340,width:109,height:40}});
+  const scroll=(top)=>{Object.assign(budgetRect,{top,bottom:top+56});x.win.on('scroll');x.flush();};
+  const general=()=>assert.match(x.output.textContent,/毎月いくら備えるとよいかを試算/);
+  const exact=()=>assert.match(x.output.textContent,/無理なく続けられる/);
+  moneyState(x,'reverse',{shortfall:200000,gap:-200000,budget:null});
+  x.win.on('resize');x.flush();
+  scroll(4800);general();
+  scroll(355);general();
+  scroll(256);general();
+  scroll(220);exact();
+  scroll(240);exact();
+  scroll(250);general();
+  scroll(240);general();
+  scroll(220);exact();
+  moneyState(x,'reverse',{shortfall:200000,gap:-200000,budget:0,extra:2000});
+  scroll(350);assert.match(x.output.textContent,/月約2,000円/);
+});
+
+test('second idle line reserves room before activating the blank budget prompt',()=>{
+  const budgetRect={left:33,right:261,width:228,height:56,top:210,bottom:266};
+  const x=harness({idle:true,noteHeight:50,budgetRect,footerRect:{top:349,height:219},
+    launcherRect:{left:199,right:308,top:300,bottom:340,width:109,height:40}});
+  moneyState(x,'reverse',{shortfall:200000,gap:-200000,budget:null,ideco:10000,idecoSaving:22000});
+  x.win.on('resize');x.flush();
+  assert.match(x.output.textContent,/毎月いくら備えるとよいかを試算/);
+  assert.doesNotMatch(x.output.textContent,/iDeCo/);
+  Object.assign(budgetRect,{top:150,bottom:206});x.win.on('scroll');x.flush();
+  assert.match(x.output.textContent,/無理なく続けられる.*iDeCo/s);
 });
