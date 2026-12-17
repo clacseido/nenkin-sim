@@ -5540,6 +5540,8 @@
 
         // ステップ1
         var householdRadios = document.querySelectorAll('input[name="estHousehold"]');
+        var householdRadioGroup = document.querySelector('.household-group');
+        householdRadioGroup.dataset.calculationHousehold = state.household;
         for (var i = 0; i < householdRadios.length; i++) {
           householdRadios[i].addEventListener("change", function () {
             if (state.household !== this.value) {
@@ -5563,6 +5565,7 @@
               cashFlowAmountIds.concat(smallClaimInputIds, receiptTimingIds, annuityIncomeIds, annuityPublicMonthsIds, annuitySocialPremiumIds, annuitySalaryDeductionIds, "rCashFlowIdecoYears", "rCashFlowSmallYears", "rCashFlowIdecoStartAge", "rCashFlowSmallStartAge", "rAnnuityStartAge").forEach(function (id) { $(id).value = ""; });
             }
             state.household = this.value;
+            householdRadioGroup.dataset.calculationHousehold = state.household;
             resetHousehold();
             refreshAll();
           });
@@ -7056,10 +7059,25 @@
         var narrow = window.matchMedia('(max-width: 879px)');
         var last = null, pointer = null, cancelledRange = null, queued = false;
         var actualGesture = null, estimateGesture = null, taxGesture = null, moneyGesture = null, rangeCancelled = false;
+        var ageHouseholdChoice = null;
+        function isHouseholdRadio(input) {
+          return !!input && !!input.matches && input.matches('input[name="estHousehold"][type="radio"]');
+        }
+        function setAgeHouseholdChoice(choice) {
+          ageHouseholdChoice = choice;
+          if (last && last.ageFeedback) { last = null; updateLater(); }
+        }
+        function rememberAgeHousehold(input) {
+          if (!isHouseholdRadio(input) || !input.checked) return;
+          var group = input.closest('.household-group');
+          if (!group || group.dataset.calculationHousehold !== input.value) return;
+          if (!ageHouseholdChoice || ageHouseholdChoice.input !== input) setAgeHouseholdChoice({input:input});
+        }
         function captureMoney(info) {
           if (!info || !(info.moneyKey || info.ageFeedback)) { moneyGesture = null; return; }
           if (!moneyGesture || moneyGesture.target !== info.target) {
-            moneyGesture = {target:info.target, before:moneyStamp(info.mode)};
+            moneyGesture = {target:info.target, before:moneyStamp(info.mode),
+              ageHouseholdChoice:info.ageFeedback ? ageHouseholdChoice : null};
           }
         }
         function taxStamp(mode) {
@@ -7236,9 +7254,13 @@
             : '毎月の積立や老後の生活費を変えると、目標までの不足額を見直せます。';
           return [next, idecoGuidance(x)].filter(Boolean).join('\n');
         }
-        function ageChangeNote(mode, before, after) {
+        function ageChangeNote(mode, before, after, choiceAtStart) {
           if (!Number.isInteger(before.age) || !Number.isInteger(after.age) || before.age === after.age) return '';
           var years = '65歳まで：' + (65 - before.age) + '年 → ' + (65 - after.age) + '年。';
+          if (!ageHouseholdChoice || !ageHouseholdChoice.input.checked) {
+            return years + '世帯タイプを選ぶと、積立の目安が分かります。';
+          }
+          if (choiceAtStart !== ageHouseholdChoice) return years;
           var reverse = mode === 'reverse', key = reverse ? 'need' : 'principal';
           var a = Number.isFinite(before[key]) ? Math.round(before[key]) : null;
           var b = Number.isFinite(after[key]) ? Math.round(after[key]) : null;
@@ -7254,7 +7276,7 @@
           if (!info.moneyBefore || !afterStamp) return '';
           if (!info.moneyValid) return info.ageFeedback ? '' : '金額の入力を確認してください。';
           var before = JSON.parse(info.moneyBefore), after = JSON.parse(afterStamp);
-          if (info.ageFeedback) return ageChangeNote(info.mode, before, after);
+          if (info.ageFeedback) return ageChangeNote(info.mode, before, after, info.ageHouseholdChoice);
           var metrics = moneyMetrics(info.moneyKey, info.mode);
           if (!before.blue && !after.blue) metrics = metrics.filter(function (metric) { return metric !== 'taxAll'; });
           var changes = metrics.map(function (metric) { return compareMoney(metric, before, after); }).filter(Boolean);
@@ -7415,6 +7437,7 @@
             && last.mode === info.mode && last.moneyAfter === moneyStamp(info.mode)) return;
           if ((info.moneyKey || info.ageFeedback) && moneyGesture && moneyGesture.target === info.target) {
             info.moneyBefore = moneyGesture.before;
+            info.ageHouseholdChoice = moneyGesture.ageHouseholdChoice;
             var ageInput = info.ageFeedback ? info.target.valueAsNumber : NaN;
             info.moneyValid = info.ageFeedback
               ? Number.isInteger(ageInput) && ageInput >= 20 && ageInput <= 64
@@ -7468,6 +7491,26 @@
             new MutationObserver(updateLater).observe(coupleHost, {attributes:true,attributeFilter:['data-couple-feedback-stamp']});
           }
         }
+        document.addEventListener('click', function (ev) {
+          var input = ev.target;
+          if (!ev.isTrusted || ev.defaultPrevented || !isHouseholdRadio(input)) return;
+          // A newly checked radio updates the calculation in its subsequent change event.
+          setTimeout(function () { rememberAgeHousehold(input); }, 0);
+        });
+        document.addEventListener('change', function (ev) {
+          // A programmatic radio click can also generate a trusted change. Invalidate
+          // the old choice if necessary, but only a real click or key confirms the new one.
+          if (isHouseholdRadio(ev.target) && ev.target.checked && ageHouseholdChoice
+              && ageHouseholdChoice.input !== ev.target) setAgeHouseholdChoice(null);
+        });
+        document.addEventListener('keyup', function (ev) {
+          // Some browsers don't click when Space activates an already checked radio.
+          if (ev.isTrusted && !ev.defaultPrevented && !ev.repeat && isHouseholdRadio(ev.target)
+              && (ev.key === ' ' || /^Arrow(Left|Right|Up|Down)$/.test(ev.key))
+              && !(ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey)) {
+            rememberAgeHousehold(document.activeElement);
+          }
+        });
         document.addEventListener('pointerdown', function (ev) {
           if (!ev.isTrusted || !narrow.matches) return;
           var info = controlInfo(ev.target, false);
