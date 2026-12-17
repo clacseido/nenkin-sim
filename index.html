@@ -854,12 +854,22 @@
       .usage-last-updated { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0 .4em; min-height: 28px; }
       .usage-last-updated time { font-variant-numeric: tabular-nums; white-space: nowrap; }
       .changelog-ref { -webkit-user-select: all; user-select: all; }
-      @media (max-width: 520px) {
-        .usage-last-updated .changelog-stamp-year { display: none; }
+      .usage-last-updated:focus-visible, .usage-fold-row #usageFold > summary:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 2px;
       }
-      @media (max-width: 370px) {
-        .usage-stamp { flex-direction: column; align-items: flex-end; inset-inline-end: 12px; max-width: calc(51% - 12px); }
-        .usage-fold-row #usageFold > summary { min-height: 3.2rem; }
+      @media (max-width: 600px) {
+        .usage-fold-row #usageFold > summary {
+          min-height: 44px; padding-inline-end: 0; margin-block-end: 48px;
+        }
+        .usage-stamp {
+          inset-block-start: 58px; inset-inline: 19px;
+          max-width: none; justify-content: flex-start; text-align: left;
+        }
+        .usage-last-updated { min-height: 44px; justify-content: flex-start; }
+      }
+      @media (max-width: 285px) {
+        .usage-fold-row #usageFold > summary { margin-block-end: 0; }
+        .usage-stamp { position: static; padding-inline: 18px; }
       }
       .changelog { list-style: none; margin: 10px 0 4px; padding: 0; }
       .changelog li { padding: 10px 2px; border-top: 1px solid var(--line); line-height: 1.7; font-size: 14px; text-align: left; }
