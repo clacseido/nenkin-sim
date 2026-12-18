@@ -43,6 +43,26 @@ small,.hint{color:var(--muted);font-size:.85rem}
 .field .hint{display:block;margin:.16rem 0 0}
 input:not([type=checkbox]),select{display:block;max-width:100%;width:100%;min-width:0;min-height:46px;padding:.48rem .61rem;background:#fff;color:var(--ink);border:1px solid #a2b3a8;border-radius:10px;font:inherit;font-variant-numeric:tabular-nums}
 input[type=month]{min-inline-size:0}
+.field-wide{grid-column:1/-1}
+.goal-field{background:var(--light);border:1px solid var(--line);border-radius:14px;padding:.85rem;min-width:0}
+.goal-field .goal-label{font-size:1rem;color:var(--dark)}
+.goal-field .amount-entry{margin-top:.6rem}
+.goal-source{line-height:1.55;overflow-wrap:break-word}
+.goal-source a{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
+.goal-source a[hidden]{display:none}
+.amount-entry{display:flex;align-items:center;gap:.45rem;min-width:0}
+.amount-entry input{flex:1 1 0}
+.amount-unit{font-size:.9rem;white-space:nowrap;color:var(--muted)}
+.range-group{margin-top:.24rem}
+.range-limits{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.78rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.field input[type=range]{display:block;appearance:none;-webkit-appearance:none;accent-color:var(--green);border:0;border-radius:9px;height:44px;min-height:44px;margin:0;padding:0;background:transparent;cursor:pointer}
+.field input[type=range]::-webkit-slider-runnable-track{height:5px;background:#9dbaaa;border-radius:99px}
+.field input[type=range]::-moz-range-track{height:5px;background:#9dbaaa;border-radius:99px}
+.field input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;background:var(--green);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--green)}
+.field input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--green);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--green)}
+#resultTitle{scroll-margin-block-start:1rem}
+#resultTitle:focus{outline:3px solid var(--green);outline-offset:4px}
+@media (forced-colors:active){.field input[type=range]{appearance:auto;-webkit-appearance:auto}.field input[type=range]::-webkit-slider-thumb{appearance:auto;-webkit-appearance:auto}}
 input[aria-invalid=true],select[aria-invalid=true]{border:2px solid #935708;background:#fffaf0}
 .check{display:flex;align-items:flex-start;gap:.55rem;min-height:44px;margin:.5rem 0;font-size:.91rem}
 .check input{flex:none;width:20px;height:20px;margin:.24rem 0;accent-color:var(--green)}
@@ -71,8 +91,19 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
 .meta p{margin:.55rem 0}
 .only-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:390px){.fields{gap:.65rem;grid-template-columns:minmax(0,1fr)}.mast{gap:0 14px}.mast a{min-height:44px}}
-@media print{body{background:#fff}.mast,.actions,.meta{display:none}.layout{display:block}.panel{box-shadow:none;break-inside:avoid;margin-bottom:.6rem}}
+@media(max-width:480px){
+  .fields{gap:.85rem;grid-template-columns:minmax(0,1fr)}
+  .mast{gap:0 14px;min-height:48px}
+  .hero{padding-block:.85rem 1.1rem}
+  .hero .tag{margin-bottom:.48rem}
+  .hero h1{font-size:clamp(1.35rem,6.25vw,1.85rem)}
+  .hero p{margin-top:.5rem}
+  .panel{border-radius:16px}
+  .goal-field select{font-size:1rem}
+  .actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .actions button:not(.primary){text-align:center}
+}
+@media print{body{background:#fff}.mast,.actions,.meta,.range-group{display:none}.layout{display:block}.panel{box-shadow:none;break-inside:avoid;margin-bottom:.6rem}}
 </style>
 </head>
 <body>
@@ -87,15 +118,42 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
   <main class="layout">
     <section class="panel" aria-labelledby="formTitle">
       <h2 id="formTitle">いつ、いくら必要？</h2>
-      <p class="panel-intro">用意したい金額と、最初に支払う月を入れてください。</p>
+      <p class="panel-intro">まず、いくら用意したいかを選び、最初にお金を使う月を入力します。</p>
       <noscript><p class="error">試算にはJavaScriptが必要です。入力は送信されません。</p></noscript>
       <form id="planner" autocomplete="off" novalidate>
         <fieldset class="fields">
           <legend class="only-sr">教育費の目標と積立</legend>
-          <div class="field"><label for="goal">用意したい金額（円）</label><input id="goal" type="text" inputmode="numeric" maxlength="16" placeholder="例：3,000,000"><small class="hint">使う時点の金額。0円も指定できます。</small></div>
+          <div class="field field-wide goal-field">
+            <label class="goal-label" for="goalPreset">教育費の目安を選ぶ</label>
+            <select id="goalPreset" aria-describedby="goalSource">
+              <option value="univ-national" selected>大学・1年分（全国平均）</option>
+              <option value="univ-home">大学・自宅通学の1年分</option>
+              <option value="univ-away">大学・下宿などの1年分</option>
+              <option value="univ-four">大学・4年分の目安</option>
+              <option value="private-first">私立大1年目・学校に払う費用</option>
+              <option value="">自分で金額を決める</option>
+            </select>
+            <div class="amount-entry">
+              <label class="only-sr" for="goal">用意したい金額（円）</label>
+              <input id="goal" type="text" inputmode="numeric" maxlength="16" value="2,019,100" placeholder="例：2,000,000" aria-describedby="goalSource"><span class="amount-unit" aria-hidden="true">円</span>
+            </div>
+            <div class="range-group">
+              <input id="goalRange" type="range" min="0" max="10000000" step="1" value="2019100" aria-label="用意したい金額を調整（円）">
+              <div class="range-limits" aria-hidden="true"><span>0円</span><span id="goalRangeMax">1,000万円</span></div>
+            </div>
+            <small id="goalSource" class="hint goal-source"><span id="goalSourceText">学費・通学費と、家賃や食費など1年分の生活費。実際の金額に合わせて変えられます。</span> <a id="goalSourceLink" href="https://www.jasso.go.jp/statistics/gakusei_chosa/2024.html" rel="noreferrer">出典：JASSO（2024年度）</a></small>
+          </div>
           <div class="field"><label for="need">お金を使う月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><small id="needHint" class="hint">その月のはじめまでに用意する前提です。</small></div>
           <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><small class="hint">毎月末に積み立てる前提です。</small></div>
-          <div class="field"><label for="budget">毎月積み立てられる額（円・任意）</label><input id="budget" type="text" inputmode="numeric" maxlength="16" placeholder="例：20,000" aria-describedby="budgetHint"><small id="budgetHint" class="hint">空欄なら必要な月額だけ。0円なら追加なしで比べます。</small></div>
+          <div class="field field-wide">
+            <label for="budget">毎月積み立てられる額（任意）<span class="only-sr">、円／月</span></label>
+            <div class="amount-entry"><input id="budget" type="text" inputmode="numeric" maxlength="16" placeholder="例：20,000" aria-describedby="budgetHint"><span class="amount-unit" aria-hidden="true">円／月</span></div>
+            <div class="range-group">
+              <input id="budgetRange" type="range" min="0" max="100000" step="1" value="0" aria-label="毎月積み立てられる額を調整（円／月）" aria-describedby="budgetHint">
+              <div class="range-limits" aria-hidden="true"><span>0円</span><span id="budgetRangeMax">10万円</span></div>
+            </div>
+            <small id="budgetHint" class="hint">空欄なら必要な月額だけ。0円なら追加なし。バーの右端は入力の目安で、こどもNISAの枠ではありません。</small>
+          </div>
         </fieldset>
         <details id="ageDetails">
           <summary>こどもNISAも比べる</summary>
@@ -112,14 +170,22 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <summary>用意済みのお金・運用の前提</summary>
           <fieldset class="fields">
             <legend class="only-sr">任意の試算条件</legend>
-            <div class="field"><label for="cash">教育用に用意した預金（円・任意）</label><input id="cash" type="text" inputmode="numeric" maxlength="16" placeholder="0"><small class="hint">空欄は0円。運用せず、目標に一度だけ加えます。</small></div>
+            <div class="field field-wide">
+              <label for="cash">教育用に用意した預金（任意）<span class="only-sr">、円</span></label>
+              <div class="amount-entry"><input id="cash" type="text" inputmode="numeric" maxlength="16" placeholder="例：300,000" aria-describedby="cashHint"><span class="amount-unit" aria-hidden="true">円</span></div>
+              <div class="range-group">
+                <input id="cashRange" type="range" min="0" max="5000000" step="1" value="0" aria-label="教育用に用意した預金を調整（円）" aria-describedby="cashHint">
+                <div class="range-limits" aria-hidden="true"><span>0円</span><span id="cashRangeMax">500万円</span></div>
+              </div>
+              <small id="cashHint" class="hint">空欄は0円。運用せず、目標に一度だけ加えます。</small>
+            </div>
             <div class="field"><label for="buffer">早めに用意しておく月数（任意）</label><input id="buffer" type="text" inputmode="numeric" maxlength="2" value="0"><small class="hint">0〜12か月。例えば1なら、使う月のひと月前までに現金で用意します。</small></div>
             <div class="field"><label for="rate">運用の例（年率％）</label><input id="rate" type="text" maxlength="8" value="3"><small class="hint">初期値は年3％の仮定。予想や保証ではありません。</small></div>
             <div class="field"><label for="down">下振れの例（年率％）</label><input id="down" type="text" maxlength="8" value="-3"><small class="hint">初期値は年−3％。上の年率以下を入れます。</small></div>
           </fieldset>
         </details>
         <div id="errors" class="error" role="alert" hidden></div>
-        <div class="actions"><button class="primary" id="submitPlan" type="submit">試算する</button><button id="example" type="button">入力例を試す</button><button type="reset">入力を消す</button></div>
+        <div class="actions"><button class="primary" id="submitPlan" type="submit">試算する</button><button id="example" type="button">300万円の入力例を試す</button><button type="reset">最初の設定に戻す</button></div>
       </form>
     </section>
     <section class="panel" aria-labelledby="resultTitle">
@@ -273,6 +339,59 @@ function node(tag,cl,content){
   const e=document.createElement(tag);if(cl)e.className=cl;if(content!==undefined)e.textContent=content;return e;
 }
 function raw(){return Object.assign(Object.fromEntries(fields.map(k=>[k,$(k).value])),{conditions:$("conditions").checked});}
+const jasso="https://www.jasso.go.jp/statistics/gakusei_chosa/2024.html";
+const mext="https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/1412031_00006.htm";
+const presets={
+  "univ-national":[2019100,"学費・通学費と、家賃や食費など1年分の生活費。",jasso,"出典：JASSO（2024年度）"],
+  "univ-home":[1801300,"大学生が自宅から通う場合。学費・通学費と、1年分の生活費。",jasso,"出典：JASSO（2024年度）"],
+  "univ-away":[2342900,"大学生がアパート・下宿などから通う場合。学費・通学費と、1年分の生活費。",jasso,"出典：JASSO（2024年度）"],
+  "univ-four":[8076400,"大学の年平均（学費と生活費）を4倍した目安。4年間の実測値ではありません。",jasso,"出典：JASSO（2024年度）"],
+  "private-first":[1507647,"入学料や授業料など、私立大の入学1年目に学校へ払う平均。生活費は含みません。",mext,"出典：文部科学省（2025年度）"]
+};
+const sliders={goal:[10000000,50000000,10000,1000000],budget:[100000,5000000,1000,100000],cash:[5000000,50000000,10000,1000000]};
+const fmt=n=>n.toLocaleString("ja-JP");
+function showGoalSource(){
+  const p=presets[$("goalPreset").value], link=$("goalSourceLink");
+  $("goalSourceText").textContent=p?p[1]+" 実際の金額に合わせて変えられます。":"使う時点で必要な金額を入れます。0円も指定できます。";
+  link.hidden=!p;
+  if(p){link.href=p[2];link.textContent=p[3];}
+}
+function syncRange(k){
+  const [cap,max,,band]=sliders[k], r=$(k+"Range"), state=E.integer($(k).value,0,max,true);
+  const kind=state.kind, val=state.value;
+  if(kind==="ok")r.max=String(Math.min(max,Math.max(cap,Math.ceil(val/band)*band)));
+  else if(kind==="blank")r.max=String(cap);
+  r.value=String(kind==="ok"?val:0);
+  r.setAttribute("aria-valuetext",kind==="blank"?"未入力":kind==="invalid"?"入力欄の金額を確認":fmt(val)+(k==="budget"?"円／月":"円"));
+  $(k+"RangeMax").textContent=fmt(Number(r.max)/10000)+"万円";
+}
+function syncAllRanges(){for(const k of Object.keys(sliders))syncRange(k);}
+function makeManual(k){if(k==="goal"){$("goalPreset").value="";showGoalSource();}}
+function setRangeAmount(k,n,commit){
+  const field=$(k), r=$(k+"Range"), cap=Number(r.max);
+  const next=Math.max(0,Math.min(n,cap)), prior=E.integer(field.value,0,sliders[k][1],true);
+  const changed=prior.kind!=="ok"||prior.value!==next;
+  if(changed){field.value=fmt(next);makeManual(k);}
+  // 手で拡げた目盛りはドラッグ中に縮めない。
+  r.value=String(next);
+  r.setAttribute("aria-valuetext",fmt(next)+(k==="budget"?"円／月":"円"));
+  if(submitted){if(commit)render(false);else if(changed)markEditing();}
+}
+function onAmountKey(ev,k){
+  if(ev.altKey||ev.ctrlKey||ev.metaKey)return;
+  const r=$(k+"Range"), cur=Number(r.value), cap=Number(r.max), step=sliders[k][2];
+  let next;
+  switch(ev.key){
+    case "ArrowRight":case "ArrowUp": next=(Math.floor(cur/step)+1)*step;break;
+    case "ArrowLeft":case "ArrowDown": next=(Math.ceil(cur/step)-1)*step;break;
+    case "PageUp":next=cur+step*10;break;
+    case "PageDown":next=cur-step*10;break;
+    case "Home":next=0;break;
+    case "End":next=cap;break;
+    default:return;
+  }
+  ev.preventDefault();setRangeAmount(k,next,true);
+}
 let submitted=false;
 function showAge(){
   const m=Number($("birthMonth").value);
@@ -367,27 +486,49 @@ function clearOutput(){
   $("resultsLead").textContent="上の条件を入れると、毎月いくら貯めればよいかがわかります。";
 }
 $("planner").addEventListener("submit",e=>{e.preventDefault();submitted=true;render(true);});
+function markEditing(){
+  // 変え途中の金額を古い試算結果として読ませない。入力確定・再試算で更新する。
+  $("cards").textContent="";$("periodNotice").hidden=true;$("live").textContent="";
+  $("resultsLead").textContent="入力を変更しました。入力を終えるか「試算する」を押すと更新します。";
+}
+const canSlide=k=>Object.prototype.hasOwnProperty.call(sliders,k);
 $("planner").addEventListener("change",e=>{
-  if(ageFields.includes(e.target.id))$("conditions").checked=false;
-  if(e.target.id==="birthMonth"){$("birthEdge").value="";showAge();}
+  const key=e.target.id;
+  if(key==="goalPreset"){
+    const p=presets[e.target.value];
+    if(!p){showGoalSource();return;}
+    $("goal").value=fmt(p[0]);showGoalSource();syncRange("goal");
+  }else if(key.endsWith("Range")&&canSlide(key.slice(0,-5))){
+    const k=key.slice(0,-5), n=Number(e.target.value), step=sliders[k][2];
+    setRangeAmount(k,Math.round(n/step)*step,true);return;
+  }else if(canSlide(key)){makeManual(key);syncRange(key);}
+  if(ageFields.includes(key))$("conditions").checked=false;
+  if(key==="birthMonth"){$("birthEdge").value="";showAge();}
   if(submitted)render(false);
 });
 $("planner").addEventListener("input",e=>{
-  if(e.target.id==="conditions"||e.target.id==="birthMonth")return;
-  if(!submitted)return;
-  // 変え途中の金額を古い試算結果として読ませない。入力確定・再試算で更新する。
-  $("cards").textContent="";$("periodNotice").hidden=true;
-  $("resultsLead").textContent="入力を変更しました。入力を終えるか「試算する」を押すと更新します。";
+  const key=e.target.id;
+  if(key==="conditions"||key==="birthMonth"||key==="goalPreset")return;
+  if(key.endsWith("Range")&&canSlide(key.slice(0,-5))){
+    const k=key.slice(0,-5), n=Number(e.target.value), step=sliders[k][2];
+    setRangeAmount(k,Math.round(n/step)*step,false);return;
+  }
+  if(canSlide(key)){makeManual(key);syncRange(key);}
+  if(submitted)markEditing();
 });
 $("planner").addEventListener("reset",()=>{
   submitted=false;
-  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;clearOutput();},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();clearOutput();},0);
 });
 $("example").addEventListener("click",()=>{
   const vals={goal:"3000000",need:"2037-04",start:"2027-01",budget:"20000",cash:"300000",buffer:"0",rate:"3",down:"-3",birthYear:"2018",birthMonth:"9",birthEdge:""};
   for(const [k,v] of Object.entries(vals))$(k).value=v;
-  $("conditions").checked=false;$("ageDetails").open=true;submitted=true;render(true);
+  $("conditions").checked=false;$("ageDetails").open=true;
+  makeManual("goal");syncAllRanges();submitted=true;render(true);
 });
+for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
+if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
+showGoalSource();syncAllRanges();
 })();
 </script>
 </body>
