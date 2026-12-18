@@ -79,6 +79,19 @@ button.primary{background:var(--green);color:#fff;border-color:var(--green)}
 button:hover{box-shadow:inset 0 0 0 1px currentColor}
 .first-action button{width:100%}
 .optional-hint{margin:.42rem 0 .1rem}
+.timing{padding:.68rem .72rem;border:1px solid var(--line);border-radius:12px;background:var(--light)}
+.timing h3{margin-bottom:.2rem;color:var(--dark)}
+.timing p{margin:.17rem 0}
+.timing p:first-of-type{font-weight:750}
+.timing #needSummary:focus{outline:3px solid var(--green);outline-offset:3px}
+.quick-years{display:flex;gap:.32rem;flex-wrap:wrap;margin:.3rem 0 .38rem}
+.quick-years button{padding:.25rem .63rem;min-width:44px}
+.quick-years button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.quick-years button:disabled{opacity:.5;cursor:default}
+.timing .detail-dates{padding-top:.35rem}
+.timing .detail-dates .field{min-width:0}
+.timing #confirmPayment{margin:.3rem 0 0}
+@media(max-width:480px){.timing #confirmPayment{width:100%}}
 .education-aid{margin-top:0;border-top:0;border-bottom:1px solid var(--line)}
 .education-aid summary{font-size:.91rem}
 .education-aid[open]{padding-bottom:.72rem}
@@ -142,7 +155,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
   <main class="layout">
     <section class="panel" aria-labelledby="formTitle">
       <h2 id="formTitle">いつ、いくら必要？</h2>
-      <p class="panel-intro">用意したい額と、支払う月、積立を始める月を入れます。</p>
+      <p class="panel-intro">目標額を選び、いつまでに用意するかを決めます。積立は今月末からで試算します。</p>
       <noscript><p class="error">試算にはJavaScriptが必要です。入力は送信されません。</p></noscript>
       <form id="planner" autocomplete="off" novalidate>
         <fieldset class="fields">
@@ -190,8 +203,24 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </dl>
             <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
           </details>
-          <div class="field"><label for="need">お金を使う月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><div class="range-group"><div class="month-range"><button type="button" data-month="need" data-step="-1" aria-label="お金を使う月を1か月前へ">−</button><input id="needRange" type="range" min="24288" max="24851" step="1" value="24447" aria-label="お金を使う月をバーで調整" aria-describedby="needHint"><button type="button" data-month="need" data-step="1" aria-label="お金を使う月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small id="needHint" class="hint">入学金などを最初に払う月を選びます。入学前に払う場合は、その月です。試算ではその月のはじめまでに用意します。</small></div>
-          <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><div class="range-group"><div class="month-range"><button type="button" data-month="start" data-step="-1" aria-label="積立を始める月を1か月前へ">−</button><input id="startRange" type="range" min="24288" max="24851" step="1" value="24324" aria-label="積立を始める月をバーで調整"><button type="button" data-month="start" data-step="1" aria-label="積立を始める月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small class="hint">毎月末に積み立てる前提です。</small></div>
+          <div class="field field-wide timing">
+            <h3>いつまでに用意する？</h3>
+            <p id="needSummary" tabindex="-1"></p>
+            <p id="startSummary"></p>
+            <p class="hint">進学の候補を使わない場合は、あと何年かを選ぶだけで預金の概算が出ます。</p>
+            <div id="quickYears" class="quick-years" role="group" aria-label="あと何年で支払うかの目安">
+              <button type="button" data-years="1">1年</button><button type="button" data-years="3">3年</button><button type="button" data-years="5">5年</button><button type="button" data-years="10">10年</button><button type="button" data-years="15">15年</button><button type="button" data-years="20">20年</button>
+            </div>
+            <p id="roughDateNote" class="hint" hidden>仮の支払い月で、預金の概算を出します。こどもNISAを比べるときは実際の支払い月を確認してください。</p>
+            <button id="confirmPayment" type="button" hidden>この月を支払い月にする</button>
+            <details id="dateDetails">
+              <summary>支払い月・積立開始月を変える（任意）</summary>
+              <div class="fields detail-dates">
+                <div class="field"><label for="need">お金を使う月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><div class="range-group"><div class="month-range"><button type="button" data-month="need" data-step="-1" aria-label="お金を使う月を1か月前へ">−</button><input id="needRange" type="range" min="24288" max="24851" step="1" value="24447" aria-label="お金を使う月をバーで調整" aria-describedby="needHint"><button type="button" data-month="need" data-step="1" aria-label="お金を使う月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small id="needHint" class="hint">入学金などを最初に払う月を選びます。入学前に払う場合は、その月です。試算ではその月のはじめまでに用意します。</small></div>
+                <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><div class="range-group"><div class="month-range"><button type="button" data-month="start" data-step="-1" aria-label="積立を始める月を1か月前へ">−</button><input id="startRange" type="range" min="24288" max="24851" step="1" value="24324" aria-label="積立を始める月をバーで調整"><button type="button" data-month="start" data-step="1" aria-label="積立を始める月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small class="hint">毎月末に積み立てる前提です。</small></div>
+              </div>
+            </details>
+          </div>
         </fieldset>
         <div id="errors" class="error" role="alert" hidden></div>
         <div class="actions first-action"><button class="primary" id="submitPlan" type="submit">試算する</button></div>
@@ -240,7 +269,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
     </section>
     <section class="panel" aria-labelledby="resultTitle">
       <h2 id="resultTitle" tabindex="-1">教育費に必要な積立額</h2>
-      <p id="resultsLead" class="result-lead">お金を支払う月と積立を始める月を入れると、必要な月額が出ます。</p>
+      <p id="resultsLead" class="result-lead">支払いの目安を選ぶと、預金で毎月必要な額を試算できます。</p>
       <p id="goalPlan" class="goal-plan" hidden></p>
       <div id="cards" class="cards"></div>
       <p id="periodNotice" class="callout" hidden></p>
@@ -385,7 +414,7 @@ const fields=["goal","need","start","budget","cash","buffer","rate","down","birt
 const ageFields=["birthYear","birthMonth","birthEdge"], other=["budget","cash","buffer","rate","down"];
 const yen=n=>Math.floor(n+1e-7).toLocaleString("ja-JP")+"円";
 const months=n=>n.toLocaleString("ja-JP")+"か月";
-const orgFor=k=>["birthMonth","birthEdge","conditions","compareNisa"].includes(k)?"ageDetails":other.includes(k)?"otherDetails":null;
+const orgFor=k=>["need","start"].includes(k)?"dateDetails":["birthMonth","birthEdge","conditions","compareNisa"].includes(k)?"ageDetails":other.includes(k)?"otherDetails":null;
 function focusField(k){
   const parent=orgFor(k);
   if(parent)$(parent).open=true;
@@ -449,6 +478,49 @@ function onAmountKey(ev,k){
   ev.preventDefault();setRangeAmount(k,next,true);
 }
 let submitted=false;
+let dateMode="unset",quickYear=0,startDefault=true;
+function jstMonth(){
+  const jst=new Date(Date.now()+9*60*60*1000);return jst.getUTCFullYear()*12+jst.getUTCMonth();
+}
+function inDateRange(n){return n>=E.MIN_YEAR*12&&n<(E.MAX_YEAR+1)*12;}
+function syncDateSummary(){
+  const use=E.month($("need").value),start=E.month($("start").value),rough=dateMode==="relative";
+  $("needSummary").textContent="支払い月："+(use===null?"未設定":E.calendarLabel(use)+(rough?"（仮）":""));
+  $("startSummary").textContent="積立開始："+(start===null?"手動で設定してください":E.calendarLabel(start)+"末から"+(startDefault?"（今月末・変更可）":"（変更可）"));
+  $("roughDateNote").hidden=!rough;
+  $("confirmPayment").hidden=!rough;
+  for(const b of Array.from($("quickYears").children)){
+    const years=Number(b.dataset.years);
+    b.disabled=!inDateRange(jstMonth()+years*12);
+    b.setAttribute("aria-pressed",String(rough&&quickYear===years));
+  }
+}
+function defaultDates(){
+  const now=jstMonth();
+  $("need").value="";$("start").value=inDateRange(now)?extraString("start",now):"";
+  dateMode="unset";startDefault=true;quickYear=0;
+  syncExtra("need");syncExtra("start");syncDateSummary();
+}
+function noteManualDate(key){
+  if(key==="need"){dateMode=E.month($("need").value)===null?"unset":"exact";quickYear=0;}
+  else if(key==="start")startDefault=false;
+  else return;
+  syncDateSummary();
+}
+function chooseUseMonth(n, mode, years=0){
+  if(!inDateRange(n))return;
+  dateMode=mode;quickYear=years;
+  $("need").value=extraString("need",n);syncExtra("need");syncDateSummary();
+  $("needSummary").focus();
+  if(submitted)render(false);
+}
+$("quickYears").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-years]");
+  if(b&&!b.disabled){const years=Number(b.dataset.years);submitted=true;chooseUseMonth(jstMonth()+years*12,"relative",years);}
+});
+$("confirmPayment").addEventListener("click",()=>{
+  const n=E.month($("need").value);if(dateMode==="relative"&&n!==null)chooseUseMonth(n,"exact");
+});
 function schoolCandidate(){
   const y=E.integer($("birthYear").value,2000,E.MAX_YEAR),m=$("compareNisa").checked?E.integer($("birthMonth").value,1,12).value:null,e=$("birthEdge").value;
   // 学年は4月1日と4月2日が境目。NISAの年齢判定には使わない。
@@ -456,7 +528,7 @@ function schoolCandidate(){
   return {y,cohort};
 }
 function schoolLimit(year){
-  const jst=new Date(Date.now()+9*60*60*1000),now=jst.getUTCFullYear()*12+jst.getUTCMonth(),month=year*12+3;
+  const now=jstMonth(),month=year*12+3;
   if(month<now)return "進学の目安はすでに過ぎています。実際に支払う月を入力してください。";
   if(year<E.MIN_YEAR||year>E.MAX_YEAR)return "この進学の目安は試算の範囲（2070年12月まで）を超えています。";
   return "";
@@ -478,9 +550,7 @@ for(const k of ["Early","Late"]){
   $("school"+k+"Use").addEventListener("click",()=>{
     const {y,cohort}=schoolCandidate();if(y.kind!=="ok"||cohort!==null&&cohort!==k)return;
     const year=y.value+(k==="Early"?18:19);if(schoolLimit(year))return;
-    $("need").value=year+"-04";syncExtra("need");
-    $("need").focus();
-    if(submitted)render(false);
+    chooseUseMonth(year*12+3,"exact");
   });
 }
 function syncNisa(){
@@ -573,6 +643,7 @@ function separateInputs(){
     if(E.integer(values.birthYear,2000,E.MAX_YEAR).kind!=="ok")optional.birthYear="生まれた年を西暦2000〜2070年で入れてください。";
     if(E.integer(values.birthMonth,1,12).kind!=="ok")optional.birthMonth="生まれた月を選んでください。";
   }
+  if(compare&&dateMode==="relative")optional.need="仮の月で試算中です。支払い月を確定すると、こどもNISAを比べられます。";
   if(!compare||Object.keys(optional).length)input.child=null;
   return {issues:required,nisaIssues:optional,input};
 }
@@ -581,10 +652,11 @@ function showNisaIssues(issues){
   status.append(node("strong","","こどもNISAは入力を確認してください"),node("p","","預金の試算は表示しています。"));
   const ul=node("ul","nisa-errors");
   for(const [k,v] of Object.entries(issues)){
-    $(k).setAttribute("aria-invalid","true");
+    const focusKey=k==="need"&&dateMode==="relative"?"confirmPayment":k;
+    if(focusKey===k)$(k).setAttribute("aria-invalid","true");
     const li=node("li"), a=node("a","",v);
-    a.href="#"+k;
-    a.onclick=e=>{e.preventDefault();focusField(k);};
+    a.href="#"+focusKey;
+    a.onclick=e=>{e.preventDefault();focusField(focusKey);};
     li.append(a);ul.append(li);
   }
   status.append(ul);
@@ -602,6 +674,7 @@ function render(focus=false){
   if(cond&&!x.conditions)$("ageDetails").open=true;
   const choice=$("goalPreset"), goalName=choice.value?choice.selectedOptions?.[0]?.textContent.trim():"";
   $("resultsLead").textContent=E.calendarLabel(r.ready)+"のはじめまでに、"+(goalName?"「"+goalName+"」として":"教育費として")+" "+yen(x.goal)+" を用意する試算です。"
+    +(dateMode==="relative"?" 支払い月は仮の目安です。":"")
     +(x.buffer?" お金を使う月は"+E.calendarLabel(x.need)+"です。":"")
     +" 積立期間は"+months(r.months)+"。"
     +(x.cashEntered?" すでに用意した預金 "+yen(x.cash)+" を含みます。":" 用意済みの預金は未入力のため、0円として試算します。");
@@ -610,7 +683,7 @@ function render(focus=false){
     $("goalPlan").hidden=false;
   }
   const opts={goal:x.goal,cash:x.cash,budget:x.budget};
-  $("cards").append(renderCard("預金で貯める（年0％）","bank",r.bank,opts));
+  $("cards").append(renderCard(dateMode==="relative"?"預金で貯める（概算・年0％）":"預金で貯める（年0％）","bank",r.bank,opts));
   const pending=Object.keys(nisaIssues).length>0, status=pending?showNisaIssues(nisaIssues):showNisaStatus(r,x);
   if(r.reason){
     $("cards").append(renderCard("こどもNISA","base",null,{status,blocked:pending||r.reason!=="ageMissing"}));
@@ -628,7 +701,7 @@ function render(focus=false){
 function clearOutput(){
   showErrors({},false);showAge();syncNisa();showSchool();$("cards").textContent="";
   $("periodNotice").hidden=true;$("conditionsField").hidden=true;$("goalPlan").hidden=true;$("live").textContent="";
-  $("resultsLead").textContent="お金を支払う月と積立を始める月を入れると、必要な月額が出ます。";
+  $("resultsLead").textContent="支払いの目安を選ぶと、預金で毎月必要な額を試算できます。";
 }
 $("planner").addEventListener("submit",e=>{e.preventDefault();submitted=true;render(true);});
 function markEditing(){
@@ -676,6 +749,7 @@ function changeExtra(k,n,commit){
   const changed=prior.kind!=="ok"||prior.value!==next;
   if(changed)$(k).value=extraString(k,next);
   syncExtra(k);
+  if(changed||commit)noteManualDate(k);
   if(ageFields.includes(k))showSchool();
   if(commit){
     if(origins.get(k)!==next&&ageFields.includes(k)){
@@ -705,7 +779,7 @@ $("planner").addEventListener("change",e=>{
   if(key.endsWith("Range")&&hasExtra(key.slice(0,-5))){
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,true);return;
   }
-  if(hasExtra(key)){origins.delete(key);syncExtra(key);}
+  if(hasExtra(key)){origins.delete(key);syncExtra(key);noteManualDate(key);}
   if(key==="goalPreset"){
     const p=presets[e.target.value];
     if(!p){showGoalSource();return;}
@@ -725,7 +799,7 @@ $("planner").addEventListener("input",e=>{
   if(key.endsWith("Range")&&hasExtra(key.slice(0,-5))){
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,false);return;
   }
-  if(hasExtra(key)){origins.delete(key);syncExtra(key);}
+  if(hasExtra(key)){origins.delete(key);syncExtra(key);noteManualDate(key);}
   if(key==="conditions"||key==="compareNisa"||key==="birthMonth"||key==="goalPreset")return;
   if(key==="birthYear"){showSchool(false);if(!$("compareNisa").checked)return;}
   if(key.endsWith("Range")&&canSlide(key.slice(0,-5))){
@@ -737,17 +811,18 @@ $("planner").addEventListener("input",e=>{
 });
 $("planner").addEventListener("reset",()=>{
   submitted=false;
-  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("educationAid").open=false;$("compareNisa").checked=false;$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();clearOutput();},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("compareNisa").checked=false;defaultDates();$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();clearOutput();},0);
 });
 $("example").addEventListener("click",()=>{
   const vals={goal:"3000000",need:"2037-04",start:"2027-01",budget:"20000",cash:"300000",buffer:"0",rate:"3",down:"-3",birthYear:"2018",birthMonth:"9",birthEdge:""};
   for(const [k,v] of Object.entries(vals))$(k).value=v;
   $("conditions").checked=false;$("compareNisa").checked=true;$("ageDetails").open=true;
+  dateMode="exact";quickYear=0;startDefault=false;syncDateSummary();
   makeManual("goal");syncAllRanges();syncExtras();submitted=true;render(true);
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
 if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
-showGoalSource();syncAllRanges();syncExtras();syncNisa();showSchool();
+defaultDates();showGoalSource();syncAllRanges();syncExtras();syncNisa();showSchool();
 })();
 </script>
 </body>
