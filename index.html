@@ -6,6 +6,8 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>老後資金シミュレーター</title>
+    <meta name="description" content="公的年金と生活費、貯蓄・退職金をもとに、老後に足りない金額と毎月いくら積み立てればよいかを試算します。単身・夫婦別に、iDeCoなどの掛金で減る税金の目安も確認できます。" />
+    <link rel="canonical" href="https://clacseido.github.io/nenkin-sim/" />
     <meta property="og:title" content="老後資金シミュレーター">
     <meta property="og:description" content="老後にあといくら必要？ 毎月いくら貯めればいい？">
     <meta property="og:image" content="https://clacseido.github.io/nenkin-sim/ogp.png">
@@ -2376,6 +2378,7 @@
         "use strict";
         /* ================= 定数 ================= */
         var NP_MONTHLY_PREMIUM = { 2025: 17510, 2026: 17920, 2027: 18290 }; // 4月に始まる年度の定額保険料
+        var NHI_CONTRIBUTION_NOTE = "市区町村の国民健康保険では、iDeCoや小規模企業共済の掛金を増やしても、それだけで翌年度の保険料は下がりません。";
         var RESIDENT_STANDARD_MUNICIPAL_PERCENT = 6;
         var RESIDENT_STANDARD_PREFECTURAL_PERCENT = 4;
         var RESIDENT_STANDARD_TOTAL_PERCENT = RESIDENT_STANDARD_MUNICIPAL_PERCENT + RESIDENT_STANDARD_PREFECTURAL_PERCENT;
@@ -5215,7 +5218,7 @@
             : householdMatching > 0 ? "iDeCoと企業型DCマッチング拠出の掛金の年額" : "枠内の掛金（iDeCo）の年額")
             + (tb.spouseContribution > 0 ? "。本人分 年" + fmt(tb.ownContribution) + "円＋配偶者分 年" + fmt(tb.spouseContribution) + "円" : "");
           $("rTaxNote").textContent = (state.attribute === "self"
-            ? "節税の合計は、白色申告で掛金なしの場合と比べた差額です。青色申告特別控除による分と、iDeCo・小規模企業共済・国民年金基金の掛金および付加保険料の所得控除による分を合計しています。実質負担と税制メリットの差し引きは、掛金・保険料による分で計算します。"
+            ? "節税の合計は、白色申告で掛金なしの場合と比べた差額です。青色申告特別控除による分と、iDeCo・小規模企業共済・国民年金基金の掛金および付加保険料の所得控除による分を合計しています。実質負担と税制メリットの差し引きは、掛金・保険料による分で計算します。" + NHI_CONTRIBUTION_NOTE
             : "節税の計算には、制度の枠内（iDeCo）の掛金" + (householdMatching > 0 ? "と企業型DCマッチング拠出の加入者掛金" : "") + "を含みます。枠では埋めきれない分は所得控除の対象にならないため、含みません。社会保険料は本人負担分の概算で計算しています。")
             + (tb.spouseContribution > 0
               ? "配偶者分の掛金は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算しています" + (state.spouseIncome <= 0 ? "。配偶者の所得が0円のため、配偶者分の節税は0円です。配偶者の所得を入れると反映します。" : "。") + (spouseTaxAttr() === "self" ? "青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。" : "")
@@ -5551,6 +5554,7 @@
           if (fTaxNote) fTaxNote.textContent = tb.spouseContribution > 0
             ? "配偶者分の掛金（年" + fmt(tb.spouseContribution) + "円）は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算しています。" + (state.spouseIncome <= 0 ? "配偶者の所得が0円のため、配偶者分の節税は0円です。配偶者の所得を入れると反映します。" : "") + (spouseTaxAttr() === "self" ? "青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。" : "")
             : "";
+          if (fTaxNote && state.attribute === "self") fTaxNote.textContent += NHI_CONTRIBUTION_NOTE;
           if (fTaxNote && usesMatching()) fTaxNote.textContent += " " + matchingHint();
           accentMatchingReasons("f");
           $("fYearsLabel1").textContent = years;
