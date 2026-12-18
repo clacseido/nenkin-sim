@@ -102,6 +102,12 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
 .education-aid dd+dd{margin-top:.4rem}
 .education-aid a{display:inline-block;min-height:44px;padding:.45rem 0}
 .school-field{padding:.65rem .72rem;border:1px solid var(--line);border-radius:12px;background:var(--light)}
+.birth-heading{color:var(--dark);font-weight:800}
+.birth-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-top:.48rem}
+.birth-edge{max-width:19rem;margin-top:.54rem}
+#nisaAgeFields:not([hidden]){gap:0 .4rem}
+.nisa-birth-action{display:inline-flex;align-items:center;min-height:44px;font-weight:750;justify-self:start}
+.nisa-birth-action[hidden]{display:none}
 .school-option{margin-top:.48rem;padding:.48rem .55rem;border-top:1px solid var(--line)}
 .school-option p{margin-bottom:.25rem;color:var(--dark);font-weight:750}
 .school-option button{margin:0;background:#fff}
@@ -160,9 +166,15 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
       <form id="planner" autocomplete="off" novalidate>
         <fieldset class="fields">
           <legend class="only-sr">教育費の目標と積立</legend>
-          <div class="field field-wide school-field"><label for="birthYear">生まれた年（西暦・任意）</label><input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="例：2018" aria-describedby="birthHint"><div class="range-group"><input id="birthYearRange" type="range" min="2000" max="2070" step="1" value="2018" aria-label="生まれた年（西暦）をバーで調整"><div class="range-limits" aria-hidden="true"><span>2000年</span><span>2070年</span></div></div>
-            <small id="birthHint" class="hint">入れると大学進学の目安が出ます。予定が決まっている場合は空欄で進めます。</small>
-            <p id="schoolError" class="hint" hidden>目安を出すには、西暦2000〜2070年で入力してください。預金の試算は続けられます。</p>
+          <div class="field field-wide school-field" role="group" aria-labelledby="birthHeading">
+            <p class="birth-heading" id="birthHeading">生まれた年月（任意）</p>
+            <small id="birthHint" class="hint">年だけでも大学進学の目安が出ます。月がわかれば候補を絞れます。預金の試算だけなら空欄で進めます。</small>
+            <div class="birth-controls">
+              <div class="field"><label for="birthYear">年（西暦）</label><input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="例：2018" aria-describedby="birthHint"><div class="range-group"><input id="birthYearRange" type="range" min="2000" max="2070" step="1" value="2018" aria-label="生まれた年（西暦）をバーで調整"><div class="range-limits" aria-hidden="true"><span>2000年</span><span id="birthYearRangeMax"></span></div></div></div>
+              <div class="field"><label for="birthMonth">月（任意）</label><select id="birthMonth" aria-describedby="birthHint"><option value="">未選択</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><div class="range-group"><input id="birthMonthRange" type="range" min="1" max="12" step="1" value="1" aria-label="生まれた月をバーで調整"><div class="range-limits" aria-hidden="true"><span>1月</span><span>12月</span></div></div></div>
+            </div>
+            <div class="field birth-edge" id="birthEdgeField" hidden><label for="birthEdge">生まれた日の区分</label><select id="birthEdge" aria-describedby="birthEdgeHint"><option value="">選んでください</option><option id="birthEarlyOption" value="early">月のはじめ</option><option id="birthLateOption" value="late">それよりあと</option></select><small class="hint" id="birthEdgeHint"></small></div>
+            <p id="schoolError" class="hint" hidden>生まれた年を確認してください。預金の試算は続けられます。</p>
             <div id="schoolChoices" hidden>
               <small class="hint">大学進学の目安です。入学料などの実際の支払期限に合わせて月を変えられます。</small>
               <div class="school-option" id="schoolEarly" hidden><p id="schoolEarlyDate"></p><button id="schoolEarlyUse" type="button">支払い月に設定（変更可）</button><small id="schoolEarlyWhy" class="hint" hidden></small></div>
@@ -230,9 +242,8 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <label class="check"><input id="compareNisa" type="checkbox" aria-controls="nisaAgeFields"><span>こどもNISAを試算に入れる</span></label>
           <fieldset id="nisaAgeFields" class="fields" hidden>
             <legend class="only-sr">こどもNISAの年齢区分</legend>
-            <p class="hint field-wide">年齢の条件を確認します。生まれた年は上の欄を使うので、ここでは月を選んでください。</p>
-            <div class="field"><label for="birthMonth">生まれた月</label><select id="birthMonth"><option value="">選んでください</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><div class="range-group"><input id="birthMonthRange" type="range" min="1" max="12" step="1" value="1" aria-label="生まれた月をバーで調整"><div class="range-limits" aria-hidden="true"><span>1月</span><span>12月</span></div></div></div>
-            <div class="field" id="birthEdgeField" hidden><label for="birthEdge">生まれた日の区分</label><select id="birthEdge"><option value="">選んでください</option><option id="birthEarlyOption" value="early">月のはじめ</option><option id="birthLateOption" value="late">それよりあと</option></select><small class="hint">1月は2日、4月は1日が制度の境目です。</small></div>
+            <p class="hint field-wide" id="nisaBirthState">上で入力した年月を使います。</p>
+            <a class="nisa-birth-action field-wide" id="nisaBirthAction" href="#birthYear" hidden>生まれた年を入力する</a>
           </fieldset>
           <label id="conditionsField" class="check" hidden><input id="conditions" type="checkbox"><span>お子さんの教育費に使い、本人の同意を示す書類などを金融機関に出す前提で試算する</span></label>
         </details>
@@ -414,7 +425,7 @@ const fields=["goal","need","start","budget","cash","buffer","rate","down","birt
 const ageFields=["birthYear","birthMonth","birthEdge"], other=["budget","cash","buffer","rate","down"];
 const yen=n=>Math.floor(n+1e-7).toLocaleString("ja-JP")+"円";
 const months=n=>n.toLocaleString("ja-JP")+"か月";
-const orgFor=k=>["need","start"].includes(k)?"dateDetails":["birthMonth","birthEdge","conditions","compareNisa"].includes(k)?"ageDetails":other.includes(k)?"otherDetails":null;
+const orgFor=k=>["need","start"].includes(k)?"dateDetails":["conditions","compareNisa"].includes(k)?"ageDetails":other.includes(k)?"otherDetails":null;
 function focusField(k){
   const parent=orgFor(k);
   if(parent)$(parent).open=true;
@@ -482,6 +493,9 @@ let dateMode="unset",quickYear=0,startDefault=true;
 function jstMonth(){
   const jst=new Date(Date.now()+9*60*60*1000);return jst.getUTCFullYear()*12+jst.getUTCMonth();
 }
+function birthYearLimit(){
+  return Math.max(2000,Math.min(E.MAX_YEAR,Math.floor(jstMonth()/12)+5));
+}
 function inDateRange(n){return n>=E.MIN_YEAR*12&&n<(E.MAX_YEAR+1)*12;}
 function syncDateSummary(){
   const use=E.month($("need").value),start=E.month($("start").value),rough=dateMode==="relative";
@@ -522,7 +536,7 @@ $("confirmPayment").addEventListener("click",()=>{
   const n=E.month($("need").value);if(dateMode==="relative"&&n!==null)chooseUseMonth(n,"exact");
 });
 function schoolCandidate(){
-  const y=E.integer($("birthYear").value,2000,E.MAX_YEAR),m=$("compareNisa").checked?E.integer($("birthMonth").value,1,12).value:null,e=$("birthEdge").value;
+  const y=E.integer($("birthYear").value,2000,birthYearLimit()),m=E.integer($("birthMonth").value,1,12).value,e=$("birthEdge").value;
   // 学年は4月1日と4月2日が境目。NISAの年齢判定には使わない。
   const cohort=m===null||m===4&&!["early","late"].includes(e)?null:m<4||m===4&&e==="early"?"Early":"Late";
   return {y,cohort};
@@ -536,6 +550,7 @@ function schoolLimit(year){
 function showSchool(showError=true){
   const {y,cohort}=schoolCandidate();
   $("schoolError").hidden=!showError||y.kind!=="invalid";$("schoolChoices").hidden=y.kind!=="ok";
+  if(!$("schoolError").hidden)$("schoolError").textContent="目安を出すには、西暦2000〜"+birthYearLimit()+"年で入力してください。預金の試算は続けられます。";
   for(const key of ["Early","Late"]){
     const row=$("school"+key), btn=$("school"+key+"Use"), warning=$("school"+key+"Why");
     row.hidden=y.kind!=="ok"||cohort!==null&&cohort!==key;
@@ -556,11 +571,32 @@ for(const k of ["Early","Late"]){
 function syncNisa(){
   const enabled=$("compareNisa").checked;
   $("nisaAgeFields").hidden=!enabled;
+  if(!enabled)return;
+  const [y,m]=readBirth(),edge=$("birthEdge").value;
+  const key=y.kind!=="ok"?"birthYear":m.kind!=="ok"?"birthMonth":[1,4].includes(m.value)&&!["early","late"].includes(edge)?"birthEdge":"";
+  const notes={birthYear:"生まれた年を入力すると、こどもNISAを比べられます。",birthMonth:"生まれた月も選ぶと、こどもNISAを比べられます。",birthEdge:"生まれた日の区分を選ぶと、年齢の条件がわかります。"};
+  const actions={birthYear:"生まれた年の入力へ",birthMonth:"生まれた月の入力へ",birthEdge:"生まれた日の区分へ"};
+  const label=y.kind==="ok"&&m.kind==="ok"?y.value+"年"+m.value+"月":"";
+  const future=label&&y.value*12+m.value-1>jstMonth();
+  $("nisaBirthState").textContent=key?notes[key]:(future?"生まれる予定：":"入力済み：")+label+"。この年月で年齢の条件を確認します。";
+  const action=$("nisaBirthAction");
+  action.hidden=!key;
+  if(key){action.href="#"+key;action.textContent=actions[key];}
+}
+$("nisaBirthAction").addEventListener("click",e=>{
+  const k=$("nisaBirthAction").href.split("#").pop();
+  if(ageFields.includes(k)){e.preventDefault();focusField(k);}
+});
+function readBirth(){
+  return [E.integer($("birthYear").value,2000,birthYearLimit()),E.integer($("birthMonth").value,1,12)];
 }
 function showAge(){
-  const m=Number($("birthMonth").value);
-  $("birthEdgeField").hidden=![1,4].includes(m);
-  if(m===1||m===4){$("birthEarlyOption").textContent=m===1?"1日・2日":"1日";$("birthLateOption").textContent=m===1?"3日以降":"2日以降";}
+  const [y,month]=readBirth(),m=month.value,compare=$("compareNisa").checked;
+  $("birthEdgeField").hidden=y.kind!=="ok"||!(m===4||m===1&&compare);
+  if($("birthEdgeField").hidden)return;
+  $("birthEarlyOption").textContent=m===1?"1日・2日":"1日";
+  $("birthLateOption").textContent=m===1?"3日以降":"2日以降";
+  $("birthEdgeHint").textContent=m===1?"こどもNISAの年齢の条件を確認します。誕生日そのものは不要です。":compare?"進学の目安とこどもNISAの年齢の条件を確認します。":"進学の目安を1つに絞りたいときに選びます。";
 }
 function showErrors(issues,focus){
   const pairs=Object.entries(issues);
@@ -640,8 +676,9 @@ function separateInputs(){
     else if(compare)optional[k]=v;
   }
   if(compare){
-    if(E.integer(values.birthYear,2000,E.MAX_YEAR).kind!=="ok")optional.birthYear="生まれた年を西暦2000〜2070年で入れてください。";
+    if(E.integer(values.birthYear,2000,birthYearLimit()).kind!=="ok")optional.birthYear="生まれた年を西暦2000〜"+birthYearLimit()+"年で入れてください。";
     if(E.integer(values.birthMonth,1,12).kind!=="ok")optional.birthMonth="生まれた月を選んでください。";
+    if(optional.birthYear||optional.birthMonth)delete optional.birthEdge;
   }
   if(compare&&dateMode==="relative")optional.need="仮の月で試算中です。支払い月を確定すると、こどもNISAを比べられます。";
   if(!compare||Object.keys(optional).length)input.child=null;
@@ -738,7 +775,12 @@ function extraSpeech(k,n){
   return extraString(k,n)+({year:"年",month:"月",count:"か月",rate:"％"})[type];
 }
 function syncExtra(k){
-  const r=$(k+"Range"), {kind,value}=readExtra(k);
+  const r=$(k+"Range");
+  if(k==="birthYear"){
+    r.max=String(birthYearLimit());
+    $("birthYearRangeMax").textContent=r.max+"年";
+  }
+  const {kind,value}=readExtra(k);
   r.value=String(kind==="ok"?value:extra[k][1]);
   r.setAttribute("aria-valuetext",kind==="ok"?extraSpeech(k,value):kind==="blank"?"未入力":"入力欄を確認");
 }
@@ -750,15 +792,16 @@ function changeExtra(k,n,commit){
   if(changed)$(k).value=extraString(k,next);
   syncExtra(k);
   if(changed||commit)noteManualDate(k);
-  if(ageFields.includes(k))showSchool();
+  if(ageFields.includes(k)){
+    if(k==="birthMonth"&&changed)$("birthEdge").value="";
+    showAge();showSchool();syncNisa();
+  }
+  const editsComparison=!ageFields.includes(k)||$("compareNisa").checked;
   if(commit){
-    if(origins.get(k)!==next&&ageFields.includes(k)){
-      $("conditions").checked=false;
-      if(k==="birthMonth"){$("birthEdge").value="";showAge();showSchool();}
-    }
+    if(origins.get(k)!==next&&ageFields.includes(k))$("conditions").checked=false;
     origins.delete(k);
-    if(submitted)render(false);
-  }else if(changed&&submitted&&!(k==="birthYear"&&!$("compareNisa").checked))markEditing();
+    if(submitted&&editsComparison)render(false);
+  }else if(changed&&submitted&&editsComparison)markEditing();
 }
 function seekExtra(e,k){
   if(e.altKey||e.ctrlKey||e.metaKey)return;
@@ -789,10 +832,9 @@ $("planner").addEventListener("change",e=>{
     setRangeAmount(k,Math.round(n/step)*step,true);return;
   }else if(canSlide(key)){makeManual(key);syncRange(key);}
   if(ageFields.includes(key))$("conditions").checked=false;
-  if(key==="birthMonth"){$("birthEdge").value="";showAge();}
-  if(ageFields.includes(key))showSchool();
-  if(key==="compareNisa"){syncNisa();showSchool();}
-  if(submitted)render(false);
+  if(key==="birthMonth")$("birthEdge").value="";
+  if(ageFields.includes(key)||key==="compareNisa"){showAge();showSchool();syncNisa();}
+  if(submitted&&(!ageFields.includes(key)||$("compareNisa").checked))render(false);
 });
 $("planner").addEventListener("input",e=>{
   const key=e.target.id;
@@ -801,7 +843,8 @@ $("planner").addEventListener("input",e=>{
   }
   if(hasExtra(key)){origins.delete(key);syncExtra(key);noteManualDate(key);}
   if(key==="conditions"||key==="compareNisa"||key==="birthMonth"||key==="goalPreset")return;
-  if(key==="birthYear"){showSchool(false);if(!$("compareNisa").checked)return;}
+  if(key==="birthYear"){showAge();showSchool(false);syncNisa();}
+  if(ageFields.includes(key)&&!$("compareNisa").checked)return;
   if(key.endsWith("Range")&&canSlide(key.slice(0,-5))){
     const k=key.slice(0,-5), n=Number(e.target.value), step=sliders[k][2];
     setRangeAmount(k,Math.round(n/step)*step,false);return;
@@ -822,7 +865,7 @@ $("example").addEventListener("click",()=>{
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
 if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
-defaultDates();showGoalSource();syncAllRanges();syncExtras();syncNisa();showSchool();
+defaultDates();showGoalSource();syncAllRanges();syncExtras();showAge();syncNisa();showSchool();
 })();
 </script>
 </body>
