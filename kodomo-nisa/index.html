@@ -60,6 +60,8 @@ input[type=month]{min-inline-size:0}
 .field input[type=range]::-moz-range-track{height:5px;background:#9dbaaa;border-radius:99px}
 .field input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;background:var(--green);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--green)}
 .field input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--green);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--green)}
+.month-range{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:.24rem;align-items:center}
+.month-range button{height:44px;width:44px;padding:0;font-size:1.1rem;line-height:1}
 #resultTitle{scroll-margin-block-start:1rem}
 #resultTitle:focus{outline:3px solid var(--green);outline-offset:4px}
 @media (forced-colors:active){.field input[type=range]{appearance:auto;-webkit-appearance:auto}.field input[type=range]::-webkit-slider-thumb{appearance:auto;-webkit-appearance:auto}}
@@ -143,8 +145,8 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </div>
             <small id="goalSource" class="hint goal-source"><span id="goalSourceText">学費・通学費と、家賃や食費など1年分の生活費。実際の金額に合わせて変えられます。</span> <a id="goalSourceLink" href="https://www.jasso.go.jp/statistics/gakusei_chosa/2024.html" rel="noreferrer">出典：JASSO（2024年度）</a></small>
           </div>
-          <div class="field"><label for="need">お金を使う月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><small id="needHint" class="hint">その月のはじめまでに用意する前提です。</small></div>
-          <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><small class="hint">毎月末に積み立てる前提です。</small></div>
+          <div class="field"><label for="need">お金を使う月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><div class="range-group"><div class="month-range"><button type="button" data-month="need" data-step="-1" aria-label="お金を使う月を1か月前へ">−</button><input id="needRange" type="range" min="24288" max="24851" step="1" value="24447" aria-label="お金を使う月をバーで調整" aria-describedby="needHint"><button type="button" data-month="need" data-step="1" aria-label="お金を使う月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small id="needHint" class="hint">その月のはじめまでに用意する前提です。</small></div>
+          <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><div class="range-group"><div class="month-range"><button type="button" data-month="start" data-step="-1" aria-label="積立を始める月を1か月前へ">−</button><input id="startRange" type="range" min="24288" max="24851" step="1" value="24324" aria-label="積立を始める月をバーで調整"><button type="button" data-month="start" data-step="1" aria-label="積立を始める月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small class="hint">毎月末に積み立てる前提です。</small></div>
           <div class="field field-wide">
             <label for="budget">毎月積み立てられる額（任意）<span class="only-sr">、円／月</span></label>
             <div class="amount-entry"><input id="budget" type="text" inputmode="numeric" maxlength="16" placeholder="例：20,000" aria-describedby="budgetHint"><span class="amount-unit" aria-hidden="true">円／月</span></div>
@@ -160,8 +162,8 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <p class="hint">制度上の年齢を判定するため、仮の生まれ年・月を入れます。空欄なら預金だけを試算します。</p>
           <fieldset class="fields">
             <legend class="only-sr">こどもNISAの年齢区分</legend>
-            <div class="field"><label for="birthYear">生まれた年（西暦）</label><input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="例：2018"></div>
-            <div class="field"><label for="birthMonth">生まれた月</label><select id="birthMonth"><option value="">選んでください</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div>
+            <div class="field"><label for="birthYear">生まれた年（西暦）</label><input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="例：2018"><div class="range-group"><input id="birthYearRange" type="range" min="2000" max="2070" step="1" value="2018" aria-label="生まれた年（西暦）をバーで調整"><div class="range-limits" aria-hidden="true"><span>2000年</span><span>2070年</span></div></div></div>
+            <div class="field"><label for="birthMonth">生まれた月</label><select id="birthMonth"><option value="">選んでください</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><div class="range-group"><input id="birthMonthRange" type="range" min="1" max="12" step="1" value="1" aria-label="生まれた月をバーで調整"><div class="range-limits" aria-hidden="true"><span>1月</span><span>12月</span></div></div></div>
             <div class="field" id="birthEdgeField" hidden><label for="birthEdge">生まれた日の区分</label><select id="birthEdge"><option value="">選んでください</option><option id="birthEarlyOption" value="early">月のはじめ</option><option id="birthLateOption" value="late">それよりあと</option></select><small class="hint">1月は2日、4月は1日が制度の境目です。</small></div>
           </fieldset>
           <label id="conditionsField" class="check" hidden><input id="conditions" type="checkbox"><span>お子さんの教育費に使い、本人の同意を示す書類などを金融機関に出す前提で試算する</span></label>
@@ -179,9 +181,9 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
               </div>
               <small id="cashHint" class="hint">空欄は0円。運用せず、目標に一度だけ加えます。</small>
             </div>
-            <div class="field"><label for="buffer">早めに用意しておく月数（任意）</label><input id="buffer" type="text" inputmode="numeric" maxlength="2" value="0"><small class="hint">0〜12か月。例えば1なら、使う月のひと月前までに現金で用意します。</small></div>
-            <div class="field"><label for="rate">運用の例（年率％）</label><input id="rate" type="text" maxlength="8" value="3"><small class="hint">初期値は年3％の仮定。予想や保証ではありません。</small></div>
-            <div class="field"><label for="down">下振れの例（年率％）</label><input id="down" type="text" maxlength="8" value="-3"><small class="hint">初期値は年−3％。上の年率以下を入れます。</small></div>
+            <div class="field"><label for="buffer">早めに用意しておく月数（任意）</label><input id="buffer" type="text" inputmode="numeric" maxlength="2" value="0"><div class="range-group"><input id="bufferRange" type="range" min="0" max="12" step="1" value="0" aria-label="早めに用意する月数をバーで調整"><div class="range-limits" aria-hidden="true"><span>0か月</span><span>12か月</span></div></div><small class="hint">0〜12か月。例えば1なら、使う月のひと月前までに現金で用意します。</small></div>
+            <div class="field"><label for="rate">運用の例（年率％）</label><input id="rate" type="text" maxlength="8" value="3"><div class="range-group"><input id="rateRange" type="range" min="-30000" max="30000" step="1" value="3000" aria-label="運用の年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年3％の仮定。予想や保証ではありません。</small></div>
+            <div class="field"><label for="down">下振れの例（年率％）</label><input id="down" type="text" maxlength="8" value="-3"><div class="range-group"><input id="downRange" type="range" min="-30000" max="30000" step="1" value="-3000" aria-label="下振れの年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年−3％。上の年率以下を入れます。</small></div>
           </fieldset>
         </details>
         <div id="errors" class="error" role="alert" hidden></div>
@@ -492,8 +494,74 @@ function markEditing(){
   $("resultsLead").textContent="入力を変更しました。入力を終えるか「試算する」を押すと更新します。";
 }
 const canSlide=k=>Object.prototype.hasOwnProperty.call(sliders,k);
+const extra={
+  need:["date",2037*12+3,1,12],start:["date",2027*12,1,12],
+  birthYear:["year",2018,1,10],birthMonth:["month",1,1,3],buffer:["count",0,1,3],
+  rate:["rate",3000,100,1000],down:["rate",-3000,100,1000]
+};
+const hasExtra=k=>Object.prototype.hasOwnProperty.call(extra,k), origins=new Map();
+function readExtra(k){
+  const field=$(k), r=$(k+"Range"), type=extra[k][0];
+  if(type==="date"){
+    const value=E.month(field.value);
+    return {kind:!field.value&&!field.validity?.badInput?"blank":value===null?"invalid":"ok",value};
+  }
+  if(type==="rate"){
+    const v=E.rate(field.value);
+    return {kind:v.kind,value:v.value===null?null:Math.round(v.value*1000)};
+  }
+  return E.integer(field.value,Number(r.min),Number(r.max));
+}
+function extraString(k,n){
+  const type=extra[k][0];
+  return type==="date"?Math.floor(n/12)+"-"+String(n%12+1).padStart(2,"0"):String(type==="rate"?n/1000:n);
+}
+function extraSpeech(k,n){
+  const type=extra[k][0];
+  if(type==="date")return E.calendarLabel(n);
+  return extraString(k,n)+({year:"年",month:"月",count:"か月",rate:"％"})[type];
+}
+function syncExtra(k){
+  const r=$(k+"Range"), {kind,value}=readExtra(k);
+  r.value=String(kind==="ok"?value:extra[k][1]);
+  r.setAttribute("aria-valuetext",kind==="ok"?extraSpeech(k,value):kind==="blank"?"未入力":"入力欄を確認");
+}
+function syncExtras(){origins.clear();Object.keys(extra).forEach(syncExtra);}
+function changeExtra(k,n,commit){
+  const r=$(k+"Range"), prior=readExtra(k), next=Math.max(Number(r.min),Math.min(n,Number(r.max)));
+  if(!origins.has(k))origins.set(k,prior.value);
+  const changed=prior.kind!=="ok"||prior.value!==next;
+  if(changed)$(k).value=extraString(k,next);
+  syncExtra(k);
+  if(commit){
+    if(origins.get(k)!==next&&ageFields.includes(k)){
+      $("conditions").checked=false;
+      if(k==="birthMonth"){$("birthEdge").value="";showAge();}
+    }
+    origins.delete(k);
+    if(submitted)render(false);
+  }else if(changed&&submitted)markEditing();
+}
+function seekExtra(e,k){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const r=$(k+"Range"), cur=Number(r.value), [, , step,page]=extra[k];
+  const keys={ArrowRight:(Math.floor(cur/step)+1)*step,ArrowUp:(Math.floor(cur/step)+1)*step,
+    ArrowLeft:(Math.ceil(cur/step)-1)*step,ArrowDown:(Math.ceil(cur/step)-1)*step,
+    PageUp:cur+page,PageDown:cur-page,Home:Number(r.min),End:Number(r.max)};
+  if(!Object.prototype.hasOwnProperty.call(keys,e.key))return;
+  e.preventDefault();changeExtra(k,keys[e.key],true);
+}
+for(const k of Object.keys(extra))$(k+"Range").addEventListener("keydown",e=>seekExtra(e,k));
+$("planner").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-month]");
+  if(b){const k=b.dataset.month;changeExtra(k,Number($(k+"Range").value)+Number(b.dataset.step),true);}
+});
 $("planner").addEventListener("change",e=>{
   const key=e.target.id;
+  if(key.endsWith("Range")&&hasExtra(key.slice(0,-5))){
+    const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,true);return;
+  }
+  if(hasExtra(key)){origins.delete(key);syncExtra(key);}
   if(key==="goalPreset"){
     const p=presets[e.target.value];
     if(!p){showGoalSource();return;}
@@ -508,6 +576,10 @@ $("planner").addEventListener("change",e=>{
 });
 $("planner").addEventListener("input",e=>{
   const key=e.target.id;
+  if(key.endsWith("Range")&&hasExtra(key.slice(0,-5))){
+    const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,false);return;
+  }
+  if(hasExtra(key)){origins.delete(key);syncExtra(key);}
   if(key==="conditions"||key==="birthMonth"||key==="goalPreset")return;
   if(key.endsWith("Range")&&canSlide(key.slice(0,-5))){
     const k=key.slice(0,-5), n=Number(e.target.value), step=sliders[k][2];
@@ -518,17 +590,17 @@ $("planner").addEventListener("input",e=>{
 });
 $("planner").addEventListener("reset",()=>{
   submitted=false;
-  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();clearOutput();},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();clearOutput();},0);
 });
 $("example").addEventListener("click",()=>{
   const vals={goal:"3000000",need:"2037-04",start:"2027-01",budget:"20000",cash:"300000",buffer:"0",rate:"3",down:"-3",birthYear:"2018",birthMonth:"9",birthEdge:""};
   for(const [k,v] of Object.entries(vals))$(k).value=v;
   $("conditions").checked=false;$("ageDetails").open=true;
-  makeManual("goal");syncAllRanges();submitted=true;render(true);
+  makeManual("goal");syncAllRanges();syncExtras();submitted=true;render(true);
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
 if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
-showGoalSource();syncAllRanges();
+showGoalSource();syncAllRanges();syncExtras();
 })();
 </script>
 </body>
