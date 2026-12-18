@@ -794,6 +794,29 @@
         a { color: inherit; text-decoration: none; }
       }
     
+      .annual-savings { margin-block: 14px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 8px; }
+      .annual-savings h3 { margin: 0 0 .45em; font-size: 1.02em; }
+      .annual-summary, .annual-chart-note, .annual-figure { font-size: .85em; line-height: 1.5; }
+      .annual-summary p { margin: .45em 0; overflow-wrap: anywhere; }
+      .annual-summary progress { display: block; width: 100%; height: .65em; accent-color: #245337; }
+      .annual-tax { border-inline-start: 2px solid var(--line-strong); padding-inline-start: .65em; }
+      .annual-figure { margin: 8px 0 2px; }
+      .annual-figure img { display: block; width: 100%; max-width: 480px; height: auto; }
+      .annual-milestones { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 7px 0 0; padding-block-start: 4px; border-block-start: 1px solid var(--line); }
+      .annual-milestones div { display: inline-flex; flex-wrap: wrap; gap: 0 .5em; }
+      .annual-milestones dt { font-weight: 700; }
+      .annual-milestones dd { margin: 0; overflow-wrap: anywhere; }
+      .annual-mobile { display: none; }
+      .annual-mobile summary { min-height: 44px; padding-block: 10px; color: var(--accent-strong); cursor: pointer; font-weight: 700; }
+      @media screen and (max-width: 879px) {
+        .annual-desktop:has(.annual-figure) { display: none; }
+        .annual-mobile { display: block; }
+      }
+      @media print {
+        #printSheet .ps-sec.ps-annual { break-inside: avoid; page-break-inside: avoid; }
+        #printSheet .annual-summary, #printSheet .annual-figure, #printSheet .annual-chart-note { font-size: 10px; color: #222; }
+        #printSheet .annual-summary progress, #printSheet .annual-figure img { max-width: 360px; }
+      }
       /* ---------- 結果シート（印刷専用） ---------- */
       #printSheet { display: none; }
       @media print {
@@ -2071,6 +2094,15 @@
                 <div id="rGapAdvice" class="gap-advice" hidden></div>
               </div>
             </div>
+            <section class="annual-savings" aria-labelledby="rAnnualTitle">
+              <h3 id="rAnnualTitle">65歳までの積立の進み具合</h3>
+              <div id="rAnnualSummary" class="annual-summary"><p>入力を確認すると、積立の進み具合を表示できます。</p></div>
+              <div id="rAnnualChart" class="annual-desktop"></div>
+              <details id="rAnnualMobile" class="annual-mobile" hidden>
+                <summary>年ごとの積立を見る</summary>
+                <div id="rAnnualMobileChart"></div>
+              </details>
+            </section>
             <p class="note">小規模企業共済の実際の共済金は、予定利率1.0%を前提にした基本共済金に付加共済金が上乗せされる仕組みで、この見込額とは一致しません（加入期間や解約の時期によっては元本割れする場合があります）。ここでは両制度を同じ運用前提で並べるための概算です。</p>
           </section>
         </div>
@@ -4024,6 +4056,136 @@
           return "共済の受取見込み（" + estimates.join("・") + "）は、上の不足額には入れず、下の「積立後の老後の目標との差」に入れています。"
             + (excluded.length ? "同じ人の共済を2回数えないよう、共済の今の残高（" + excluded.join("・") + "）は足していません。" : "");
         }
+        // 表示だけに使う各時点の終価。掛金の配分・税・本体の試算値は変えない。
+        function annualSavingsAt(t, v) {
+          var late = function (monthsAtEnd) { return Math.max(0, t - (v.months - monthsAtEnd)); };
+          var totalFactor = fvFactor(t, v.rate);
+          var firstYear = totalFactor - fvFactor(Math.max(0, t - v.thisYear), v.rate);
+          var outFirstYear = v.outInvest ? firstYear : Math.min(t, v.thisYear);
+          var afterSwitch = late(v.changed);
+          var afterSmallStop = late(v.smallStop);
+          var own = v.account(v.own.amount, v.own.reduction, afterSwitch, v.own.balance, v.own.fee, t);
+          var spouse = v.account(v.spouse.amount, v.spouse.reduction, late(v.smallStop), v.spouse.balance, v.spouse.fee, t);
+          var nisa = v.nisa * totalFactor - v.shift * firstYear + v.toNisa * fvFactor(afterSwitch, v.rate);
+          var outside = v.outside * (v.outInvest ? totalFactor : t) + v.shift * outFirstYear
+            + (v.transfer - v.toNisa) * (v.outInvest ? fvFactor(afterSwitch, v.rate) : afterSwitch);
+          var small = v.smallOwn * (fvFactor(t, 0.01) - fvFactor(afterSmallStop, 0.01))
+            + v.smallSpouse * (fvFactor(t, 0.01) - fvFactor(afterSmallStop, 0.01));
+          var existing = v.balance + own.existingChange + spouse.existingChange;
+          return { total: own.newSavings + spouse.newSavings + nisa + outside + small + existing,
+            nisa:nisa, outside:outside, small:small, existing:existing };
+        }
+
+        function annualSavingsSeries(v, projected) {
+          if (!Number.isInteger(v.months) || v.months < 1 || v.months > 540 || !Number.isFinite(projected)) return [];
+          var data = [];
+          for (var t = 0; t < v.months; t += 12) {
+            data.push({months:t, amount:annualSavingsAt(t,v).total});
+          }
+          var finish = annualSavingsAt(v.months,v).total;
+          data.push({months:v.months, amount:finish});
+          // 条件や式を将来変更しても、既存の期末額と一致しない系列は利用しない。
+          return data.every(function (p) { return Number.isSafeInteger(Math.round(p.amount)) && p.amount >= 0; })
+            && Math.round(finish) === Math.round(projected) ? data : [];
+        }
+
+        function annualMilestones(points, age) {
+          var end = points[points.length-1].months;
+          var years = end / 12;
+          var interval = years <= 5 ? 1 : years <= 10 ? 2 : years <= 25 ? 5 : 10;
+          var edge = end / 8;
+          return points.filter(function (p) {
+            return p.months === 0 || p.months === end || (p.months % 12 === 0
+              && (age+p.months/12) % interval === 0 && p.months >= edge && end-p.months >= edge);
+          });
+        }
+
+        function annualYen(amount) {
+          var yen = Math.round(amount);
+          if (yen < 1000000) return yen.toLocaleString("ja-JP") + "円";
+          var oku = Math.floor(yen / 100000000);
+          var man = Math.floor((yen % 100000000) / 10000);
+          var rest = yen % 10000;
+          return (oku ? oku.toLocaleString("ja-JP") + "億" : "")
+            + (man ? man.toLocaleString("ja-JP") + "万" : "")
+            + (rest ? rest.toLocaleString("ja-JP") : "") + "円";
+        }
+
+        function annualChartSVG(points, goal, age, ticks) {
+          var width = 480, height = 147, left = 16, bottom = 124, h = 111, pad = 16;
+          var top = Math.max(1, goal, ...points.map(function (p) { return p.amount; }));
+          var slot = (width - left - pad) / points.length;
+          var rectW = Math.max(3, Math.min(24, slot * .7));
+          var y = function (n) { return (bottom - h*n/top).toFixed(2); };
+          var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 147"><rect width="480" height="147" fill="#fff"/>'
+            + '<line x1="16" y1="124" x2="464" y2="124" stroke="#49534c"/>';
+          points.forEach(function (p,i) {
+            var x = (left+slot*i+(slot-rectW)/2).toFixed(2);
+            var yPos = y(p.amount);
+            svg += '<rect x="'+x+'" y="'+yPos+'" width="'+rectW.toFixed(2)+'" height="'+(bottom-Number(yPos)).toFixed(2)
+              +'" fill="'+(i===points.length-1?'#245337':'#6b9b80')+'"><title>'+ (p.months===0?'今':Math.floor(age+p.months/12)+'歳')
+              +'：約'+annualYen(p.amount)+'</title></rect>';
+          });
+          var goalY = y(goal);
+          svg += '<line x1="16" y1="'+goalY+'" x2="464" y2="'+goalY+'" stroke="#26342a" stroke-width="1.8" stroke-dasharray="5 4"/>'
+            + ticks.map(function (p,i) {
+              var x = (left+slot*(points.indexOf(p)+.5)).toFixed(2);
+              var label = p.months === 0 ? age+'歳（今）' : Math.round(age+p.months/12)+'歳';
+              var anchor = i===0 ? 'start' : i===ticks.length-1 ? 'end' : 'middle';
+              return '<line x1="'+x+'" y1="124" x2="'+x+'" y2="128" stroke="#49534c"/>'
+                + '<text x="'+x+'" y="143" text-anchor="'+anchor+'" font-size="13" font-family="sans-serif">'+label+'</text>';
+            }).join('')+'</svg>';
+          return svg;
+        }
+
+        function renderAnnualSavings(model) {
+          var summary = $("rAnnualSummary"), chart = $("rAnnualChart"), mobile = $("rAnnualMobile"), mobileChart = $("rAnnualMobileChart");
+          if (!summary || !chart || !mobile || !mobileChart) return;
+          function record(a, str) { if (a.innerHTML !== str && a.dataset.annualMarkup !== str) { a.innerHTML = str; a.dataset.annualMarkup = str; } }
+          var valid = model.valid && [model.projected,model.target,model.base].every(function (v) {
+            return Number.isSafeInteger(Math.round(v)) && v >= 0;
+          });
+          if (!valid) {
+            record(summary,"<p>入力を確認すると、65歳までの積立の進み具合を表示できます。</p>");
+            record(chart,""); record(mobileChart,""); mobile.hidden = true; return;
+          }
+          var goal = Math.max(0, model.target-model.base);
+          var difference = model.base + model.projected - model.target;
+          var gap = Math.round(Math.abs(difference));
+          var status = goal === 0 ? "この試算では、新しい積立がなくても老後の目標に届きます。"
+            : difference < 0 ? "老後の目標まで約"+annualYen(Math.max(1,gap))+" 足りません。"
+              : gap > 0 ? "老後の目標より約"+annualYen(gap)+" 余る見込みです。" : "老後の目標に届く見込みです。";
+          var bar = goal === 0 ? "" : '<progress aria-label="65歳時点の積立見込みの割合" value="'
+            + Math.min(1, Math.max(0,model.projected/goal))+'" max="1"></progress>';
+          var budget = model.hasActual ? "実際に積み立てる額：月"+annualYen(model.monthly)
+            : "毎月の積立額は未入力。目標から逆算した月約"+annualYen(model.monthly)+"で試算";
+          var disclaimer = "試算には、対象の今の残高とこれからの積立を含めます。受取時の税金は引いていません。"
+            + (model.hasOutside ? "枠外で積み立てる分も含みます。" : "この条件では、制度の枠外に回る積立はありません。");
+          var tax = Number.isSafeInteger(Math.round(model.tax)) && model.tax >= 0
+            ? '<p class="annual-tax">掛金で減る税金の累計（別枠）：約'+annualYen(model.tax)+'。積立額には足していません。</p>' : '';
+          record(summary,'<p><strong>65歳までに貯まる見込み：約'+annualYen(model.projected)+'</strong><br />年金でまかないきれない目標：約'
+            +annualYen(goal)+'</p>'+bar+'<p><strong>'+status+'</strong></p><p>'+budget+'。'+disclaimer+'</p>'+tax);
+          var points = model.points;
+          var noChart = model.reason || (!points.length ? "年ごとの金額を確認できないため、65歳時点の見込みだけを表示しています。" : "");
+          if (noChart) {
+            record(chart,'<p class="annual-chart-note">'+noChart+'</p>');
+            record(mobileChart,""); mobile.hidden = true; return;
+          }
+          var caption = "棒：今から65歳までの積立と残高。破線：年金でまかなえない目標。";
+          var ticks = annualMilestones(points, model.age);
+          var amounts = '<dl class="annual-milestones" aria-label="主な年齢で貯まる金額の目安">'+ticks.map(function (p) {
+            var label = p.months === 0 ? model.age+'歳（今）' : Math.round(model.age+p.months/12)+'歳';
+            return '<div><dt>'+label+'</dt><dd>約'+annualYen(p.amount)+'</dd></div>';
+          }).join('')+'</dl>';
+          var figure = '<figure class="annual-figure"><img width="480" height="147" alt="'+caption
+            +'" src="data:image/svg+xml,'+encodeURIComponent(annualChartSVG(points,goal,model.age,ticks))
+            +'" /><figcaption>'+caption+' 年金とステップ1の貯蓄・退職金は、棒に足していません。'
+            +(model.couple?' 夫婦が別々の年齢で年金をもらう簡易比較は別の試算です。':'')
+            +'</figcaption>'+amounts+'</figure>';
+          record(chart,figure);
+          record(mobileChart,figure); mobile.hidden = false;
+        }
+
         function calcReverse() {
           var age = currentAge;
           syncFifthIdecoInputs();
@@ -5320,6 +5482,27 @@
             savingPeriodDetail += "、老齢基礎年金の繰上げ後 年約" + fmt(afterEarlyPensionTax.contrib) + "円×" + earlyPensionYears + "年";
           }
           $("rTaxTotal").dataset.cumulativeContribSaving = String(savingTotal);
+          var annualValid = targetValid && !growthBalanceInvalid && !currentInvalid && !ownSmallEstimate.invalid
+            && !spouseSmallEstimateInput.invalid && actualMonthly >= kikinMonthly
+            && !(actualEl && actualEl.dataset.touched === "1" && actualEl.value.trim() !== ""
+              && (!isValidShortfallTarget(actualEl.value) || !Number.isSafeInteger(actualMonthly)));
+          var annualReason = hasSmallEstimate ? "共済の受取見込みは、途中の残高が分からないため、年ごとの図にはできません。"
+            : (Number(idecoReceiptMonths) < months && (actIdeco > 0 || currentOwnIdeco > 0 || currentSpouseIdeco > 0))
+              || (showSmallEstimate && $("rSmallOwnCancellation").checked && $("rSmallOwnCancellationBefore65").checked)
+              || (showSpouseSmallEstimate && $("rSmallSpouseCancellation").checked && $("rSmallSpouseCancellationBefore65").checked)
+                ? "65歳より前の受取は、途中の残高を表示できないため、年ごとの図はありません。" : "";
+          var annualPoints = annualValid && !annualReason ? annualSavingsSeries({
+            months:months, rate:rRate, thisYear:monthsThisYear, changed:changedIdecoMonths, smallStop:pensionStopMonths,
+            outInvest:state.outInvest, balance:paidTotal, account:projectIdecoAccount,
+            own:{amount:actualIdecoSplit.own, reduction:reducedActualOwn, balance:ownGrowthBalance, fee:ownHoldingFee},
+            spouse:{amount:actualIdecoSplit.spouse, reduction:reducedActualSpouse, balance:spouseGrowthBalance, fee:spouseHoldingFee},
+            nisa:actNisa, shift:actualShift, toNisa:actualNisaTransfer, outside:actOut, transfer:actualTransfer,
+            smallOwn:actualSmallSplit.own, smallSpouse:actualSmallSplit.spouse
+          }, projected) : [];
+          renderAnnualSavings({ valid:annualValid, projected:projected, target:target, base:base,
+            hasActual:hasActual, monthly:actualMonthly, age:age, tax:savingTotal, couple:spouseHasSeparateTax,
+            points:annualPoints, reason:annualReason,
+            hasOutside:actOut > 0 || actualShift > 0 || actualTransfer > actualNisaTransfer });
           var rEarlySavingsPeriod = $("rEarlySavingsPeriod");
           if (rEarlySavingsPeriod) {
             rEarlySavingsPeriod.hidden = !pensionStopMonths || !(taxIdecoMonthly + taxSmallMonthly > 0);
@@ -6737,7 +6920,13 @@
             var shortfallText = txt('rShortfall');
             var shortfallKpi = shortfallText === '目標額を確認' ? shortfallText : (shortfallText === '0' ? '0円' : '約' + shortfallText + '円');
             html += '<div class="ps-kpi"><div><span>積立前の老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
-            html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
+            var annualSummary = document.getElementById('rAnnualSummary');
+             var annualChart = document.getElementById('rAnnualChart');
+             if (annualSummary && annualChart && annualSummary.dataset.annualMarkup) {
+               html += '<div class="ps-sec ps-annual"><h3>65歳までの積立の進み具合</h3>'
+                 + '<div class="annual-summary">' + annualSummary.innerHTML + '</div>' + annualChart.innerHTML + '</div>';
+             }
+             html += '<div class="ps-sec"><h3>前提（入力した条件）</h3><table>'
               + row('世帯タイプ', checkedLabel('estHousehold'))
               + row('計算の属性（世帯タイプから自動）', checkedLabel('attrSel'))
               + row('iDeCoの加入区分', document.getElementById('rIdecoFifth').checked ? '本人は第5号（企業年金なし）' : document.getElementById('rIdecoFifthAt60').checked ? '本人は60歳から第5号（企業年金なし）' : '')
