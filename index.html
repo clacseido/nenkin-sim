@@ -72,6 +72,25 @@
 
       /* ---------- hero ---------- */
       header { padding: 76px 0 10px; text-align: center; }
+      .wrap > .ret-home-header { padding-top: 14px; }
+      .hero-related { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+      .hero-related a {
+        display: inline-flex; align-items: center; gap: .45em; min-height: 44px; max-width: 100%;
+        padding: 6px 10px; color: var(--accent-strong); background: var(--surface);
+        border: 1px solid var(--line-strong); border-radius: 4px; font-size: .875rem;
+        font-weight: 700; line-height: 1.25; text-align: left; text-underline-offset: .2em;
+      }
+      .hero-related a > :first-child { min-width: 0; overflow-wrap: anywhere; }
+      .hero-related a:hover { background: var(--accent-soft); }
+      .hero-related a:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+      @media screen and (max-width: 480px) {
+        .wrap > .ret-home-header { padding-top: 4px; }
+        .hero-related { margin-bottom: 0; }
+      }
+      @media print {
+        .wrap > .ret-home-header { padding-top: 0; }
+        .hero-related { display: none !important; }
+      }
       .kicker {
         display: inline-block;
         font-size: 12.5px; font-weight: 700; letter-spacing: .14em;
@@ -963,7 +982,10 @@
   </head>
   <body>
     <div class="wrap">
-      <header>
+      <header class="ret-home-header">
+        <nav class="hero-related" aria-label="関連するシミュレーター">
+          <a id="educationSimulatorLink" href="./kodomo-nisa/" target="_blank" rel="noopener" aria-label="教育資金シミュレーター（別タブで開きます）"><span>教育資金シミュレーター</span><span aria-hidden="true">↗</span></a>
+        </nav>
         <a class="kicker" href="https://note.com/clacseido" target="_blank" rel="noopener">くらしの制度メモ</a>
         <h1 aria-label="老後資金シミュレーター"><span class="hero-title-part"><span class="hero-owl" aria-hidden="true"></span>老後資金</span><wbr /><span class="hero-title-part">シミュレーター</span></h1>
         <p class="h1-sub"><span class="hero-question">老後にあといくら必要？</span> <span class="hero-question">毎月いくら貯めればいい？</span></p>
