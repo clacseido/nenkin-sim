@@ -79,6 +79,15 @@ button.primary{background:var(--green);color:#fff;border-color:var(--green)}
 button:hover{box-shadow:inset 0 0 0 1px currentColor}
 .first-action button{width:100%}
 .optional-hint{margin:.42rem 0 .1rem}
+.education-aid{margin-top:0;border-top:0;border-bottom:1px solid var(--line)}
+.education-aid summary{font-size:.91rem}
+.education-aid[open]{padding-bottom:.72rem}
+.education-aid dl{margin:.65rem 0;font-size:.87rem;overflow-wrap:break-word}
+.education-aid dt{font-weight:750;color:var(--dark)}
+.education-aid dt:not(:first-child){margin-top:.72rem}
+.education-aid dd{margin:.15rem 0 0}
+.education-aid dd+dd{margin-top:.4rem}
+.education-aid a{display:inline-block;min-height:44px;padding:.45rem 0}
 .school-field{padding:.65rem .72rem;border:1px solid var(--line);border-radius:12px;background:var(--light)}
 .school-option{margin-top:.48rem;padding:.48rem .55rem;border-top:1px solid var(--line)}
 .school-option p{margin-bottom:.25rem;color:var(--dark);font-weight:750}
@@ -167,7 +176,21 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </div>
             <small id="goalSource" class="hint goal-source"><span id="goalSourceText">学費・通学費と、家賃や食費など1年分の生活費。実際の金額に合わせて変えられます。</span> <a id="goalSourceLink" href="https://www.jasso.go.jp/statistics/gakusei_chosa/2024.html" rel="noreferrer">出典：JASSO（2024年度）</a></small>
           </div>
-          <div class="field"><label for="need">お金を使う月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><div class="range-group"><div class="month-range"><button type="button" data-month="need" data-step="-1" aria-label="お金を使う月を1か月前へ">−</button><input id="needRange" type="range" min="24288" max="24851" step="1" value="24447" aria-label="お金を使う月をバーで調整" aria-describedby="needHint"><button type="button" data-month="need" data-step="1" aria-label="お金を使う月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small id="needHint" class="hint">その月のはじめまでに用意する前提です。</small></div>
+          <details id="educationAid" class="field-wide education-aid">
+            <summary>教育費の援助・支援制度（任意）</summary>
+            <p class="hint">この試算には自動で入りません。支払うまでに使えると確認できた支援額だけ、目標額から一度引いてください。すでに減額済みの学費や、用意済みの預金に含めた金額は、重ねて引きません。</p>
+            <dl>
+              <dt>祖父母などに学費を払ってもらう</dt>
+              <dd>親・祖父母などの扶養義務者から、通常必要な教育費を必要なときにもらい、直接その費用に使う場合は贈与税がかかりません。先の分をまとめて貯めたり、NISAで運用したりするお金には、この扱いは使えません。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noreferrer">国税庁：贈与税がかからない場合</a></dd>
+              <dd>最大1,500万円の教育資金一括贈与の特例は、2026年3月31日で新規・追加の適用が終了しました。期限までに適用を受けた分は、条件を守れば引き続き使えます。こどもNISAの枠とは別です。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4510.htm" rel="noreferrer">国税庁：教育資金の一括贈与</a></dd>
+              <dt>授業料・入学金の減額や、返さなくてよい奨学金</dt>
+              <dd>高等教育の修学支援新制度では、対象校で家計や学業などの条件を満たすと、授業料・入学金の減額や、原則返済不要の給付型奨学金を受けられます。2025年度から、本人を含め扶養する子が3人以上などの条件を満たす多子世帯では、所得制限なしで授業料・入学金が一定額まで減額されます。資産などの要件と申請が必要で、現金の給付には別の基準があります。<a href="https://www.mext.go.jp/kyufu/outline/index.html" rel="noreferrer">文部科学省：修学支援新制度</a></dd>
+              <dt>借りる奨学金（貸与型）</dt>
+              <dd>あとで返すお金です。教育費が安くなるわけではないので、この試算では目標額から引きません。<a href="https://www.jasso.go.jp/shogakukin/about/taiyo/" rel="noreferrer">JASSO：貸与奨学金</a></dd>
+            </dl>
+            <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
+          </details>
+          <div class="field"><label for="need">お金を使う月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><div class="range-group"><div class="month-range"><button type="button" data-month="need" data-step="-1" aria-label="お金を使う月を1か月前へ">−</button><input id="needRange" type="range" min="24288" max="24851" step="1" value="24447" aria-label="お金を使う月をバーで調整" aria-describedby="needHint"><button type="button" data-month="need" data-step="1" aria-label="お金を使う月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small id="needHint" class="hint">入学金などを最初に払う月を選びます。入学前に払う場合は、その月です。試算ではその月のはじめまでに用意します。</small></div>
           <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><div class="range-group"><div class="month-range"><button type="button" data-month="start" data-step="-1" aria-label="積立を始める月を1か月前へ">−</button><input id="startRange" type="range" min="24288" max="24851" step="1" value="24324" aria-label="積立を始める月をバーで調整"><button type="button" data-month="start" data-step="1" aria-label="積立を始める月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small class="hint">毎月末に積み立てる前提です。</small></div>
         </fieldset>
         <div id="errors" class="error" role="alert" hidden></div>
@@ -714,7 +737,7 @@ $("planner").addEventListener("input",e=>{
 });
 $("planner").addEventListener("reset",()=>{
   submitted=false;
-  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("compareNisa").checked=false;$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();clearOutput();},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("educationAid").open=false;$("compareNisa").checked=false;$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();clearOutput();},0);
 });
 $("example").addEventListener("click",()=>{
   const vals={goal:"3000000",need:"2037-04",start:"2027-01",budget:"20000",cash:"300000",buffer:"0",rate:"3",down:"-3",birthYear:"2018",birthMonth:"9",birthEdge:""};
