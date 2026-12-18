@@ -1183,7 +1183,7 @@
           <div class="warn" id="currentAgeWarn" role="status"></div>
           <a class="age-nav-link age-return" id="currentAgeReturn" href="#step2Title" hidden>ステップ2に戻る</a>
         </div>
-        <p class="lead-note est-basis">生活費の初期値は、総務省の家計調査がもとです。簡単モードに戻しても、入力した金額は試算に使われます。</p>
+        <p class="lead-note est-basis">簡単モードに戻しても、入力した金額は試算に使われます。</p>
         <div class="est-mode-toggle" role="group" aria-label="表示モードの切替">
           <button type="button" id="estModeSimple" aria-pressed="false">簡単モード</button>
           <button type="button" id="estModeDetail" class="active" aria-pressed="true">詳細設定</button>
@@ -1276,6 +1276,7 @@
             </div>
           </div>
           <p class="premise" id="estPremise"></p>
+          <p class="note">世帯別の初期値の出典：<a href="https://www.stat.go.jp/data/kakei/sokuhou/tsuki/pdf/fies_gaikyo2025.pdf#page=22" target="_blank" rel="noopener noreferrer">65歳以上の無職世帯の支出（総務省・2025年平均）</a>、<a href="https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202604/0401.html" target="_blank" rel="noopener noreferrer">基礎年金の満額・夫婦の標準例（日本年金機構・2026年度）</a>、<a href="https://www.mhlw.go.jp/content/001780487.pdf#page=28" target="_blank" rel="noopener noreferrer">厚生年金の平均（基礎年金込み、2024年度末）</a>。</p>
           <details class="est-basis-fold" id="estBasisFold">
             <summary>生活費の根拠・計算式</summary>
             <p class="note" id="estLivingBasis"></p>
@@ -1283,7 +1284,7 @@
           </details>
           <button type="button" class="apply-btn" id="estApply">この目安を目標額に反映する</button>
           <p class="note" id="estApplied" hidden>下の逆算モードの「老後の目標額（貯蓄・退職金を引いた後）」に反映しました。そのままスクロールすると、必要な掛金が出ています。</p>
-          <p class="note">受給期間の初期値30年（95歳まで）は、平均寿命・平均余命から逆算した期間ではありません。65歳時点の平均余命は男性19.5年・女性24.4年（平均寿命は男性81歳・女性87歳）ですが、長生きした場合に資金が尽きないよう、余裕を持たせた期間で計算しています。65歳から95歳まで生きる人は、男性で約1割・女性で約2.5割です。</p>
+          <p class="note">65歳から年金を受け取る初期設定では、長生きに備えて95歳になるまでの30年を試算します。年金が95歳で終わるわけではありません。<a href="https://www.mhlw.go.jp/toukei/saikin/hw/life/life24/dl/life24-15.pdf#page=4" target="_blank" rel="noopener noreferrer">厚生労働省の簡易生命表（2024年）</a>では、65歳時点の平均余命は男性約19.5年、女性約24.4年です。</p>
         </div>
 
         <details class="est-details" id="estDetails">
