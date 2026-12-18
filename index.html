@@ -1337,7 +1337,7 @@
               <input type="range" id="estPensionRange" min="0" max="500000" step="1" value="71000" aria-label="年金額（スライダー）" />
               <div class="range-scale"><span>0円</span><span>25万円</span><span>50万円</span></div>
               <p class="hint">減額の目安は、老齢基礎年金の計算式（満額 × 算入月数 ÷ 480か月）で算入期間が360か月相当になるケースです。厚生年金の上乗せ分はそのままにして、基礎年金分だけを置き換えています。</p>
-              <p class="hint">厚生年金の受給額は、加入期間や給与（標準報酬月額の等級）で大きく変わります。初期値は平均・標準モデルですが、<strong>ねんきんネット</strong>（日本年金機構）の「将来の年金見込額」や、毎年届く「ねんきん定期便」の見込額が分かる場合は、「直接入力」に切り替えて世帯分の月額を入れてください。夫婦の場合は2人分を合計した額です。</p>
+              <p class="hint">厚生年金の受給額は、加入期間や給与（標準報酬月額の等級）で大きく変わります。初期値は平均・標準モデルですが、<strong>ねんきんネット</strong>（日本年金機構）の「将来の年金見込額」や、毎年届く「ねんきん定期便」の見込額が分かる場合は、「直接入力」に切り替えて世帯分の月額を入れてください。夫婦の場合は2人分を合計した額です。「直接入力」に切り替えただけでは、試算に使う金額は変わりません。</p>
             </div>
 
             <div class="field">
@@ -2736,6 +2736,8 @@
             estSavings = $("estSavings"), estCorp = $("estCorp"),
             estLoanMonthly = $("estLoanMonthly"), estLoanEndAge = $("estLoanEndAge"),
             estCare = $("estCare");
+        // 選択欄が「直接入力」でも、実際に入力するまでは直前の金額の出どころを保つ。
+        var estPensionBasisPreset = "standard";
 
         function fukaPaidMonths(id) {
           return Math.min(540, Math.max(0, Math.floor(parseNum($(id)))));
@@ -2968,8 +2970,8 @@
             livingBasis += "に家賃の変更を反映";
           }
           var pensionBasis = touched.pension ? "入力した額"
-            : estPreset.value === "avg" ? "基礎年金は平均額"
-            : estPreset.value === "reduced" ? "基礎年金は満額の75%"
+            : estPensionBasisPreset === "avg" ? "基礎年金は平均額"
+            : estPensionBasisPreset === "reduced" ? "基礎年金は満額の75%"
             : state.household === "couple_one_emp" ? "会社員と専業の配偶者の標準例"
             : isEmpHousehold() ? "厚生年金の平均額がもと"
             : "基礎年金の満額";
@@ -3049,6 +3051,7 @@
           estLiving.value = householdLiving(state.household, radioVal("estHousing") === "rented");
           estPension.value = householdDefaultPension(state.household);
           estPreset.value = "standard";
+          estPensionBasisPreset = "standard";
           touched.living = false; touched.pension = false;
           state.attribute = h.attr;
           state.cat3Selected = state.household === "couple_one_emp";
@@ -6024,11 +6027,14 @@
         }
         estRent.addEventListener("input", refreshAll);
         estPreset.addEventListener("change", function () {
+          var preset = estPreset.value;
+          if (preset === "custom") return; // 金額欄とスライダーは、実際の操作で手入力扱いにする。
           var h = HOUSEHOLDS[state.household];
           var unit = PENSION_FULL_MONTH;
-          if (estPreset.value === "avg") unit = PENSION_AVG_MONTH;
-          if (estPreset.value === "reduced") unit = PENSION_REDUCED_MONTH;
+          if (preset === "avg") unit = PENSION_AVG_MONTH;
+          if (preset === "reduced") unit = PENSION_REDUCED_MONTH;
           estPension.value = h.kokumin * unit + h.extra;
+          estPensionBasisPreset = preset;
           touched.pension = false; // プリセットで入った額は手入力と区別する。
           refreshAll();
         });
