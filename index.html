@@ -1421,6 +1421,17 @@
       </section>
 
       <h2 class="step2-title" id="step2Title" tabindex="-1">ステップ2：毎月必要な掛金と貯蓄を計算する <span class="sub">ステップ1の目安が、目標額に自動で入ります</span></h2>
+      <details class="est-basis-fold" id="idecoAfter60Guide">
+        <summary>60歳以降のiDeCoと節税</summary>
+        <p class="hint">60〜64歳のiDeCoの区分は、どの公的年金に入っているかで決まります。</p>
+        <ul class="hint">
+          <li><strong>勤務先で厚生年金に入る：</strong>第2号です。第5号の設定は使いません。</li>
+          <li><strong>国民年金に任意加入する：</strong>第4号です。将来の基礎年金を増やしながら、iDeCoも続けられます。</li>
+          <li><strong>どちらにも入らない：</strong>条件を満たせば第5号です。制度上は70歳になる前まで、この試算では本人分は最長65歳までです。</li>
+        </ul>
+        <p class="hint">第5号になるには、老齢基礎年金とiDeCoの老齢給付金をどちらもまだ受け取っていないこと、企業型DCで自分の掛金を上乗せしていないことなどが条件です。<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
+        <p class="hint"><strong>掛金で減る税金が0円の例：</strong>自営業で売上と必要経費が同じで、ほかに所得がない年などです。もともと所得税と住民税の所得割が両方0円なら、掛金で税金は減りません。iDeCoの口座内では、運用益に税金はかかりません。<a href="https://www.ideco-koushiki.jp/guide/good.html">iDeCoの税制優遇（公式）</a></p>
+      </details>
       <div class="mode-tabs" role="tablist" aria-label="計算モードの切替">
         <button type="button" class="mode-tab active" id="tabReverse" role="tab" aria-selected="true" aria-controls="modeReverse">
           <span class="t">逆算モード</span>
@@ -1447,11 +1458,11 @@
               <p class="hint" id="rAgeEarly" hidden></p>
               <div id="rIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="rIdecoFifthAt60" aria-describedby="rIdecoFifthAt60Hint" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
-                <p class="hint" id="rIdecoFifthAt60Hint">iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が対象です。老齢基礎年金・iDeCoの老齢給付金をどちらも受け取っておらず、企業型DCに自分で掛金を上乗せしていないことなどが条件です。この試算では、60歳以降の本人分は最長65歳まで。月62,000円が上限です（企業年金の掛金相当額0円の場合）。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
+                <p class="hint" id="rIdecoFifthAt60Hint">60歳から国民年金に任意加入せず、iDeCoの掛金を続ける自営業などの方向けです。本人のiDeCoは企業年金がない前提で月62,000円まで、最長65歳までで試算します。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
               </div>
               <div id="rIdecoFifthField" hidden>
                 <label class="check-row"><input type="checkbox" id="rIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
-                <p class="hint">60歳以上の自営業等の設定です。任意加入中はチェックを外してください。老齢基礎年金やiDeCoの老齢給付金を受給しておらず、加入資格を満たす場合に選んでください。この試算では企業年金の掛金相当額は0円とします。</p>
+                <p class="hint">60歳以上で、国民年金に任意加入せず、iDeCoの掛金を続ける自営業などの方向けです。本人のiDeCoは企業年金がない前提で月62,000円まで、最長65歳までで試算します。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
               </div>
             </div>
 
@@ -2084,11 +2095,11 @@
               <p class="hint" id="fAgeEarly" hidden></p>
               <div id="fIdecoFifthAt60Field" hidden>
                 <label class="check-row"><input type="checkbox" id="fIdecoFifthAt60" aria-describedby="fIdecoFifthAt60Hint" /> 60歳で国民年金の納付を終え、iDeCoは第5号として続ける</label>
-                <p class="hint" id="fIdecoFifthAt60Hint">iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が対象です。老齢基礎年金・iDeCoの老齢給付金をどちらも受け取っておらず、企業型DCに自分で掛金を上乗せしていないことなどが条件です。この試算では、60歳以降の本人分は最長65歳まで。月62,000円が上限です（企業年金の掛金相当額0円の場合）。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
+                <p class="hint" id="fIdecoFifthAt60Hint">60歳から国民年金に任意加入せず、iDeCoの掛金を続ける自営業などの方向けです。本人のiDeCoは企業年金がない前提で月62,000円まで、最長65歳までで試算します。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
               </div>
               <div id="fIdecoFifthField" hidden>
                 <label class="check-row"><input type="checkbox" id="fIdecoFifth" /> 国民年金に任意加入せず、iDeCo第5号として試算する</label>
-                <p class="hint">60歳以上の自営業等の設定です。任意加入中はチェックを外してください。老齢基礎年金やiDeCoの老齢給付金を受給しておらず、加入資格を満たす場合に選んでください。この試算では企業年金の掛金相当額は0円とします。</p>
+                <p class="hint">60歳以上で、国民年金に任意加入せず、iDeCoの掛金を続ける自営業などの方向けです。本人のiDeCoは企業年金がない前提で月62,000円まで、最長65歳までで試算します。 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html">加入できる条件（厚生労働省）</a></p>
               </div>
             </div>
 
@@ -7728,14 +7739,14 @@
           if (/SocialPremium/.test(n)) return '保険料を払う本人・配偶者それぞれの税金の試算に使います。世帯の合計ではなく、欄に書いてある人の分を入れます。';
           if (/NationalPension/.test(n)) return '国民年金の保険料は、払った人の税金がどれくらい減るかの試算に使います。';
           if (/Kikin|^Fuka$/.test(n)) return '国民年金基金や付加保険料は、毎月の支払いと税金の計算に入れます。貯金には足しません。';
-          if (n === 'IdecoFifthAt60') return 'iDeCoの第5号は、国民年金に入っていない60歳以上70歳未満の人が、条件を満たすとiDeCoを続けられる区分です。';
+          if (n === 'IdecoFifthAt60') return '自営業などで、60歳から国民年金に任意加入せず、iDeCoの掛金を続ける場合の試算です。この試算では最長65歳までです。';
           if (/^(Spouse)?CorpMatching$/.test(n)) return target?.checked
             ? '企業型DCの掛金を自分のお金で上乗せする人は、この試算ではiDeCoに掛金を回しません。'
             : '企業型DCに自分の掛金を上乗せしない設定です。iDeCoの上限は勤務先の企業年金などの条件で決まります。';
           if (/^(Spouse)?CorpContrib$/.test(n)) return '勤務先の企業年金の掛金相当額です。その人のiDeCoの上限の計算に使います。老後に受け取る企業年金の月額ではありません。';
           if (/^(Spouse)?CorpOwn$/.test(n)) return '企業型DCに自分のお金から上乗せする月額です。その人の節税の試算に使います。会社が出す掛金とは別です。';
           if (n === 'CorpPension') return '勤務先に企業年金があるかを、その人のiDeCo上限の試算に使います。実際に受け取る年金額はステップ1で入力します。';
-          if (n === 'IdecoFifth') return '60歳以降に国民年金へ任意加入せず、条件を満たしてiDeCoを続ける場合の試算です。';
+          if (n === 'IdecoFifth') return '60歳以上で、国民年金に任意加入せず、iDeCoの掛金を続ける場合の試算です。この試算では最長65歳までです。';
           if (n === 'SpouseIdeco') return target?.checked
             ? '配偶者の分も、配偶者自身の加入条件と掛金の上限で試算します。'
             : '配偶者の掛金は、この試算の制度への配分に含めない設定です。';
