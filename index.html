@@ -4225,21 +4225,25 @@
               : gap > 0 ? "老後の目標より約"+annualYen(gap)+" 余る見込みです。" : "老後の目標に届く見込みです。";
           var bar = goal === 0 ? "" : '<progress aria-label="65歳時点の積立見込みの割合" value="'
             + Math.min(1, Math.max(0,model.projected/goal))+'" max="1"></progress>';
-          var budget = model.hasActual ? "実際に積み立てる額：月"+annualYen(model.monthly)
-            : "毎月の積立額は未入力。目標から逆算した月約"+annualYen(model.monthly)+"で試算";
+          var showOutsideInBudget = !model.hasActual && model.monthly > 0 && model.hasOutside;
+          var budget = model.hasActual ? "入力した月額"+annualYen(model.monthly)+"で試算しています"
+            : model.monthly > 0 ? "毎月の積立額は未入力です。仮に月約"+annualYen(model.monthly)
+              +(showOutsideInBudget ? "（制度の枠外への積立を含む）" : "")+"で試算しています"
+              : "毎月の積立額は未入力です。仮に月0円で試算しています";
           var estimatePerson = !model.couple ? "" : model.ownSmallEstimateApplied && model.spouseSmallEstimateApplied
             ? "本人と配偶者は、" : model.ownSmallEstimateApplied ? "本人は、" : "配偶者は、";
           var balanceNote = model.ownSmallEstimateApplied || model.spouseSmallEstimateApplied
             ? estimatePerson + "今の共済残高の代わりに、65歳時点の受取見込みを使います。ほかの対象残高とこれからの積立も含めます。"
             : "試算には、対象の今の残高とこれからの積立を含めます。";
           var disclaimer = balanceNote + "受取時の税金は引いていません。"
-            + (model.hasOutside ? "枠外で積み立てる分も含みます。" : "この条件では、制度の枠外に回る積立はありません。");
+            + (model.hasOutside ? (showOutsideInBudget ? "" : "枠外で積み立てる分も含みます。")
+              : "この条件では、制度の枠外に回る積立はありません。");
           var tax = Number.isSafeInteger(Math.round(model.tax)) && model.tax >= 0
             ? '<p class="annual-tax">掛金で減る税金の累計（別枠）：約'+annualYen(model.tax)+'。積立額には足していません。</p>' : '';
           var projectionLabel = model.earlyIdecoReference ? "65歳時点の参考額（iDeCoの受取開始は未反映）：" : "65歳までに貯まる見込み：";
           var statusLabel = model.earlyIdecoReference ? "参考（受け取るときの税金を引く前）：" : "受け取るときの税金を引く前：";
           record(summary,'<p><strong>'+projectionLabel+'約'+annualYen(model.projected)+'</strong><br />年金でまかないきれない目標：約'
-            +annualYen(goal)+'</p>'+bar+'<p><strong>'+statusLabel+status+'</strong></p><p>'+budget+'。'+disclaimer+'</p>'+tax);
+            +annualYen(goal)+'</p>'+bar+'<p>'+budget+'。</p><p><strong>'+statusLabel+status+'</strong></p><p>'+disclaimer+'</p>'+tax);
           var points = model.points;
           var noChart = model.reason || (!points.length ? "年ごとの金額を確認できないため、65歳時点の見込みだけを表示しています。" : "");
           if (noChart) {
