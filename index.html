@@ -4236,7 +4236,7 @@
           var tax = Number.isSafeInteger(Math.round(model.tax)) && model.tax >= 0
             ? '<p class="annual-tax">掛金で減る税金の累計（別枠）：約'+annualYen(model.tax)+'。積立額には足していません。</p>' : '';
           var projectionLabel = model.earlyIdecoReference ? "65歳時点の参考額（iDeCoの受取開始は未反映）：" : "65歳までに貯まる見込み：";
-          var statusLabel = model.earlyIdecoReference ? "この参考条件での結果：" : "";
+          var statusLabel = model.earlyIdecoReference ? "参考（受け取るときの税金を引く前）：" : "受け取るときの税金を引く前：";
           record(summary,'<p><strong>'+projectionLabel+'約'+annualYen(model.projected)+'</strong><br />年金でまかないきれない目標：約'
             +annualYen(goal)+'</p>'+bar+'<p><strong>'+statusLabel+status+'</strong></p><p>'+budget+'。'+disclaimer+'</p>'+tax);
           var points = model.points;
