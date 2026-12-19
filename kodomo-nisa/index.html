@@ -227,7 +227,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
         </fieldset>
         <div class="quick-nisa">
           <button class="primary" id="compareNisa" type="button" aria-pressed="true" aria-controls="quickNisaResult cards" aria-describedby="quickNisaHint">必要額をこどもNISAで運用する</button>
-          <small id="quickNisaHint" class="hint">押すと、運用した場合に貯まる見込みが出ます。期限を選んでいないときは、あと10年の例です。</small>
+          <small id="quickNisaHint" class="hint">押すと、目標に届く毎月の積立額を試算します。期限を選んでいないときは、あと10年の例です。</small>
         </div>
         <p class="quick-nisa-result" id="quickNisaResult" role="status" hidden></p>
         <div id="errors" class="error" role="alert" hidden></div>
@@ -714,7 +714,7 @@ function renderCard(title,key,row,opts){
   let amount, explanation="";
   if(row.needed===null){
     amount=opts.isNisa?"こどもNISAだけでは不足":"積立期間が足りません";
-    if(opts.isNisa)explanation="この同額積立の上限で貯まる見込み：約"+yen(row.maxValue)+"。目標まであと"+yen(Math.max(0,Math.ceil(opts.goal-row.maxValue-1e-7)))+"。";
+    if(opts.isNisa)explanation="この同額積立の上限で貯まる見込み：約"+yen(row.maxValue)+"。目標まであと"+yen(nisaGap(opts.goal,row))+"。";
     else explanation="予定日までに月末の積立ができません。目標まであと"+yen(opts.goal-opts.cash)+"。";
     article.dataset.state="short";
   }else{
@@ -772,9 +772,13 @@ function showNisaIssues(issues){
 function showQuickNisa(text){
   const p=$("quickNisaResult");p.hidden=!text;p.textContent=text||"";
 }
-function quickAsset(balance,text){
-  showQuickNisa("貯まる見込み：約"+yen(balance)+"（"+text+"）");
+function quickNisaRequired(row,goal,detail){
+  const text=row.needed===null
+    ?"こどもNISAだけでは目標に届きません。目標まであと"+yen(nisaGap(goal,row))+"。"
+    :row.needed===0?"こどもNISAで追加の積立は不要":"こどもNISAで目標に届く積立額：月"+yen(row.needed);
+  showQuickNisa(text+"（"+detail+"）");
 }
+const nisaGap=(goal,row)=>Math.max(0,Math.ceil(goal-row.maxValue-1e-7));
 function addNisaAsset(card,x,bank,plan,ready,rate){
   if(x.budget!==null||bank.needed===null||!plan.count)return;
   const monthly=Math.min(bank.needed,plan.limit);
@@ -792,19 +796,21 @@ function nisaReference(x,r,issues,assumed,child){
   const plan=child
     ?E.buyMonths(x.start,r.ready,E.childDates(child.y,child.m,child.early))
     :E.buyMonths(x.start,Math.min(r.ready,first+216),{firstBirthMonth:x.start-1,adultBuyYear:E.MAX_YEAR+1});
-  const article=renderCard("こどもNISAの運用例（年"+x.rate+"％）","base",null,{});
-  article.dataset.mode="reference";
+  const title="こどもNISAの参考試算（年"+x.rate+"％）";
   const monthly=x.budget===null?r.bank.needed:x.budget;
+  let article;
   if(!plan.count||monthly===null){
-    showQuickNisa("この条件では、こどもNISAの運用額の目安を出せません。");
-    article.append(node("p","detail",!plan.count?"この期間にこどもNISAで買い付けられる月がありません。":"積立期間が足りないため、運用額の目安は出せません。"));
+    article=renderCard(title,"base",null,{});
+    showQuickNisa("この条件では、こどもNISAの月額の目安を出せません（参考）。");
+    article.append(node("p","detail",!plan.count?"この期間にこどもNISAで買い付けられる月がありません。":"積立期間が足りないため、月額の目安は出せません。"));
   }else{
-    const invested=Math.min(monthly,plan.limit);
-    const row=E.solve(x.goal,x.cash,E.growthWeight(plan,r.ready,x.rate),plan.limit,invested);
-    article.append(node("p","amount","約"+yen(row.balance)));
-    quickAsset(row.balance,(assumed?"参考・10年の例・":"参考・")+"年"+x.rate+"％・引き出せるかは未確認");
-    article.append(node("p","detail",(x.budget===null?"預金なら必要な":"指定した")+"月"+yen(monthly)+"を運用する例。"+(invested<monthly?"枠に合わせて月"+yen(invested)+"で試算し、残りは足していません。":"")));
+    const row=E.solve(x.goal,x.cash,E.growthWeight(plan,r.ready,x.rate),plan.limit,x.budget);
+    article=renderCard(title,"base",row,{goal:x.goal,cash:x.cash,budget:x.budget,isNisa:true});
+    quickNisaRequired(row,x.goal,(assumed?"参考・10年の例・":"参考・")+"年"+x.rate+"％・引き出せるかは未確認");
+    if(x.budget===null)addNisaAsset(article,x,r.bank,plan,r.ready,x.rate);
+    article.append(node("p","detail","参考の積立期間："+E.calendarLabel(plan.from)+"〜"+E.calendarLabel(plan.until-1)+"（"+months(plan.count)+"）。"));
   }
+  article.dataset.mode="reference";
   const premise=child
     ?"入力した生まれた年月・日の区分に合わせて、買付けできる期間を計算しました。引き出しには別の条件があります。"
     :"生まれた年月の情報がそろっていないため、買付け期間は最長18年とする運用例です。";
@@ -842,8 +848,8 @@ function render(focus=false){
     $("cards").append(renderCard("こどもNISA","base",null,{status:showNisaStatus(r,x),blocked:true}),bankCard);
   }else{
     const base=renderCard("こどもNISAで運用する（年"+x.rate+"％）","base",r.base,{...opts,isNisa:true,status:showNisaStatus(r,x)});
-    const balance=addNisaAsset(base,x,r.bank,r.plan,r.ready,x.rate)??r.base.balance;
-    if(balance!==null&&balance!==undefined)quickAsset(balance,"年"+x.rate+"％の試算");
+    addNisaAsset(base,x,r.bank,r.plan,r.ready,x.rate);
+    quickNisaRequired(r.base,x.goal,"年"+x.rate+"％と仮定");
     $("cards").append(base,bankCard,renderCard("運用が下振れした場合（年"+x.down+"％）","down",r.down,{...opts,isNisa:true}));
   }
   if(r.plan&&r.plan.count){
