@@ -162,7 +162,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
   <header class="hero">
     <span class="tag">2027年1月開始の制度に対応</span>
     <h1>教育資金シミュレーター</h1>
-    <p>教育費を用意するには毎月いくら貯めればいい？ まず預金で試し、必要ならこどもNISAと比べられます。</p>
+    <p>教育費を用意するには毎月いくら貯めればいい？ こどもNISAの運用例と、預金で貯める場合を比べられます。</p>
     <p class="privacy">入力はこのページ内だけで使用します。名前や誕生日そのものは不要です。架空の条件でも試せます。</p>
   </header>
   <main class="layout">
@@ -209,7 +209,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           </div>
         </fieldset>
         <div class="quick-nisa">
-          <button class="primary" id="compareNisa" type="button" aria-pressed="false" aria-controls="quickNisaResult cards" aria-describedby="quickNisaHint">必要額をこどもNISAで運用する</button>
+          <button class="primary" id="compareNisa" type="button" aria-pressed="true" aria-controls="quickNisaResult cards" aria-describedby="quickNisaHint">必要額をこどもNISAで運用する</button>
           <small id="quickNisaHint" class="hint">押すと、運用した場合に貯まる見込みが出ます。期限を選んでいないときは、あと10年の例です。</small>
         </div>
         <p class="quick-nisa-result" id="quickNisaResult" role="status" hidden></p>
@@ -509,6 +509,7 @@ function onAmountKey(ev,k){
 let submitted=false;
 const nisaOn=()=>$("compareNisa").getAttribute("aria-pressed")==="true";
 const nisaHint=$("quickNisaHint").textContent;
+let birthSource=null;
 function setNisa(on){
   $("compareNisa").setAttribute("aria-pressed",String(on));
   $("quickNisaHint").textContent=on?"こどもNISAで試算中。もう一度押すと、預金だけの表示に戻ります。":nisaHint;
@@ -631,7 +632,7 @@ function syncNisa(){
   if(!enabled)return;
   const [y,m]=readBirth(),edge=$("birthEdge").value;
   const key=y.kind!=="ok"?"birthYear":m.kind!=="ok"?"birthMonth":[1,4].includes(m.value)&&!["early","late"].includes(edge)?"birthEdge":"";
-  const notes={birthYear:"引き出せるか確認するには、生まれた年を入力してください。",birthMonth:"引き出せるか確認するには、生まれた月も選んでください。",birthEdge:"生まれた日の区分を選ぶと、年齢の条件がわかります。"};
+  const notes={birthYear:"引き出せるか確認するには、生まれた年を入力してください。",birthMonth:"引き出せるか確認するには、生まれた月も選んでください。",birthEdge:"ここで日の区分を選ぶと、試算結果がすぐに変わります。"};
   const actions={birthYear:"生まれた年の入力へ",birthMonth:"生まれた月の入力へ",birthEdge:"生まれた日の区分へ"};
   const label=y.kind==="ok"&&m.kind==="ok"?y.value+"年"+m.value+"月":"";
   const future=label&&y.value*12+m.value-1>jstMonth();
@@ -649,6 +650,12 @@ function readBirth(){
 }
 function showAge(){
   const [y,month]=readBirth(),m=month.value,compare=nisaOn();
+  const source=JSON.stringify([y.kind,y.value,month.kind,m]);
+  if(birthSource!==null&&birthSource!==source){
+    $("birthEdge").value="";
+    $("conditions").checked=false;
+  }
+  birthSource=source;
   $("birthEdgeField").hidden=y.kind!=="ok"||!(m===4||m===1&&compare);
   if($("birthEdgeField").hidden)return;
   $("birthEarlyOption").textContent=m===1?"1日・2日":"1日";
@@ -741,9 +748,11 @@ function separateInputs(){
     if(E.integer(values.birthMonth,1,12).kind!=="ok")optional.birthMonth="生まれた月を選んでください。";
     if(optional.birthYear||optional.birthMonth)delete optional.birthEdge;
   }
+  // A complete birth input can inform the buying period without a withdrawal decision.
+  const referenceChild=compare&&!optional.birthYear&&!optional.birthMonth&&!optional.birthEdge?input.child:null;
   if(compare&&dateMode!=="exact")optional.need="引き出せるか確認するには、実際の締切月を入力または確認してください。";
   if(!compare||Object.keys(optional).length)input.child=null;
-  return {issues:required,nisaIssues:optional,input,compare,assumed};
+  return {issues:required,nisaIssues:optional,input,compare,assumed,referenceChild};
 }
 function showNisaIssues(issues){
   const status=node("div","nisa-status");status.dataset.alert="true";
@@ -773,19 +782,22 @@ function addNisaAsset(card,x,bank,plan,ready,rate){
   card.append(node("p","detail","預金なら必要な月"+yen(bank.needed)+"を運用する場合"+(monthly<bank.needed?"（運用に入れるのは月"+yen(monthly)+"。残りは計算外）":"")+"：用意できる見込み 約"+yen(row.balance)+"。"));
   return row.balance;
 }
-function nisaReference(x,r,issues,assumed){
+function nisaReference(x,r,issues,assumed,child){
   const status=showNisaIssues(issues);
   if(issues.rate){
     return renderCard("こどもNISAの運用例","base",null,{status,blocked:true});
   }
-  // Reference only: no assumed birthday or eligibility enters the statutory route.
+  // Only the buying period is checked here. A provisional date never decides withdrawal eligibility.
   const first=Math.max(x.start,E.START_NISA);
-  const plan=E.buyMonths(x.start,Math.min(r.ready,first+216),{firstBirthMonth:x.start-1,adultBuyYear:E.MAX_YEAR+1});
+  const plan=child
+    ?E.buyMonths(x.start,r.ready,E.childDates(child.y,child.m,child.early))
+    :E.buyMonths(x.start,Math.min(r.ready,first+216),{firstBirthMonth:x.start-1,adultBuyYear:E.MAX_YEAR+1});
   const article=renderCard("こどもNISAの運用例（年"+x.rate+"％）","base",null,{});
   article.dataset.mode="reference";
   const monthly=x.budget===null?r.bank.needed:x.budget;
   if(!plan.count||monthly===null){
-    article.append(node("p","detail","制度開始後に積み立てられる月がないため、運用額の目安は出せません。"));
+    showQuickNisa("この条件では、こどもNISAの運用額の目安を出せません。");
+    article.append(node("p","detail",!plan.count?"この期間にこどもNISAで買い付けられる月がありません。":"積立期間が足りないため、運用額の目安は出せません。"));
   }else{
     const invested=Math.min(monthly,plan.limit);
     const row=E.solve(x.goal,x.cash,E.growthWeight(plan,r.ready,x.rate),plan.limit,invested);
@@ -793,12 +805,15 @@ function nisaReference(x,r,issues,assumed){
     quickAsset(row.balance,(assumed?"10年の例・":"参考額・")+"年"+x.rate+"％・引き出せるかは未確認");
     article.append(node("p","detail",(x.budget===null?"預金なら必要な":"指定した")+"月"+yen(monthly)+"を運用する例。"+(invested<monthly?"枠に合わせて月"+yen(invested)+"で試算し、残りは足していません。":"")));
   }
-  article.append(node("p","detail","2027年1月以降、年60万円・買付総額600万円の枠で試算。生まれた年月が未確認の場合もあるため、この運用例で買い付ける期間は最長18年とします。年率は運用の保証ではありません。"),status);
+  const premise=child
+    ?"入力した生まれた年月・日の区分に合わせて、買付けできる期間を計算しました。引き出しには別の条件があります。"
+    :"生まれた年月の情報がそろっていないため、買付け期間は最長18年とする運用例です。";
+  article.append(node("p","detail","年60万円・買付総額600万円の枠で試算。"+premise+"年率は運用の保証ではありません。"),status);
   return article;
 }
 function render(focus=false){
   showAge();syncNisa();showSchool();
-  const {issues,nisaIssues,input:x,compare,assumed}=separateInputs();
+  const {issues,nisaIssues,input:x,compare,assumed,referenceChild}=separateInputs();
   showQuickNisa("");
   showErrors(issues,focus);
   $("cards").textContent="";$("periodNotice").hidden=true;$("conditionsField").hidden=true;$("goalPlan").hidden=true;
@@ -821,7 +836,7 @@ function render(focus=false){
   if(!compare){
     $("cards").append(bankCard);
   }else if(Object.keys(nisaIssues).length){
-    $("cards").append(nisaReference(x,r,nisaIssues,assumed),bankCard);
+    $("cards").append(nisaReference(x,r,nisaIssues,assumed,referenceChild),bankCard);
   }else if(r.reason){
     showQuickNisa("運用・引き出しの条件は、下の試算結果をご確認ください。");
     $("cards").append(renderCard("こどもNISA","base",null,{status:showNisaStatus(r,x),blocked:true}),bankCard);
@@ -898,7 +913,6 @@ function changeExtra(k,n,commit){
   syncExtra(k);
   if(changed||commit)noteManualDate(k);
   if(ageFields.includes(k)){
-    if(k==="birthMonth"&&changed)$("birthEdge").value="";
     showAge();schoolPreviewChanged=showSchool()||schoolPreviewChanged;syncNisa();
   }else if(k==="start")schoolPreviewChanged=showSchool()||schoolPreviewChanged;
   const editsComparison=!ageFields.includes(k)||nisaOn();
@@ -938,7 +952,6 @@ $("planner").addEventListener("change",e=>{
     setRangeAmount(k,Math.round(n/step)*step,true);return;
   }else if(canSlide(key)){makeManual(key);syncRange(key);}
   if(ageFields.includes(key))$("conditions").checked=false;
-  if(key==="birthMonth")$("birthEdge").value="";
   if(ageFields.includes(key)||key==="schoolAuto"||key==="start"){
     showAge();schoolPreviewChanged=showSchool()||schoolPreviewChanged;syncNisa();
   }
@@ -960,11 +973,12 @@ $("planner").addEventListener("input",e=>{
     setRangeAmount(k,Math.round(n/step)*step,false);return;
   }
   if(canSlide(key)){makeManual(key);syncRange(key);}
+  if(key==="birthEdge")return;
   if(submitted)markEditing();
 });
 $("planner").addEventListener("reset",()=>{
-  submitted=false;
-  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;setNisa(false);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();clearOutput();},0);
+  submitted=true;
+  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
 });
 $("example").addEventListener("click",()=>{
   const vals={goal:"3000000",need:"2037-04",start:"2027-01",budget:"20000",cash:"300000",buffer:"0",rate:"3",down:"-3",birthYear:"2018",birthMonth:"9",birthEdge:""};
@@ -975,7 +989,7 @@ $("example").addEventListener("click",()=>{
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
 if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
-defaultDates();showGoalSource();syncAllRanges();syncExtras();showAge();syncNisa();showSchool();
+defaultDates();showGoalSource();syncAllRanges();syncExtras();setNisa(true);submitted=true;render(false);
 })();
 </script>
 </body>
