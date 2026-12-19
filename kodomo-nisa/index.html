@@ -346,7 +346,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
     <details>
       <summary>計算の前提と、こどもNISAの出典</summary>
       <ul>
-        <li><strong>預金：</strong>利息0％。用意済みの預金と月末の積立を一度ずつ足します。進学前の入学金などは実際の支払日を確認してください。大学費用に家賃など暮らしの費用は加えていません。物価上昇・給付は自動で反映しません。</li>
+        <li><strong>預金：</strong>利息0％。用意済みの預金と月末の積立を一度ずつ足します。今月より前の積立は計算に含めません。すでに貯めた金額は「教育用に用意した預金」に入力してください。進学前の入学金などは実際の支払日を確認してください。大学費用に家賃など暮らしの費用は加えていません。物価上昇・給付は自動で反映しません。</li>
         <li><strong>運用：</strong>年率を1か月ごとの率に換算し、月末に同じ金額を積み立てます。手数料を引いた年率を入れてください。売ってから実際に受け取れるまでの日数は金融機関に確認してください。途中売却・枠の再利用・成長投資枠・18歳以上向けNISAの新たな買付けは計算しません。こどもNISAの口座に既存の買付け・残高がない場合の試算です。</li>
         <li><strong>買付けの枠：</strong>2027年1月から、その年の1月1日時点で18歳未満の年（出生年を含む）が対象。つみたて投資枠のみ、暦年で60万円、総枠は買った金額で600万円です。積立時に親の所得税・住民税を減らす制度ではなく、子どもの口座の運用益が非課税になります。12か月なら60万円÷12で月5万円ですが、月5万円が制度上限という意味ではありません。出生月は手続き期間を見込み、試算ではその翌月から積み立てます。</li>
         <li><strong>引き出し：</strong>3月31日に12歳となっている年の1月からは、本人のために使い、本人の同意書などを提出する条件で引き出せます。3月31日に18歳となっている年の1月から、この引き出し制限はなくなります。災害などの特例や、制限に反する引き出しの税金は対象外です。</li>
@@ -415,7 +415,7 @@ function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budg
   const firstSchoolYear=birthYear+(earlyCohort?0:1);
   const stages=[];
   const savingsStart=Math.max(now,start);
-  let total=0, monthly=0, upfront=0;
+  let total=0, monthly=0, upfront=0, cumulativeShortage=0;
   for(const [index,school] of schoolCosts.entries()){
     const type=choices[index], cost=school[type];
     if(!cost)continue;
@@ -427,20 +427,26 @@ function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budg
       const deadline=Math.max(now,payment-buffer);
       const expense=year===0?first:Math.floor(later/laterYears)+(year<=later%laterYears?1:0);
       const availableMonths=Math.max(0,deadline-savingsStart);
-      const projected=budget===null?null:Math.max(0,cash+budget*availableMonths-total);
+      // Earlier deadlines stay funded even when later deposits would have covered their costs.
+      const projected=budget===null?null:cash+budget*availableMonths+cumulativeShortage-total;
+      const shortage=projected===null?null:Math.max(0,expense-projected);
+      cumulativeShortage+=shortage??0;
       total+=expense;
       const remaining=Math.max(0,total-cash);
-      if(!availableMonths)upfront=remaining;
-      else monthly=Math.max(monthly,Math.ceil(Math.max(0,remaining-upfront)/availableMonths));
-      const shortage=projected===null?null:Math.max(0,total-cash-budget*availableMonths);
-      rows.push({year:year+1,payment,deadline,expense,projected,shortage,total,monthly,upfront});
+      const dueBeforeSavings=availableMonths===0?remaining-upfront:0;
+      upfront+=dueBeforeSavings;
+      if(availableMonths)monthly=Math.max(monthly,Math.ceil(Math.max(0,remaining-upfront)/availableMonths));
+      rows.push({year:year+1,payment,deadline,expense,projected,shortage,
+        cumulativeShortage:shortage===null?null:cumulativeShortage,total,monthly,dueBeforeSavings});
     }
     if(rows.length)stages.push({label:school.label,type,rows});
   }
   return {stages,total,monthly,upfront};
 }
-function educationSavings({goal,cash,budget,need,start,buffer}){
-  const ready=need-buffer, months=Math.max(0,ready-start);
+function educationSavings({goal,cash,budget,need,start,buffer,now}){
+  if(need<now)return null;
+  const ready=Math.max(now,need-buffer);
+  const months=Math.max(0,ready-Math.max(now,start));
   const remaining=Math.max(0,goal-cash);
   const needed=remaining===0?0:months?Math.ceil(remaining/months):null;
   const balance=budget===null?null:cash+budget*months;
@@ -490,7 +496,6 @@ function parse(raw){
   const need=month(raw.need),start=month(raw.start);
   if(need===null)issues.need="お金を使う月を入れてください（2024年1月〜2070年12月）。";
   if(start===null)issues.start="積立を始める月を入れてください（2024年1月〜2070年12月）。";
-  if(need!==null&&start!==null&&(need<start||need-start>240))issues.need="使う月は、積立を始める月から20年以内にしてください。";
   const goal=integer(raw.goal,0,50000000,true),cash=integer(raw.cash,0,50000000,true),budget=integer(raw.budget,0,5000000,true),buffer=integer(raw.buffer,0,12),baseRate=rate(raw.rate),down=rate(raw.down);
   const nisaBudget=integer(raw.nisaBudget,0,5000000,true), date=month(raw.nisaDate);
   if(nisaBudget.kind==="invalid")issues.nisaBudget="こどもNISAの積立額を0〜500万円の整数で入れてください。";
@@ -665,7 +670,8 @@ function schoolAutoSync(y,cohort){
   if(dateMode!=="unset"&&dateMode!=="autoSchool")return false;
   const year=y.kind==="ok"&&cohort!==null?y.value+(cohort==="Early"?18:19):null;
   const target=year===null?null:year*12+3,start=E.month($("start").value);
-  const valid=$("schoolAuto").checked&&year!==null&&!schoolLimit(year)&&start!==null&&target>=start&&target-start<=240;
+  const firstDeposit=Math.max(jstMonth(),start);
+  const valid=$("schoolAuto").checked&&year!==null&&!schoolLimit(year)&&start!==null&&target>=firstDeposit&&target-firstDeposit<=240;
   if(valid&&(dateMode!=="autoSchool"||E.month($("need").value)!==target))return setUseMonth(target,"autoSchool");
   if(!valid&&dateMode==="autoSchool")return setUseMonth(null,"unset");
   return false;
@@ -808,9 +814,10 @@ function renderNisa(x,issues,assumed){
   const child=birthIncomplete?null:x.child;
   const dateIsEstimate=x.nisaDate===null&&dateMode!=="exact";
   const r=E.nisaSavings({start:x.start,date,child,budget:entries.nisaBudget?null:x.nisaBudget,rate:x.rate,down:entries.down?null:x.down});
-  cards.append(node("p","detail","残高を見る月："+E.calendarLabel(date)+(dateIsEstimate?"（"+(assumed?"開始から10年の例":"仮の予定月")+"）":"")));
+  cards.append(node("p","detail","残高を見る月："+E.calendarLabel(date)+(dateIsEstimate?"（"+(assumed?"10年の例":"仮の予定月")+"）":"")));
   let access;
   if(date<E.START_NISA)access="この月は制度の開始前です。";
+  else if(!r.plan.count)access="この条件では、こどもNISAで買い付けられる月がなく、引き出しの判定も表示しません。";
   else if(!child||dateIsEstimate)access="引き出せるかは未確認です。生まれた年月と、残高を見る月を確認してください。";
   else if(r.release==="restricted")access="この月は原則として引き出せません。";
   else if(r.release==="conditional")access="この月の引き出しには、お子さん本人のための用途と、本人の同意書などの提出が必要です。";
@@ -818,13 +825,10 @@ function renderNisa(x,issues,assumed){
   const status=node("p","nisa-status",access);
   cards.append(status);
   if(!child)cards.append(node("p","hint","生まれた年月がそろうと、買付期間と満額を使う場合を確認できます。年月未入力の運用例では、最長18年の買付期間を仮定します。"));
-  if(!r.plan.count){
-    cards.append(node("p","hint","この条件では、こどもNISAで買い付けられる月がありません。"));
-  }else{
-    const period=$("periodNotice");
-    period.hidden=false;
-    period.textContent="買付けできる期間"+(child?"":"の目安")+"："+E.calendarLabel(r.plan.from)+"〜"+E.calendarLabel(r.plan.until-1)+"（"+months(r.plan.count)+"）。毎月同額を買う場合は月 "+yen(r.plan.limit)+" までです。";
-  }
+  if(!r.plan.count)return;
+  const period=$("periodNotice");
+  period.hidden=false;
+  period.textContent="買付けできる期間"+(child?"":"の目安")+"："+E.calendarLabel(r.plan.from)+"〜"+E.calendarLabel(r.plan.until-1)+"（"+months(r.plan.count)+"）。毎月同額を買う場合は月 "+yen(r.plan.limit)+" までです。";
   if(r.balance!==null){
     const card=node("article","card");card.dataset.route="base";
     card.append(node("h3","","毎月の積立額を指定した場合"),
@@ -858,33 +862,45 @@ function renderMilestones(x,issues){
     now:jstMonth(),start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget});
   if(!plan.stages.length){lead.textContent="選んだ条件では、これから準備する教育費の節目はありません。";return;}
   lead.textContent="これから必要な教育費の合計："+yen(plan.total)+"。全期間を同じ額で準備するには月"+yen(plan.monthly)+"。"
-    +(plan.upfront?" 積立開始までに別途"+yen(plan.upfront)+"の用意が必要です。":"");
+    +(plan.upfront?" 積立だけで間に合わない分は、下記の各期限までに別途合計"+yen(plan.upfront)+"が必要です。":"");
+  if(x.budget!==null){
+    cards.append(node("p","hint","設定した積立で不足する年は、各期限に不足分を別途補って支払うものとして残高を計算します。"));
+  }
   for(const {label,type,rows} of plan.stages){
     const card=node("article","card"), first=rows[0], last=rows.at(-1);
     const schoolType=type==="private"?"私立":label==="大学"?"国公立":"公立";
     card.append(node("h3","",label+"（"+schoolType+"）"),
       node("p","amount",E.calendarLabel(first.deadline)+"までに "+yen(first.expense)),
       node("p","detail",first.year+"年目の支払い前に必要な残高。残り"+rows.length+"年分は計"+yen(rows.reduce((sum,row)=>sum+row.expense,0))+"。"),
-      node("p","detail",label+"の最終年度までを同じ額で準備する場合：月"+yen(last.monthly)+"。"
-        +(last.upfront?" 積立開始までに別途"+yen(last.upfront)+"が必要です。":"")));
+      node("p","detail",label+"の最終年度までを同じ額で準備する場合：月"+yen(last.monthly)+"。"));
+    for(const row of rows){
+      if(row.dueBeforeSavings){
+        card.append(node("p","detail",E.calendarLabel(row.deadline)+"までに別途 "+yen(row.dueBeforeSavings)+"が必要です。"));
+      }
+    }
     const details=node("details"), list=node("ul","milestone-years");
     details.append(node("summary","","各年度の必要額と積立額"));
     for(const row of rows){
       const projection=row.projected===null?"":" 設定した積立で支払い前に残る見込み："+yen(row.projected)
-        +"。この年までの支払いの不足累計："+yen(row.shortage)+"。";
+        +"。今回の不足："+yen(row.shortage)+"。この年までに別途補う額の累計："+yen(row.cumulativeShortage)+"。";
       list.append(node("li","",row.year+"年目・"+E.calendarLabel(row.deadline)+"までに "+yen(row.expense)
         +"。ここまでを同じ額で準備：月"+yen(row.monthly)+"。"
-        +(row.upfront?" 積立開始までに別途"+yen(row.upfront)+"が必要です。":"")+projection));
+        +(row.dueBeforeSavings?" この期限までに別途 "+yen(row.dueBeforeSavings)+"が必要です。":"")+projection));
     }
     details.append(list);card.append(details);cards.append(card);
   }
 }
 function render(focus=false){
   showAge();syncNisa();showSchool();
-  const values=raw(), start=E.month(values.start);
-  const assumed=dateMode==="unset"&&values.need===""&&start!==null&&inDateRange(start+120);
-  if(assumed)values.need=extraString("need",start+120);
+  const values=raw(), start=E.month(values.start), now=jstMonth();
+  const firstDeposit=Math.max(now,start);
+  const assumed=dateMode==="unset"&&values.need===""&&start!==null&&inDateRange(firstDeposit+120);
+  if(assumed)values.need=extraString("need",firstDeposit+120);
   const {issues,input:x}=E.parse(values);
+  if(x.need!==null){
+    if(x.need<now)issues.need="教育費の支払い月は今月以降を選んでください。";
+    else if(start!==null&&(x.need<firstDeposit||x.need-firstDeposit>240))issues.need="支払い月は、積立開始月から20年以内にしてください。";
+  }
   if(E.integer(values.birthYear,2000,birthYearLimit()).kind==="invalid"&&values.birthYear!=="")issues.birthYear="生まれた年を西暦2000〜"+birthYearLimit()+"年で入れてください。";
   const eduIssues=Object.fromEntries(Object.entries(issues).filter(([key])=>!nisaInputs.includes(key)));
   showQuickBank("");
@@ -893,13 +909,13 @@ function render(focus=false){
   renderMilestones(x,issues);
   renderNisa(x,issues,assumed);
   if(Object.keys(eduIssues).length){$("resultsLead").textContent="入力を確認すると、試算結果が出ます。";return;}
-  const r=E.educationSavings(x);
+  const r=E.educationSavings({...x,now});
   quickBankRequired(r.bank,assumed);
   const choice=$("goalPreset"), goalName=choice.value?choice.selectedOptions?.[0]?.textContent.trim():"";
   $("resultsLead").textContent=E.calendarLabel(r.ready)+"のはじめまでに、"+(goalName?"「"+goalName+"」として":"教育費として")+" "+yen(x.goal)+" を用意する試算です。"
     +(assumed?" 期限は未入力のため、あと10年の例です。":provisionalDate()?" お金を用意する月は仮の目安です。":"")
     +(x.buffer?" 支払いの締切月は"+E.calendarLabel(x.need)+"です。":"")
-    +" 積立期間は"+months(r.months)+"。"
+    +" 積立期間は"+months(r.months)+"。"+(x.start<now?" 今月より前の積立は含めません。":"")
     +(x.cashEntered?" すでに用意した預金 "+yen(x.cash)+" を含みます。":" 用意済みの預金は0円とします。");
   $("cards").append(renderBank(r.bank,x));
   $("live").textContent="試算を更新しました。";
