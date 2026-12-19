@@ -120,6 +120,11 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
 .school-option p{margin-bottom:.25rem;color:var(--dark);font-weight:750}
 .school-option button{margin:0;background:#fff}
 @media(max-width:480px){.school-option button{width:100%}}
+.full-nisa{margin:.55rem 0 .75rem;padding:.64rem .72rem;background:var(--light);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.full-nisa h3{margin:0 0 .32rem}
+.full-nisa .hint{display:block;margin:.32rem 0}
+.full-nisa-amounts{margin:.3rem 0;font-weight:700}
+.full-nisa details{margin-bottom:0}
 .result-lead{margin:.35rem 0 .7rem;color:var(--muted)}
 .goal-plan{margin:-.28rem 0 .7rem;color:var(--muted);font-size:.88rem}
 .nisa-status{margin:.35rem 0 .54rem;padding:.48rem .6rem;border-left:3px solid var(--green);border-radius:0 8px 8px 0;background:#fff;color:var(--muted);font-size:.88rem}
@@ -176,7 +181,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <legend class="only-sr">教育費の目標と積立</legend>
           <div class="field field-wide school-field" role="group" aria-labelledby="birthHeading">
             <p class="birth-heading" id="birthHeading">生まれた年月</p>
-            <small id="birthHint" class="hint">こどもNISAを使えるか確認するには、生まれた年と月を入力します。運用の目安や預金だけの試算は、空欄でも見られます。</small>
+            <small id="birthHint" class="hint">こどもNISAを使えるか確認するには、生まれた年と月を入力します。運用の目安や預金だけの試算は、空欄でも見られます。年月がそろうと、こどもNISAの枠を満額使う場合も試算します。</small>
             <div class="birth-controls">
               <div class="field"><label for="birthYear">年（西暦）</label><input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="例：2018" aria-describedby="birthHint"><div class="range-group"><input id="birthYearRange" type="range" min="2000" max="2070" step="1" value="2018" aria-label="生まれた年（西暦）をバーで調整"><div class="range-limits" aria-hidden="true"><span>2000年</span><span id="birthYearRangeMax"></span></div></div></div>
               <div class="field"><label for="birthMonth">月</label><select id="birthMonth" aria-describedby="birthHint"><option value="">未選択</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><div class="range-group"><input id="birthMonthRange" type="range" min="1" max="12" step="1" value="1" aria-label="生まれた月をバーで調整"><div class="range-limits" aria-hidden="true"><span>1月</span><span>12月</span></div></div></div>
@@ -231,6 +236,19 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <small id="quickNisaHint" class="hint">押すと、目標に届く毎月の積立額を試算します。期限を選んでいないときは、あと10年の例です。</small>
         </div>
         <p class="quick-nisa-result" id="quickNisaResult" role="status" hidden></p>
+        <section id="fullNisa" class="full-nisa" aria-labelledby="fullNisaTitle" hidden>
+          <h3 id="fullNisaTitle">こどもNISAの枠を満額使う場合</h3>
+          <p id="fullNisaAmounts" class="full-nisa-amounts" aria-live="polite"></p>
+          <p id="fullNisaWindow" class="hint" hidden></p>
+          <p id="fullNisaAccess" class="hint"></p>
+          <p class="hint">年60万円・総額600万円の買付枠を、その年に買える月に分けます。12か月で年枠60万円を使う年は月5万円です。途中の年は月5万円を超えることがあり、実際に設定できる額は金融機関に確認してください。こどもNISAでまだ買い付けていない前提です。途中売却も想定しません。用意済みの預金は含めません。年率は仮定です。</p>
+          <p class="hint"><a href="https://www.fsa.go.jp/policy/nisa2/know/" rel="noreferrer">出典：金融庁のNISA案内</a></p>
+          <details id="fullNisaWhy">
+            <summary>積立期間と計算の前提</summary>
+            <p class="hint">積立の開始月、制度が始まる2027年1月、生まれた月の翌月のうち、最も遅い月から買い付けます。出生の翌月からとするのは、手続き期間を見込んだ試算の前提です。お金を用意する月の前月、または未成年の買付枠が終わる月までです。買付期間中も総額600万円で買付けを止め、用意する月まで運用する想定です。</p>
+            <p class="hint">暦年ごとの残り枠を、その年の買える月に1円単位で均等に近く配分し、月末に積み立てます。総枠に達する年は残り枠までです。途中売却・枠の再利用は計算しません。口座残高は、引き出せる金額を示すものではありません。</p>
+          </details>
+        </section>
         <div id="errors" class="error" role="alert" hidden></div>
         <div class="actions first-action"><button id="submitPlan" type="submit">入力した条件で試算する</button></div>
         <p class="optional-hint hint">以下の条件は、必要なときだけ設定できます。</p>
@@ -387,6 +405,26 @@ function growthWeight(plan,ready,r){
   for(let t=plan.from;t<ready;t++)n=n*factor+(t<plan.until?1:0);
   return n;
 }
+// Model statutory yearly/total caps, distributing each year's planned amount over its available months.
+function fullPlan(plan,ready,r){
+  const factor=(1+r/100)**(1/12), buys=[];
+  let principal=0,balance=0,left=0,count=0;
+  for(let t=plan.from;t<ready;t++){
+    balance*=factor;
+    if(t>=plan.until||principal>=TOTAL)continue;
+    if(t===plan.from||t%12===0){
+      left=Math.min(ANNUAL,TOTAL-principal);
+      count=plan.yearCounts[Math.floor(t/12)];
+    }
+    const amount=Math.ceil(left/count);
+    buys.push({month:t,amount});
+    principal+=amount;
+    balance+=amount;
+    left-=amount;
+    count--;
+  }
+  return {principal,balance,buys};
+}
 function calculate(x){
   const ready=x.need-x.buffer, months=Math.max(0,ready-x.start);
   const bank=solve(x.goal,x.cash,months,months?null:0,x.budget);
@@ -429,7 +467,7 @@ function parse(raw){
   }
   return {issues,input:{goal:goal.value,cash:cash.value??0,cashEntered:cash.kind==="ok",budget:budget.value,need,start,buffer:buffer.value??0,rate:baseRate.value,down:down.value,child,conditions:!!raw.conditions}};
 }
-const api={MIN_YEAR,MAX_YEAR,START_NISA,ANNUAL,TOTAL,integer,rate,month,calendarLabel,childDates,buyMonths,availableToWithdraw,growthWeight,solve,calculate,parse};
+const api={MIN_YEAR,MAX_YEAR,START_NISA,ANNUAL,TOTAL,integer,rate,month,calendarLabel,childDates,buyMonths,availableToWithdraw,growthWeight,solve,fullPlan,calculate,parse};
 if(typeof module==="object"&&module.exports)module.exports=api;
 else root.EducationNisa=api;
 })(typeof globalThis==="object"?globalThis:this);
@@ -714,7 +752,7 @@ function renderCard(title,key,row,opts){
   }
   let amount, explanation="";
   if(row.needed===null){
-    amount=opts.isNisa?"こどもNISAだけでは不足":"積立期間が足りません";
+    amount=opts.isNisa?"毎月同じ額なら、こどもNISAだけでは不足":"積立期間が足りません";
     if(opts.isNisa)explanation="この同額積立の上限で貯まる見込み：約"+yen(row.maxValue)+"。目標まであと"+yen(nisaGap(opts.goal,row))+"。";
     else explanation="予定日までに月末の積立ができません。目標まであと"+yen(opts.goal-opts.cash)+"。";
     article.dataset.state="short";
@@ -775,7 +813,7 @@ function showQuickNisa(text){
 }
 function quickNisaRequired(row,goal,detail){
   const text=row.needed===null
-    ?"こどもNISAだけでは目標に届きません。目標まであと"+yen(nisaGap(goal,row))+"。"
+    ?"毎月同じ額なら、こどもNISAだけでは目標に届きません。目標まであと"+yen(nisaGap(goal,row))+"。"
     :row.needed===0?"こどもNISAで追加の積立は不要":"こどもNISAで目標に届く積立額：月"+yen(row.needed);
   showQuickNisa(text+"（"+detail+"）");
 }
@@ -818,14 +856,33 @@ function nisaReference(x,r,issues,assumed,child){
   article.append(node("p","detail","年60万円・買付総額600万円の枠で試算。"+premise+"年率は運用の保証ではありません。"),status);
   return article;
 }
+function renderFullNisa(x,r,issues,assumed,child){
+  if(!child||x.rate===null)return;
+  const plan=r.plan??E.buyMonths(x.start,r.ready,E.childDates(child.y,child.m,child.early));
+  const result=E.fullPlan(plan,r.ready,x.rate), n=result.buys.length;
+  const full=$("fullNisa"), windowLine=$("fullNisaWindow"), access=$("fullNisaAccess");
+  full.hidden=false;
+  $("fullNisaAmounts").textContent="買付元本："+yen(result.principal)+"。"+E.calendarLabel(r.ready)+"のはじめ時点の口座残高の見込み：約"+yen(result.balance)+"（年"+x.rate+"％と仮定）。";
+  windowLine.hidden=!n;
+  if(n)windowLine.textContent="この試算で買う月："+E.calendarLabel(result.buys[0].month)+"〜"+E.calendarLabel(result.buys[n-1].month)+"（"+months(n)+"）。";
+  const pending=Object.keys(issues).length>0;
+  if(!n)access.textContent=(pending?"参考・":"")+"この条件では買付けできる月がありません。"+(pending?"引き出せるかは未確認です。":"");
+  else if(pending)access.textContent=(assumed?"参考・期限未入力のため10年の例。":"参考・")+"引き出せるかは未確認です。";
+  else if(r.reason==="tooYoung")access.textContent="この月に引き出すことは原則できません。上は口座残高の試算です。";
+  else if(r.reason==="needsConsent")access.textContent="この月の引き出しには、用途と本人の同意などの条件を確認する必要があります。";
+  else if(r.release==="conditional")access.textContent="この月の引き出しは、お子さんの教育費に使い、同意書などを出す前提です。";
+  else access.textContent="この月は年齢による引き出し制限がありません。";
+}
 function render(focus=false){
   showAge();syncNisa();showSchool();
   const {issues,nisaIssues,input:x,compare,assumed,referenceChild}=separateInputs();
   showQuickNisa("");
+  $("fullNisa").hidden=true;
   showErrors(issues,focus);
   $("cards").textContent="";$("periodNotice").hidden=true;$("conditionsField").hidden=true;$("goalPlan").hidden=true;
   if(Object.keys(issues).length){$("resultsLead").textContent="入力を確認すると、試算結果が出ます。";$("live").textContent="";return;}
   const r=E.calculate(x);
+  if(compare)renderFullNisa(x,r,nisaIssues,assumed,referenceChild);
   const cond=r.release==="conditional"&&r.plan.count>0&&r.ready>=E.START_NISA;
   $("conditionsField").hidden=!cond;
   const choice=$("goalPreset"), goalName=choice.value?choice.selectedOptions?.[0]?.textContent.trim():"";
@@ -862,6 +919,7 @@ function render(focus=false){
 }
 function clearOutput(){
   showQuickNisa("");
+  $("fullNisa").hidden=true;
   showErrors({},false);showAge();syncNisa();showSchool();$("cards").textContent="";
   $("periodNotice").hidden=true;$("conditionsField").hidden=true;$("goalPlan").hidden=true;$("live").textContent="";
   $("resultsLead").textContent="支払いの目安を選ぶと、預金で毎月必要な額を試算できます。";
@@ -869,6 +927,7 @@ function clearOutput(){
 $("planner").addEventListener("submit",e=>{e.preventDefault();submitted=true;render(true);});
 function markEditing(){
   showQuickNisa("");
+  $("fullNisa").hidden=true;
   // 変え途中の金額を古い試算結果として読ませない。入力確定・再試算で更新する。
   $("cards").textContent="";$("periodNotice").hidden=true;$("goalPlan").hidden=true;$("live").textContent="";
   $("resultsLead").textContent="入力を変更しました。入力を終えるか「試算する」を押すと更新します。";
@@ -985,7 +1044,7 @@ $("planner").addEventListener("input",e=>{
 });
 $("planner").addEventListener("reset",()=>{
   submitted=true;
-  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="univ-national";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
 });
 $("example").addEventListener("click",()=>{
   const vals={goal:"3000000",need:"2037-04",start:"2027-01",budget:"20000",cash:"300000",buffer:"0",rate:"3",down:"-3",birthYear:"2018",birthMonth:"9",birthEdge:""};
