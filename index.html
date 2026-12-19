@@ -3464,13 +3464,13 @@
                   '<div class="range-scale"><span>0円</span><span>31,000円</span><span>62,000円</span></div>'
                 : '<p class="hint">企業年金がない勤務先では、iDeCoの上限 月' + fmt(IDECO_MAX_K2) + '円をそのまま使えます（令和8年12月1日施行）。</p>') +
               idecoCommonHTML(prefix) +
-              '<p class="hint" id="' + prefix + 'CorpCapHint" aria-live="polite">' + capHintText() + '</p></div>';
+              '<p class="hint" id="' + prefix + 'CorpCapHint" aria-live="polite" data-ideco-cap-hint>' + capHintText() + '</p></div>';
           }
           if (state.attribute === "cat3") {
             return '<div class="field-inner">' +
               '<p class="hint" style="margin:0">第3号被保険者の iDeCo 上限は 月' + fmt(IDECO_MAX_K3) + '円 です。小規模企業共済には加入できません。</p>' +
               idecoCommonHTML(prefix) +
-              '<p class="hint">' + capHintText() + '</p></div>';
+              '<p class="hint" data-ideco-cap-hint>' + capHintText() + '</p></div>';
           }
           return '<div class="field-inner">' +
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'KikinMax"' + (state.kikinMax ? " checked" : "") + ' /> <span id="' + prefix + 'KikinMaxLabel">国民年金基金を上限（満額）まで使う</span></label>' +
@@ -3482,7 +3482,7 @@
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'Fuka"' + (state.fuka ? " checked" : "") + ' /> 付加保険料（月400円）を納めている</label>' +
             '<p class="hint">国民年金基金の掛金を入力している間は付加保険料を選べません。</p>' +
             idecoCommonHTML(prefix) +
-            '<p class="hint">' + capHintText() + '</p>' +
+            '<p class="hint" data-ideco-cap-hint>' + capHintText() + '</p>' +
             '<label class="check-row"><input type="checkbox" id="' + prefix + 'SmallUse"' + (state.smallUse ? " checked" : "") + ' /> <span id="' + prefix + 'SmallUseLabel">' + useLabelTexts(300).small + '</span></label>' +
             (prefix === "r"
               ? '<label for="' + prefix + 'SmallLimit">小規模企業共済に充てる月額の上限（任意）</label>' +
@@ -6390,6 +6390,10 @@
             var a = $(pfx + "IdecoUse"); if (a) a.checked = state.idecoUse;
             var b = $(pfx + "NisaUse"); if (b) b.checked = state.nisaUse;
             var c = $(pfx + "SmallUse"); if (c) c.checked = state.smallUse;
+          });
+          var capHint = capHintText();
+          document.querySelectorAll("[data-ideco-cap-hint]").forEach(function (hint) {
+            if (hint.textContent !== capHint) hint.textContent = capHint;
           });
         }
         // オフにした後の入力は、再度オンにするときに以前の上限より優先する。
