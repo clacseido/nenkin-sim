@@ -4226,7 +4226,12 @@
             + Math.min(1, Math.max(0,model.projected/goal))+'" max="1"></progress>';
           var budget = model.hasActual ? "実際に積み立てる額：月"+annualYen(model.monthly)
             : "毎月の積立額は未入力。目標から逆算した月約"+annualYen(model.monthly)+"で試算";
-          var disclaimer = "試算には、対象の今の残高とこれからの積立を含めます。受取時の税金は引いていません。"
+          var estimatePerson = !model.couple ? "" : model.ownSmallEstimateApplied && model.spouseSmallEstimateApplied
+            ? "本人と配偶者は、" : model.ownSmallEstimateApplied ? "本人は、" : "配偶者は、";
+          var balanceNote = model.ownSmallEstimateApplied || model.spouseSmallEstimateApplied
+            ? estimatePerson + "今の共済残高の代わりに、65歳時点の受取見込みを使います。ほかの対象残高とこれからの積立も含めます。"
+            : "試算には、対象の今の残高とこれからの積立を含めます。";
+          var disclaimer = balanceNote + "受取時の税金は引いていません。"
             + (model.hasOutside ? "枠外で積み立てる分も含みます。" : "この条件では、制度の枠外に回る積立はありません。");
           var tax = Number.isSafeInteger(Math.round(model.tax)) && model.tax >= 0
             ? '<p class="annual-tax">掛金で減る税金の累計（別枠）：約'+annualYen(model.tax)+'。積立額には足していません。</p>' : '';
@@ -5579,6 +5584,8 @@
           renderAnnualSavings({ valid:annualValid, projected:projected, target:target, base:base,
             hasActual:hasActual, monthly:actualMonthly, age:age, tax:savingTotal, couple:spouseHasSeparateTax,
             points:annualPoints, reason:annualReason, earlyIdecoReference:earlyIdeco,
+            ownSmallEstimateApplied:!countOwnSmall,
+            spouseSmallEstimateApplied:!countSpouseSmall,
             hasOutside:actOut > 0 || actualShift > 0 || actualTransfer > actualNisaTransfer });
           var rEarlySavingsPeriod = $("rEarlySavingsPeriod");
           if (rEarlySavingsPeriod) {
