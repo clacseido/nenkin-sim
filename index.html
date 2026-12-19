@@ -73,43 +73,41 @@
       /* ---------- hero ---------- */
       header { padding: 76px 0 10px; text-align: center; }
       .wrap > .ret-home-header { padding-top: 14px; }
-      .hero-related { display: flex; justify-content: flex-end; margin-bottom: 18px; }
-      .hero-related a {
-        display: inline-flex; align-items: center; gap: .45em; min-height: 44px; max-width: 100%;
-        padding: 6px 10px; color: var(--accent-strong); background: var(--surface);
-        border: 1px solid var(--line-strong); border-radius: 4px; font-size: .875rem;
-        font-weight: 700; line-height: 1.25; text-align: left; text-underline-offset: .2em;
+      .hero-related {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+        align-items: center; margin-bottom: 12px;
       }
-      .hero-related a > :first-child { min-width: 0; overflow-wrap: anywhere; }
+      .hero-related a {
+        display: inline-flex; align-items: center; gap: .35em; min-height: 44px; max-width: 100%;
+        padding: 4px 2px; color: var(--accent-strong); background: transparent;
+        border-radius: 4px; font-size: .875rem; font-weight: 700;
+        line-height: 1.35; text-underline-offset: .2em;
+      }
+      .hero-related .hero-brand { justify-self: start; text-align: left; }
+      .hero-related #educationSimulatorLink { justify-self: end; text-align: right; }
       .hero-related a:hover { background: var(--accent-soft); }
       .hero-related a:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
       @media screen and (max-width: 480px) {
         .wrap > .ret-home-header { padding-top: 4px; }
-        .hero-related { margin-bottom: 0; }
+        .hero-related { margin-bottom: 10px; }
+        .hero-related a { font-size: .8125rem; }
       }
       @media print {
         .wrap > .ret-home-header { padding-top: 0; }
         .hero-related { display: none !important; }
       }
-      .kicker {
-        display: inline-block;
-        font-size: 12.5px; font-weight: 700; letter-spacing: .14em;
-        color: var(--accent-strong); background: var(--accent-soft);
-        border-radius: 999px; padding: 5px 14px; margin-bottom: 22px;
-      }
-      h1 {
-        font-weight: 800; font-size: clamp(26px, 6.4vw, 56px);
+      .ret-home-header h1 {
+        font-family: inherit; font-weight: 900; font-size: clamp(22px, 6.5vw, 56px);
         line-height: 1.28; margin: 0 0 18px; letter-spacing: -.02em;
       }
       .hero-title-part, .hero-question { display: inline-block; }
       .hero-title-part:first-of-type { display: inline-flex; align-items: baseline; }
       .hero-owl {
         display: inline-block; flex: none; align-self: center;
-        width: clamp(24px, .8em, 38px); height: clamp(24px, .8em, 38px);
+        width: clamp(20px, .8em, 38px); height: clamp(20px, .8em, 38px);
         margin-inline-end: clamp(6px, .22em, 12px); border-radius: 50%;
         background: center / cover no-repeat url("icon-192.png");
       }
-      @media screen and (max-width: 349px) { .hero-owl { display: none; } }
       @media print { .hero-owl { display: none; } }
       .lead { color: var(--muted); font-size: 15.5px; margin: 0 auto; max-width: 44em; line-height: 1.85; text-align: left; }
       .lead strong { color: var(--ink); }
@@ -590,18 +588,13 @@
         border: 1.5px solid var(--line-strong); border-radius: 8px;
         box-shadow: var(--shadow);
       }
-      header h1 { font-weight: 900; }
-      header h1, .panel h2 {
+      .panel h2 {
         font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
         letter-spacing: .01em;
       }
       .panel h2 {
         border-bottom: 3px double var(--line-strong);
         padding-bottom: 10px;
-      }
-      .kicker {
-        color: var(--accent-strong); border: 1.5px solid var(--accent);
-        border-radius: 2px; padding: 3px 10px; background: var(--surface);
       }
       .field { border-bottom: 1px solid var(--line); }
       .input-row input[type="number"], .input-row input:is(.money, .premium-input, :where(#estPeriod)), .input-select {
@@ -803,7 +796,7 @@
         body { background: #fff; background-image: none; padding-bottom: 0; font-size: 12px;
                -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         header { padding: 0 0 6px; }
-        h1 { font-size: 26px; }
+        .ret-home-header h1 { font-size: 26px; }
         .mobile-summary, .print-btn, .mode-tabs, .est-mode-toggle { display: none !important; }
         body.has-mobile-actual-feedback { padding-bottom: 0; }
         .panel, .est-panel, .info-panel { box-shadow: none; break-inside: avoid; }
@@ -983,10 +976,10 @@
   <body>
     <div class="wrap">
       <header class="ret-home-header">
-        <nav class="hero-related" aria-label="関連するシミュレーター">
-          <a id="educationSimulatorLink" href="./kodomo-nisa/" target="_blank" rel="noopener" aria-label="教育資金シミュレーター（別タブで開きます）"><span>教育資金シミュレーター</span><span aria-hidden="true">↗</span></a>
+        <nav class="hero-related" aria-label="関連リンク">
+          <a class="hero-brand" href="https://note.com/clacseido" target="_blank" rel="noopener">くらしの制度メモ</a>
+          <a id="educationSimulatorLink" href="./kodomo-nisa/" target="_blank" rel="noopener" aria-label="教育資金を試算（別タブで開きます）"><span>教育資金を試算</span><span aria-hidden="true">↗</span></a>
         </nav>
-        <a class="kicker" href="https://note.com/clacseido" target="_blank" rel="noopener">くらしの制度メモ</a>
         <h1 aria-label="老後資金シミュレーター"><span class="hero-title-part"><span class="hero-owl" aria-hidden="true"></span>老後資金</span><wbr /><span class="hero-title-part">シミュレーター</span></h1>
         <p class="h1-sub"><span class="hero-question">老後にあといくら必要？</span> <span class="hero-question">毎月いくら貯めればいい？</span></p>
         <div class="usage-fold-row">
