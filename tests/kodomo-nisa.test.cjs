@@ -121,3 +121,75 @@ test('an age without any eligible buying months leaves no projected child NISA a
   assert.equal(older.balance, null);
   assert.equal(older.full.principal, 0);
 });
+
+const universityOnly = { ...settings, birthYear:2018, choices:['skip','skip','skip','skip','public'],
+  now:month('2036-04'), start:month('2036-04') };
+const nationalRental = { type:'national', residence:'rental' };
+
+test('the nine JASSO university living costs are added without double-counting JFC tuition', () => {
+  for (const [sector, values] of Object.entries({
+    national:[494700,921900,1197500],
+    public:[431000,798200,1169500],
+    private:[504800,1077500,1298000]
+  })) {
+    const type = sector==='private'?'private':'public';
+    for (const [i,residence] of ['home','dorm','rental'].entries()) {
+      const annual = values[i], tuition = type==='private'?4690000:2481000;
+      const input = {...universityOnly, choices:['skip','skip','skip','skip',type]};
+      const plan = schoolSavings({...input, universityLiving:{type:sector,residence}});
+      const baseline = schoolSavings(input);
+      assert.equal(plan.total, tuition+4*annual, sector+' '+residence);
+      for (const [j,row] of plan.stages[0].rows.entries()) {
+        assert.equal(row.living, annual);
+        assert.equal(row.tuition, baseline.stages[0].rows[j].expense);
+        assert.equal(row.expense, row.tuition+row.living);
+        assert.equal(row.deadline, baseline.stages[0].rows[j].deadline);
+      }
+    }
+  }
+});
+
+test('missing or invalid living choices preserve the same base plan; university skipped adds zero', () => {
+  const base = schoolSavings(universityOnly);
+  for (const value of [null, {type:'',residence:'home'}, {type:'private',residence:'home'},
+    {type:'national',residence:'invalid'}]) {
+    assert.deepEqual(schoolSavings({...universityOnly, universityLiving:value}),base);
+  }
+  const input = {...settings, choices:['public','public','public','public','skip']};
+  assert.deepEqual(schoolSavings({...input, universityLiving:nationalRental}),schoolSavings(input));
+});
+
+test('living costs raise the constant monthly estimate, independently of earlier schools', () => {
+  const plan = schoolSavings({...universityOnly, universityLiving:nationalRental});
+  assert.equal(plan.stages[0].rows[0].expense,2069500);
+  assert.equal(plan.monthly,172459);
+  const input = {...settings};
+  const changed = schoolSavings({...input,universityLiving:nationalRental});
+  assert.deepEqual(changed.stages.slice(0,-1),schoolSavings(input).stages.slice(0,-1));
+});
+
+test('living costs apply once for each remaining year, including the current April but not later', () => {
+  const input = {...universityOnly, universityLiving:nationalRental};
+  const april = schoolSavings({...input,now:month('2037-04')});
+  assert.equal(april.stages[0].rows.length,4);
+  assert.equal(april.upfront,2069500);
+  const afterApril = schoolSavings({...input,now:month('2037-05')});
+  assert.equal(afterApril.stages[0].rows[0].year,2);
+  assert.equal(afterApril.stages[0].rows.length,3);
+  assert.equal(afterApril.total,5201500);
+  assert.equal(schoolSavings({...input,now:month('2040-05')}).total,0);
+});
+
+test('one-time cash and a buffer remain applied once, with tuition and living due separately in each year', () => {
+  const plan = schoolSavings({...universityOnly, universityLiving:nationalRental,
+    now:month('2037-03'), start:month('2037-03'), buffer:2, cash:200000, budget:50000});
+  const [first,second] = plan.stages[0].rows;
+  assert.equal(first.deadline,month('2037-03'));
+  assert.equal(first.projected,200000);
+  assert.equal(first.shortage,1869500);
+  assert.equal(first.dueBeforeSavings,1869500);
+  assert.equal(plan.upfront,1869500);
+  assert.equal(second.deadline,month('2038-02'));
+  assert.equal(second.projected,550000);
+  assert.equal(second.shortage,1183834);
+});

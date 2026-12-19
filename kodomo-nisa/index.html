@@ -202,9 +202,23 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
               <div class="field"><label for="schoolStage4">大学</label><select id="schoolStage4" data-school-stage><option value="public">国公立</option><option value="private">私立</option><option value="skip">含めない</option></select></div>
             </div>
           </details>
+          <div class="field field-wide school-field" id="universityLivingOption">
+            <label class="check school-auto" for="includeUniversityLiving"><input id="includeUniversityLiving" type="checkbox" aria-describedby="universityLivingHint"><span>大学の生活費も含める（任意）</span></label>
+            <small class="hint" id="universityLivingHint">食費・家賃などを、大学の各年度の学費に加えます。住まいの初期設定は自宅です。</small>
+            <div id="universityLivingSettings" hidden>
+              <div class="fields detail-dates">
+                <div class="field" id="universityLivingTypeField"><label for="universityLivingType">生活費の比較に使う大学区分</label><select id="universityLivingType" aria-describedby="universityLivingHint"><option value="">選んでください</option><option value="national">国立</option><option value="public">公立</option></select></div>
+                <div class="field"><label for="universityResidence">大学に通う間の住まい</label><select id="universityResidence" aria-describedby="universityLivingHint"><option value="home">自宅</option><option value="dorm">学生寮</option><option value="rental">下宿・アパートなど</option></select></div>
+              </div>
+              <small class="hint" id="universityLivingAmount" role="status"></small>
+              <small class="hint">各年度の初めまでに、その年の生活費を用意する試算です。入学時の一括払いではありません。</small>
+              <small class="hint">出典：日本学生支援機構（JASSO）「令和6年度学生生活調査」<a href="https://www.jasso.go.jp/statistics/gakusei_chosa/__icsFiles/afieldfile/2026/10/16/data24_2.pdf#page=3" rel="noreferrer">集計表1-1（生活費）</a>・<a href="https://www.jasso.go.jp/statistics/gakusei_chosa/__icsFiles/afieldfile/2026/10/16/data24_1.pdf#page=8" rel="noreferrer">調査の概要</a></small>
+            </div>
+          </div>
         </fieldset>
         <details id="singleSettings">
           <summary>1つの費用を金額と期限で試算する</summary>
+          <p class="hint">この試算では、大学の生活費は目標額に自動で加えません。</p>
           <div class="fields detail-dates">
           <div class="field field-wide goal-field">
             <label class="goal-label" for="goalPreset">教育費の目安を選ぶ</label>
@@ -313,6 +327,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
     <section class="panel" aria-labelledby="resultTitle">
       <h2 id="resultTitle" tabindex="-1">教育費に必要な積立額</h2>
       <p class="result-lead"><a href="https://www.jfc.go.jp/n/finance/ippan/kyoikuhi/cost.html" rel="noreferrer">日本政策金融公庫の教育費の目安</a>を使います。初年度は公庫の初年度額、2年目以降は在学期間の総額から初年度額を引いた残りを均等に配分し、毎年4月までに1年分を用意します。私立大学の初年度額は医歯系を除く平均です。支払い済みとみなす過去の年度は除き、預金の利息は0％とします。</p>
+      <p id="milestoneLivingNote" class="hint" hidden></p>
       <p id="milestoneLead" class="result-lead"></p>
       <div id="milestoneCards" class="cards"></div>
       <details id="singleResults">
@@ -346,7 +361,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
     <details>
       <summary>計算の前提と、こどもNISAの出典</summary>
       <ul>
-        <li><strong>預金：</strong>利息0％。用意済みの預金と月末の積立を一度ずつ足します。今月より前の積立は計算に含めません。すでに貯めた金額は「教育用に用意した預金」に入力してください。進学前の入学金などは実際の支払日を確認してください。大学費用に家賃など暮らしの費用は加えていません。物価上昇・給付は自動で反映しません。</li>
+        <li><strong>預金：</strong>利息0％。用意済みの預金と月末の積立を一度ずつ足します。今月より前の積立は計算に含めません。すでに貯めた金額は「教育用に用意した預金」に入力してください。進学前の入学金などは実際の支払日を確認してください。「大学の生活費も含める」を選んだ場合だけ、大学の年度別試算にJASSOの生活費を加えます。物価上昇・給付は自動で反映しません。</li>
         <li><strong>運用：</strong>年率を1か月ごとの率に換算し、月末に同じ金額を積み立てます。手数料を引いた年率を入れてください。売ってから実際に受け取れるまでの日数は金融機関に確認してください。途中売却・枠の再利用・成長投資枠・18歳以上向けNISAの新たな買付けは計算しません。こどもNISAの口座に既存の買付け・残高がない場合の試算です。</li>
         <li><strong>買付けの枠：</strong>2027年1月から、その年の1月1日時点で18歳未満の年（出生年を含む）が対象。つみたて投資枠のみ、暦年で60万円、総枠は買った金額で600万円です。積立時に親の所得税・住民税を減らす制度ではなく、子どもの口座の運用益が非課税になります。12か月なら60万円÷12で月5万円ですが、月5万円が制度上限という意味ではありません。出生月は手続き期間を見込み、試算ではその翌月から積み立てます。</li>
         <li><strong>引き出し：</strong>3月31日に12歳となっている年の1月からは、本人のために使い、本人の同意書などを提出する条件で引き出せます。3月31日に18歳となっている年の1月から、この引き出し制限はなくなります。災害などの特例や、制限に反する引き出しの税金は対象外です。</li>
@@ -411,7 +426,20 @@ const schoolCosts=[
   {label:"高校",age:15,years:3,public:1543000,private:3156000,publicFirst:513000,privateFirst:1054000},
   {label:"大学",age:18,years:4,public:2481000,private:4690000,publicFirst:872000,privateFirst:1405000}
 ];
-function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budget}){
+// JASSO 令和6年度学生生活調査、集計表1-1。大学学部（昼間部）の年間の生活費のみ。
+const universityLivingCosts={
+  national:{home:494700,dorm:921900,rental:1197500},
+  public:{home:431000,dorm:798200,rental:1169500},
+  private:{home:504800,dorm:1077500,rental:1298000}
+};
+function universityAnnualLiving(schoolType,living){
+  if(!living||!["public","private"].includes(schoolType))return 0;
+  const type=schoolType==="private"?"private":living.type;
+  if(schoolType==="public"&&!["national","public"].includes(type))return 0;
+  if(!["home","dorm","rental"].includes(living.residence))return 0;
+  return universityLivingCosts[type][living.residence];
+}
+function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budget,universityLiving=null}){
   const firstSchoolYear=birthYear+(earlyCohort?0:1);
   const stages=[];
   const savingsStart=Math.max(now,start);
@@ -420,12 +448,14 @@ function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budg
     const type=choices[index], cost=school[type];
     if(!cost)continue;
     const first=school[type+"First"], later=cost-first, laterYears=school.years-1;
+    const annualLiving=school.age===18?universityAnnualLiving(type,universityLiving):0;
     const rows=[];
     for(let year=0;year<school.years;year++){
       const payment=(firstSchoolYear+school.age+year)*12+3;
       if(payment<now)continue;
       const deadline=Math.max(now,payment-buffer);
-      const expense=year===0?first:Math.floor(later/laterYears)+(year<=later%laterYears?1:0);
+      const tuition=year===0?first:Math.floor(later/laterYears)+(year<=later%laterYears?1:0);
+      const expense=tuition+annualLiving;
       const availableMonths=Math.max(0,deadline-savingsStart);
       // Earlier deadlines stay funded even when later deposits would have covered their costs.
       const projected=budget===null?null:cash+budget*availableMonths+cumulativeShortage-total;
@@ -437,7 +467,8 @@ function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budg
       upfront+=dueBeforeSavings;
       if(availableMonths)monthly=Math.max(monthly,Math.ceil(Math.max(0,remaining-upfront)/availableMonths));
       rows.push({year:year+1,payment,deadline,expense,projected,shortage,
-        cumulativeShortage:shortage===null?null:cumulativeShortage,total,monthly,dueBeforeSavings});
+        cumulativeShortage:shortage===null?null:cumulativeShortage,total,monthly,dueBeforeSavings,
+        ...(annualLiving?{tuition,living:annualLiving}:{})});
     }
     if(rows.length)stages.push({label:school.label,type,rows});
   }
@@ -518,7 +549,7 @@ function parse(raw){
   }
   return {issues,input:{goal:goal.value,cash:cash.value??0,cashEntered:cash.kind==="ok",budget:budget.value,need,start,buffer:buffer.value??0,rate:baseRate.value,down:down.value,child,nisaBudget:nisaBudget.value,nisaDate:date}};
 }
-const api={MIN_YEAR,MAX_YEAR,START_NISA,ANNUAL,TOTAL,integer,rate,month,calendarLabel,childDates,buyMonths,availableToWithdraw,growthWeight,fullPlan,schoolSavings,educationSavings,nisaSavings,parse};
+const api={MIN_YEAR,MAX_YEAR,START_NISA,ANNUAL,TOTAL,integer,rate,month,calendarLabel,childDates,buyMonths,availableToWithdraw,growthWeight,fullPlan,schoolSavings,universityAnnualLiving,educationSavings,nisaSavings,parse};
 if(typeof module==="object"&&module.exports)module.exports=api;
 else root.EducationNisa=api;
 })(typeof globalThis==="object"?globalThis:this);
@@ -845,9 +876,36 @@ function renderNisa(x,issues,assumed){
   windowLine.hidden=!buys.length;
   if(buys.length)windowLine.textContent="この試算で買う月："+E.calendarLabel(buys[0].month)+"〜"+E.calendarLabel(buys.at(-1).month)+"（"+months(buys.length)+"）。";
 }
+function readUniversityLiving(){
+  const schoolType=$("schoolStage4").value;
+  const option=$("universityLivingOption"), settings=$("universityLivingSettings");
+  option.hidden=schoolType==="skip";
+  const enabled=!option.hidden&&$("includeUniversityLiving").checked;
+  settings.hidden=!enabled;
+  $("universityLivingTypeField").hidden=schoolType!=="public";
+  const note=$("milestoneLivingNote");
+  note.hidden=true;
+  if(!enabled)return null;
+  const type=schoolType==="private"?"private":$("universityLivingType").value;
+  const residence=$("universityResidence").value;
+  const selection={type,residence}, annual=E.universityAnnualLiving(schoolType,selection);
+  if(!annual){
+    const guide="生活費を加えるには、国立か公立かを選んでください。選ぶまでは学費のみで試算します。";
+    $("universityLivingAmount").textContent=guide;
+    note.textContent=guide;
+    note.hidden=false;
+    return null;
+  }
+  const schoolLabel=type==="national"?"国立":type==="public"?"公立":"私立";
+  const place=$("universityResidence").selectedOptions[0].textContent;
+  $("universityLivingAmount").textContent=schoolLabel+"・"+place+"の生活費：年 "+yen(annual)+"。"
+    +(schoolType==="public"?" 学費は国公立の目安のままです。":"");
+  return selection;
+}
 function renderMilestones(x,issues){
   const cards=$("milestoneCards"), lead=$("milestoneLead");
   cards.textContent="";
+  const universityLiving=readUniversityLiving();
   const {y,cohort}=schoolCandidate();
   if(y.kind!=="ok"||cohort===null){
     lead.textContent="生まれた年月を入れると、幼稚園から大学までの準備額を試算できます。4月生まれは日の区分も選んでください。";
@@ -859,9 +917,10 @@ function renderMilestones(x,issues){
   }
   const choices=Array.from(document.querySelectorAll("[data-school-stage]"),field=>field.value);
   const plan=E.schoolSavings({birthYear:y.value,earlyCohort:cohort==="Early",choices,
-    now:jstMonth(),start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget});
+    now:jstMonth(),start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget,universityLiving});
   if(!plan.stages.length){lead.textContent="選んだ条件では、これから準備する教育費の節目はありません。";return;}
-  lead.textContent="これから必要な教育費の合計："+yen(plan.total)+"。全期間を同じ額で準備するには月"+yen(plan.monthly)+"。"
+  const includesLiving=plan.stages.some(stage=>stage.rows.some(row=>row.living));
+  lead.textContent="これから必要な教育費の合計"+(includesLiving?"（大学の生活費込み）":"")+"："+yen(plan.total)+"。全期間を同じ額で準備するには月"+yen(plan.monthly)+"。"
     +(plan.upfront?" 積立だけで間に合わない分は、下記の各期限までに別途合計"+yen(plan.upfront)+"が必要です。":"");
   if(x.budget!==null){
     cards.append(node("p","hint","設定した積立で不足する年は、各期限に不足分を別途補って支払うものとして残高を計算します。"));
@@ -873,6 +932,9 @@ function renderMilestones(x,issues){
       node("p","amount",E.calendarLabel(first.deadline)+"までに "+yen(first.expense)),
       node("p","detail",first.year+"年目の支払い前に必要な残高。残り"+rows.length+"年分は計"+yen(rows.reduce((sum,row)=>sum+row.expense,0))+"。"),
       node("p","detail",label+"の最終年度までを同じ額で準備する場合：月"+yen(last.monthly)+"。"));
+    if(first.living){
+      card.append(node("p","detail","上の必要額の内訳：学費 "+yen(first.tuition)+" ＋ 生活費 "+yen(first.living)+"。生活費は在学中の各年度の分を加えています。"));
+    }
     for(const row of rows){
       if(row.dueBeforeSavings){
         card.append(node("p","detail",E.calendarLabel(row.deadline)+"までに別途 "+yen(row.dueBeforeSavings)+"が必要です。"));
@@ -884,6 +946,7 @@ function renderMilestones(x,issues){
       const projection=row.projected===null?"":" 設定した積立で支払い前に残る見込み："+yen(row.projected)
         +"。今回の不足："+yen(row.shortage)+"。この年までに別途補う額の累計："+yen(row.cumulativeShortage)+"。";
       list.append(node("li","",row.year+"年目・"+E.calendarLabel(row.deadline)+"までに "+yen(row.expense)
+        +(row.living?"（学費 "+yen(row.tuition)+" ＋ 生活費 "+yen(row.living)+"）":"")
         +"。ここまでを同じ額で準備：月"+yen(row.monthly)+"。"
         +(row.dueBeforeSavings?" この期限までに別途 "+yen(row.dueBeforeSavings)+"が必要です。":"")+projection));
     }
@@ -1008,10 +1071,11 @@ $("planner").addEventListener("click",e=>{
   const b=e.target.closest("button[data-month]");
   if(b){const k=b.dataset.month;changeExtra(k,Number($(k+"Range").value)+Number(b.dataset.step),true);}
 });
+const universityLivingFields=["includeUniversityLiving","universityLivingType","universityResidence"];
 $("planner").addEventListener("change",e=>{
   const key=e.target.id;
   if(key==="depositOnly"){submitted=true;render(false);return;}
-  if(key.startsWith("schoolStage")){render(false);return;}
+  if(key.startsWith("schoolStage")||universityLivingFields.includes(key)){render(false);return;}
   if(key.endsWith("Range")&&hasExtra(key.slice(0,-5))){
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,true);return;
   }
@@ -1035,7 +1099,7 @@ $("planner").addEventListener("input",e=>{
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,false);return;
   }
   if(hasExtra(key)){syncExtra(key);noteManualDate(key);}
-  if(key==="depositOnly"||key==="birthMonth"||key==="goalPreset"||key==="schoolAuto")return;
+  if(key==="depositOnly"||key==="birthMonth"||key==="goalPreset"||key==="schoolAuto"||universityLivingFields.includes(key))return;
   if(key==="birthYear"){showAge();showSchool(false);syncNisa();}
   if(key==="start")showSchool();
 
