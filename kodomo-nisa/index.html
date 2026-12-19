@@ -339,7 +339,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <fieldset id="nisaSettings" class="fields">
             <legend>こどもNISAの運用条件</legend>
             <div class="field"><label for="nisaBudget">こどもNISAに毎月積み立てる額（任意）</label><div class="amount-entry"><input id="nisaBudget" type="text" inputmode="numeric" maxlength="16" placeholder="例：10,000" aria-describedby="nisaBudgetHint"><span class="amount-unit" aria-hidden="true">円／月</span></div><small id="nisaBudgetHint" class="hint">空欄なら満額を使う例を表示します。0円も指定できます。</small></div>
-            <div class="field"><label for="nisaDate">こどもNISAの残高を見る月（任意）</label><input id="nisaDate" type="month" min="2024-01" max="2070-12" aria-describedby="nisaDateHint"><small id="nisaDateHint" class="hint">空欄なら教育費の予定月を使います。積立の開始月は共通です。</small></div>
+            <div class="field"><label for="nisaDate">こどもNISAの残高を見る月（任意）</label><input id="nisaDate" type="month" min="2024-01" max="2070-12" aria-describedby="nisaDateHint"><small id="nisaDateHint" class="hint">月を指定した場合は、その月のNISA残高を試算します。空欄なら教育費を用意する月を使います。積立の開始月は共通です。</small></div>
             <div class="field"><label for="rate">運用の例（年率％）</label><input id="rate" type="text" maxlength="8" value="3"><div class="range-group"><input id="rateRange" type="range" min="-30000" max="30000" step="1" value="3000" aria-label="運用の年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年3％の仮定。予想や保証ではありません。</small></div>
             <div class="field"><label for="down">下振れの例（年率％）</label><input id="down" type="text" maxlength="8" value="-3"><div class="range-group"><input id="downRange" type="range" min="-30000" max="30000" step="1" value="-3000" aria-label="下振れの年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年−3％。上の年率以下を入れます。</small></div>
           </fieldset>
@@ -856,7 +856,13 @@ function renderNisa(x,issues,assumed){
   const child=birthIncomplete?null:x.child;
   const dateIsEstimate=x.nisaDate===null&&dateMode!=="exact";
   const r=E.nisaSavings({start:x.start,date,child,budget:entries.nisaBudget?null:x.nisaBudget,rate:x.rate,down:entries.down?null:x.down});
-  cards.append(node("p","detail","残高を見る月："+E.calendarLabel(date)+(dateIsEstimate?"（"+(assumed?"10年の例":"仮の予定月")+"）":"")));
+  const dateReason=x.nisaDate!==null?"NISAの設定で指定した月"
+    :assumed?"10年で試算する初期設定の例"
+    :dateMode==="autoSchool"?"大学入学の目安・仮"
+    :dateMode==="schoolChoice"?"選んだ大学入学の目安・仮"
+    :dateMode==="relative"?"「あと"+quickYear+"年」で指定・仮"
+    :dateIsEstimate?"教育費を用意する仮の月":"教育費を用意する月と同じ";
+  cards.append(node("p","detail","残高の試算時点："+E.calendarLabel(date)+"（"+dateReason+"）"));
   let access;
   if(date<E.START_NISA)access="この月は制度の開始前です。";
   else if(!r.plan.count)access="この条件では、こどもNISAで買い付けられる月がなく、引き出しの判定も表示しません。";
