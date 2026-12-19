@@ -339,7 +339,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
     </section>
     <section id="nisaResults" class="panel" aria-labelledby="nisaTitle">
       <h2 id="nisaTitle">こどもNISAの口座残高</h2>
-      <p class="result-lead">こどもNISAの残高は、教育費の必要額や不足額から差し引きません。</p>
+      <p class="result-lead">口座残高は運用の見込みで、実際に引き出せる金額ではありません。教育費の必要額や不足額からは差し引きません。</p>
       <div id="nisaCards" class="cards"></div>
       <p id="periodNotice" class="callout" hidden></p>
         <section id="fullNisa" class="full-nisa" aria-labelledby="fullNisaTitle" hidden>
@@ -645,9 +645,9 @@ function syncDateSummary(){
   if($("needSummary").textContent!==summary)$("needSummary").textContent=summary;
   $("startSummary").textContent="積立開始："+(start===null?"手動で設定してください":E.calendarLabel(start)+"末から"+(startDefault?"（今月末・変更可）":"（変更可）"));
   $("roughDateNote").hidden=!rough;
-  const mustConfirm=rough&&nisaOn()&&!$("nisaDate").value;
-  $("roughDateNote").textContent=mustConfirm?"引き出せるか確認するときは、募集要項などで実際の締切月を確かめてください。違う場合は「用意する月・積立開始月を変更する」から直せます。":"この月で概算します。";
-  $("confirmPayment").hidden=!mustConfirm;
+  const canConfirm=rough&&nisaOn()&&!$("nisaDate").value;
+  $("roughDateNote").textContent=canConfirm?"仮の月でも引き出し条件の目安を表示します。実際の締切月が分かったら変更できます。":"この月で概算します。";
+  $("confirmPayment").hidden=!canConfirm;
   for(const b of Array.from($("quickYears").children)){
     const years=Number(b.dataset.years);
     b.disabled=!inDateRange(jstMonth()+years*12);
@@ -849,11 +849,14 @@ function renderNisa(x,issues,assumed){
   let access;
   if(date<E.START_NISA)access="この月は制度の開始前です。";
   else if(!r.plan.count)access="この条件では、こどもNISAで買い付けられる月がなく、引き出しの判定も表示しません。";
-  else if(!child||dateIsEstimate)access="引き出せるかは未確認です。生まれた年月と、残高を見る月を確認してください。";
+  else if(!child){
+    const missingBirth=entries.birthYear||entries.birthMonth||entries.birthEdge||"生まれた年と月を入力してください。";
+    access="引き出し条件は確認できません。"+missingBirth;
+  }
   else if(r.release==="restricted")access="この月は原則として引き出せません。";
-  else if(r.release==="conditional")access="この月の引き出しには、お子さん本人のための用途と、本人の同意書などの提出が必要です。";
-  else access="この月は年齢による引き出し制限がありません。";
-  const status=node("p","nisa-status",access);
+  else if(r.release==="conditional")access="引き出すには、お子さん本人のための費用であることに加え、ご本人の同意を示す書面と申出書を親権者などが金融機関に提出する必要があります。";
+  else access="この月は、こどもNISAの年齢による引き出し制限がありません。";
+  const status=node("p","nisa-status",(dateIsEstimate?"この月で見た場合の目安：":"")+access);
   cards.append(status);
   if(!child)cards.append(node("p","hint","生まれた年月がそろうと、買付期間と満額を使う場合を確認できます。年月未入力の運用例では、最長18年の買付期間を仮定します。"));
   if(!r.plan.count)return;
