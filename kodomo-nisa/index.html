@@ -23,7 +23,7 @@ h2{font-size:clamp(1.2rem,3.4vw,1.58rem);line-height:1.4}
 h3{font-size:1.06rem;line-height:1.4}
 a{color:var(--dark);text-underline-offset:.22em}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-.goal-amount{font-weight:700;margin:0;color:inherit}.quick-nisa{margin:12px 0}.quick-nisa .hint{padding-left:4px}.quick-nisa-result{border-left:3px solid var(--green);background:var(--light);padding:.5rem .65rem;margin:.45rem 0;font-weight:700}
+.goal-amount{font-weight:700;margin:0;color:inherit}.quick-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.48rem 0}.quick-compare .quick-nisa-result{margin:0;overflow-wrap:anywhere}#quickBankResult{border-left-color:#64776b}#quickNisaResult[hidden]+#quickBankResult{grid-column:1/-1}@media(max-width:540px){.quick-compare{grid-template-columns:minmax(0,1fr);gap:.42rem}}.quick-nisa-result{border-left:3px solid var(--green);background:var(--light);padding:.5rem .65rem;margin:.45rem 0;font-weight:700}
 .wrap{width:min(100%,72rem);margin:auto;padding-inline:clamp(12px,4vw,30px)}
 .mast{display:flex;justify-content:space-between;align-items:center;gap:8px 18px;flex-wrap:wrap;min-height:62px;padding-block:.45rem;font-size:.92rem}
 .mast a{display:inline-flex;align-items:center;min-height:44px}
@@ -77,10 +77,6 @@ details .fields{padding-top:.45rem}
 .actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
 button{min-height:44px;background:var(--light);color:var(--dark);border:1px solid var(--line);border-radius:12px;padding:.45rem .75rem;font:inherit;font-weight:750;cursor:pointer}
 button.primary{background:var(--green);color:#fff;border-color:var(--green)}
-#compareNisa{width:100%;min-height:44px;white-space:normal}
-#compareNisa[aria-pressed="true"]{background:#fff;color:var(--green);outline:2px solid currentColor;outline-offset:-2px}
-#compareNisa:focus-visible{outline:3px solid var(--dark);outline-offset:3px}
-#quickNisaHint{display:block;margin-top:.35rem}
 button:hover{box-shadow:inset 0 0 0 1px currentColor}
 .first-action button{width:100%}
 .optional-hint{margin:.42rem 0 .1rem}
@@ -231,11 +227,10 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             <button id="confirmPayment" type="button" hidden>実際の締切はこの月です</button>
           </div>
         </fieldset>
-        <div class="quick-nisa">
-          <button class="primary" id="compareNisa" type="button" aria-pressed="true" aria-controls="quickNisaResult cards" aria-describedby="quickNisaHint">必要額をこどもNISAで運用する</button>
-          <small id="quickNisaHint" class="hint">押すと、目標に届く毎月の積立額を試算します。期限を選んでいないときは、あと10年の例です。</small>
+        <div class="quick-compare" role="group" aria-label="目標に届く毎月の積立額">
+          <p class="quick-nisa-result" id="quickNisaResult" role="status" hidden></p>
+          <p class="quick-nisa-result" id="quickBankResult" hidden></p>
         </div>
-        <p class="quick-nisa-result" id="quickNisaResult" role="status" hidden></p>
         <section id="fullNisa" class="full-nisa" aria-labelledby="fullNisaTitle" hidden>
           <h3 id="fullNisaTitle">こどもNISAの枠を満額使う場合</h3>
           <p id="fullNisaAmounts" class="full-nisa-amounts" aria-live="polite"></p>
@@ -269,7 +264,8 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <label id="conditionsField" class="check" hidden><input id="conditions" type="checkbox"><span>お子さんの教育費に使い、本人の同意を示す書類などを金融機関に出す前提で試算する</span></label>
         </details>
         <details id="otherDetails">
-          <summary>毎月の予算・運用条件を入れる（任意）</summary>
+          <summary>試算方法・毎月の予算・運用条件（任意）</summary>
+          <label class="check"><input id="depositOnly" type="checkbox" aria-controls="quickNisaResult fullNisa cards"><span>預金だけで試算する</span></label>
           <p class="hint">入力した金額や条件は、ここを閉じても試算に使われます。</p>
           <fieldset class="fields">
             <legend class="only-sr">任意の試算条件</legend>
@@ -480,7 +476,7 @@ const fields=["goal","need","start","budget","cash","buffer","rate","down","birt
 const ageFields=["birthYear","birthMonth","birthEdge"], other=["budget","cash","buffer","rate","down"];
 const yen=n=>Math.floor(n+1e-7).toLocaleString("ja-JP")+"円";
 const months=n=>n.toLocaleString("ja-JP")+"か月";
-const orgFor=k=>["need","start"].includes(k)?"dateDetails":k==="goal"?"goalDetails":k==="conditions"?"ageDetails":other.includes(k)?"otherDetails":null;
+const orgFor=k=>["need","start"].includes(k)?"dateDetails":k==="goal"?"goalDetails":k==="conditions"?"ageDetails":(k==="depositOnly"||other.includes(k))?"otherDetails":null;
 function focusField(k){
   const parent=orgFor(k);
   if(parent)$(parent).open=true;
@@ -546,20 +542,9 @@ function onAmountKey(ev,k){
   ev.preventDefault();setRangeAmount(k,next,true);
 }
 let submitted=false;
-const nisaOn=()=>$("compareNisa").getAttribute("aria-pressed")==="true";
-const nisaHint=$("quickNisaHint").textContent;
+const nisaOn=()=>!$("depositOnly").checked;
 let birthSource=null;
-function setNisa(on){
-  $("compareNisa").setAttribute("aria-pressed",String(on));
-  $("quickNisaHint").textContent=on?"こどもNISAの試算を表示中。もう一度押すと、預金だけの表示に戻ります。":nisaHint;
-}
-$("compareNisa").addEventListener("click",()=>{
-  const on=!nisaOn();
-  setNisa(on);
-  if(!on&&E.month($("need").value)===null){submitted=false;clearOutput();return;}
-  submitted=true;
-  render(false);
-});
+function setNisa(on){$("depositOnly").checked=!on;}
 let dateMode="unset",quickYear=0,startDefault=true,schoolPreviewChanged=false;
 const schoolDateDraft=()=>dateMode==="autoSchool"||dateMode==="schoolChoice";
 const provisionalDate=()=>dateMode==="relative"||schoolDateDraft();
@@ -722,7 +707,7 @@ function showNisaStatus(r,x){
   const dateInput=x.buffer?"buffer":"need",dateAction=x.buffer?"早めに用意する月数を見直す":"お金を用意する月を見直す";
   const limited=r.release==="conditional";
   const problem={
-    ageMissing:["今は預金だけを試算しています","必要なら、こどもNISAを追加して比べられます。","compareNisa","こどもNISAで運用する"],
+    ageMissing:["今は預金だけを試算しています","必要なら、こどもNISAを追加して比べられます。","depositOnly","試算方法の設定へ"],
     notStarted:["制度開始前です","お金を用意する月が、制度が始まる2027年1月より前です。",dateInput,dateAction],
     tooYoung:["この月は原則引き出せません",r.dates?"教育費で引き出せる最短の年は"+r.dates.conditionalYear+"年です。条件と手続きがあります。":"",dateInput,dateAction],
     outside:["NISAで積み立てられる月がありません","開始月・用意する月・年齢から判定しました。18歳以上向けNISAは別の制度なので、この試算には含みません。","start","積立を始める月を見直す"],
@@ -773,7 +758,7 @@ function renderCard(title,key,row,opts){
 const nisaInputs=["birthYear","birthMonth","birthEdge","rate","down"];
 function separateInputs(){
   const values=raw(), compare=nisaOn();
-  const start=E.month(values.start), assumed=compare&&dateMode==="unset"&&values.need===""&&start!==null&&inDateRange(start+120);
+  const start=E.month(values.start), assumed=dateMode==="unset"&&values.need===""&&start!==null&&inDateRange(start+120);
   if(assumed)values.need=extraString("need",start+120);
   const {issues,input}=E.parse(values);
   const required={}, optional={};
@@ -810,6 +795,14 @@ function showNisaIssues(issues){
 }
 function showQuickNisa(text){
   const p=$("quickNisaResult");p.hidden=!text;p.textContent=text||"";
+}
+function showQuickBank(text){
+  const p=$("quickBankResult");p.hidden=!text;p.textContent=text||"";
+}
+function quickBankRequired(row,assumed){
+  const line=row.needed===null?"預金では積立期間が足りません":row.needed===0?"預金で追加の積立は不要":"預金で目標に届く積立額：月"+yen(row.needed);
+  const detail=assumed?"参考・10年の例・年0％":provisionalDate()?"参考・仮の期限・年0％":"年0％";
+  showQuickBank(line+"（"+detail+"）");
 }
 function quickNisaRequired(row,goal,detail){
   const text=row.needed===null
@@ -876,12 +869,13 @@ function renderFullNisa(x,r,issues,assumed,child){
 function render(focus=false){
   showAge();syncNisa();showSchool();
   const {issues,nisaIssues,input:x,compare,assumed,referenceChild}=separateInputs();
-  showQuickNisa("");
+  showQuickNisa("");showQuickBank("");
   $("fullNisa").hidden=true;
   showErrors(issues,focus);
   $("cards").textContent="";$("periodNotice").hidden=true;$("conditionsField").hidden=true;$("goalPlan").hidden=true;
   if(Object.keys(issues).length){$("resultsLead").textContent="入力を確認すると、試算結果が出ます。";$("live").textContent="";return;}
   const r=E.calculate(x);
+  quickBankRequired(r.bank,assumed);
   if(compare)renderFullNisa(x,r,nisaIssues,assumed,referenceChild);
   const cond=r.release==="conditional"&&r.plan.count>0&&r.ready>=E.START_NISA;
   $("conditionsField").hidden=!cond;
@@ -917,16 +911,9 @@ function render(focus=false){
   $("live").textContent="試算を更新しました。"+(r.bank.needed===null?"預金では積立期間が足りません。":"預金で必要な月額は"+yen(r.bank.needed)+"です。");
   if(focus)$("resultTitle").focus();
 }
-function clearOutput(){
-  showQuickNisa("");
-  $("fullNisa").hidden=true;
-  showErrors({},false);showAge();syncNisa();showSchool();$("cards").textContent="";
-  $("periodNotice").hidden=true;$("conditionsField").hidden=true;$("goalPlan").hidden=true;$("live").textContent="";
-  $("resultsLead").textContent="支払いの目安を選ぶと、預金で毎月必要な額を試算できます。";
-}
 $("planner").addEventListener("submit",e=>{e.preventDefault();submitted=true;render(true);});
 function markEditing(){
-  showQuickNisa("");
+  showQuickNisa("");showQuickBank("");
   $("fullNisa").hidden=true;
   // 変え途中の金額を古い試算結果として読ませない。入力確定・再試算で更新する。
   $("cards").textContent="";$("periodNotice").hidden=true;$("goalPlan").hidden=true;$("live").textContent="";
@@ -1014,6 +1001,7 @@ $("planner").addEventListener("click",e=>{
 });
 $("planner").addEventListener("change",e=>{
   const key=e.target.id;
+  if(key==="depositOnly"){submitted=true;render(false);return;}
   if(key.endsWith("Range")&&hasExtra(key.slice(0,-5))){
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,true);return;
   }
@@ -1039,7 +1027,7 @@ $("planner").addEventListener("input",e=>{
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,false);return;
   }
   if(hasExtra(key)){origins.delete(key);syncExtra(key);noteManualDate(key);}
-  if(key==="conditions"||key==="birthMonth"||key==="goalPreset"||key==="schoolAuto")return;
+  if(key==="depositOnly"||key==="conditions"||key==="birthMonth"||key==="goalPreset"||key==="schoolAuto")return;
   if(key==="birthYear"){showAge();schoolPreviewChanged=showSchool(false)||schoolPreviewChanged;syncNisa();}
   if(key==="start")schoolPreviewChanged=showSchool()||schoolPreviewChanged;
   if(ageFields.includes(key)&&!nisaOn()&&!schoolPreviewChanged)return;
