@@ -5382,7 +5382,7 @@
           });
           var allocationOrder = state.attribute === "self" ? "iDeCo → 小規模企業共済" : "iDeCo";
           if (state.nisaUse) allocationOrder += " → NISA";
-          $("rAllocNote").textContent = "配分順は" + allocationOrder + " → 枠外の積立です。必要月額は積立の運用益を含めて計算します。"
+          $("rAllocNote").textContent = "配分順は" + allocationOrder + " → 枠外の積立です。必要月額は積立の運用益を含めて計算します。配分の順序は計算上の前提であり、加入や配分の推奨ではありません。"
             + (plannedTransfer > 0 ? " 以下は必要月額で積み立てる場合です。" + transferAllocationNote(plannedNisaTransfer, plannedTransfer - plannedNisaTransfer, plannedReleasedPremium, plannedReleasedSmall) : "");
           var yearAllocation = $("rNisaYearAllocation");
           yearAllocation.hidden = plannedShift <= 0;
