@@ -183,7 +183,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             <p class="birth-heading" id="birthHeading">生まれた年月</p>
             <small id="birthHint" class="hint">こどもNISAを使えるか確認するには、生まれた年と月を入力します。運用の目安や預金だけの試算は、空欄でも見られます。年月がそろうと、こどもNISAの枠を満額使う場合も試算します。</small>
             <div class="birth-controls">
-              <div class="field"><label for="birthYear">年（西暦）</label><input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="例：2018" aria-describedby="birthHint"><div class="range-group"><input id="birthYearRange" type="range" min="2000" max="2070" step="1" value="2018" aria-label="生まれた年（西暦）をバーで調整"><div class="range-limits" aria-hidden="true"><span>2000年</span><span id="birthYearRangeMax"></span></div></div></div>
+              <div class="field"><label for="birthYear">年（西暦）</label><input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="例：2018" aria-describedby="birthHint birthYearRangeHelp"><div class="range-group" id="birthYearRangeGroup"><input id="birthYearRange" type="range" min="2009" max="2070" step="1" value="2018" aria-label="生まれた年（西暦）をバーで調整"><div class="range-limits" aria-hidden="true"><span>2009年</span><span id="birthYearRangeMax"></span></div></div><small id="birthYearRangeHelp" class="hint" role="status">2000〜2008年は年を直接入力できます。</small></div>
               <div class="field"><label for="birthMonth">月</label><select id="birthMonth" aria-describedby="birthHint"><option value="">未選択</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><div class="range-group"><input id="birthMonthRange" type="range" min="1" max="12" step="1" value="1" aria-label="生まれた月をバーで調整"><div class="range-limits" aria-hidden="true"><span>1月</span><span>12月</span></div></div></div>
             </div>
             <div class="field birth-edge" id="birthEdgeField" hidden><label for="birthEdge">生まれた日の区分</label><select id="birthEdge" aria-describedby="birthEdgeHint"><option value="">選んでください</option><option id="birthEarlyOption" value="early">月のはじめ</option><option id="birthLateOption" value="late">それよりあと</option></select><small class="hint" id="birthEdgeHint"></small></div>
@@ -965,6 +965,13 @@ function syncExtra(k){
   if(k==="birthYear"){
     r.max=String(birthYearLimit());
     $("birthYearRangeMax").textContent=r.max+"年";
+    const older=E.integer($(k).value,2000,Number(r.min)-1).kind==="ok";
+    const help=$("birthYearRangeHelp");
+    const message=older?"この年はこどもNISAの買付け対象外です。進学の目安や預金の試算には使えます。":"2000〜2008年は年を直接入力できます。";
+    if(help.textContent!==message)help.textContent=message;
+    r.disabled=older;
+    $("birthYearRangeGroup").hidden=older;
+    if(older)return;
   }
   const {kind,value}=readExtra(k);
   r.value=String(kind==="ok"?value:extra[k][1]);
@@ -972,7 +979,9 @@ function syncExtra(k){
 }
 function syncExtras(){origins.clear();Object.keys(extra).forEach(syncExtra);}
 function changeExtra(k,n,commit){
-  const r=$(k+"Range"), prior=readExtra(k), next=Math.max(Number(r.min),Math.min(n,Number(r.max)));
+  const r=$(k+"Range");
+  if(r.disabled)return;
+  const prior=readExtra(k), next=Math.max(Number(r.min),Math.min(n,Number(r.max)));
   if(!origins.has(k))origins.set(k,prior.value);
   const changed=prior.kind!=="ok"||prior.value!==next;
   if(changed)$(k).value=extraString(k,next);
