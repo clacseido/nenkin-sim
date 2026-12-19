@@ -2076,11 +2076,11 @@
             <h3 class="section-title">65歳時点の見込み</h3>
             <div class="rows">
               <div class="row">
-                <span class="name">積立見込額<small id="rProjectedDetail">必要月額を前提の運用益で積み立てた場合</small></span>
+                <span class="name"><span id="rProjectedLabel">積立見込額</span><small id="rProjectedDetail">必要月額を前提の運用益で積み立てた場合</small></span>
                 <span class="val"><span id="rProjected">5,765,600</span>円</span>
               </div>
               <div class="row">
-                <span class="name">年金と合わせた合計見込額<small>年金でまかなえる額＋積立見込額（枠内＋枠外）</small></span>
+                <span class="name"><span id="rOutlookLabel">年金と合わせた合計見込額</span><small>年金でまかなえる額＋積立見込額（枠内＋枠外）</small></span>
                 <span class="val"><span id="rOutlookTotal">20,000,000</span>円</span>
               </div>
               <div class="row">
@@ -2092,7 +2092,7 @@
                 <span class="val" id="rTaxBenefit">約0円</span>
               </div>
               <div class="row">
-                <span class="name">積立と残高の手取り見込み<small>これからの積立と、今ある制度の残高の見込みを合わせ、iDeCo・小規模企業共済を受け取るときの税金を引いた額です。</small><small id="rProjectedNetBasis" hidden></small></span>
+                <span class="name">積立と残高の手取り見込み<small>これからの積立と、今ある制度の残高の見込みを合わせ、iDeCo・小規模企業共済を受け取るときの税金を引いた額です。</small><small id="rProjectedNetBasis" hidden></small><small id="rEarlyIdecoNetBasis" hidden></small></span>
                 <span class="val" id="rProjectedNet">約0円</span>
               </div>
               <div class="row" id="rNetGapRow" hidden>
@@ -4030,7 +4030,9 @@
             result.textContent = "目標額を入力すると、この積立額での結果が表示されます。";
             return;
           }
-          var label = "この金額を毎月積み立てた場合（受取時の税金を引く前）：";
+          var label = result.dataset?.earlyIdecoReference === "true"
+            ? "65歳時点の参考（iDeCoの受取開始は未反映・受取時の税金を引く前）："
+            : "この金額を毎月積み立てた場合（受取時の税金を引く前）：";
           if (difference < 0) {
             result.textContent = label + "老後資金の目標まで、あと約" + fmt(Math.max(1, -difference)) + "円足りません。";
           } else if (Math.round(difference) > 0) {
@@ -4182,8 +4184,10 @@
             + (model.hasOutside ? "枠外で積み立てる分も含みます。" : "この条件では、制度の枠外に回る積立はありません。");
           var tax = Number.isSafeInteger(Math.round(model.tax)) && model.tax >= 0
             ? '<p class="annual-tax">掛金で減る税金の累計（別枠）：約'+annualYen(model.tax)+'。積立額には足していません。</p>' : '';
-          record(summary,'<p><strong>65歳までに貯まる見込み：約'+annualYen(model.projected)+'</strong><br />年金でまかないきれない目標：約'
-            +annualYen(goal)+'</p>'+bar+'<p><strong>'+status+'</strong></p><p>'+budget+'。'+disclaimer+'</p>'+tax);
+          var projectionLabel = model.earlyIdecoReference ? "65歳時点の参考額（iDeCoの受取開始は未反映）：" : "65歳までに貯まる見込み：";
+          var statusLabel = model.earlyIdecoReference ? "この参考条件での結果：" : "";
+          record(summary,'<p><strong>'+projectionLabel+'約'+annualYen(model.projected)+'</strong><br />年金でまかないきれない目標：約'
+            +annualYen(goal)+'</p>'+bar+'<p><strong>'+statusLabel+status+'</strong></p><p>'+budget+'。'+disclaimer+'</p>'+tax);
           var points = model.points;
           var noChart = model.reason || (!points.length ? "年ごとの金額を確認できないため、65歳時点の見込みだけを表示しています。" : "");
           if (noChart) {
@@ -5191,6 +5195,7 @@
           if (receiptPlacement.textContent !== placement) receiptPlacement.textContent = placement;
           $("rActualOutcome").dataset.actualSnapshot = targetValid && Number.isFinite(difference)
             ? JSON.stringify([target, actualMonthly, difference, Boolean(hasActual)]) : "";
+          $("rActualOutcome").dataset.earlyIdecoReference = targetValid && earlyIdeco ? "true" : "";
           renderActualOutcome(hasActual, targetValid, difference, periodYears, state.inflation);
           if (!e.inputsValid && hasActual) $("rActualOutcome").textContent = e.inputNotice;
           markInputError($("rActualOutcome"), hasActual && !targetValid);
@@ -5435,7 +5440,11 @@
             if (pensionStopMonths > 0 && idecoFees.holding > 0) $("rProjectedDetail").textContent += " 拠出終了後は口座管理手数料を1人月" + fmt(idecoFees.holding) + "円差し引きます。";
           }
           if (hasSmallEstimate) $("rProjectedDetail").textContent += " 小規模企業共済は入力した受取見込みを反映しています。";
-          if (earlyIdeco) $("rProjectedDetail").textContent += " ここではiDeCoを65歳時点で評価します。受取税を引いた見込みには、" + idecoReceiptAge + "歳でのiDeCo受取開始を反映します。";
+          $("rProjectedLabel").textContent = earlyIdeco ? "積立見込額（参考）" : "積立見込額";
+          $("rOutlookLabel").textContent = earlyIdeco ? "年金と合わせた合計見込額（参考）" : "年金と合わせた合計見込額";
+          $("rGapStageLabel").textContent = earlyIdeco ? "老後の目標との差（税引き前の参考・iDeCoの受取開始は未反映）"
+            : "積立後の老後の目標との差（受取時の税金を引く前）";
+          if (earlyIdeco) $("rProjectedDetail").textContent = "iDeCoを" + idecoReceiptAge + "歳で受け取り始める設定を反映せず、65歳時点を試算した税引き前の参考額です。 " + $("rProjectedDetail").textContent;
           animateNum($("rOutlookTotal"), outlook);
           animateNum($("rExitTax"), exitTax, "円", "約");
           var receiptJump = $("rExitInputJump");
@@ -5456,11 +5465,14 @@
           });
           animateNum($("rProjectedNet"), projectedNet, "円", "約");
           var netBasisText = exitTax === null ? receiptTaxMissing : spouseLumpAssumptionUsed ? spouseLumpBasisShort : "";
-          ["rProjectedNetBasis", "rNetGapBasis"].forEach(function (id) {
+          var earlyNetBasis = earlyIdeco && projectedNet !== null
+            ? "iDeCo分は" + idecoReceiptAge + "歳からの受取期間全体の手取りです。65歳時点の残高ではありません。" : "";
+          ["rProjectedNetBasis", "rEarlyIdecoNetBasis", "rNetGapBasis"].forEach(function (id) {
             var note = $(id);
             if (!note) return;
-            note.hidden = !netBasisText;
-            if (note.textContent !== netBasisText) note.textContent = netBasisText;
+            var detail = id === "rEarlyIdecoNetBasis" ? earlyNetBasis : id === "rNetGapBasis" && earlyNetBasis ? earlyNetBasis : netBasisText;
+            note.hidden = !detail;
+            if (note.textContent !== detail) note.textContent = detail;
           });
           var netGapRow = $("rNetGapRow");
           var netGap = $("rNetGap");
@@ -5520,7 +5532,7 @@
           }, projected) : [];
           renderAnnualSavings({ valid:annualValid, projected:projected, target:target, base:base,
             hasActual:hasActual, monthly:actualMonthly, age:age, tax:savingTotal, couple:spouseHasSeparateTax,
-            points:annualPoints, reason:annualReason,
+            points:annualPoints, reason:annualReason, earlyIdecoReference:earlyIdeco,
             hasOutside:actOut > 0 || actualShift > 0 || actualTransfer > actualNisaTransfer });
           var rEarlySavingsPeriod = $("rEarlySavingsPeriod");
           if (rEarlySavingsPeriod) {
@@ -5594,7 +5606,8 @@
               : difference < 0 ? (hasActual ? "actual-short" : "assumed-short")
               : !hasActual && allocOut > 0 ? "outside" : "reaches",
             gap:!targetValid || shortfall <= 0 ? null : difference < 0 ? Math.max(1, gap)
-              : !hasActual && allocOut > 0 ? plannedOutFV : null
+              : !hasActual && allocOut > 0 ? plannedOutFV : null,
+            earlyIdecoReference:targetValid && earlyIdeco ? true : undefined
           });
           var gs = $("rGapSurplus");
           if (gs) {
@@ -7021,16 +7034,17 @@
               return e && e.classList.contains('show') ? e.textContent.trim() : '';
             }).filter(Boolean);
             html += '<h3>65歳時点の見込みと解説</h3><table>'
-              + row('積立見込額', txt('rProjected') ? txt('rProjected') + '円' : '')
-              + row('年金と合わせた合計見込額', txt('rOutlookTotal') ? txt('rOutlookTotal') + '円' : '')
+              + row(txt('rProjectedLabel'), txt('rProjected') ? txt('rProjected') + '円' : '')
+              + row(txt('rOutlookLabel'), txt('rOutlookTotal') ? txt('rOutlookTotal') + '円' : '')
               + row('上限を超えた分を毎月積み立てたときの金額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
               + row('受取時の税金の目安', txt('rExitTax'))
               + (txt('rProjectedNetBasis').indexOf('控除なしで仮に試算') === 0 ? row('配偶者の一時金の前提','退職所得控除0円と仮定。夫婦合計にもこの仮定を使用。') : '')
               + row('税制メリットの差し引き目安', txt('rTaxBenefit') + '（' + txt('rTaxBenefitDetail') + '）')
               + row('積立と残高の手取り見込み', txt('rProjectedNet'))
+              + row('iDeCo手取りの対象期間', txt('rEarlyIdecoNetBasis'))
               + row('老後の目標との差（税引き後）', txt('rNetGap'))
               + row('共済の受取見込みの扱い', txt('rSmallReceiptPlacement'))
-              + row('積立後の老後の目標との差（受取時の税金を引く前）', txt('rGapText'))
+              + row(txt('rGapStageLabel'), txt('rGapText'))
               + row('現在の残高と年金でまかなった場合の余裕（受取税前）', txt('rShortfallHeadroom'))
               + row('生活費の余裕', txt('rGapSurplus'))
               + row('受取方法の前提', /共済金は一括・分割併用/.test(txt('rExitDetail')) ? '年金（小規模企業共済は一括・分割併用）' : checkedLabel('rExitMethod'))
@@ -7372,18 +7386,22 @@
             var zeroGap = reverse && (reverse.kind === 'covered' || reached);
             var gap = zeroGap ? 0 : display.gap;
             var label = (reached ? '積立後の老後の不足額' : display.label) + (Number.isFinite(gap) ? '（合計）' : '');
-            setSummaryText(document.getElementById('msGapLabel'), label);
+            var earlyReference = Boolean(reverse && reverse.earlyIdecoReference);
+            setSummaryText(document.getElementById('msGapLabel'), label + (earlyReference ? '（65歳の参考・iDeCoの受取開始は未反映）' : ''));
             var mg = document.getElementById('msGap');
             if (mg) mg.toggleAttribute('data-calc-input-error', !!reverse && reverse.kind === 'invalid');
             if (Number.isFinite(gap)) {
               renderSummaryAmount(mg, gap, summaryYen);
-              mg.title = '積み立てたお金を受け取るときの税金を引く前';
+              mg.title = (earlyReference ? 'iDeCoの受取開始は反映せず、65歳時点を試算した参考額。' : '') + '積み立てたお金を受け取るときの税金を引く前';
             } else {
               setSummaryText(mg, display.text);
               if (mg.hasAttribute('title')) mg.removeAttribute('title');
             }
             var stamp = document.getElementById('msGoalStamp');
-            if (stamp) stamp.hidden = !reached;
+            if (stamp) {
+              stamp.hidden = !reached;
+              setSummaryText(stamp, earlyReference ? '参考条件では目標に到達' : '試算では目標に到達');
+            }
           }
         }
         var bar = document.getElementById('mobileSummary');
