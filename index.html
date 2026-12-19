@@ -955,14 +955,10 @@
       .help-chat { text-align: left; margin: 14px 0 0; padding: 12px 16px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 8px; }
       .help-chat h3 { margin: 0 0 6px; font-size: 13px; }
       .help-chat .hint { font-size: 11px; line-height: 1.5; margin: 0 0 10px; }
-      .help-log { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
-      .help-msg { padding: 6px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.6; word-break: break-word; overflow-wrap: anywhere; white-space: pre-wrap; text-align: left; }
-      .help-msg.user { background: #fbeedd; align-self: flex-end; }
-      .help-msg.bot { background: var(--surface); border: 1px solid var(--line); align-self: flex-start; }
-      .help-row { display: flex; gap: 8px; }
-      .help-row input { box-sizing: border-box; min-width: 0; flex: 1; padding: 8px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 13px; }
-      .help-row button { padding: 10px 16px; border: 0; border-radius: 8px; background: #c96a1e; color: #fff; font-weight: 700; cursor: pointer; }
-      .help-row button:disabled { opacity: .5; cursor: wait; }
+      .help-faq { display: grid; gap: 6px; }
+      .help-faq details { padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
+      .help-faq summary { padding: 7px 0; font-size: 12px; line-height: 1.45; cursor: pointer; }
+      .help-faq details p { margin: 0 0 8px; font-size: 12px; line-height: 1.55; }
       @media screen and (max-width: 879px) {
         .privacy-note br { display: none; }
         /* 入力中にチャットボタンが戻ってもステップ1を動かさないよう、44pxの枠は残す。 */
@@ -1028,7 +1024,7 @@
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
             <p class="lead"><strong>節税目安</strong>は、入力した所得と前提条件に基づく概算で、白色申告で掛金なしの場合と比べた差額です。実際の税額・加入判断は専門家にご確認ください。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。配偶者も制度を使う場合は、掛金を本人分と配偶者分に分け、節税額は各人の所得で別々に計算して合計します（掛金の所得控除は加入者本人の所得に対してだけ使えるためです）。</p>
-            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、未設定のiDeCo（自営業の場合は小規模企業共済も）が自動で有効になります。設定済みの上限や0円指定は保持します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は税金の試算年と申告の種類（青色申告・白色申告）を入れられます。所得はスライダー（0〜3,000万円）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
+            <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、未設定のiDeCo（自営業の場合は小規模企業共済も）が自動で有効になります。自動のチェックは試算用で、加入を勧める意味ではありません。設定済みの上限や0円指定は保持します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は税金の試算年と申告の種類（青色申告・白色申告）を入れられます。所得はスライダー（0〜3,000万円）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
             <p class="lead"><strong>65歳時点の見込み</strong>では、積立の見込みと、年金を合わせた額が分かります。その下に、受け取るときの税金、積み立て中に減る税金との差、積立と残高の手取り見込みを表示します。手取りは選んだ受取時期で試算します。</p>
@@ -1052,8 +1048,7 @@
           <div class="usage-panel" id="usage-notes" hidden>
             <p class="lead">金額が大きく見えるのは、30年分の総額だからです。65歳以降も物価が年2%上がる前提（変更できます）で、支出と年金の両方を年ごとに積み上げて計算しています。年金はマクロ経済スライドを考慮し、物価上昇率から0.3ポイント引いた伸びで積み上げます。</p>
             <p class="lead-note">「老後2000万円」は厚生年金のある会社員世帯が前提で、国民年金だけの世帯では不足額が大きくなります。表示は平均値をもとにした目安で、実際の年金額・支出・税額は加入歴や収入、制度改正で変わります。詳しい前提はページ下部の「計算の前提」と「ご利用にあたって」を確認してください。計算ロジックは日々見直していますが、間違いを含む場合があります。結果は目安として扱い、重要な判断の前に公式情報で確認してください。</p>
-            <p class="lead-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong><br />
-              ヘルプチャットを使うと、質問文はAIサービスに送信されます。個人情報は書かないでください。</p>
+            <p class="lead-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong></p>
           </div>
           <div class="usage-panel" id="usage-commercial" hidden>
             <p class="lead"><strong>商用利用の禁止（要許諾）</strong>：個人が自身の老後資金の試算に使う場合は無料です。次の利用は、事前の書面による許諾なく行うことはできません。</p>
@@ -1178,18 +1173,18 @@
           <a class="usage-last-updated" id="usage-last-updated" href="#usage-changelog" aria-label="更新履歴を開く。計算ロジックの更新 2026-12-17 03:46:15 日本時間"><span>計算ロジックの更新</span> <time datetime="2026-12-17T03:46:15+09:00"><span class="changelog-stamp-year">2026-</span>12-17 03:46:15</time></a>
         </div>
         </div>
-      <p class="privacy-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong><br />
-              ヘルプチャットを使うと、質問文はAIサービスに送信されます。個人情報は書かないでください。</p>
+      <p class="privacy-note"><strong>登録不要。試算に入力した情報は外部に送信されず、ページを閉じると消えます。</strong></p>
       <div class="help-anchor">
-        <button class="help-fab" id="helpFab" type="button" aria-controls="helpChat" aria-expanded="false"><img src="icon-192.png" alt="" />AIチャット</button>
+        <button class="help-fab" id="helpFab" type="button" aria-controls="helpChat" aria-expanded="false"><img src="icon-192.png" alt="" />操作ヘルプ</button>
       </div>
       <section class="help-chat help-panel" id="helpChat" tabindex="-1" aria-labelledby="helpTitle" hidden>
-        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 id="helpTitle">ヘルプチャット</h3><button id="helpClose" type="button" style="border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;" aria-label="閉じる">×</button></div>
-        <p class="hint">使い方と制度の一般説明にお答えします。質問文だけ送信されます。個人情報は書かないでください。</p>
-        <div class="help-log" id="helpLog"></div>
-        <div class="help-row">
-          <input id="helpInput" type="text" maxlength="500" placeholder="質問を入力してください" />
-          <button id="helpSend" type="button">送信</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 id="helpTitle">操作ヘルプ</h3><button id="helpClose" type="button" style="border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;" aria-label="操作ヘルプを閉じる">×</button></div>
+        <p class="hint">項目を選ぶと説明が開きます。入力や送信はありません。</p>
+        <div class="help-faq" id="helpFaq">
+          <details><summary>試算はどこから始める？</summary><p>ステップ1で年齢と世帯を選び、年金や生活費の見込みを確認します。ステップ2で条件を変えると、その条件でサイトが自動計算します。入力していない項目の仮の値は、各入力欄や結果の近くで確認できます。</p></details>
+          <details><summary>逆算と順算の違いは？</summary><p>逆算では老後の目標から必要な月額を、順算ではご自身で設定した掛金から積立額や節税の目安を試算します。加入や掛金の額を勧めたり、税額を確定したりするものではありません。</p></details>
+          <details><summary>数字が変わらない・表示がおかしい</summary><p>逆算と順算のどちらを開いているか、入力欄に注意が出ていないか確認してください。表示が崩れた場合は再読み込みして試してください。入力が消える場合があるので、必要な値は先に手元に控えてください。</p></details>
+          <details><summary>個別の税金・申告について</summary><p>このヘルプは操作案内です。ご自身の税額、使える控除や申告方法は税理士にご相談ください。</p></details>
         </div>
       </section>
 
@@ -1610,6 +1605,7 @@
             <div class="field">
               <details class="income-fold" id="rIncomeFold">
               <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="rIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
+              <p class="hint">所得の入力で、試算用のチェックが自動で入ることがあります。加入のおすすめではなく、使う制度はチェックで変えられます。</p>
               <label for="rIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="rIncomeLabel">事業所得</span></label>
               <p class="hint" id="rIncomeHint">節税目安の計算に使います。申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p>
               <div id="rFilingGroup">
@@ -2023,7 +2019,7 @@
 
             <div class="rows">
               <div class="row total-row">
-                <span class="name">必要月額（合計）<small>受取時の税金を引く前の見込みで、目標額に届くために必要な額です</small></span>
+                <span class="name">必要月額（合計）<small>この条件で目標までに必要な月額の目安です。受取時の税金は引いていません。配分順は試算の前提で、推奨ではありません。</small></span>
                 <span class="val">月<span id="rMonthlyTotal">19,219</span>円</span>
               </div>
               <p class="hint" id="rAllocSurplusNote" hidden></p>
@@ -2036,11 +2032,11 @@
                 <span class="val">月<span id="rAllocKikin">0</span>円</span>
               </div>
               <div class="row">
-                <span class="name">iDeCo<small id="rIdecoAsset"></small><small id="rIdecoCapNote">上限 月75,000円。まずこちらに充てます</small></span>
+                <span class="name">iDeCo<small id="rIdecoAsset"></small><small id="rIdecoCapNote">上限 月75,000円。</small></span>
                 <span class="val">月<span id="rAllocIdeco">19,219</span>円</span>
               </div>
               <div class="row" id="rSmallRow">
-                <span class="name">小規模企業共済<small id="rSmallAsset"></small><small>上限 月70,000円。iDeCoで余った分を充てます</small></span>
+                <span class="name">小規模企業共済<small id="rSmallAsset"></small><small>試算の上限 月70,000円</small></span>
                 <span class="val">月<span id="rAllocSmall">0</span>円</span>
               </div>
               <div class="row" id="rNisaRow">
@@ -2063,7 +2059,8 @@
             </div>
 
             <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span> <a class="result-input-jump" href="#rIncome">自分の所得を入力する</a></h3>
-            <p class="note">入力した所得と前提条件に基づく概算で、実際の税額・加入判断は専門家にご確認ください。</p>
+            <p class="note" id="rTaxEstimateScope">選んだ条件や入力した金額でサイトが自動計算します。未入力の項目は表示された仮の値で試算します。加入や掛金の額を勧めたり、税額を確定したりするものではありません。</p>
+            <p class="note" id="rContributionTaxBasis">掛金・保険料による節税は、所得や申告方法などを同じにして、対象の掛金・保険料がある場合とない場合の所得税・住民税の差です。青色申告特別控除による分は別です。</p>
             <p class="note" id="rEarlySavingsPeriod" hidden></p>
             <div class="rows">
               <div class="row total-row">
@@ -2094,8 +2091,12 @@
                 <span class="name">年間の所得控除額<small id="rDeductionNote">枠内の掛金（iDeCo＋小規模企業共済）の年額</small></span>
                 <span class="val"><span id="rDeduction">230,624</span>円</span>
               </div>
+              <div class="row">
+                <span class="name">節税を引く前の月額<small id="rMonthlyPaymentBasis"></small></span>
+                <span class="val" id="rMonthlyPayment"></span>
+              </div>
               <div class="row total-row">
-                <span class="name">節税を差し引いた実質負担<small>試算する積立額 ＋ 企業型DCのマッチング拠出額（入力した場合） − 節税額の月額換算。申告の種類や所得で変わります</small></span>
+                <span class="name">節税を月割りで引いた負担の目安<small id="rMonthlyNetBasis">掛金・保険料で減る年額を12で割って、上の月額から引いた目安です。青色申告による分や受取時の税金は含めません。引落額や給与から引かれる額ではありません。</small></span>
                 <span class="val">月約<span id="rNetMonthly">0</span>円</span>
               </div>
             </div>
@@ -2182,6 +2183,7 @@
             <div class="field">
               <details class="income-fold" id="fIncomeFold">
               <summary>節税目安を自分の所得で計算する（任意）<span class="income-summary" id="fIncomeSummary">節税目安は仮の所得600万円で計算中です。開いて自分の所得に変えられます。</span></summary>
+              <p class="hint">所得の入力で、試算用のチェックが自動で入ることがあります。加入のおすすめではなく、使う制度はチェックで変えられます。</p>
               <label for="fIncome">節税計算用の所得（年額・任意）<span class="income-label-sub" id="fIncomeLabel">事業所得</span></label>
               <p class="hint" id="fIncomeHint">申告の種類に応じた特別控除を差し引く<strong>前</strong>の事業の利益です。特別控除は計算の中で差し引きます。</p>
               <div id="fFilingGroup">
@@ -2312,7 +2314,7 @@
             </div>
 
             <div class="monthly-total">
-              掛金の合計は <b id="fMonthlyTotal">月145,000円</b>（年<span id="fYearlyTotal">1,740,000</span>円）です。全額が所得控除の対象になります。
+              掛金の合計は <b id="fMonthlyTotal">月145,000円</b>（年<span id="fYearlyTotal">1,740,000</span>円）です。節税を引く前の金額です。
               <p class="hint" id="fMatchingTotalNote" hidden></p>
             </div>
           </section>
@@ -2355,6 +2357,9 @@
                 <span class="val"><span id="fDeductionTotal">1,740,000</span>円</span>
               </div>
             </div>
+            <p class="note" id="fTaxEstimateScope">選んだ条件や入力した金額でサイトが自動計算します。未入力の項目は表示された仮の値で試算します。加入や掛金の額を勧めたり、税額を確定したりするものではありません。</p>
+            <p class="note" id="fContributionTaxBasis">掛金・保険料による節税は、所得や申告方法などを同じにして、対象の掛金・保険料がある場合とない場合の所得税・住民税の差です。青色申告特別控除による分は別です。</p>
+            <p class="note" id="fPaymentBasis">設定した掛金・保険料の月額合計です。年の節税額を引いた金額ではありません。</p>
             <p class="note" id="fFifthDetail" hidden></p>
             <p class="note" id="fTaxNote"></p>
 
@@ -2450,7 +2455,7 @@
       <!-- ===== notes ===== -->
       <section class="panel below info-panel" aria-label="注意書き">
         <h2>ご利用にあたって</h2>
-        <p class="disclaimer">この試算は概算です。実際の税額は、所得の内訳、家族構成、国民健康保険料の金額、お住まいの自治体などで変わります。個別の税額や加入の判断は、税理士などの専門家にご確認ください。運営者はFP資格保有者・生活支援実務者です。老後資金の個別相談も承ります（税額の計算や加入の判断など税務相談に当たる内容は、税理士へご相談ください）。<a href="https://note.com/clacseido" target="_blank" rel="noopener">note</a>からお気軽にご連絡ください。生活支援に関する緊急のご相談は無償で対応します（税務相談に当たる内容は除きます）。個人が自身の試算に使う場合は無料です。相談業務など商用利用は要許諾です。詳しくは<a href="terms.html">利用規約</a>をご覧ください。</p>
+        <p class="disclaimer">この試算は概算です。実際の税額は、所得の内訳、家族構成、国民健康保険料の金額、お住まいの自治体などで変わります。使い方や表示の不具合は、ページ内の「操作ヘルプ」をご覧ください。個別の税額、控除、申告方法は税理士にご相談ください。運営者はFP資格保有者・生活支援実務者です。個人が自身の試算に使う場合は無料です。相談業務など商用利用は要許諾です。詳しくは<a href="terms.html">利用規約</a>をご覧ください。</p>
         <p style="margin-top:14px"><strong>経営セーフティ共済について：</strong>経営セーフティ共済は、掛金（年240万円まで）を必要経費にできますが、解約手当金は受け取った年に事業所得として課税される『課税の繰り延べ』であり、本来は取引先倒産への備えです。年金づくりの主軸ではないため、このツールでは計算対象にしていません。</p>
       </section>
 
@@ -4556,7 +4561,7 @@
             var allocSum = allocIdeco + allocSmall + allocNisa;
             if (state.nisaUse && allocNisa <= 0 && shortfall > 0 && capSum > allocSum) {
               allocNote.hidden = false;
-              allocNote.textContent = "現在の配分で目標額に届く計算です。制度の上限まで掛けると月" + fmt(capSum - allocSum) + "円の余力があり、その分は掛金を減らしても届きます。NISAが0円なのは、iDeCoと小規模企業共済への優先配分で必要額を満たしたためです。";
+              allocNote.textContent = "必要月額の試算では、NISAへの配分は月0円です。";
             } else {
               allocNote.hidden = true;
               allocNote.textContent = "";
@@ -5325,12 +5330,12 @@
             : state.idecoLimit != null && state.idecoLimit > 0 && state.idecoLimit < 5000
             ? "指定した上限が最低額（月5,000円）未満のため、充てられません"
             : state.attribute === "employee" && state.household === "couple_one_emp" && state.cat3Selected
-            ? "上限 月" + fmt(cap) + "円（本人62,000円＋配偶者・第3号23,000円の2人分合計。企業年金がある場合は本人の枠が減ります）。まずこちらに充てます"
+            ? "上限 月" + fmt(cap) + "円（本人62,000円＋配偶者・第3号23,000円の2人分合計。企業年金がある場合は本人の枠が減ります）。"
             : state.attribute === "employee"
-            ? "上限 月" + fmt(cap) + "円（企業年金との合算枠）。まずこちらに充てます"
+            ? "上限 月" + fmt(cap) + "円（企業年金との合算枠）。"
             : state.attribute === "self" && (state.kikin > 0 || state.fuka)
-            ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(cap) + "円です。まずこちらに充てます"
-            : "上限 月" + fmt(cap) + "円。まずこちらに充てます";
+            ? "合算枠 月75,000円から国民年金基金 月" + fmt(state.kikin) + "円" + (state.fuka ? "と付加保険料 月400円" : "") + "を引いた残り、上限 月" + fmt(cap) + "円です。"
+            : "上限 月" + fmt(cap) + "円。";
           ["r", "f"].forEach(function (pfx) {
             var kr2 = $(pfx + "KikinRange");
             if (kr2) {
@@ -5454,7 +5459,7 @@
           $("rTaxSpouseRow").hidden = tb.spouseContribution <= 0;
           animateNum($("rTaxSpouse"), tb.spouseContrib);
           $("rTaxSpouseHint").textContent = spouseSavingHint(tb);
-          $("rTaxContribHint").textContent = deductionAnnual <= 0 ? "iDeCoや小規模企業共済にチェックを入れると増えます" : spouseSavingHint(tb);
+          $("rTaxContribHint").textContent = deductionAnnual <= 0 ? "対象の掛金・保険料はこの試算では0円です。" : spouseSavingHint(tb);
           var spouseExplain = tb.spouseContribution > 0
             ? "配偶者分の掛金控除 年" + fmt(tb.spouseContribution) + "円は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算し、配偶者分の節税は約" + fmt(tb.spouseContrib) + "円です" + (state.spouseIncome <= 0 ? "（配偶者の所得が0円のため0円です。配偶者の所得を入れると反映します）" : "") + "。本人分と合わせた節税の合計は約" + fmt(tb.total) + "円です。"
             : "";
@@ -5465,6 +5470,12 @@
           animateNum($("rTaxResident"), tb.totalRt);
           animateNum($("rDeduction"), deductionAnnual);
           var householdMatching = matchingMonthly() + spouseMatchingMonthly();
+          var monthlyPaymentLine = $("rMonthlyPayment"), monthlyPaymentBasis = $("rMonthlyPaymentBasis");
+          if (monthlyPaymentLine && monthlyPaymentBasis) {
+            monthlyPaymentLine.textContent = "月" + fmt((hasActual ? actualMonthly : rawMonthly) + householdMatching) + "円";
+            monthlyPaymentBasis.textContent = (hasActual ? "入力した毎月の積立額を使用。" : "積立額が未入力のため、仮の月額で試算。")
+              + (householdMatching > 0 ? "企業型DCの加入者掛金を含みます。" : "");
+          }
           animateNum($("rNetMonthly"), Math.max(0, (hasActual ? actualMonthly : rawMonthly) + householdMatching - tb.contrib / 12));
           $("rDeductionNote").textContent = (state.attribute === "self"
             ? "iDeCo・小規模企業共済・国民年金基金・付加保険料の年額"
@@ -6643,9 +6654,9 @@
           <div class="ms-item" id="msMonthlyCell"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
           <div class="ms-item" id="msGapCell"><span class="ms-label" id="msGapLabel">老後の目標額との差</span><span class="ms-val" id="msGap">—</span><span class="ms-goal-stamp" id="msGoalStamp" hidden>試算では目標に到達</span></div>
           <div class="ms-item" id="msTargetCell"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
-          <div class="ms-item" id="msTaxCell"><span class="ms-label">掛金などの節税 〜65歳</span><span class="ms-val" id="msTax">—</span></div>
+          <div class="ms-item" id="msTaxCell"><span class="ms-label">65歳までの掛金分の節税</span><span class="ms-val" id="msTax">—</span></div>
           <div class="ms-item" id="msOwnCell"><span class="ms-label" id="msOwnLabel">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
-          <div class="ms-item" id="msActualCell"><span class="ms-label">毎月積み立てられる額</span><span class="ms-val" id="msActual">—</span></div>
+          <div class="ms-item" id="msActualCell"><span class="ms-label">毎月の積立額（設定）</span><span class="ms-val" id="msActual">—</span></div>
         </div>
       </div>
     <script>
@@ -6934,7 +6945,7 @@
             var label = '老後資金シミュレーター（順算） 結果シート';
             var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div><h2>' + label + '</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
-            html += '<div class="ps-kpi"><div><span>毎月の掛金合計</span><b>' + escapedPrintText(txt('fMonthlyTotal'))
+            html += '<div class="ps-kpi"><div><span>節税前の月額</span><b>' + escapedPrintText(txt('fMonthlyTotal'))
               + '</b></div><div><span>節税の目安（年額）</span><b>' + escapedPrintText(forwardYen('fTotalSaving', true))
               + '</b></div><div><span>掛金分の節税（65歳まで）</span><b>' + escapedPrintText(forwardYen('fCumulativeSaving', true)) + '</b></div></div>';
             html += '<div class="ps-sec"><h3>試算の前提</h3><table>'
@@ -6961,7 +6972,7 @@
               + [0, 1, 3].map(function (rate) {
                 return forwardRow('年' + rate + '%', txt('fv' + rate) + '（元本との差 ' + txt('fv' + rate + 'gain') + '）');
               }).join('') + '</table></div>';
-            ['fMatchingTotalNote', 'fFifthDetail', 'fIdecoZeroSaving', 'fTaxNote'].forEach(function (id) {
+            ['fTaxEstimateScope', 'fContributionTaxBasis', 'fPaymentBasis', 'fMatchingTotalNote', 'fFifthDetail', 'fIdecoZeroSaving', 'fTaxNote'].forEach(function (id) {
               if (forwardVisible(id) && txt(id)) html += '<p class="ps-note">' + escapedPrintText(txt(id)) + '</p>';
             });
             html += '<p class="ps-note">65歳までの節税額には、青色申告による分を含みません。運用例は入力した手数料を差し引いて月複利で試算し、運用成果を保証しません。</p>';
@@ -7093,8 +7104,12 @@
               + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
               + row('うち 住民税分（所得割の標準税率で概算）', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
               + row('所得控除の対象になる掛金（年額）', txt('rDeduction') && txt('rDeduction') !== '0' ? txt('rDeduction') + '円' : '')
-              + row('節税を引いた実質負担（月額）', txt('rNetMonthly') ? '月' + txt('rNetMonthly') + '円' : '')
-              + '</table>';
+              + row('節税を引く前の月額', txt('rMonthlyPayment') ? escapedPrintText(txt('rMonthlyPayment') + '（' + txt('rMonthlyPaymentBasis') + '）') : '')
+              + row('節税を月割りで引いた負担の目安', txt('rNetMonthly') ? '月' + txt('rNetMonthly') + '円' : '')
+              + '</table>'
+              + ['rTaxEstimateScope', 'rContributionTaxBasis', 'rMonthlyNetBasis'].map(function (id) {
+                return txt(id) ? '<p class="ps-note">' + escapedPrintText(txt(id)) + '</p>' : '';
+              }).join('');
             var adv = document.getElementById('rGapAdvice');
             var warns = ['rAffordWarn', 'rRateWarn', 'bridgeWarn'].map(function (id) {
               var e = document.getElementById(id);
@@ -8890,39 +8905,9 @@
         })();
     </script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
-        // ヘルプチャット（質問文だけを中継へ送る。入力金額は送らない）
+        // 操作FAQ（固定の説明のみ。ネットワークへの送信なし）
         (function () {
-          var $h = function (id) { return document.getElementById(id); }; var log = $h("helpLog"), input = $h("helpInput"), btn = $h("helpSend");
-          if (!log || !input || !btn) return;
-          var count = 0;
-          function add(cls, text) {
-            var d = document.createElement("div");
-            d.className = "help-msg " + cls;
-            d.textContent = text;
-            log.appendChild(d);
-            d.scrollIntoView({ block: "nearest" });
-            return d;
-          }
-          function send() {
-            var q = input.value.trim().slice(0, 500);
-            if (!q) return;
-            if (count >= 10) { add("bot", "質問は10回までです。ページを再読み込みすると、また質問できます。"); return; }
-            count++;
-            add("user", q);
-            input.value = "";
-            btn.disabled = true;
-            var wait = add("bot", "回答を作成しています…");
-            fetch("https://nenkin-help.naoki-toyohara.workers.dev", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ q: q })
-            }).then(function (r) { return r.json(); }).then(function (data) {
-              wait.textContent = data.answer || data.error || "回答を取得できませんでした。";
-            }).catch(function () {
-              wait.textContent = "通信に失敗しました。時間をおいて試してください。";
-            }).finally(function () { btn.disabled = false; });
-          }
-
+          var $h = function (id) { return document.getElementById(id); };
           var fab = $h("helpFab"), panel = $h("helpChat");
           var summary = $h("mobileSummary");
           if (fab && panel && summary && window.matchMedia) {
@@ -8985,28 +8970,21 @@
           }
           if (fab && panel) fab.addEventListener("click", function () { setHelpOpen(panel.hidden); });
           var closeBtn = $h("helpClose");
+          var questions = panel ? Array.from(panel.querySelectorAll(".help-faq summary")) : [];
           function setHelpOpen(open) {
             panel.hidden = !open;
             fab.setAttribute("aria-expanded", String(open));
-            (open ? input : fab).focus();
+            (open ? (questions[0] || closeBtn) : fab).focus();
           }
-          function composing(e) { return e.isComposing || e.keyCode === 229; }
           if (fab && panel && closeBtn) {
             closeBtn.addEventListener("click", function () { setHelpOpen(false); });
-            // 質問欄から先にフォーカスが外れると、下部の解説が戻って押したボタンが移動する。
-            [closeBtn, btn, fab].forEach(function (button) {
-              button.addEventListener("mousedown", function (e) {
-                if (e.button === 0 && chatNarrow && chatNarrow.matches && document.activeElement === input) e.preventDefault();
-              });
-            });
             panel.addEventListener("keydown", function (e) {
-              if (panel.hidden || e.defaultPrevented || composing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (panel.hidden || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
               if (e.key === "Escape") {
                 e.preventDefault();
                 setHelpOpen(false);
               } else if ((e.key === "Tab" || e.code === "Tab") && chatNarrow && chatNarrow.matches) {
-                // 狭い画面では、端を越えたら閉じて元のボタンへ戻す。次のTabは通常どおり。
-                var fields = btn.disabled ? [closeBtn, input] : [closeBtn, input, btn];
+                var fields = [closeBtn].concat(questions);
                 var next = fields[fields.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
                 e.preventDefault();
                 if (next) next.focus();
@@ -9014,14 +8992,6 @@
               }
             });
           }
-          btn.addEventListener("click", function () {
-            send();
-            // 送信中にボタンが無効になっても、Escをチャット内で受け取れるようにする。
-            if (btn.disabled && panel && !panel.hidden) panel.focus({ preventScroll: true });
-          });
-          input.addEventListener("keydown", function (e) {
-            if (e.key === "Enter" && !e.defaultPrevented && !composing(e)) send();
-          });
         })();
 </script>
     <script id="couplePensionComparisonScript">
