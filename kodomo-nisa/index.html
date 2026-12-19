@@ -77,6 +77,8 @@ details .fields{padding-top:.45rem}
 .actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
 button{min-height:44px;background:var(--light);color:var(--dark);border:1px solid var(--line);border-radius:12px;padding:.45rem .75rem;font:inherit;font-weight:750;cursor:pointer}
 button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.reset-action button{justify-self:start;background:transparent;border-color:transparent;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:.14em}
+.reset-action button:hover{background:var(--light);box-shadow:none}
 button:hover{box-shadow:inset 0 0 0 1px currentColor}
 .first-action button{width:100%}
 .optional-hint{margin:.42rem 0 .1rem}
@@ -287,7 +289,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </dl>
             <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
           </details>
-        <div class="actions"><button type="reset">最初の設定に戻す</button></div>
+        <div class="actions reset-action"><button type="reset">最初の設定に戻す</button></div>
     </section>
     <div class="result-panels">
     <section class="panel" aria-labelledby="resultTitle">
