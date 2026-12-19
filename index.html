@@ -426,6 +426,17 @@
       .retirement-option .hint { margin-bottom: 8px; }
       #estRetirementKokuminWarn { color: var(--ink); }
       .pension-premise .hint { margin-bottom: 8px; }
+      .est-pension-choices { margin-top: 8px; }
+      .est-pension-choices .pension-premise-line { font-weight: 700; }
+      .est-pension-choices-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+      .est-pension-choices-grid button {
+        display: grid; justify-items: start; align-content: center; gap: 2px; min-height: 44px; min-width: 0;
+        padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
+        font: inherit; font-size: 12px; line-height: 1.35; text-align: left; cursor: pointer;
+      }
+      .est-pension-choices-grid button strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+      .est-pension-choices-grid button[aria-pressed="true"] { border-color: var(--accent-strong); background: var(--accent-soft); }
+      .est-pension-choices-grid button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .est-current-age {
         display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;
         align-items: start; scroll-margin-top: 16px;
@@ -1229,6 +1240,19 @@
               </div>
             </details>
             <div class="warn" id="attrWarn">世帯タイプと年金の種類が合っていません。年金額の目安と、掛金の振り分け・節税の前提がずれている可能性があります。</div>
+            <div class="est-pension-choices" id="estCouplePensionChoices" role="group" aria-labelledby="estCouplePensionChoicesLabel" hidden>
+              <p class="pension-premise-line" id="estCouplePensionChoicesLabel">夫婦2人の公的年金（月額・65歳開始・税引き前）</p>
+              <div class="est-pension-choices-grid">
+                <button type="button" id="estCouplePensionStandard" aria-pressed="false"><span>国の標準例（初期値）</span><strong id="estCouplePensionStandardAmount"></strong></button>
+                <button type="button" id="estCouplePensionExample" aria-pressed="false"><span>年収450万円の例</span><strong id="estCouplePensionExampleAmount"></strong></button>
+              </div>
+              <details id="estCouplePensionBasis">
+                <summary>金額の根拠を見る</summary>
+                <p class="hint">どちらも、片方が厚生年金に40年加入し、夫婦とも基礎年金が満額の前提です。国の標準例は賞与込みで年546万円相当です。<a href="https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202604/0401.html" target="_blank" rel="noopener noreferrer">日本年金機構の標準例（2026年度）</a></p>
+                <p class="hint">年収450万円は、民間で1年を通じて働いた人の給与の中央値が入る区分（400万円超〜500万円以下）の中間です。標準例から厚生年金の上乗せ分だけを年収の比で調整した、このサイト独自の概算です。夫婦の年金の中央値ではありません。節税計算用の所得は変わりません。</p>
+                <p class="hint">出典：<a href="https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2025/pdf/2025_001.pdf#page=24" target="_blank" rel="noopener noreferrer">国税庁の給与分布（2025年分・第16表）</a>、<a href="https://www.nenkin.go.jp/service/riyoushabetsu/nenkiniin/kenshu/7.files/shiryou02_2026.pdf#page=2" target="_blank" rel="noopener noreferrer">日本年金機構の年金額の内訳</a>。</p>
+              </details>
+            </div>
           </div>
         </div>
 
@@ -1340,7 +1364,8 @@
               <p class="hint" id="estPensionNote"></p>
               <p class="seg-wrap-label">年金額の置き方</p>
               <select id="estPreset" class="input-select" aria-label="年金額の置き方">
-                <option value="standard" selected>世帯タイプの標準（初期値）</option>
+                <option id="estPresetStandard" value="standard" selected>世帯タイプの標準（初期値）</option>
+                <option id="estPresetIncome450" value="income450" disabled hidden>年収450万円の試算例（概算）</option>
                 <option value="avg">平均の目安（基礎年金は平均 月59,310円で計算）</option>
                 <option value="reduced">減額の目安（基礎年金は満額の75%＝算入期間360か月相当で計算）</option>
                 <option value="custom">直接入力</option>
@@ -2448,7 +2473,12 @@
         var PENSION_AVG_MONTH = 59310;  // 老齢基礎年金 平均（月額）
         var PENSION_REDUCED_MONTH = 52956; // 満額の75%（算入期間360か月相当）
         var KOSEI_AVG_MONTH = 150289;   // 厚生年金（第1号・老齢）の平均年金月額（基礎年金含む・令和6年度末、厚労省「厚生年金保険・国民年金事業の概況」）
-        var STANDARD_COUPLE_ONE_EMP = 237279; // 厚労省の標準モデル（夫婦2人分・片方会社員）
+        var STANDARD_COUPLE_ONE_EMP = 237279; // 国の標準モデル（夫婦2人分・片方会社員、2026年度）
+        var STANDARD_COUPLE_EMP_ANNUAL_PAY = 455000 * 12; // 賞与を含む平均標準報酬を年換算
+        var EXAMPLE_COUPLE_EMP_ANNUAL_PAY = 4500000; // 2025年分の民間通年給与の中央値帯の中間
+        var EXAMPLE_COUPLE_ONE_EMP = 2 * PENSION_FULL_MONTH + Math.round(
+          (STANDARD_COUPLE_ONE_EMP - 2 * PENSION_FULL_MONTH) * EXAMPLE_COUPLE_EMP_ANNUAL_PAY / STANDARD_COUPLE_EMP_ANNUAL_PAY
+        ); // 年金の公式額ではなく、標準例の上乗せ部分に給与の比だけを適用
         var CARE_PER_PERSON = 5420000;  // 介護費用の目安（1人あたり）
         var RENT_AVG = 65496;           // 民営借家の家賃 全国平均（月額、住宅・土地統計調査2023）
         var HOUSING_SINGLE = 11416;     // 家計調査の住居費（単身・65歳以上無職世帯）
@@ -2753,6 +2783,17 @@
             estCare = $("estCare");
         // 選択欄が「直接入力」でも、実際に入力するまでは直前の金額の出どころを保つ。
         var estPensionBasisPreset = "standard";
+        $("estCouplePensionStandardAmount").textContent = "月" + fmt(STANDARD_COUPLE_ONE_EMP) + "円";
+        $("estCouplePensionExampleAmount").textContent = "月約" + Math.round(EXAMPLE_COUPLE_ONE_EMP / 10000) + "万円";
+        function renderCouplePensionChoices() {
+          var oneEmployee = state.household === "couple_one_emp";
+          $("estCouplePensionChoices").hidden = !oneEmployee;
+          if (!oneEmployee) $("estCouplePensionBasis").open = false;
+          $("estPresetIncome450").hidden = $("estPresetIncome450").disabled = !oneEmployee;
+          $("estPresetStandard").textContent = oneEmployee ? "国の標準例（初期値）" : "世帯タイプの標準（初期値）";
+          $("estCouplePensionStandard").setAttribute("aria-pressed", String(oneEmployee && !touched.pension && estPensionBasisPreset === "standard"));
+          $("estCouplePensionExample").setAttribute("aria-pressed", String(oneEmployee && !touched.pension && estPensionBasisPreset === "income450"));
+        }
 
         function fukaPaidMonths(id) {
           return Math.min(540, Math.max(0, Math.floor(parseNum($(id)))));
@@ -2987,9 +3028,12 @@
           var pensionBasis = touched.pension ? "入力した額"
             : estPensionBasisPreset === "avg" ? "基礎年金は平均額"
             : estPensionBasisPreset === "reduced" ? "基礎年金は満額の75%"
-            : state.household === "couple_one_emp" ? "会社員と専業の配偶者の標準例"
+            : estPensionBasisPreset === "income450" ? "年収450万円の試算例・このサイトの概算"
+            : state.household === "couple_one_emp" ? "国の標準例"
             : isEmpHousehold() ? "厚生年金の平均額がもと"
             : "基礎年金の満額";
+          estPension.dataset.couplePresetBasis = state.household === "couple_one_emp" && e.moneyInputsValid ? pensionBasis : "";
+          renderCouplePensionChoices();
           var pensionStartBasis = e.startAge === 65 ? "65歳から、" + pensionBasis
             : e.startAge + "歳から。65歳開始なら月" + fmt(e.pensionBase) + "円、" + pensionBasis;
           $("estPremise").textContent = e.moneyInputsValid
@@ -3039,7 +3083,7 @@
           // 世帯タイプごとの年金額の注記
           var pNote = "";
           if (state.household === "couple_one_emp") {
-            pNote = "初期値は厚生労働省の標準モデル（会社員の本人が平均標準報酬で40年加入し、配偶者が専業主婦・主夫＝第3号である前提の夫婦2人分）です。配偶者が第1号（自営業の配偶者など）の場合は額がずれるため、自分の見込み額に書き換えてください。";
+            pNote = "初期値は国の標準例（月" + fmt(STANDARD_COUPLE_ONE_EMP) + "円、2026年度）です。年収450万円の例はこのサイト独自の概算です。年金の見込み額が分かる方は、夫婦2人分の月額を直接入力してください。";
           } else if (state.household === "single_emp" || state.household === "couple_both_emp") {
             pNote = "初期値は厚生年金の平均受給額（月" + fmt(KOSEI_AVG_MONTH) + "円、基礎年金を含む。厚生労働省「令和6年度 厚生年金保険・国民年金事業の概況」）をもとにした目安です。実際の額は加入期間と報酬で大きく変わるため、手入力が前提です。ねんきん定期便などで自分の見込み額を確認して書き換えてください。";
           } else {
@@ -6054,18 +6098,21 @@
           });
         }
         estRent.addEventListener("input", refreshAll);
-        estPreset.addEventListener("change", function () {
-          var preset = estPreset.value;
+        function applyPensionPreset(preset) {
           if (preset === "custom") return; // 金額欄とスライダーは、実際の操作で手入力扱いにする。
+          if (preset === "income450" && state.household !== "couple_one_emp") return;
           var h = HOUSEHOLDS[state.household];
           var unit = PENSION_FULL_MONTH;
           if (preset === "avg") unit = PENSION_AVG_MONTH;
           if (preset === "reduced") unit = PENSION_REDUCED_MONTH;
-          estPension.value = h.kokumin * unit + h.extra;
-          estPensionBasisPreset = preset;
+          estPension.value = preset === "income450" ? EXAMPLE_COUPLE_ONE_EMP : h.kokumin * unit + h.extra;
+          estPensionBasisPreset = estPreset.value = preset;
           touched.pension = false; // プリセットで入った額は手入力と区別する。
           refreshAll();
-        });
+        }
+        estPreset.addEventListener("change", function () { applyPensionPreset(estPreset.value); });
+        $("estCouplePensionStandard").addEventListener("click", function () { applyPensionPreset("standard"); });
+        $("estCouplePensionExample").addEventListener("click", function () { applyPensionPreset("income450"); });
         estPension.addEventListener("input", function () {
           touched.pension = true;
           estPreset.value = "custom";
@@ -6967,7 +7014,9 @@
               + row('iDeCoの加入区分', document.getElementById('rIdecoFifth').checked ? '本人は第5号（企業年金なし）' : document.getElementById('rIdecoFifthAt60').checked ? '本人は60歳から第5号（企業年金なし）' : '')
               + row('老後の支出の目安（月額）', val('estLiving') ? val('estLiving') + '円' : '')
               + row('生活費の根拠', txt('estLivingBasis'))
-              + row('年金の見込み月額', val('estPension') ? val('estPension') + '円' : '')
+              + row('年金の見込み月額', val('estPension') ? val('estPension') + '円'
+                + (document.getElementById('estPension')?.dataset.couplePresetBasis
+                  ? '（' + escapedPrintText(document.getElementById('estPension').dataset.couplePresetBasis) + '）' : '') : '')
               + row('企業年金の見込み月額', val('estCorp') && val('estCorp') !== '0' ? val('estCorp') + '円' : '')
               + row('企業年金の受給開始年齢', val('estCorpStartAge') && val('estCorp') && val('estCorp') !== '0' ? val('estCorpStartAge') + '歳' : '')
               + row('付加保険料の納付済み月数（本人）', window.__estLast && window.__estLast.ownFukaMonths ? window.__estLast.ownFukaMonths + 'か月' : '')
