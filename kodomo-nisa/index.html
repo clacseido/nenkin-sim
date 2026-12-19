@@ -327,8 +327,8 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
     <section class="panel" aria-labelledby="resultTitle">
       <h2 id="resultTitle" tabindex="-1">教育費に必要な積立額</h2>
       <p class="result-lead"><a href="https://www.jfc.go.jp/n/finance/ippan/kyoikuhi/cost.html" rel="noreferrer">日本政策金融公庫の教育費の目安</a>を使います。初年度は公庫の初年度額、2年目以降は在学期間の総額から初年度額を引いた残りを均等に配分し、毎年4月までに1年分を用意します。私立大学の初年度額は医歯系を除く平均です。支払い済みとみなす過去の年度は除き、預金の利息は0％とします。</p>
-      <p id="milestoneLivingNote" class="hint" hidden></p>
       <p id="milestoneLead" class="result-lead"></p>
+      <p id="milestoneLivingNote" class="hint" hidden></p>
       <div id="milestoneCards" class="cards"></div>
       <details id="singleResults">
         <summary>1つの費用を指定した場合の結果</summary>
@@ -879,50 +879,62 @@ function renderNisa(x,issues,assumed){
   windowLine.hidden=!buys.length;
   if(buys.length)windowLine.textContent="この試算で買う月："+E.calendarLabel(buys[0].month)+"〜"+E.calendarLabel(buys.at(-1).month)+"（"+months(buys.length)+"）。";
 }
+function setMilestoneLivingNote(text=""){
+  const note=$("milestoneLivingNote");
+  note.textContent=text;
+  note.hidden=!text;
+}
 function readUniversityLiving(){
   const schoolType=$("schoolStage4").value;
   const option=$("universityLivingOption"), settings=$("universityLivingSettings");
   option.hidden=schoolType==="skip";
-  const enabled=!option.hidden&&$("includeUniversityLiving").checked;
-  settings.hidden=!enabled;
+  const checked=$("includeUniversityLiving").checked;
+  settings.hidden=option.hidden||!checked;
   $("universityLivingTypeField").hidden=schoolType!=="public";
-  const note=$("milestoneLivingNote");
-  note.hidden=true;
-  if(!enabled)return null;
+  if(!checked)return null;
+  if(option.hidden)return {reason:"大学を試算に含めていないため、大学の生活費も含めていません。"};
   const type=schoolType==="private"?"private":$("universityLivingType").value;
   const residence=$("universityResidence").value;
   const selection={type,residence}, annual=E.universityAnnualLiving(schoolType,selection);
   if(!annual){
-    const guide="生活費を加えるには、国立か公立かを選んでください。選ぶまでは学費のみで試算します。";
-    $("universityLivingAmount").textContent=guide;
-    note.textContent=guide;
-    note.hidden=false;
-    return null;
+    const reason="大学の生活費はまだ含めていません。国立か公立かを選ぶと加えます。";
+    $("universityLivingAmount").textContent=reason;
+    return {reason};
   }
   const schoolLabel=type==="national"?"国立":type==="public"?"公立":"私立";
-  const place=$("universityResidence").selectedOptions[0].textContent;
-  $("universityLivingAmount").textContent=schoolLabel+"・"+place+"の生活費：年 "+yen(annual)+"。"
+  const place=schoolLabel+"・"+$("universityResidence").selectedOptions[0].textContent;
+  $("universityLivingAmount").textContent=place+"の生活費：年 "+yen(annual)+"。"
     +(schoolType==="public"?" 学費は国公立の目安のままです。":"");
-  return selection;
+  return {selection,place};
 }
 function renderMilestones(x,issues){
   const cards=$("milestoneCards"), lead=$("milestoneLead");
   cards.textContent="";
-  const universityLiving=readUniversityLiving();
+  const living=readUniversityLiving();
+  const universityLiving=living?.selection;
+  setMilestoneLivingNote(living?.reason);
   const {y,cohort}=schoolCandidate();
   if(y.kind!=="ok"||cohort===null){
     lead.textContent="生まれた年月を入れると、幼稚園から大学までの準備額を試算できます。4月生まれは日の区分も選んでください。";
+    if(universityLiving)setMilestoneLivingNote("大学の生活費はまだ含めていません。生まれた年月を確認してください。4月生まれは日の区分も必要です。");
     return;
   }
   if(issues.cash||issues.budget||issues.buffer||issues.start){
     lead.textContent="預金額、毎月の積立額、積立開始月、準備月数の入力を確認してください。";
+    if(universityLiving)setMilestoneLivingNote("入力を確認するまでは、大学の生活費も試算に反映されません。");
     return;
   }
   const choices=Array.from(document.querySelectorAll("[data-school-stage]"),field=>field.value);
   const plan=E.schoolSavings({birthYear:y.value,earlyCohort:cohort==="Early",choices,
     now:jstMonth(),start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget,universityLiving});
+  const livingRows=plan.stages.find(stage=>stage.label==="大学")?.rows.filter(row=>row.living>0)||[];
+  const includesLiving=livingRows.length>0;
+  if(includesLiving){
+    setMilestoneLivingNote("大学の生活費（"+living.place+"）：年 "+yen(livingRows[0].living)+"。これからの"+livingRows.length+"年分を各年度の学費に加えています。");
+  }else if(universityLiving){
+    setMilestoneLivingNote("これから準備する大学の年度がないため、大学の生活費は含めていません。");
+  }
   if(!plan.stages.length){lead.textContent="選んだ条件では、これから準備する教育費の節目はありません。";return;}
-  const includesLiving=plan.stages.some(stage=>stage.rows.some(row=>row.living));
   lead.textContent="これから必要な教育費の合計"+(includesLiving?"（大学の生活費込み）":"")+"："+yen(plan.total)+"。全期間を同じ額で準備するには月"+yen(plan.monthly)+"。"
     +(plan.upfront?" 積立だけで間に合わない分は、下記の各期限までに別途合計"+yen(plan.upfront)+"が必要です。":"");
   if(x.budget!==null){
@@ -993,6 +1005,7 @@ function markEditing(){
   $("nisaCards").textContent="";
   $("milestoneCards").textContent="";
   $("milestoneLead").textContent="入力を確定すると更新します。";
+  setMilestoneLivingNote();
   $("fullNisa").hidden=true;
   // 変え途中の金額を古い試算結果として読ませない。入力確定・再試算で更新する。
   $("cards").textContent="";$("periodNotice").hidden=true;$("live").textContent="";
