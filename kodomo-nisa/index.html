@@ -63,8 +63,8 @@ input[type=month]{min-inline-size:0}
 .field input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--green);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--green)}
 .month-range{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:.24rem;align-items:center}
 .month-range button{height:44px;width:44px;padding:0;font-size:1.1rem;line-height:1}
-#resultTitle{scroll-margin-block-start:1rem}
-#resultTitle:focus{outline:3px solid var(--green);outline-offset:4px}
+#resultTitle,#nisaTitle,#singleResultTitle{scroll-margin-block-start:1rem}
+#resultTitle:focus,#nisaTitle:focus,#singleResultTitle:focus{outline:3px solid var(--green);outline-offset:4px}
 @media (forced-colors:active){.field input[type=range]{appearance:auto;-webkit-appearance:auto}.field input[type=range]::-webkit-slider-thumb{appearance:auto;-webkit-appearance:auto}}
 input[aria-invalid=true],select[aria-invalid=true]{border:2px solid #935708;background:#fffaf0}
 .check{display:flex;align-items:flex-start;gap:.55rem;min-height:44px;margin:.5rem 0;font-size:.91rem}
@@ -255,15 +255,16 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           </div>
           </div>
           <p class="quick-nisa-result" id="quickBankResult" hidden></p>
+          <div class="actions"><button id="submitSingle" type="button">この費用を試算する</button></div>
         </details>
         <div id="errors" class="error" role="alert" hidden></div>
         <div class="actions first-action"><button id="submitPlan" type="submit">入力した条件で試算する</button></div>
-          <p class="hint"><a href="#educationOptions" data-open-option="educationOptions">教育費の預金・準備の設定へ</a> ／ <a href="#nisaOptions" data-open-option="nisaOptions">こどもNISAの積立・運用設定へ</a></p>
+          <p class="hint"><a id="nisaResultLink" href="#nisaTitle">こどもNISAの結果へ</a><span id="nisaResultDivider" aria-hidden="true"> ／ </span><a href="#educationOptions" data-open-option="educationOptions">教育費の預金・準備の設定へ</a> ／ <a href="#nisaOptions" data-open-option="nisaOptions">こどもNISAの積立・運用設定へ</a></p>
         <p class="optional-hint hint">以下の条件は、必要なときだけ設定できます。</p>
             <details id="dateDetails">
               <summary>用意する月・積立開始月を変更する</summary>
               <div class="fields detail-dates">
-                <div class="field"><label for="need">お金を用意する月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><div class="range-group"><div class="month-range"><button type="button" data-month="need" data-step="-1" aria-label="お金を用意する月を1か月前へ">−</button><input id="needRange" type="range" min="24288" max="24851" step="1" value="24447" aria-label="お金を用意する月をバーで調整" aria-describedby="needHint"><button type="button" data-month="need" data-step="1" aria-label="お金を用意する月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small id="needHint" class="hint">目標額をいつまでに用意するかを決めます。例えば入学が4月でも、入学金の締切が2月なら2月です。試算では、その月のはじめまでに用意します。</small></div>
+                <div class="field"><label for="need">お金を用意する月</label><input id="need" type="month" min="2024-01" max="2070-12" placeholder="例：2037-04" aria-describedby="needHint"><div class="range-group"><div class="month-range"><button type="button" data-month="need" data-step="-1" aria-label="お金を用意する月を1か月前へ">−</button><input id="needRange" type="range" min="24288" max="24851" step="1" value="24447" aria-label="お金を用意する月をバーで調整" aria-describedby="needHint"><button type="button" data-month="need" data-step="1" aria-label="お金を用意する月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small id="needHint" class="hint">目標額をいつまでに用意するかを決めます。例えば入学が4月でも、入学金の締切が2月なら2月です。試算では、その月のはじめまでに用意します。「1つの費用」の期限で、年度別の締切は変わりません。NISAの月を指定しなければ、この月の残高を試算します。</small></div>
                 <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><div class="range-group"><div class="month-range"><button type="button" data-month="start" data-step="-1" aria-label="積立を始める月を1か月前へ">−</button><input id="startRange" type="range" min="24288" max="24851" step="1" value="24324" aria-label="積立を始める月をバーで調整"><button type="button" data-month="start" data-step="1" aria-label="積立を始める月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small class="hint">毎月末に積み立てる前提です。</small></div>
               </div>
             </details>
@@ -325,7 +326,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
       <p id="milestoneLivingNote" class="hint" hidden></p>
       <div id="milestoneCards" class="cards"></div>
       <details id="singleResults">
-        <summary>1つの費用を指定した場合の結果</summary>
+        <summary id="singleResultTitle">1つの費用を指定した場合の結果</summary>
         <p id="resultsLead" class="result-lead"></p>
         <div id="cards" class="cards"></div>
       </details>
@@ -345,16 +346,17 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           </fieldset>
       </details>
       <div id="nisaResults" role="region" aria-labelledby="nisaTitle">
-      <h2 id="nisaTitle">こどもNISAの口座残高</h2>
+      <h2 id="nisaTitle" tabindex="-1">こどもNISAの口座残高</h2>
       <p class="result-lead">口座残高は運用の見込みで、実際に引き出せる金額ではありません。教育費の必要額や不足額からは差し引きません。</p>
       <div id="nisaCards" class="cards"></div>
       <p id="periodNotice" class="callout" hidden></p>
         <section id="fullNisa" class="full-nisa" aria-labelledby="fullNisaTitle" hidden>
-          <h3 id="fullNisaTitle">こどもNISAの枠を満額使う場合</h3>
+          <h3 id="fullNisaTitle">この期間に使える買付枠を使い切った場合</h3>
           <p id="fullNisaAmounts" class="full-nisa-amounts" aria-live="polite"></p>
+          <p id="fullNisaHighMonth" class="hint" hidden></p>
           <p id="fullNisaWindow" class="hint" hidden></p>
           <p id="fullNisaValuation" class="hint"></p>
-          <p class="hint">年60万円・総額600万円の買付枠を、その年に買える月に分けます。12か月で年枠60万円を使う年は月5万円です。途中の年は月5万円を超えることがあり、実際に設定できる額は金融機関に確認してください。こどもNISAでまだ買い付けていない前提です。途中売却も想定しません。用意済みの預金は含めません。年率は仮定です。</p>
+          <p class="hint">暦年ごとに最大60万円、全期間で最大600万円です。買いつけられる年や月が少ない場合は、合計が600万円に届かないことがあります。こどもNISAでまだ買い付けていない前提です。途中売却も想定しません。用意済みの預金は含めません。年率は仮定です。</p>
           <p class="hint"><a href="https://www.fsa.go.jp/policy/nisa2/know/" rel="noreferrer">出典：金融庁のNISA案内</a></p>
           <details id="fullNisaWhy">
             <summary>計算式と年ごとの買付額</summary>
@@ -755,6 +757,8 @@ function syncNisa(){
   $("nisaAgeFields").hidden=!enabled;
   $("nisaSettings").hidden=!enabled;
   $("nisaResults").hidden=!enabled;
+  $("nisaResultLink").hidden=!enabled;
+  $("nisaResultDivider").hidden=!enabled;
   if(!enabled)return;
   const [y,m]=readBirth(),edge=$("birthEdge").value;
   const key=y.kind!=="ok"?"birthYear":m.kind!=="ok"?"birthMonth":[1,4].includes(m.value)&&!["early","late"].includes(edge)?"birthEdge":"";
@@ -843,6 +847,9 @@ function quickBankRequired(row,assumed){
 }
 
 function showFullNisaBreakdown(buys,date){
+  const maxBuy=buys.reduce((max,buy)=>Math.max(max,buy.amount),0),high=$("fullNisaHighMonth");
+  high.hidden=maxBuy<=E.ANNUAL/12;
+  high.textContent=high.hidden?"":"この試算では、多い月で "+yen(maxBuy)+" を買い付けます。買える月が少ない年にも年間の枠を配分するためです。実際に設定できる額は金融機関に確認してください。";
   $("fullNisaValuation").textContent="試算時点は"+E.calendarLabel(date)+"のはじめ。毎月末に買い付けた場合の残高で、表示は円未満を切り捨てます。";
   const rows=$("fullNisaYearRows"), years=new Map();
   rows.textContent="";
@@ -871,7 +878,10 @@ function renderNisa(x,issues,assumed){
   const date=x.nisaDate??x.need;
   if(x.start===null||date===null||date<x.start||date-x.start>240){
     const key=x.start===null?"start":x.nisaDate===null?"need":"nisaDate";
-    cards.append(showNisaIssues({[key]:"残高を見る月は積立開始月から20年以内で指定してください。"}));
+    const message=x.start===null||date===null?"残高を見る月は積立開始月から20年以内で指定してください。"
+      :date<x.start?"残高を見る月は積立を始める月と同じか、それより後にしてください。"
+      :"残高を見る月は積立開始月から20年以内で指定してください。";
+    cards.append(showNisaIssues({[key]:message}));
     return;
   }
   if(Object.keys(entries).length)cards.append(showNisaIssues(entries));
@@ -967,14 +977,20 @@ function renderMilestones(x,issues){
     return;
   }
   const choices=Array.from(document.querySelectorAll("[data-school-stage]"),field=>field.value);
+  const now=jstMonth();
   const plan=E.schoolSavings({birthYear:y.value,earlyCohort:cohort==="Early",choices,
-    now:jstMonth(),start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget,universityLiving});
+    now,start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget,universityLiving});
+  const firstUniversityApril=(y.value+(cohort==="Early"?18:19))*12+3;
+  const currentSchoolApril=Math.floor((now-3)/12)*12+3;
+  const partYearLiving=universityLiving&&currentSchoolApril<now
+    &&currentSchoolApril>=firstUniversityApril&&currentSchoolApril<firstUniversityApril+4*12;
+  const partYearNote=partYearLiving?" 今年度の残りの生活費は含みません。":"";
   const livingRows=plan.stages.find(stage=>stage.label==="大学")?.rows.filter(row=>row.living>0)||[];
   const includesLiving=livingRows.length>0;
   if(includesLiving){
-    setMilestoneLivingNote("大学の生活費（"+living.place+"）：年 "+yen(livingRows[0].living)+"。これからの"+livingRows.length+"年分を各年度の学費に加えています。");
+    setMilestoneLivingNote("大学の生活費（"+living.place+"）：年 "+yen(livingRows[0].living)+"。これからの"+livingRows.length+"年分を各年度の学費に加えています。"+partYearNote);
   }else if(universityLiving){
-    setMilestoneLivingNote("これから準備する大学の年度がないため、大学の生活費は含めていません。");
+    setMilestoneLivingNote("これから準備する大学の年度がないため、大学の生活費は含めていません。"+partYearNote);
   }
   if(!plan.stages.length){lead.textContent="選んだ条件では、これから準備する教育費の節目はありません。";return;}
   lead.textContent="これから必要な教育費の合計"+(includesLiving?"（大学の生活費込み）":"")+"："+yen(plan.total)+"。全期間を同じ額で準備するには月"+yen(plan.monthly)+"。"
@@ -1010,7 +1026,7 @@ function renderMilestones(x,issues){
     details.append(list);card.append(details);cards.append(card);
   }
 }
-function render(focus=false){
+function render(focus=false,focusSingle=false){
   showAge();syncNisa();showSchool();
   const values=raw(), start=E.month(values.start), now=jstMonth();
   const firstDeposit=Math.max(now,start);
@@ -1039,9 +1055,28 @@ function render(focus=false){
     +(x.cashEntered?" すでに用意した預金 "+yen(x.cash)+" を含みます。":" 用意済みの預金は0円とします。");
   $("cards").append(renderBank(r.bank,x));
   $("live").textContent="試算を更新しました。";
-  if(focus)$("resultTitle").focus();
+  if(focus){
+    if(focusSingle){
+      $("singleResults").open=true;
+      $("singleResultTitle").focus();
+    }else $("resultTitle").focus();
+  }
 }
-$("planner").addEventListener("submit",e=>{e.preventDefault();submitted=true;render(true);});
+let clickedSubmit=false;
+$("submitPlan").addEventListener("click",e=>{clickedSubmit=e.detail>0;});
+$("submitSingle").addEventListener("click",()=>{submitted=true;render(true,true);});
+$("nisaResultLink").addEventListener("click",e=>{
+  e.preventDefault();
+  if(nisaOn())$("nisaTitle").focus();
+});
+$("planner").addEventListener("submit",e=>{
+  e.preventDefault();
+  const active=document.activeElement, single=$("singleSettings");
+  const focusSingle=single.open&&!clickedSubmit&&single.contains(active);
+  clickedSubmit=false;
+  submitted=true;
+  render(true,focusSingle);
+});
 function markEditing(){
   showQuickBank("");
   $("nisaCards").textContent="";
