@@ -167,12 +167,12 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
     <p>教育費のために必要な毎月の預金額と、こどもNISAの運用後の口座残高を別々に試せます。</p>
     <p class="privacy">入力はこのページ内だけで使用します。名前や誕生日そのものは不要です。架空の条件でも試せます。</p>
   </header>
-  <main class="layout">
+  <main>
+    <form id="planner" class="layout" autocomplete="off" novalidate>
     <section class="panel" aria-labelledby="formTitle">
       <h2 id="formTitle">教育費とこどもNISAの条件</h2>
       <p class="panel-intro">目標額を選び、いつまでに用意するかを決めます。積立は今月末からで試算します。</p>
       <noscript><p class="error">試算にはJavaScriptが必要です。入力は送信されません。</p></noscript>
-      <form id="planner" autocomplete="off" novalidate>
         <fieldset class="fields">
           <legend class="only-sr">教育費の目標と積立</legend>
           <div class="field field-wide school-field" role="group" aria-labelledby="birthHeading">
@@ -256,6 +256,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
         </details>
         <div id="errors" class="error" role="alert" hidden></div>
         <div class="actions first-action"><button id="submitPlan" type="submit">入力した条件で試算する</button></div>
+          <p class="hint"><a href="#educationOptions" data-open-option="educationOptions">教育費の預金・準備の設定へ</a> ／ <a href="#nisaOptions" data-open-option="nisaOptions">こどもNISAの積立・運用設定へ</a></p>
         <p class="optional-hint hint">以下の条件は、必要なときだけ設定できます。</p>
             <details id="dateDetails">
               <summary>用意する月・積立開始月を変更する</summary>
@@ -272,12 +273,31 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             <a class="nisa-birth-action field-wide" id="nisaBirthAction" href="#birthYear" hidden>生まれた年を入力する</a>
           </fieldset>
         </details>
-        <details id="otherDetails">
-          <summary>試算方法・毎月の予算・運用条件（任意）</summary>
-          <label class="check"><input id="depositOnly" type="checkbox" aria-controls="nisaSettings nisaResults"><span>教育費の試算だけ表示する</span></label>
-          <p class="hint">入力した金額や条件は、ここを閉じても試算に使われます。</p>
+          <details id="educationAid" class="field-wide education-aid">
+            <summary>教育費の援助・支援制度（任意）</summary>
+            <p class="hint">この試算には自動で入りません。支払うまでに使えると確認できた支援額だけ、目標額から一度引いてください。すでに減額済みの学費や、用意済みの預金に含めた金額は、重ねて引きません。</p>
+            <dl>
+              <dt>祖父母などに学費を払ってもらう</dt>
+              <dd>親・祖父母などの扶養義務者から、通常必要な教育費を必要なときにもらい、直接その費用に使う場合は贈与税がかかりません。先の分をまとめて貯めたり、NISAで運用したりするお金には、この扱いは使えません。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noreferrer">国税庁：贈与税がかからない場合</a></dd>
+              <dd>最大1,500万円の教育資金一括贈与の特例は、2026年3月31日で新規・追加の適用が終了しました。期限までに適用を受けた分は、条件を守れば引き続き使えます。こどもNISAの枠とは別です。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4510.htm" rel="noreferrer">国税庁：教育資金の一括贈与</a></dd>
+              <dt>授業料・入学金の減額や、返さなくてよい奨学金</dt>
+              <dd>高等教育の修学支援新制度では、対象校で家計や学業などの条件を満たすと、授業料・入学金の減額や、原則返済不要の給付型奨学金を受けられます。2025年度から、本人を含め扶養する子が3人以上などの条件を満たす多子世帯では、所得制限なしで授業料・入学金が一定額まで減額されます。資産などの要件と申請が必要で、現金の給付には別の基準があります。<a href="https://www.mext.go.jp/kyufu/outline/index.html" rel="noreferrer">文部科学省：修学支援新制度</a></dd>
+              <dt>借りる奨学金（貸与型）</dt>
+              <dd>あとで返すお金です。教育費が安くなるわけではないので、この試算では目標額から引きません。<a href="https://www.jasso.go.jp/shogakukin/about/taiyo/" rel="noreferrer">JASSO：貸与奨学金</a></dd>
+            </dl>
+            <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
+          </details>
+        <div class="actions"><button type="reset">最初の設定に戻す</button></div>
+    </section>
+    <div class="result-panels">
+    <section class="panel" aria-labelledby="resultTitle">
+      <h2 id="resultTitle" tabindex="-1">教育費に必要な積立額</h2>
+      <p class="result-lead"><a href="https://www.jfc.go.jp/n/finance/ippan/kyoikuhi/cost.html" rel="noreferrer">日本政策金融公庫の教育費の目安</a>を使います。初年度は公庫の初年度額、2年目以降は在学期間の総額から初年度額を引いた残りを均等に配分し、毎年4月までに1年分を用意します。私立大学の初年度額は医歯系を除く平均です。支払い済みとみなす過去の年度は除き、預金の利息は0％とします。</p>
+      <details id="educationOptions">
+        <summary>教育費の預金・準備の設定（任意）</summary>
+        <p class="hint">入力した条件は、ここを閉じても教育費の試算に使われます。</p>
           <fieldset class="fields">
-            <legend class="only-sr">任意の試算条件</legend>
+            <legend class="only-sr">教育費の預金・準備の条件</legend>
             <div class="field field-wide">
               <label for="budget">教育費のために毎月貯める額（任意）<span class="only-sr">、円／月</span></label>
               <div class="amount-entry"><input id="budget" type="text" inputmode="numeric" maxlength="16" placeholder="例：20,000" aria-describedby="budgetHint"><span class="amount-unit" aria-hidden="true">円／月</span></div>
@@ -298,35 +318,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </div>
             <div class="field"><label for="buffer">早めに用意しておく月数（任意）</label><input id="buffer" type="text" inputmode="numeric" maxlength="2" value="0"><div class="range-group"><input id="bufferRange" type="range" min="0" max="12" step="1" value="0" aria-label="早めに用意する月数をバーで調整"><div class="range-limits" aria-hidden="true"><span>0か月</span><span>12か月</span></div></div><small class="hint">0〜12か月。例えば1なら、使う月のひと月前までに現金で用意します。</small></div>
           </fieldset>
-          <fieldset id="nisaSettings" class="fields">
-            <legend>こどもNISAの運用条件</legend>
-            <div class="field"><label for="nisaBudget">こどもNISAに毎月積み立てる額（任意）</label><div class="amount-entry"><input id="nisaBudget" type="text" inputmode="numeric" maxlength="16" placeholder="例：10,000" aria-describedby="nisaBudgetHint"><span class="amount-unit" aria-hidden="true">円／月</span></div><small id="nisaBudgetHint" class="hint">空欄なら満額を使う例を表示します。0円も指定できます。</small></div>
-            <div class="field"><label for="nisaDate">こどもNISAの残高を見る月（任意）</label><input id="nisaDate" type="month" min="2024-01" max="2070-12" aria-describedby="nisaDateHint"><small id="nisaDateHint" class="hint">空欄なら教育費の予定月を使います。積立の開始月は共通です。</small></div>
-            <div class="field"><label for="rate">運用の例（年率％）</label><input id="rate" type="text" maxlength="8" value="3"><div class="range-group"><input id="rateRange" type="range" min="-30000" max="30000" step="1" value="3000" aria-label="運用の年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年3％の仮定。予想や保証ではありません。</small></div>
-            <div class="field"><label for="down">下振れの例（年率％）</label><input id="down" type="text" maxlength="8" value="-3"><div class="range-group"><input id="downRange" type="range" min="-30000" max="30000" step="1" value="-3000" aria-label="下振れの年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年−3％。上の年率以下を入れます。</small></div>
-          </fieldset>
-        </details>
-          <details id="educationAid" class="field-wide education-aid">
-            <summary>教育費の援助・支援制度（任意）</summary>
-            <p class="hint">この試算には自動で入りません。支払うまでに使えると確認できた支援額だけ、目標額から一度引いてください。すでに減額済みの学費や、用意済みの預金に含めた金額は、重ねて引きません。</p>
-            <dl>
-              <dt>祖父母などに学費を払ってもらう</dt>
-              <dd>親・祖父母などの扶養義務者から、通常必要な教育費を必要なときにもらい、直接その費用に使う場合は贈与税がかかりません。先の分をまとめて貯めたり、NISAで運用したりするお金には、この扱いは使えません。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noreferrer">国税庁：贈与税がかからない場合</a></dd>
-              <dd>最大1,500万円の教育資金一括贈与の特例は、2026年3月31日で新規・追加の適用が終了しました。期限までに適用を受けた分は、条件を守れば引き続き使えます。こどもNISAの枠とは別です。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4510.htm" rel="noreferrer">国税庁：教育資金の一括贈与</a></dd>
-              <dt>授業料・入学金の減額や、返さなくてよい奨学金</dt>
-              <dd>高等教育の修学支援新制度では、対象校で家計や学業などの条件を満たすと、授業料・入学金の減額や、原則返済不要の給付型奨学金を受けられます。2025年度から、本人を含め扶養する子が3人以上などの条件を満たす多子世帯では、所得制限なしで授業料・入学金が一定額まで減額されます。資産などの要件と申請が必要で、現金の給付には別の基準があります。<a href="https://www.mext.go.jp/kyufu/outline/index.html" rel="noreferrer">文部科学省：修学支援新制度</a></dd>
-              <dt>借りる奨学金（貸与型）</dt>
-              <dd>あとで返すお金です。教育費が安くなるわけではないので、この試算では目標額から引きません。<a href="https://www.jasso.go.jp/shogakukin/about/taiyo/" rel="noreferrer">JASSO：貸与奨学金</a></dd>
-            </dl>
-            <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
-          </details>
-        <div class="actions"><button type="reset">最初の設定に戻す</button></div>
-      </form>
-    </section>
-    <div class="result-panels">
-    <section class="panel" aria-labelledby="resultTitle">
-      <h2 id="resultTitle" tabindex="-1">教育費に必要な積立額</h2>
-      <p class="result-lead"><a href="https://www.jfc.go.jp/n/finance/ippan/kyoikuhi/cost.html" rel="noreferrer">日本政策金融公庫の教育費の目安</a>を使います。初年度は公庫の初年度額、2年目以降は在学期間の総額から初年度額を引いた残りを均等に配分し、毎年4月までに1年分を用意します。私立大学の初年度額は医歯系を除く平均です。支払い済みとみなす過去の年度は除き、預金の利息は0％とします。</p>
+      </details>
       <p id="milestoneLead" class="result-lead"></p>
       <p id="milestoneLivingNote" class="hint" hidden></p>
       <div id="milestoneCards" class="cards"></div>
@@ -337,7 +329,20 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
       </details>
       <p id="live" class="only-sr" role="status"></p>
     </section>
-    <section id="nisaResults" class="panel" aria-labelledby="nisaTitle">
+    <section class="panel" aria-label="こどもNISAの設定と結果">
+      <details id="nisaOptions">
+        <summary>こどもNISAの積立・運用設定（任意）</summary>
+          <label class="check"><input id="depositOnly" type="checkbox" aria-controls="nisaSettings nisaResults"><span>教育費の試算だけ表示する</span></label>
+        <p class="hint">入力した条件は、ここを閉じてもこどもNISAの試算に使われます。</p>
+          <fieldset id="nisaSettings" class="fields">
+            <legend>こどもNISAの運用条件</legend>
+            <div class="field"><label for="nisaBudget">こどもNISAに毎月積み立てる額（任意）</label><div class="amount-entry"><input id="nisaBudget" type="text" inputmode="numeric" maxlength="16" placeholder="例：10,000" aria-describedby="nisaBudgetHint"><span class="amount-unit" aria-hidden="true">円／月</span></div><small id="nisaBudgetHint" class="hint">空欄なら満額を使う例を表示します。0円も指定できます。</small></div>
+            <div class="field"><label for="nisaDate">こどもNISAの残高を見る月（任意）</label><input id="nisaDate" type="month" min="2024-01" max="2070-12" aria-describedby="nisaDateHint"><small id="nisaDateHint" class="hint">空欄なら教育費の予定月を使います。積立の開始月は共通です。</small></div>
+            <div class="field"><label for="rate">運用の例（年率％）</label><input id="rate" type="text" maxlength="8" value="3"><div class="range-group"><input id="rateRange" type="range" min="-30000" max="30000" step="1" value="3000" aria-label="運用の年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年3％の仮定。予想や保証ではありません。</small></div>
+            <div class="field"><label for="down">下振れの例（年率％）</label><input id="down" type="text" maxlength="8" value="-3"><div class="range-group"><input id="downRange" type="range" min="-30000" max="30000" step="1" value="-3000" aria-label="下振れの年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年−3％。上の年率以下を入れます。</small></div>
+          </fieldset>
+      </details>
+      <div id="nisaResults" role="region" aria-labelledby="nisaTitle">
       <h2 id="nisaTitle">こどもNISAの口座残高</h2>
       <p class="result-lead">口座残高は運用の見込みで、実際に引き出せる金額ではありません。教育費の必要額や不足額からは差し引きません。</p>
       <div id="nisaCards" class="cards"></div>
@@ -354,8 +359,10 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             <p class="hint">暦年ごとの残り枠を、その年の買える月に1円単位で均等に近く配分し、月末に積み立てます。総枠に達する年は残り枠までです。途中売却・枠の再利用は計算しません。口座残高は、引き出せる金額を示すものではありません。</p>
           </details>
         </section>
+      </div>
     </section>
     </div>
+    </form>
   </main>
   <footer class="meta">
     <details>
@@ -559,10 +566,12 @@ else root.EducationNisa=api;
 "use strict";
 const E=globalThis.EducationNisa,$=k=>document.getElementById(k);
 const fields=["goal","need","start","budget","cash","buffer","rate","down","birthYear","birthMonth","birthEdge","nisaBudget","nisaDate"];
-const ageFields=["birthYear","birthMonth","birthEdge"], other=["budget","cash","buffer","rate","down","nisaBudget","nisaDate"];
+const ageFields=["birthYear","birthMonth","birthEdge"];
+const educationOptionFields=["budget","cash","buffer"], nisaOptionFields=["depositOnly","rate","down","nisaBudget","nisaDate"];
 const yen=n=>Math.floor(n+1e-7).toLocaleString("ja-JP")+"円";
 const months=n=>n.toLocaleString("ja-JP")+"か月";
-const orgFor=k=>["need","start"].includes(k)?"dateDetails":k==="goal"?"goalDetails":(k==="depositOnly"||other.includes(k))?"otherDetails":null;
+const orgFor=k=>["need","start"].includes(k)?"dateDetails":k==="goal"?"goalDetails":
+  educationOptionFields.includes(k)?"educationOptions":nisaOptionFields.includes(k)?"nisaOptions":null;
 function focusField(k){
   const parent=orgFor(k);
   if(parent)$(parent).open=true;
@@ -1084,6 +1093,14 @@ function seekExtra(e,k){
 }
 for(const k of Object.keys(extra))$(k+"Range").addEventListener("keydown",e=>seekExtra(e,k));
 $("planner").addEventListener("click",e=>{
+  const shortcut=e.target.closest("a[data-open-option]");
+  if(shortcut){
+    e.preventDefault();
+    const details=$(shortcut.dataset.openOption);
+    details.open=true;
+    details.querySelector("summary").focus();
+    return;
+  }
   const b=e.target.closest("button[data-month]");
   if(b){const k=b.dataset.month;changeExtra(k,Number($(k+"Range").value)+Number(b.dataset.step),true);}
 });
@@ -1129,7 +1146,7 @@ $("planner").addEventListener("input",e=>{
 });
 $("planner").addEventListener("reset",()=>{
   submitted=true;
-  setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;$("schoolSettings").open=false;$("singleSettings").open=false;$("singleResults").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="public-univ";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("educationOptions").open=false;$("nisaOptions").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;$("schoolSettings").open=false;$("singleSettings").open=false;$("singleResults").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="public-univ";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
 if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
