@@ -306,7 +306,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </dl>
             <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
           </details>
-        <div class="actions"><button id="example" type="button">300万円の入力例を試す</button><button type="reset">最初の設定に戻す</button></div>
+        <div class="actions"><button type="reset">最初の設定に戻す</button></div>
       </form>
     </section>
     <div class="result-panels">
@@ -1050,13 +1050,6 @@ $("planner").addEventListener("input",e=>{
 $("planner").addEventListener("reset",()=>{
   submitted=true;
   setTimeout(()=>{$("ageDetails").open=false;$("otherDetails").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;$("schoolSettings").open=false;$("singleSettings").open=false;$("singleResults").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="public-univ";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
-});
-$("example").addEventListener("click",()=>{
-  const vals={goal:"3000000",need:"2037-04",start:"2027-01",budget:"20000",cash:"300000",buffer:"0",rate:"3",down:"-3",birthYear:"2018",birthMonth:"9",birthEdge:"",nisaBudget:"10000",nisaDate:""};
-  for(const [k,v] of Object.entries(vals))$(k).value=v;
-  setNisa(true);$("ageDetails").open=true;
-  dateMode="exact";quickYear=0;startDefault=false;syncDateSummary();
-  $("singleSettings").open=true;$("singleResults").open=true;makeManual("goal");syncAllRanges();syncExtras();submitted=true;render(true);
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
 if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
