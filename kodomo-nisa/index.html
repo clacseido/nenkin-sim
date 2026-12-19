@@ -353,12 +353,17 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
           <h3 id="fullNisaTitle">こどもNISAの枠を満額使う場合</h3>
           <p id="fullNisaAmounts" class="full-nisa-amounts" aria-live="polite"></p>
           <p id="fullNisaWindow" class="hint" hidden></p>
+          <p id="fullNisaValuation" class="hint"></p>
           <p class="hint">年60万円・総額600万円の買付枠を、その年に買える月に分けます。12か月で年枠60万円を使う年は月5万円です。途中の年は月5万円を超えることがあり、実際に設定できる額は金融機関に確認してください。こどもNISAでまだ買い付けていない前提です。途中売却も想定しません。用意済みの預金は含めません。年率は仮定です。</p>
           <p class="hint"><a href="https://www.fsa.go.jp/policy/nisa2/know/" rel="noreferrer">出典：金融庁のNISA案内</a></p>
           <details id="fullNisaWhy">
-            <summary>積立期間と計算の前提</summary>
-            <p class="hint">積立の開始月、制度が始まる2027年1月、生まれた月の翌月のうち、最も遅い月から買い付けます。出生の翌月からとするのは、手続き期間を見込んだ試算の前提です。残高を見る月の前月、または未成年の買付枠が終わる月までです。買付期間中も総額600万円で買付けを止め、残高を見る月まで運用する想定です。</p>
-            <p class="hint">暦年ごとの残り枠を、その年の買える月に1円単位で均等に近く配分し、月末に積み立てます。総枠に達する年は残り枠までです。途中売却・枠の再利用は計算しません。口座残高は、引き出せる金額を示すものではありません。</p>
+            <summary>計算式と年ごとの買付額</summary>
+            <p class="hint">買付元本 ＝ 各月の買付額を足した金額。各年は「年60万円」と「総枠600万円の残り」の小さい方を、買える月に1円単位でほぼ均等に分けます。買える月が少ない年は月額が高くなります。</p>
+            <ul id="fullNisaYearRows" class="milestone-years" aria-label="この試算の年ごとの買付額"></ul>
+            <p class="hint">月率（小数）＝ (1 ＋ 年率 ÷ 100) の 1/12 乗 − 1</p>
+            <p class="hint">月末の残高 ＝ 前月末の残高 × (1 ＋ 月率) ＋ その月の買付額</p>
+            <p class="hint">買付を終えた月の翌月からも、残高を見る月の前月末まで、買付額を0円として同じ式で運用を続ける想定です。途中売却や枠の再利用は計算しません。</p>
+            <p class="hint">積立の開始月、制度が始まる2027年1月、生まれた月の翌月のうち、最も遅い月から買い付けます。出生の翌月からとするのは、手続き期間を見込んだ試算の前提です。残高を見る月の前月、未成年の買付枠が終わる月、買付元本が600万円に達した月のうち、最も早い月で買付を止めます。</p>
           </details>
         </section>
       </div>
@@ -837,10 +842,29 @@ function quickBankRequired(row,assumed){
   showQuickBank(line+"（"+detail+"）");
 }
 
+function showFullNisaBreakdown(buys,date){
+  $("fullNisaValuation").textContent="試算時点は"+E.calendarLabel(date)+"のはじめ。毎月末に買い付けた場合の残高で、表示は円未満を切り捨てます。";
+  const rows=$("fullNisaYearRows"), years=new Map();
+  rows.textContent="";
+  for(const {month,amount} of buys){
+    const year=Math.floor(month/12);
+    if(!years.has(year))years.set(year,{first:month,last:month,total:0,counts:new Map()});
+    const row=years.get(year);
+    row.last=month;row.total+=amount;
+    row.counts.set(amount,(row.counts.get(amount)||0)+1);
+  }
+  for(const [year,{first,last,total,counts}] of years){
+    const period=first%12+1+(first===last?"月":"〜"+(last%12+1)+"月");
+    const deposits=Array.from(counts,([amount,count])=>yen(amount)+" × "+months(count)).join(" ＋ ");
+    rows.append(node("li","",year+"年（"+period+"）："+deposits+" ＝ "+yen(total)));
+  }
+}
 function renderNisa(x,issues,assumed){
   const cards=$("nisaCards");
   cards.textContent="";
   $("fullNisa").hidden=true;
+  $("fullNisaValuation").textContent="";
+  $("fullNisaYearRows").textContent="";
   $("periodNotice").hidden=true;
   if(!nisaOn())return;
   const entries=Object.fromEntries(Object.entries(issues).filter(([key])=>nisaInputs.includes(key)));
@@ -895,6 +919,7 @@ function renderNisa(x,issues,assumed){
   $("fullNisaAmounts").textContent="買付元本："+yen(principal)+"。残高の見込み：約"+yen(balance)+"（年"+x.rate+"％と仮定）。";
   windowLine.hidden=!buys.length;
   if(buys.length)windowLine.textContent="この試算で買う月："+E.calendarLabel(buys[0].month)+"〜"+E.calendarLabel(buys.at(-1).month)+"（"+months(buys.length)+"）。";
+  showFullNisaBreakdown(buys,date);
 }
 function setMilestoneLivingNote(text=""){
   const note=$("milestoneLivingNote");
