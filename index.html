@@ -26,7 +26,40 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet" />
+    <script id="nenkin-tax-estimate-state">
+      (function () {
+        var root = document.documentElement;
+        var key = 'nenkin-sim:tax-estimate-confirmed:v1';
+        function confirmed() { return root.hasAttribute('data-tax-estimate-confirmed'); }
+        window.nenkinTaxEstimateConfirmed = confirmed;
+        try {
+          if (window.localStorage.getItem(key) === '1') root.setAttribute('data-tax-estimate-confirmed', '');
+        } catch (_) { /* The confirmation can still work on this page. */ }
+        document.addEventListener('change', function (event) {
+          var input = event.target;
+          if (!input.matches || !input.matches('[data-tax-estimate-check]') || !input.checked || confirmed()) return;
+          root.setAttribute('data-tax-estimate-confirmed', '');
+          try {
+            window.localStorage.setItem(key, '1');
+          } catch (_) {
+            document.querySelectorAll('[data-tax-estimate-session]').forEach(function (note) { note.hidden = false; });
+          }
+          var heading = document.getElementById(input.getAttribute('data-tax-estimate-check'));
+          if (heading) heading.focus({preventScroll:true});
+        });
+      })();
+    </script>
     <style>
+      html:not([data-tax-estimate-confirmed]) [data-tax-estimate-result],
+      html[data-tax-estimate-confirmed] [data-tax-estimate-gate] { display: none !important; }
+      .tax-estimate-gate {
+        padding: .7em .9em; margin: .6em 0 1em; border: 1px solid var(--line-strong);
+        border-radius: 10px; background: var(--surface-2); font-size: .92em;
+      }
+      .tax-estimate-gate p { margin: 0 0 .45em; }
+      .tax-estimate-gate label { display: flex; align-items: center; gap: .55em; min-height: 44px; cursor: pointer; font-weight: 700; }
+      .tax-estimate-gate input { flex: none; }
+      @media print { [data-tax-estimate-gate], [data-tax-estimate-session] { display: none !important; } }
       :root {
         --bg: #ffffff;
         --surface: #ffffff;
@@ -1023,7 +1056,8 @@
             <p class="lead-note">iDeCoの上限は、自営業は月75,000円（国民年金基金・付加保険料との合算枠）、会社員は企業年金と合わせて月62,000円、第3号は月23,000円です。小規模企業共済は自営業のみで月70,000円までです。NISAは月30万円（年360万円）と、残りの非課税保有限度額を65歳までの月数で割った額の小さい方を試算の上限にします。残りの総枠が未入力なら1,800万円として計算します。各制度とも「充てる月額の上限（任意）」で満額より下げることができ、iDeCo・NISA・小規模企業共済の上限、国民年金基金の掛金、企業年金の掛金相当額と本人負担分はスライダーでも調整できます。上限を下げると、チェック欄の文面も「使う（月○○円まで）」に切り替わります。下げた分は次の配分先や制度の枠外へ回ります。上限額を入力すると、対応する制度のチェックが自動で有効になります。順算モードでiDeCo・小規模企業共済の掛金額を入力した場合も同様です。チェックを外すのは手動の操作だけです。</p>
           </div>
           <div class="usage-panel" id="usage-tax" hidden>
-            <p class="lead"><strong>節税目安</strong>は、入力した所得と前提条件に基づく概算で、白色申告で掛金なしの場合と比べた差額です。実際の税額・加入判断は専門家にご確認ください。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。配偶者も制度を使う場合は、掛金を本人分と配偶者分に分け、節税額は各人の所得で別々に計算して合計します（掛金の所得控除は加入者本人の所得に対してだけ使えるためです）。</p>
+            <p class="lead-note">節税額は一般的な試算の目安です。個別の税額や加入の判断は、税理士に確認してください。最初に確認すると、節税の目安が表示されます。</p>
+            <p class="lead"><strong>節税目安</strong>は、入力した所得と前提条件に基づく概算で、白色申告で掛金なしの場合と比べた差額です。自営業の場合は青色申告特別控除による分と、制度の枠内の掛金（iDeCo・小規模企業共済）の所得控除による分を合計し、内訳も表示します。NISAは掛金控除がないため含みません。実質負担と税制メリットの差し引きは、掛金による分だけで計算します。配偶者も制度を使う場合は、掛金を本人分と配偶者分に分け、節税額は各人の所得で別々に計算して合計します（掛金の所得控除は加入者本人の所得に対してだけ使えるためです）。</p>
             <p class="lead-note">所得の入力は任意です。所得（雑所得・不動産所得などその他の所得を含みます）を入れると、未設定のiDeCo（自営業の場合は小規模企業共済も）が自動で有効になります。自動のチェックは試算用で、加入を勧める意味ではありません。設定済みの上限や0円指定は保持します。配偶者の所得を入れると、「配偶者も制度を使う」も自動で有効になります。「節税目安を自分の所得で計算する（任意）」を開いて、節税計算用の所得（自営業は事業所得、会社員は給与収入、第3号は本人の収入）と、自営業の場合は税金の試算年と申告の種類（青色申告・白色申告）を入れられます。所得はスライダー（0〜3,000万円）でも調整でき、上限を超える分は数字で入力できます。開かない場合は仮の所得600万円で計算し、その前提が結果の見出しにも表示されます。副業の雑所得や家賃収入（不動産所得）などその他の所得（必要経費と特別控除を引いた後の年額、配当所得・一時所得・申告分離課税は含めません）も任意で入れられ、スライダー（0〜1,000万円）でも調整でき、合計所得に加算して計算します。配偶者の所得も任意で入れられます（初期値0円。夫婦の世帯タイプのときだけ表示されます。第3号は配偶者本人の収入、夫婦とも会社員は配偶者の給与収入、夫婦とも国民年金は配偶者の事業所得です）。配偶者の所得が0円の間は、配偶者分の掛金による節税は0円で計算します。配偶者が国民年金（自営業）の場合、青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。逆算と順算の所得・配偶者の所得・その他の所得は同期します。必要月額が所得を超えているという警告は、所得を実際に変えたときだけ出ます。</p>
           </div>
           <div class="usage-panel" id="usage-exit" hidden>
@@ -1565,7 +1599,7 @@
               <span class="flabel">掛金の振り分けの条件（制度の上限の調整）</span>
               <div id="rCapAdj"></div>
               <template id="idecoZeroSavingCopy">この条件では、iDeCoに積み立てても、今払う税金は減りません。運用で増えた分には、iDeCoの中では税金がかかりません。受け取るときの税金は別です。</template>
-              <p class="hint" id="rIdecoZeroSaving" hidden></p>
+              <p class="hint" id="rIdecoZeroSaving" hidden data-tax-estimate-result></p>
               <details>
                 <summary>iDeCoの手数料（任意）</summary>
                 <p class="hint">手数料は本人・配偶者それぞれに同じ額を適用します。拠出中の毎月の手数料と初回手数料は掛金から差し引きます。空欄は0円です。</p>
@@ -2058,32 +2092,38 @@
               <p class="note" id="rActualTaxNote" hidden></p>
             </div>
 
-            <h3 class="section-title">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span> <a class="result-input-jump" href="#rIncome">自分の所得を入力する</a></h3>
+            <h3 class="section-title" id="rTaxConfirmHeading" tabindex="-1">節税目安 <span class="sub">年額・所得税＋住民税／<span id="rTaxPremise">仮の所得600万円の場合</span></span> <a class="result-input-jump" href="#rIncome">自分の所得を入力する</a></h3>
+              <div class="tax-estimate-gate" data-tax-estimate-gate>
+                <p id="rTaxEstimateNotice">節税額は一般的な試算の目安です。個別の税額や加入の判断は、税理士に確認してください</p>
+                <label><input type="checkbox" autocomplete="off" data-tax-estimate-check="rTaxConfirmHeading" aria-describedby="rTaxEstimateNotice" /> 確認して節税の目安を表示する</label>
+                <p class="note">この確認だけ、このブラウザーに記録します。試算の入力内容は保存しません。</p>
+              </div>
+              <p class="note" data-tax-estimate-session role="status" hidden>確認はこのページを開いている間だけ有効です。</p>
             <p class="note" id="rTaxEstimateScope">選んだ条件や入力した金額でサイトが自動計算します。未入力の項目は表示された仮の値で試算します。加入や掛金の額を勧めたり、税額を確定したりするものではありません。</p>
             <p class="note" id="rContributionTaxBasis">掛金・保険料による節税は、所得や申告方法などを同じにして、対象の掛金・保険料がある場合とない場合の所得税・住民税の差です。青色申告特別控除による分は別です。</p>
-            <p class="note" id="rEarlySavingsPeriod" hidden></p>
+            <p class="note" id="rEarlySavingsPeriod" hidden data-tax-estimate-result></p>
             <div class="rows">
-              <div class="row total-row">
+              <div class="row total-row" data-tax-estimate-result>
                 <span class="name">1年分の節税の合計</span>
                 <span class="val">約<span id="rTaxTotal">69,966</span>円</span>
               </div>
-              <div class="row" id="rTaxBlueRow" hidden>
+              <div class="row" id="rTaxBlueRow" hidden data-tax-estimate-result>
                 <span class="name">うち青色申告特別控除による分</span>
                 <span class="val">約<span id="rTaxBlue">0</span>円</span>
               </div>
-              <div class="row" id="rTaxContribRow" hidden>
+              <div class="row" id="rTaxContribRow" hidden data-tax-estimate-result>
                 <span class="name">うち掛金の所得控除による分<small id="rTaxContribHint"></small></span>
                 <span class="val">約<span id="rTaxContrib">0</span>円</span>
               </div>
-              <div class="row" id="rTaxSpouseRow" hidden>
+              <div class="row" id="rTaxSpouseRow" hidden data-tax-estimate-result>
                 <span class="name">うち配偶者分の節税<small id="rTaxSpouseHint"></small></span>
                 <span class="val">約<span id="rTaxSpouse">0</span>円</span>
               </div>
-              <div class="row">
+              <div class="row" data-tax-estimate-result>
                 <span class="name">所得税の軽減額の目安<small>復興特別所得税・防衛特別所得税の合計2.1%を含む</small></span>
                 <span class="val">約<span id="rTaxIncome">46,966</span>円</span>
               </div>
-              <div class="row">
+              <div class="row" data-tax-estimate-result>
                 <span class="name">住民税の軽減額の目安<small>所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
                 <span class="val">約<span id="rTaxResident">23,000</span>円</span>
               </div>
@@ -2095,7 +2135,7 @@
                 <span class="name">節税を引く前の月額<small id="rMonthlyPaymentBasis"></small></span>
                 <span class="val" id="rMonthlyPayment"></span>
               </div>
-              <div class="row total-row">
+              <div class="row total-row" data-tax-estimate-result>
                 <span class="name">節税を月割りで引いた負担の目安<small id="rMonthlyNetBasis">掛金・保険料で減る年額を12で割って、上の月額から引いた目安です。青色申告による分や受取時の税金は含めません。引落額や給与から引かれる額ではありません。</small></span>
                 <span class="val">月約<span id="rNetMonthly">0</span>円</span>
               </div>
@@ -2116,7 +2156,7 @@
                 <span class="name">受取時の税金の目安 <a class="result-input-jump" href="#rReceiptOptions" id="rExitInputJump" hidden>受け取り方を見直す</a><small id="rExitDetail">一時金受取（退職所得）の概算です</small></span>
                 <span class="val" id="rExitTax">約0円</span>
               </div>
-              <div class="row total-row">
+              <div class="row total-row" data-tax-estimate-result>
                 <span class="name">税制メリットの差し引き目安<small id="rTaxBenefitDetail">積立期間の節税総額 − 受取時の税金</small></span>
                 <span class="val" id="rTaxBenefit">約0円</span>
               </div>
@@ -2283,7 +2323,7 @@
               </div>
               <input type="range" id="fIdecoRange" min="0" max="75000" step="1000" value="75000" aria-label="iDeCo月額掛金（スライダー）" />
               <div class="warn" id="fIdecoWarn">iDeCoの掛金が上限を超えています。上限の月75,000円に丸めて計算しています。</div>
-              <p class="hint" id="fIdecoZeroSaving" hidden></p>
+              <p class="hint" id="fIdecoZeroSaving" hidden data-tax-estimate-result></p>
             </div>
 
             <div class="field">
@@ -2323,32 +2363,38 @@
           <section class="panel" aria-label="順算モードの試算結果">
             <p class="note" id="fPeriodPrerequisite" role="status" hidden>積立前の不足額を出すには、ステップ1の受給期間を確認してください。掛金と節税の試算には影響しません。</p>
             <div class="hero-result">
-              <p class="hero-label">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>） <a class="result-input-jump" href="#fIncome">自分の所得を入力する</a></p>
-              <p class="hero-num">約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
-              <p class="hero-sub">
+              <p class="hero-label" id="fTaxConfirmHeading" tabindex="-1">節税の目安（年額・所得税＋住民税／<span id="fTaxPremise">仮の所得600万円の場合</span>） <a class="result-input-jump" href="#fIncome">自分の所得を入力する</a></p>
+              <div class="tax-estimate-gate" data-tax-estimate-gate>
+                <p id="fTaxEstimateNotice">節税額は一般的な試算の目安です。個別の税額や加入の判断は、税理士に確認してください</p>
+                <label><input type="checkbox" autocomplete="off" data-tax-estimate-check="fTaxConfirmHeading" aria-describedby="fTaxEstimateNotice" /> 確認して節税の目安を表示する</label>
+                <p class="note">この確認だけ、このブラウザーに記録します。試算の入力内容は保存しません。</p>
+              </div>
+              <p class="note" data-tax-estimate-session role="status" hidden>確認はこのページを開いている間だけ有効です。</p>
+              <p class="hero-num" data-tax-estimate-result>約<span id="fTotalSaving">470,499</span><span class="yen">円</span></p>
+              <p class="hero-sub" data-tax-estimate-result>
                 掛金分の節税は<span id="fYearsLabel1">25</span>年間で、累計約<b id="fCumulativeSaving">—</b>円です（65歳までの試算）。
               </p>
-              <p class="note" id="fEarlySavingsPeriod" hidden></p>
+              <p class="note" id="fEarlySavingsPeriod" hidden data-tax-estimate-result></p>
             </div>
 
             <div class="rows">
-              <div class="row" id="fTaxBlueRow" hidden>
+              <div class="row" id="fTaxBlueRow" hidden data-tax-estimate-result>
                 <span class="name">うち青色申告特別控除による分</span>
                 <span class="val">約<span id="fTaxBlue">0</span>円</span>
               </div>
-              <div class="row" id="fTaxContribRow" hidden>
+              <div class="row" id="fTaxContribRow" hidden data-tax-estimate-result>
                 <span class="name">うち掛金の所得控除による分</span>
                 <span class="val">約<span id="fTaxContrib">0</span>円</span>
               </div>
-              <div class="row" id="fTaxSpouseRow" hidden>
+              <div class="row" id="fTaxSpouseRow" hidden data-tax-estimate-result>
                 <span class="name">うち配偶者分の節税<small id="fTaxSpouseHint"></small></span>
                 <span class="val">約<span id="fTaxSpouse">0</span>円</span>
               </div>
-              <div class="row">
+              <div class="row" data-tax-estimate-result>
                 <span class="name">所得税の軽減額の目安<small>復興特別所得税・防衛特別所得税の合計2.1%を含む</small></span>
                 <span class="val">約<span id="fIncomeTaxSaving">296,499</span>円</span>
               </div>
-              <div class="row">
+              <div class="row" data-tax-estimate-result>
                 <span class="name">住民税の軽減額の目安<small>所得割の標準税率（市区町村民税6%・都道府県民税4%、合計10%）で概算。実際の税率は自治体によって異なります。</small></span>
                 <span class="val">約<span id="fResidentTaxSaving">174,000</span>円</span>
               </div>
@@ -2417,7 +2463,7 @@
       </section>
 
       <!-- ===== detail ===== -->
-      <details class="panel below" id="taxCalculationDetails">
+      <details class="panel below" id="taxCalculationDetails" data-tax-estimate-result>
         <summary>計算の内訳を見る</summary>
         <div class="detail-body">
           <p class="note" style="margin:0 0 8px" id="dIntro">いま表示中のモードの入力条件で計算した、税額の内訳です。</p>
@@ -3906,6 +3952,12 @@
                 : m.attr === "cat3" ? "第3号被保険者本人の社会保険料控除は0円です。"
                   : "社会保険料控除は給与収入の約15.4%で概算しています。")) + spousePart;
         }
+        function addTaxEstimateResult(parent, amountText) {
+          var span = document.createElement("span");
+          span.setAttribute("data-tax-estimate-result", "");
+          span.textContent = amountText;
+          parent.appendChild(span);
+        }
         function filingDeduction() {
           if (state.filing === "blue75" && state.taxYear === 2027) return 750000;
           if (state.filing === "blue55" && state.taxYear === 2026) return 550000;
@@ -4267,7 +4319,7 @@
             + (model.hasOutside ? (showOutsideInBudget ? "" : "枠外で積み立てる分も含みます。")
               : "この条件では、制度の枠外に回る積立はありません。");
           var tax = Number.isSafeInteger(Math.round(model.tax)) && model.tax >= 0
-            ? '<p class="annual-tax">掛金で減る税金の累計（別枠）：約'+annualYen(model.tax)+'。積立額には足していません。</p>' : '';
+            ? '<p class="annual-tax" data-tax-estimate-result>掛金で減る税金の累計（別枠）：約'+annualYen(model.tax)+'。積立額には足していません。</p>' : '';
           var projectionLabel = model.earlyIdecoReference ? "65歳時点の参考額（iDeCoの受取開始は未反映）：" : "65歳までに貯まる見込み：";
           var statusLabel = model.earlyIdecoReference ? "参考（受け取るときの税金を引く前）：" : "受け取るときの税金を引く前：";
           record(summary,'<p><strong>'+projectionLabel+'約'+annualYen(model.projected)+'</strong><br />年金でまかないきれない目標：約'
@@ -5470,8 +5522,9 @@
               add("NISA", x.nisa, noDeduction);
               add("枠外の積立", x.outside, noDeduction);
             }
-            note.textContent = "年間の所得控除：" + fmt(x.deduction) + "円。掛金・保険料による節税の目安：年" + fmt(x.saving) + "円。"
+            note.textContent = "年間の所得控除：" + fmt(x.deduction) + "円。"
               + (x.kikin > x.budget ? " 設定済みの国民年金基金・付加保険料が積立予算を超えています。" : "");
+            addTaxEstimateResult(note, "掛金・保険料による節税の目安：年" + fmt(x.saving) + "円。");
           }
 
           animateNum($("rTaxTotal"), tb.total);
@@ -5489,9 +5542,13 @@
           var spouseExplain = tb.spouseContribution > 0
             ? "配偶者分の掛金控除 年" + fmt(tb.spouseContribution) + "円は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算し、配偶者分の節税は約" + fmt(tb.spouseContrib) + "円です" + (state.spouseIncome <= 0 ? "（配偶者の所得が0円のため0円です。配偶者の所得を入れると反映します）" : "") + "。本人分と合わせた節税の合計は約" + fmt(tb.total) + "円です。"
             : "";
-          $("rIncomeExplain").textContent = (state.attribute === "self"
+          var incomeExplain = (state.attribute === "self"
             ? "いまの数字：事業所得 " + fmt(income) + "円 − " + filingLabel() + " ＝ " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "（合計所得）") + "。ここから国民年金保険料 " + fmt(tm.social) + (tm.socialFromInput ? "円（入力額）" : "円") + "と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がり、青色申告特別控除による分と合わせた本人分の節税は約" + fmt(tb.blue + tb.ownContrib) + "円です。申告の種類を変えると合計所得が変わり、節税額も動きます。"
             : "いまの数字：給与収入 " + fmt(income) + "円 − 給与所得控除 " + fmt(tm.salaryDed) + "円 ＝ 給与所得 " + fmt(tm.total - (tm.misc || 0)) + "円" + (tm.misc > 0 ? " ＋ その他の所得 " + fmt(tm.misc) + "円 ＝ 合計所得 " + fmt(tm.total) + "円" : "") + "。ここから" + (tm.socialFromInput ? "入力した社会保険料" : tm.attr === "cat3" ? "社会保険料" : "社会保険料の概算") + " " + fmt(tm.social) + "円と基礎控除を引いた課税所得 " + fmt(tm.t1.itaxable) + "円に税率がかかります。本人分の掛金の所得控除 " + fmt(tb.ownContribution) + "円で、所得税・住民税あわせて約" + fmt(tm.itSaving + tm.rtSaving) + "円下がる計算です。") + spouseExplain;
+          var incomeNote = $("rIncomeExplain");
+          var incomeTaxClause = incomeExplain.indexOf("本人分の掛金の所得控除 ");
+          incomeNote.textContent = incomeTaxClause < 0 ? "" : incomeExplain.slice(0, incomeTaxClause);
+          addTaxEstimateResult(incomeNote, incomeTaxClause < 0 ? incomeExplain : incomeExplain.slice(incomeTaxClause));
           animateNum($("rTaxIncome"), tb.totalIt);
           animateNum($("rTaxResident"), tb.totalRt);
           animateNum($("rDeduction"), deductionAnnual);
@@ -5872,11 +5929,21 @@
           animateNum($("fTaxSpouse"), tb.spouseContrib);
           $("fTaxSpouseHint").textContent = spouseSavingHint(tb);
           var fTaxNote = $("fTaxNote");
-          if (fTaxNote) fTaxNote.textContent = tb.spouseContribution > 0
+          if (fTaxNote) {
+            var forwardTaxDescription = tb.spouseContribution > 0
             ? "配偶者分の掛金（年" + fmt(tb.spouseContribution) + "円）は配偶者の所得" + fmt(state.spouseIncome) + "円で別に計算しています。" + (state.spouseIncome <= 0 ? "配偶者の所得が0円のため、配偶者分の節税は0円です。配偶者の所得を入れると反映します。" : "") + (spouseTaxAttr() === "self" ? "青色申告特別控除は本人分にだけ適用し、配偶者分には適用しません。" : "")
             : "";
-          if (fTaxNote && state.attribute === "self") fTaxNote.textContent += NHI_CONTRIBUTION_NOTE;
-          if (fTaxNote && usesMatching()) fTaxNote.textContent += " " + matchingHint();
+            var spouseZeroTaxSentence = "配偶者の所得が0円のため、配偶者分の節税は0円です。";
+            var spouseZeroIndex = forwardTaxDescription.indexOf(spouseZeroTaxSentence);
+            fTaxNote.textContent = spouseZeroIndex < 0 ? forwardTaxDescription
+              : forwardTaxDescription.slice(0, spouseZeroIndex);
+            if (spouseZeroIndex >= 0) {
+              addTaxEstimateResult(fTaxNote, spouseZeroTaxSentence);
+              fTaxNote.appendChild(document.createTextNode(forwardTaxDescription.slice(spouseZeroIndex + spouseZeroTaxSentence.length)));
+            }
+            if (state.attribute === "self") fTaxNote.appendChild(document.createTextNode(NHI_CONTRIBUTION_NOTE));
+            if (usesMatching()) fTaxNote.appendChild(document.createTextNode(" " + matchingHint()));
+          }
           accentMatchingReasons("f");
           $("fYearsLabel1").textContent = years;
           var hasNationalPensionInput = state.ownNationalPensionPremium != null || state.spouseNationalPensionPremium != null;
@@ -5888,7 +5955,8 @@
           if (futureFifthYears) {
             var futureTax = householdTaxBreakdown(fIdecoSplit.own + fSmallSplit.own - reducedIdeco, fIdecoSplit.spouse + fSmallSplit.spouse, income, 0, true, true);
             cumulativeSaving += futureTax.contrib * futureFifthYears;
-            forwardFifthDetail.textContent = "60歳以降は本人の基金・付加保険料が終了し、iDeCo等の掛金は月" + fmt(ideco + small - reducedIdeco) + "円、掛金分の節税は年約" + fmt(futureTax.contrib) + "円です。";
+            forwardFifthDetail.textContent = "60歳以降は本人の基金・付加保険料が終了し、iDeCo等の掛金は月" + fmt(ideco + small - reducedIdeco) + "円です。";
+            addTaxEstimateResult(forwardFifthDetail, "掛金分の節税は年約" + fmt(futureTax.contrib) + "円です。");
           }
           if (pensionStopMonths) {
             var afterPensionTax = householdTaxBreakdown(0, 0, income, 0, true, true);
@@ -6680,7 +6748,7 @@
           <div class="ms-item" id="msMonthlyCell"><span class="ms-label" id="msMonthlyLabel">老後に向けた必要月額</span><span class="ms-val" id="msMonthly">—</span></div>
           <div class="ms-item" id="msGapCell"><span class="ms-label" id="msGapLabel">老後の目標額との差</span><span class="ms-val" id="msGap">—</span><span class="ms-goal-stamp" id="msGoalStamp" hidden>試算では目標に到達</span></div>
           <div class="ms-item" id="msTargetCell"><span class="ms-label" id="msTargetLabel">老後の目標額</span><span class="ms-val" id="msTarget">—</span></div>
-          <div class="ms-item" id="msTaxCell"><span class="ms-label">65歳までの掛金分の節税</span><span class="ms-val" id="msTax">—</span></div>
+          <div class="ms-item" id="msTaxCell" data-tax-estimate-result><span class="ms-label">65歳までの掛金分の節税</span><span class="ms-val" id="msTax">—</span></div>
           <div class="ms-item" id="msOwnCell"><span class="ms-label" id="msOwnLabel">老後に備える額</span><span class="ms-val" id="msOwn">—</span></div>
           <div class="ms-item" id="msActualCell"><span class="ms-label">毎月の積立額（設定）</span><span class="ms-val" id="msActual">—</span></div>
         </div>
@@ -6949,12 +7017,25 @@
             if (!v) return '';
             return '<tr' + (hero ? ' class="hero"' : '') + '><td>' + name + '</td><td class="v">' + v + '</td></tr>';
           }
+          function taxResultRow(name, value, hero) {
+            return row(name, value, hero).replace(/^<tr/, '<tr data-tax-estimate-result');
+          }
+          function forwardTaxResultRow(label, value) {
+            return taxResultRow(escapedPrintText(label), escapedPrintText(value));
+          }
           function isForwardPrint() {
             var panel = document.getElementById('modeForward');
             return !!panel && !panel.hidden;
           }
           function escapedPrintText(s) {
             return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          }
+          function taxDetailText(id) {
+            var source = document.getElementById(id);
+            if (!source || window.nenkinTaxEstimateConfirmed()) return txt(id);
+            var copy = source.cloneNode(true);
+            copy.querySelectorAll('[data-tax-estimate-result]').forEach(function (amount) { amount.remove(); });
+            return copy.textContent.trim();
           }
           function forwardRow(label, value) {
             return row(escapedPrintText(label), escapedPrintText(value));
@@ -6972,8 +7053,8 @@
             var html = '<div class="ps-head"><div class="ps-brand">くらしの制度メモ</div><h2>' + label + '</h2>'
               + '<div class="ps-date">作成日：' + date + '　／　https://clacseido.github.io/nenkin-sim/</div></div>';
             html += '<div class="ps-kpi"><div><span>節税前の月額</span><b>' + escapedPrintText(txt('fMonthlyTotal'))
-              + '</b></div><div><span>節税の目安（年額）</span><b>' + escapedPrintText(forwardYen('fTotalSaving', true))
-              + '</b></div><div><span>掛金分の節税（65歳まで）</span><b>' + escapedPrintText(forwardYen('fCumulativeSaving', true)) + '</b></div></div>';
+              + '</b></div><div data-tax-estimate-result><span>節税の目安（年額）</span><b>' + escapedPrintText(forwardYen('fTotalSaving', true))
+              + '</b></div><div data-tax-estimate-result><span>掛金分の節税（65歳まで）</span><b>' + escapedPrintText(forwardYen('fCumulativeSaving', true)) + '</b></div></div>';
             html += '<div class="ps-sec"><h3>試算の前提</h3><table>'
               + forwardRow('世帯タイプ', checkedLabel('estHousehold'))
               + forwardRow('積み立てる期間', txt('fPeriodLabel'))
@@ -6981,11 +7062,11 @@
               + forwardRow('掛金の合計（年額）', forwardYen('fYearlyTotal'))
               + '</table></div>';
             html += '<div class="ps-sec"><h3>節税の内訳（年額）</h3><table>'
-              + forwardRow('所得税', forwardYen('fIncomeTaxSaving', true))
-              + forwardRow('住民税（標準税率で概算）', forwardYen('fResidentTaxSaving', true))
-              + (forwardVisible('fTaxBlueRow') ? forwardRow('青色申告による分', forwardYen('fTaxBlue', true)) : '')
-              + (forwardVisible('fTaxContribRow') ? forwardRow('掛金による分', forwardYen('fTaxContrib', true)) : '')
-              + (forwardVisible('fTaxSpouseRow') ? forwardRow('うち配偶者の掛金による分', forwardYen('fTaxSpouse', true)) : '')
+              + forwardTaxResultRow('所得税', forwardYen('fIncomeTaxSaving', true))
+              + forwardTaxResultRow('住民税（標準税率で概算）', forwardYen('fResidentTaxSaving', true))
+              + (forwardVisible('fTaxBlueRow') ? forwardTaxResultRow('青色申告による分', forwardYen('fTaxBlue', true)) : '')
+              + (forwardVisible('fTaxContribRow') ? forwardTaxResultRow('掛金による分', forwardYen('fTaxContrib', true)) : '')
+              + (forwardVisible('fTaxSpouseRow') ? forwardTaxResultRow('うち配偶者の掛金による分', forwardYen('fTaxSpouse', true)) : '')
               + forwardRow('税金の計算で所得から引く年額（所得控除額）', forwardYen('fDeductionTotal'))
               + '</table></div>';
             html += '<div class="ps-sec"><h3>65歳までの積立元本</h3><table>'
@@ -6999,7 +7080,9 @@
                 return forwardRow('年' + rate + '%', txt('fv' + rate) + '（元本との差 ' + txt('fv' + rate + 'gain') + '）');
               }).join('') + '</table></div>';
             ['fTaxEstimateScope', 'fContributionTaxBasis', 'fPaymentBasis', 'fMatchingTotalNote', 'fFifthDetail', 'fIdecoZeroSaving', 'fTaxNote'].forEach(function (id) {
-              if (forwardVisible(id) && txt(id)) html += '<p class="ps-note">' + escapedPrintText(txt(id)) + '</p>';
+              if (!forwardVisible(id) || (id === 'fIdecoZeroSaving' && !window.nenkinTaxEstimateConfirmed())) return;
+              var note = /^(fFifthDetail|fTaxNote)$/.test(id) ? taxDetailText(id) : txt(id);
+              if (note) html += '<p class="ps-note">' + escapedPrintText(note) + '</p>';
             });
             html += '<p class="ps-note">65歳までの節税額には、青色申告による分を含みません。運用例は入力した手数料を差し引いて月複利で試算し、運用成果を保証しません。</p>';
             return html;
@@ -7056,7 +7139,7 @@
             var estimate = window.__estLast;
             var shortfallText = txt('rShortfall');
             var shortfallKpi = shortfallText === '目標額を確認' ? shortfallText : (shortfallText === '0' ? '0円' : '約' + shortfallText + '円');
-            html += '<div class="ps-kpi"><div><span>積立前の老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
+            html += '<div class="ps-kpi"><div><span>積立前の老後の不足額</span><b>' + shortfallKpi + '</b></div><div><span>必要月額</span><b>月' + txt('rMonthlyTotal') + '円</b></div><div data-tax-estimate-result><span>年間の節税額</span><b>約' + txt('rTaxTotal') + '円</b></div></div>';
             var annualSummary = document.getElementById('rAnnualSummary');
              var annualChart = document.getElementById('rAnnualChart');
              if (annualSummary && annualChart && annualSummary.dataset.annualMarkup) {
@@ -7123,15 +7206,15 @@
               + row('うち 小規模企業共済', txt('rAllocSmall') && txt('rAllocSmall') !== '0' ? '月' + txt('rAllocSmall') + '円' + (txt('rSmallAsset') ? '／' + txt('rSmallAsset') : '') : '')
               + row('うち NISA', txt('rAllocNisa') && txt('rAllocNisa') !== '0' ? '月' + txt('rAllocNisa') + '円' + (txt('rNisaAsset') ? '／' + txt('rNisaAsset') : '') : '')
               + row('うち 制度の枠では埋めきれない分', txt('rAllocOut') && txt('rAllocOut') !== '0' ? '月' + txt('rAllocOut') + '円' + (txt('rOutAsset') ? '／' + txt('rOutAsset') : '') : '')
-              + row('年間の節税額の目安', txt('rTaxTotal') ? txt('rTaxTotal') + '円' : '')
-              + row('うち 青色申告特別控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxBlue') + '円' : '')
-              + row('うち 掛金の所得控除による分', contributionSaving && contributionSaving !== '0' ? contributionSaving + '円' : '')
-              + row('うち 配偶者分の節税', spouseTaxRow && !spouseTaxRow.hidden && txt('rTaxSpouse') ? txt('rTaxSpouse') + '円' + (txt('rTaxSpouseHint') ? '（' + txt('rTaxSpouseHint') + '）' : '') : '')
-              + row('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
-              + row('うち 住民税分（所得割の標準税率で概算）', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
+              + taxResultRow('年間の節税額の目安', txt('rTaxTotal') ? txt('rTaxTotal') + '円' : '')
+              + taxResultRow('うち 青色申告特別控除による分', txt('rTaxBlue') && txt('rTaxBlue') !== '0' ? txt('rTaxBlue') + '円' : '')
+              + taxResultRow('うち 掛金の所得控除による分', contributionSaving && contributionSaving !== '0' ? contributionSaving + '円' : '')
+              + taxResultRow('うち 配偶者分の節税', spouseTaxRow && !spouseTaxRow.hidden && txt('rTaxSpouse') ? txt('rTaxSpouse') + '円' + (txt('rTaxSpouseHint') ? '（' + txt('rTaxSpouseHint') + '）' : '') : '')
+              + taxResultRow('うち 所得税分', txt('rTaxIncome') ? txt('rTaxIncome') + '円' : '')
+              + taxResultRow('うち 住民税分（所得割の標準税率で概算）', txt('rTaxResident') ? txt('rTaxResident') + '円' : '')
               + row('所得控除の対象になる掛金（年額）', txt('rDeduction') && txt('rDeduction') !== '0' ? txt('rDeduction') + '円' : '')
               + row('節税を引く前の月額', txt('rMonthlyPayment') ? escapedPrintText(txt('rMonthlyPayment') + '（' + txt('rMonthlyPaymentBasis') + '）') : '')
-              + row('節税を月割りで引いた負担の目安', txt('rNetMonthly') ? '月' + txt('rNetMonthly') + '円' : '')
+              + taxResultRow('節税を月割りで引いた負担の目安', txt('rNetMonthly') ? '月' + txt('rNetMonthly') + '円' : '')
               + '</table>'
               + ['rTaxEstimateScope', 'rContributionTaxBasis', 'rMonthlyNetBasis'].map(function (id) {
                 return txt(id) ? '<p class="ps-note">' + escapedPrintText(txt(id)) + '</p>' : '';
@@ -7147,7 +7230,7 @@
               + row('上限を超えた分を毎月積み立てたときの金額（65歳時点）', txt('rSavingsNeeded') && txt('rSavingsNeeded') !== '0' ? '約' + txt('rSavingsNeeded') + '円' : '')
               + row('受取時の税金の目安', txt('rExitTax'))
               + (txt('rProjectedNetBasis').indexOf('控除なしで仮に試算') === 0 ? row('配偶者の一時金の前提','退職所得控除0円と仮定。夫婦合計にもこの仮定を使用。') : '')
-              + row('税制メリットの差し引き目安', txt('rTaxBenefit') + '（' + txt('rTaxBenefitDetail') + '）')
+              + taxResultRow('税制メリットの差し引き目安', txt('rTaxBenefit') + '（' + txt('rTaxBenefitDetail') + '）')
               + row('積立と残高の手取り見込み', txt('rProjectedNet'))
               + row('iDeCo手取りの対象期間', txt('rEarlyIdecoNetBasis'))
               + row('老後の目標との差（税引き後）', txt('rNetGap'))
@@ -7211,7 +7294,7 @@
             html += '<div class="ps-sec"><h3>計算の詳細</h3><div class="ps-advice">'
               + '<p>' + txt('rPremiseSummary') + '</p>'
               + '<p>' + txt('rStartAgeNote') + '</p>'
-              + '<p>' + txt('rIncomeExplain') + '</p>'
+              + '<p>' + taxDetailText('rIncomeExplain') + '</p>'
               + '<p>' + txt('rProjectedDetail') + '</p>'
               + '<p>' + txt('rExitDetail') + '</p>'
               + '<p>' + txt('rAllocNote') + '</p></div></div>';
@@ -7229,6 +7312,9 @@
           function writePrintSheet(html) {
             var sheet = document.getElementById('printSheet');
             sheet.innerHTML = html;
+            if (!window.nenkinTaxEstimateConfirmed()) {
+              sheet.querySelectorAll('[data-tax-estimate-result]').forEach(function (result) { result.remove(); });
+            }
             // なるべく2ページに収まるよう縮小率を自動調整する（A4・余白8mmの1ページ分は約1060px）
             sheet.style.zoom = '1';
             sheet.style.display = 'block';
@@ -7678,6 +7764,7 @@
           return stamp ? JSON.parse(stamp) : null;
         }
         function taxChangeNote(scheme, before, after) {
+          if (!window.nenkinTaxEstimateConfirmed()) return '';
           if (!before || !after || before[0] === after[0]) return '';
           var index = scheme === 'iDeCo' ? 1 : 2;
           var changed = before[index] !== after[index] ?
@@ -7798,6 +7885,7 @@
           spousePay:['配偶者の解約手当金（税引前）',''], spouseTax:['配偶者の解約で増える税金',''], spouseNet:['配偶者の解約手取り','']
         };
         function compareMoney(metric, before, after) {
+          if (!window.nenkinTaxEstimateConfirmed() && /^(?:saving|blue|taxAll|cumulative)$/.test(metric)) return '';
           var label = moneyLabels[metric], a = before[metric], b = after[metric];
           if (!label || !Number.isFinite(b)) return Number.isFinite(a) && label ? label[0]+'：試算できません。' : '';
           a = Number.isFinite(a) ? Math.round(a) : null;
@@ -7813,6 +7901,7 @@
           return label[0]+'：'+(a === null ? '' : label[1]+changeMoney(a)+beforeBasis+' → ')+label[1]+changeMoney(b)+afterBasis+'。';
         }
         function idecoGuidance(x) {
+          if (!window.nenkinTaxEstimateConfirmed()) return '';
           if (!(x.ideco > 0) || !Number.isFinite(x.idecoSaving)) return '';
           if (x.idecoSaving === 0) {
             var copy = document.getElementById('idecoZeroSavingCopy');
@@ -7937,7 +8026,8 @@
           if ((/^Ideco(?:Use|Limit)?$/.test(info.moneyKey) || (after.idecoSaving === 0 && before.idecoSaving !== 0))
               && Number.isFinite(after.idecoSaving) && after.ideco > 0
               && (before.ideco !== after.ideco || before.idecoSaving !== after.idecoSaving)) {
-            changes.unshift(idecoGuidance(after));
+            var idecoNote = idecoGuidance(after);
+            if (idecoNote) changes.unshift(idecoNote);
           }
           var nisaText = '';
           var inputText = typeof info.target?.value === 'string' ? info.target.value.trim().normalize('NFKC').replace(/,/g, '') : null;
