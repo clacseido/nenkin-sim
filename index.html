@@ -4184,14 +4184,37 @@
             + (rest ? rest.toLocaleString("ja-JP") : "") + "円";
         }
 
-        function annualChartSVG(points, goal, age, ticks) {
-          var width = 480, height = 147, left = 16, bottom = 124, h = 111, pad = 16;
-          var top = Math.max(1, goal, ...points.map(function (p) { return p.amount; }));
-          var slot = (width - left - pad) / points.length;
+        function annualChartScale(points, goal) {
+          var largest = Math.max(goal, ...points.map(function (p) { return p.amount; }));
+          var ideal = Math.max(1, largest / 5);
+          var power = Math.pow(10, Math.floor(Math.log10(ideal)));
+          var step = [1,2,2.5,5,10].map(function (n) { return Math.ceil(n*power); })
+            .find(function (n) { return n >= ideal; }) || Math.ceil(10*power);
+          var count = Math.max(2, Math.ceil(largest/step));
+          // The mobile middle tick uses the same ceiling and never displays a fractional yen.
+          if (step % 2 && count % 2) count += 1;
+          var divisor = largest < 10000 ? 1 : largest >= 1e12 ? 1e12 : largest >= 1e10 ? 1e8 : 1e4;
+          var unit = divisor === 1 ? "円" : divisor === 1e12 ? "兆円" : divisor === 1e8 ? "億円" : "万円";
+          return {step:step,count:count,top:step*count,divisor:divisor,label:"積立見込み（"+unit+"）"};
+        }
+
+        function annualChartSVG(points, goal, age, ticks, scale, compact) {
+          var width = compact ? 300 : 480, height = 170, bottom = 145, h = 114, right = width - 16;
+          var values = compact ? [0,scale.top/2,scale.top]
+            : Array.from({length:scale.count+1}, function (_,i) { return i*scale.step; });
+          var labels = values.map(function (n) { return (n/scale.divisor).toLocaleString("ja-JP"); });
+          var left = Math.max(32, Math.max(...labels.map(function (label) { return label.length; }))*8.5+12);
+          var slot = (right - left) / points.length;
           var rectW = Math.max(3, Math.min(24, slot * .7));
-          var y = function (n) { return (bottom - h*n/top).toFixed(2); };
-          var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 147"><rect width="480" height="147" fill="#fff"/>'
-            + '<line x1="16" y1="124" x2="464" y2="124" stroke="#49534c"/>';
+          var y = function (n) { return (bottom - h*n/scale.top).toFixed(2); };
+          var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'"><rect width="'+width+'" height="'+height+'" fill="#fff"/>'
+            + '<text x="3" y="15" fill="#34463c" font-size="14" font-family="sans-serif">'+scale.label+'</text>'
+            + values.map(function (n,i) {
+              var py = y(n);
+              return '<line x1="'+(left-3)+'" y1="'+py+'" x2="'+right+'" y2="'+py+'" stroke="'+(n===0?'#49534c':'#ccd5cc')+'"/>'
+                + '<text x="'+(left-6)+'" y="'+(Number(py)+4)+'" text-anchor="end" fill="#34463c" font-size="14" font-family="sans-serif">'+labels[i]+'</text>';
+            }).join('')
+            + '<line x1="'+left+'" y1="'+y(scale.top)+'" x2="'+left+'" y2="'+bottom+'" stroke="#49534c"/>';
           points.forEach(function (p,i) {
             var x = (left+slot*i+(slot-rectW)/2).toFixed(2);
             var yPos = y(p.amount);
@@ -4200,13 +4223,13 @@
               +'：約'+annualYen(p.amount)+'</title></rect>';
           });
           var goalY = y(goal);
-          svg += '<line x1="16" y1="'+goalY+'" x2="464" y2="'+goalY+'" stroke="#26342a" stroke-width="1.8" stroke-dasharray="5 4"/>'
-            + ticks.map(function (p,i) {
+          var axisTicks = compact && ticks.length>3 ? [ticks[0],ticks[Math.floor(ticks.length/2)],ticks[ticks.length-1]] : ticks;
+          svg += '<line x1="'+left+'" y1="'+goalY+'" x2="'+right+'" y2="'+goalY+'" stroke="#26342a" stroke-width="1.8" stroke-dasharray="5 4"/>'
+            + axisTicks.map(function (p) {
               var x = (left+slot*(points.indexOf(p)+.5)).toFixed(2);
-              var label = p.months === 0 ? age+'歳（今）' : Math.round(age+p.months/12)+'歳';
-              var anchor = i===0 ? 'start' : i===ticks.length-1 ? 'end' : 'middle';
-              return '<line x1="'+x+'" y1="124" x2="'+x+'" y2="128" stroke="#49534c"/>'
-                + '<text x="'+x+'" y="143" text-anchor="'+anchor+'" font-size="13" font-family="sans-serif">'+label+'</text>';
+              var label = (p.months === 0 ? age : Math.round(age+p.months/12))+'歳';
+              return '<line x1="'+x+'" y1="'+bottom+'" x2="'+x+'" y2="'+(bottom+4)+'" stroke="#49534c"/>'
+                + '<text x="'+x+'" y="165" text-anchor="middle" font-size="13" font-family="sans-serif">'+label+'</text>';
             }).join('')+'</svg>';
           return svg;
         }
@@ -4261,9 +4284,12 @@
             var label = p.months === 0 ? model.age+'歳（今）' : Math.round(model.age+p.months/12)+'歳';
             return '<div><dt>'+label+'</dt><dd>約'+annualYen(p.amount)+'</dd></div>';
           }).join('')+'</dl>';
-          var figure = '<figure class="annual-figure"><img width="480" height="147" alt="'+caption
-            +'" src="data:image/svg+xml,'+encodeURIComponent(annualChartSVG(points,goal,model.age,ticks))
-            +'" /><figcaption>'+caption+' 年金とステップ1の貯蓄・退職金は、棒に足していません。'
+          var scale = annualChartScale(points, goal);
+          var figure = '<figure class="annual-figure"><picture><source media="screen and (max-width: 879px)" width="300" height="170" srcset="data:image/svg+xml,'
+            +encodeURIComponent(annualChartSVG(points,goal,model.age,ticks,scale,true))
+            +'" /><img width="480" height="170" alt="'+scale.label+'。'+caption
+            +'" src="data:image/svg+xml,'+encodeURIComponent(annualChartSVG(points,goal,model.age,ticks,scale,false))
+            +'" /></picture><figcaption>'+caption+' 年金とステップ1の貯蓄・退職金は、棒に足していません。'
             +(model.couple?' 夫婦が別々の年齢で年金をもらう簡易比較は別の試算です。':'')
             +'</figcaption>'+amounts+'</figure>';
           record(chart,figure);
