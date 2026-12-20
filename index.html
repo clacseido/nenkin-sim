@@ -4255,7 +4255,7 @@
             record(chart,'<p class="annual-chart-note">'+noChart+'</p>');
             record(mobileChart,""); mobile.hidden = true; return;
           }
-          var caption = "棒：今から65歳までの積立と残高。破線：年金でまかなえない目標。";
+          var caption = "棒：今から65歳までの積立と残高。破線：年金でまかなえない目標額（"+(goal === 0 ? "0円" : "約"+annualYen(goal))+"）。";
           var ticks = annualMilestones(points, model.age);
           var amounts = '<dl class="annual-milestones" aria-label="主な年齢で貯まる金額の目安">'+ticks.map(function (p) {
             var label = p.months === 0 ? model.age+'歳（今）' : Math.round(model.age+p.months/12)+'歳';
