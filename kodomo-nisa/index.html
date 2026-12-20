@@ -325,10 +325,27 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
       </details>
       <p id="milestoneLead" class="result-lead"></p>
       <div id="milestoneCards" class="cards"></div>
+      <p class="hint">基本の試算は、教育費が値上がりしない場合（年0％）です。</p>
+      <label class="check" for="compareInflation"><input id="compareInflation" type="checkbox" aria-controls="schoolInflation singleInflation"><span>物価が年2％上がる場合も比べる</span></label>
+      <p class="hint">年2％は<a href="https://www.boj.or.jp/mopo/outline/target.htm" rel="noreferrer">日銀の物価安定の目標</a>を参考にした仮定です。教育費の予測ではありません。支払う月までの値上がりを加えます。預金の利息とこどもNISAの試算は変わりません。</p>
+      <p id="schoolInflation" class="detail" aria-live="polite" hidden></p>
+      <details id="inflationHistory">
+        <summary>過去10年の学費・家賃・食料の値動き</summary>
+        <p class="hint">2015年から2025年の全国平均を年率に換算した実績です。試算には使いません。</p>
+        <ul class="milestone-years">
+          <li>大学授業料（国立）：年 −0.59％</li>
+          <li>大学授業料（私立）：年 ＋0.09％</li>
+          <li>民営家賃：年 −0.01％</li>
+          <li>食料：年 ＋2.89％</li>
+        </ul>
+        <p class="hint">出典：<a href="https://www.e-stat.go.jp/stat-search/files?stat_infid=000040482831" rel="noreferrer">総務省「消費者物価指数」全国・年平均（2025年基準）</a>。家賃は全国の民営家賃で、進学先で新たに借りる物件の家賃とは異なります。</p>
+        <p class="hint">別の指標では、私立大学の新入生の平均授業料は年 ＋1.09％（約86.8万円→96.8万円）でした。出典：文部科学省「学生納付金等調査」<a href="https://www.mext.go.jp/content/20231226-mxt_sigakujo-000033159_3.pdf#page=1" rel="noreferrer">2015年度</a>・<a href="https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/1412031_00006.htm" rel="noreferrer">2025年度</a>。</p>
+      </details>
       <details id="singleResults">
         <summary id="singleResultTitle">1つの費用を指定した場合の結果</summary>
         <p id="resultsLead" class="result-lead"></p>
         <div id="cards" class="cards"></div>
+        <p id="singleInflation" class="detail" aria-live="polite" hidden></p>
       </details>
       <p id="live" class="only-sr" role="status"></p>
     </section>
@@ -455,7 +472,10 @@ function universityAnnualLiving(schoolType,living){
   if(!["home","dorm","rental"].includes(living.residence))return 0;
   return universityLivingCosts[type][living.residence];
 }
-function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budget,universityLiving=null}){
+function futureCost(amount,now,payment){
+  return Math.round(amount*1.02**(Math.max(0,payment-now)/12));
+}
+function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budget,universityLiving=null,compareInflation=false}){
   const firstSchoolYear=birthYear+(earlyCohort?0:1);
   const stages=[];
   const savingsStart=Math.max(now,start);
@@ -471,7 +491,7 @@ function schoolSavings({birthYear,earlyCohort,choices,now,start,buffer,cash,budg
       if(payment<now)continue;
       const deadline=Math.max(now,payment-buffer);
       const tuition=year===0?first:Math.floor(later/laterYears)+(year<=later%laterYears?1:0);
-      const expense=tuition+annualLiving;
+      const expense=compareInflation?futureCost(tuition+annualLiving,now,payment):tuition+annualLiving;
       const availableMonths=Math.max(0,deadline-savingsStart);
       // Earlier deadlines stay funded even when later deposits would have covered their costs.
       const projected=budget===null?null:cash+budget*availableMonths+cumulativeShortage-total;
@@ -565,7 +585,7 @@ function parse(raw){
   }
   return {issues,input:{goal:goal.value,cash:cash.value??0,cashEntered:cash.kind==="ok",budget:budget.value,need,start,buffer:buffer.value??0,rate:baseRate.value,down:down.value,child,nisaBudget:nisaBudget.value,nisaDate:date}};
 }
-const api={MIN_YEAR,MAX_YEAR,START_NISA,ANNUAL,TOTAL,integer,rate,month,calendarLabel,childDates,buyMonths,availableToWithdraw,growthWeight,fullPlan,schoolSavings,universityAnnualLiving,educationSavings,nisaSavings,parse};
+const api={MIN_YEAR,MAX_YEAR,START_NISA,ANNUAL,TOTAL,integer,rate,month,calendarLabel,childDates,buyMonths,availableToWithdraw,growthWeight,fullPlan,futureCost,schoolSavings,universityAnnualLiving,educationSavings,nisaSavings,parse};
 if(typeof module==="object"&&module.exports)module.exports=api;
 else root.EducationNisa=api;
 })(typeof globalThis==="object"?globalThis:this);
@@ -960,6 +980,16 @@ function readUniversityLiving(){
     +(schoolType==="public"?" 学費は国公立の目安のままです。":"");
   return {selection,place};
 }
+function showInflation(id,text=""){
+  const out=$(id);
+  out.textContent=text;
+  out.hidden=!text;
+}
+function compareAmounts(baseTotal,compareTotal,baseMonthly,compareMonthly){
+  return "年2％の場合：教育費 "+yen(compareTotal)+"（0％との差 "+yen(compareTotal-baseTotal)+"）。"
+    +(compareMonthly===null?"毎月の積立だけでは間に合いません。":"必要な積立は月"+yen(compareMonthly)
+      +(baseMonthly===null?"。":"（0％との差は月 "+yen(compareMonthly-baseMonthly)+"）。"));
+}
 function renderMilestones(x,issues){
   const cards=$("milestoneCards"), lead=$("milestoneLead");
   cards.textContent="";
@@ -979,8 +1009,14 @@ function renderMilestones(x,issues){
   }
   const choices=Array.from(document.querySelectorAll("[data-school-stage]"),field=>field.value);
   const now=jstMonth();
-  const plan=E.schoolSavings({birthYear:y.value,earlyCohort:cohort==="Early",choices,
-    now,start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget,universityLiving});
+  const options={birthYear:y.value,earlyCohort:cohort==="Early",choices,
+    now,start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget,universityLiving};
+  const plan=E.schoolSavings(options);
+  if($("compareInflation").checked&&plan.stages.length){
+    const alt=E.schoolSavings({...options,compareInflation:true});
+    showInflation("schoolInflation",compareAmounts(plan.total,alt.total,plan.monthly,alt.monthly)
+      +(alt.upfront?" 積立だけでは間に合わない分は別途 "+yen(alt.upfront)+"必要です。":""));
+  }
   const firstUniversityApril=(y.value+(cohort==="Early"?18:19))*12+3;
   const currentSchoolApril=Math.floor((now-3)/12)*12+3;
   const partYearLiving=universityLiving&&currentSchoolApril<now
@@ -994,7 +1030,7 @@ function renderMilestones(x,issues){
   }else if(universityLiving){
     setMilestoneLivingNote("これから準備する大学の年度がないため、大学の生活費は含めていません。"+partYearNote);
   }
-  if(!plan.stages.length){lead.textContent="選んだ条件では、これから準備する教育費の節目はありません。";return;}
+  if(!plan.stages.length){showInflation("schoolInflation");lead.textContent="選んだ条件では、これから準備する教育費の節目はありません。";return;}
   lead.textContent="これから必要な教育費の合計"+(includesLiving?"（大学の生活費込み）":"")+"："+yen(plan.total)+"。全期間を同じ額で準備するには月"+yen(plan.monthly)+"。"
     +(plan.upfront?" 積立だけで間に合わない分は、下記の各期限までに別途合計"+yen(plan.upfront)+"が必要です。":"");
   if(x.budget!==null){
@@ -1044,6 +1080,7 @@ function render(focus=false,focusSingle=false){
   showQuickBank("");
   showErrors(eduIssues,focus);
   $("cards").textContent="";$("live").textContent="";
+  showInflation("schoolInflation",$("compareInflation").checked?"上の条件がそろうと、年2％の場合を比べられます。":"");showInflation("singleInflation");
   renderMilestones(x,issues);
   renderNisa(x,issues,assumed);
   if(Object.keys(eduIssues).length){$("resultsLead").textContent="入力を確認すると、試算結果が出ます。";return;}
@@ -1056,6 +1093,12 @@ function render(focus=false,focusSingle=false){
     +" 積立期間は"+months(r.months)+"。"+(x.start<now?" 今月より前の積立は含めません。":"")
     +(x.cashEntered?" すでに用意した預金 "+yen(x.cash)+" を含みます。":" 用意済みの預金は0円とします。");
   $("cards").append(renderBank(r.bank,x));
+  if($("compareInflation").checked){
+    const goal=E.futureCost(x.goal,now,x.need);
+    const alt=E.educationSavings({...x,goal,now});
+    const extra=alt.bank.needed===null?" 支払いに備えて別途 "+yen(Math.max(0,goal-x.cash))+"必要です。":"";
+    showInflation("singleInflation",compareAmounts(x.goal,goal,r.bank.needed,alt.bank.needed)+extra);
+  }
   $("live").textContent="試算を更新しました。";
   if(focus){
     if(focusSingle){
@@ -1079,7 +1122,9 @@ $("planner").addEventListener("submit",e=>{
   submitted=true;
   render(true,focusSingle);
 });
+$("compareInflation").addEventListener("change",()=>render(false));
 function markEditing(){
+  showInflation("schoolInflation");showInflation("singleInflation");
   showQuickBank("");
   $("nisaCards").textContent="";
   $("milestoneCards").textContent="";
@@ -1217,7 +1262,7 @@ $("planner").addEventListener("input",e=>{
 });
 $("planner").addEventListener("reset",()=>{
   submitted=true;
-  setTimeout(()=>{$("ageDetails").open=false;$("educationOptions").open=false;$("nisaOptions").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;$("schoolSettings").open=false;$("singleSettings").open=false;$("singleResults").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="public-univ";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("educationOptions").open=false;$("nisaOptions").open=false;$("goalDetails").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;$("schoolSettings").open=false;$("singleSettings").open=false;$("singleResults").open=false;$("compareInflation").checked=false;$("inflationHistory").open=false;birthSource=null;setNisa(true);$("schoolAuto").checked=true;defaultDates();$("goalPreset").value="public-univ";showGoalSource();syncAllRanges();syncExtras();render(false);},0);
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
 if($("goalPreset").value&&(!presets[$("goalPreset").value]||E.integer($("goal").value,0,sliders.goal[1],true).value!==presets[$("goalPreset").value][0]))$("goalPreset").value="";
