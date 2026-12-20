@@ -789,7 +789,7 @@ function showAge(){
   if($("birthEdgeField").hidden)return;
   $("birthEarlyOption").textContent=m===1?"1日・2日":"1日";
   $("birthLateOption").textContent=m===1?"3日以降":"2日以降";
-  $("birthEdgeHint").textContent=m===1?"こどもNISAの年齢の条件を確認します。誕生日そのものは不要です。":compare?"進学の目安とこどもNISAの年齢の条件を確認します。":"進学の目安を1つに絞りたいときに選びます。";
+  $("birthEdgeHint").textContent=m===1?"こどもNISAで買い付けられる最後の年を判定します。1日・2日生まれは、3日以降生まれより1年早く買付けが終わります。誕生日そのものは不要です。":compare?"進学の目安とこどもNISAの年齢の条件を確認します。":"進学の目安を1つに絞りたいときに選びます。";
 }
 function showErrors(issues,focus){
   const pairs=Object.entries(issues);
