@@ -195,21 +195,24 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </div>
           </div>
           <details class="field field-wide" id="schoolSettings">
-            <summary>進学先を変更する（初期設定は公立・国公立）</summary>
+            <summary>幼稚園〜高校の進学先を変更する（初期設定は公立）</summary>
             <div class="fields detail-dates">
               <div class="field"><label for="schoolStage0">幼稚園</label><select id="schoolStage0" data-school-stage><option value="public">公立</option><option value="private">私立</option><option value="skip">含めない</option></select></div>
               <div class="field"><label for="schoolStage1">小学校</label><select id="schoolStage1" data-school-stage><option value="public">公立</option><option value="private">私立</option><option value="skip">含めない</option></select></div>
               <div class="field"><label for="schoolStage2">中学校</label><select id="schoolStage2" data-school-stage><option value="public">公立</option><option value="private">私立</option><option value="skip">含めない</option></select></div>
               <div class="field"><label for="schoolStage3">高校</label><select id="schoolStage3" data-school-stage><option value="public">公立</option><option value="private">私立</option><option value="skip">含めない</option></select></div>
-              <div class="field"><label for="schoolStage4">大学</label><select id="schoolStage4" data-school-stage><option value="public">国公立</option><option value="private">私立</option><option value="skip">含めない</option></select></div>
             </div>
           </details>
+          <div class="field field-wide">
+            <label for="schoolStage4">大学</label>
+            <select id="schoolStage4" data-school-stage aria-describedby="universityTuitionHint"><option value="national">国立</option><option value="public">公立</option><option value="private">私立</option><option value="skip">含めない</option></select>
+            <small class="hint" id="universityTuitionHint">国立と公立の学費は、共通の「国公立の目安」で試算します。生活費を含める場合は、選んだ大学区分の平均を使います。</small>
+          </div>
           <div class="field field-wide school-field" id="universityLivingOption">
             <label class="check school-auto" for="includeUniversityLiving"><input id="includeUniversityLiving" type="checkbox" aria-describedby="universityLivingHint"><span>大学の生活費も含める（任意）</span></label>
             <small class="hint" id="universityLivingHint">食費・家賃などを、大学の各年度の学費に加えます。住まいの初期設定は自宅です。</small>
             <div id="universityLivingSettings" hidden>
               <div class="fields detail-dates">
-                <div class="field" id="universityLivingTypeField"><label for="universityLivingType">生活費の比較に使う大学区分</label><select id="universityLivingType" aria-describedby="universityLivingHint"><option value="">選んでください</option><option value="national">国立</option><option value="public">公立</option></select></div>
                 <div class="field"><label for="universityResidence">大学に通う間の住まい</label><select id="universityResidence" aria-describedby="universityLivingHint"><option value="home">自宅</option><option value="dorm">学生寮</option><option value="rental">下宿・アパートなど</option></select></div>
               </div>
               <small class="hint" id="universityLivingAmount" role="status"></small>
@@ -957,27 +960,31 @@ function setMilestoneLivingNote(text=""){
   $("milestoneLivingSource").hidden=$("universityLivingOption").hidden;
   note.hidden=!text;
 }
+function universityTuitionType(type){
+  return type==="national"?"public":type;
+}
+function universityTypeLabel(type){
+  return {national:"国立",public:"公立",private:"私立"}[type]||"";
+}
 function readUniversityLiving(){
-  const schoolType=$("schoolStage4").value;
+  const type=$("schoolStage4").value;
   const option=$("universityLivingOption"), settings=$("universityLivingSettings");
-  option.hidden=schoolType==="skip";
+  option.hidden=type==="skip";
   const checked=$("includeUniversityLiving").checked;
   settings.hidden=option.hidden||!checked;
-  $("universityLivingTypeField").hidden=schoolType!=="public";
   if(!checked)return null;
   if(option.hidden)return {reason:"大学を試算に含めていないため、大学の生活費も含めていません。"};
-  const type=schoolType==="private"?"private":$("universityLivingType").value;
   const residence=$("universityResidence").value;
-  const selection={type,residence}, annual=E.universityAnnualLiving(schoolType,selection);
+  const selection={type,residence}, annual=E.universityAnnualLiving(universityTuitionType(type),selection);
   if(!annual){
-    const reason="大学の生活費はまだ含めていません。国立か公立かを選ぶと加えます。";
+    const reason="大学の生活費はまだ含めていません。大学区分と住まいの選択を確認してください。";
     $("universityLivingAmount").textContent=reason;
     return {reason};
   }
-  const schoolLabel=type==="national"?"国立":type==="public"?"公立":"私立";
+  const schoolLabel=universityTypeLabel(type);
   const place=schoolLabel+"・"+$("universityResidence").selectedOptions[0].textContent;
   $("universityLivingAmount").textContent=place+"の生活費：年 "+yen(annual)+"。"
-    +(schoolType==="public"?" 学費は国公立の目安のままです。":"");
+    +(universityTuitionType(type)==="public"?" 学費は国公立の共通の目安です。":"");
   return {selection,place};
 }
 function showInflation(id,text=""){
@@ -1007,7 +1014,8 @@ function renderMilestones(x,issues){
     if(universityLiving)setMilestoneLivingNote("入力を確認するまでは、大学の生活費も試算に反映されません。");
     return;
   }
-  const choices=Array.from(document.querySelectorAll("[data-school-stage]"),field=>field.value);
+  const selectedUniversity=$("schoolStage4").value;
+  const choices=Array.from(document.querySelectorAll("[data-school-stage]"),field=>field.id==="schoolStage4"?universityTuitionType(field.value):field.value);
   const now=jstMonth();
   const options={birthYear:y.value,earlyCohort:cohort==="Early",choices,
     now,start:x.start,buffer:x.buffer,cash:x.cash,budget:x.budget,universityLiving};
@@ -1038,7 +1046,7 @@ function renderMilestones(x,issues){
   }
   for(const {label,type,rows} of plan.stages){
     const card=node("article","card"), first=rows[0], last=rows.at(-1);
-    const schoolType=type==="private"?"私立":label==="大学"?"国公立":"公立";
+    const schoolType=label==="大学"?universityTypeLabel(selectedUniversity):type==="private"?"私立":"公立";
     card.append(node("h3","",label+"（"+schoolType+"）"),
       node("p","amount",E.calendarLabel(first.deadline)+"までに "+yen(first.expense)),
       node("p","detail",first.year+"年目の支払い前に必要な残高。残り"+rows.length+"年分は計"+yen(rows.reduce((sum,row)=>sum+row.expense,0))+"。"),
@@ -1220,7 +1228,7 @@ $("planner").addEventListener("click",e=>{
   if(b){const k=b.dataset.month;changeExtra(k,Number($(k+"Range").value)+Number(b.dataset.step),true);}
 });
 $("editBirthYear").addEventListener("click",()=>{const field=$("birthYear");field.focus();field.select();});
-const universityLivingFields=["includeUniversityLiving","universityLivingType","universityResidence"];
+const universityLivingFields=["includeUniversityLiving","universityResidence"];
 $("planner").addEventListener("change",e=>{
   const key=e.target.id;
   if(key==="depositOnly"){submitted=true;render(false);return;}
