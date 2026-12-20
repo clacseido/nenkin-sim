@@ -5342,10 +5342,19 @@
             + (paidTotal > 0 ? " − " + (growthBalance > 0 ? "現在の残高の65歳時点の見込み" : "現在の残高") + " <b>" + fmt(paidAt65) + "円</b>" : "");
           var san = $("rStartAgeNote");
           if (san) {
-            var be = e.startAge === 60 ? "65歳受給に累計で追いつかれるのは概ね81歳です。繰上げは原則取り消せません。"
-              : e.startAge === 70 ? "65歳受給の累計に追いつくのは概ね82歳です。"
-              : e.startAge === 75 ? "65歳受給の累計に追いつくのは概ね87歳です。"
-              : "";
+            var be = "";
+            if (e.inputsValid && e.startAge !== 65) {
+              if (e.pensionBase <= 0 && e.fukaAnnual <= 0) {
+                be = "公的年金が0円のため、累計受給額の逆転はありません。";
+              } else if (e.startAge === 60) {
+                be = "65歳受給に累計で追いつかれるのは概ね81歳です。";
+              } else if (e.startAge === 70) {
+                be = "65歳受給の累計に追いつくのは概ね82歳です。";
+              } else if (e.startAge === 75) {
+                be = "65歳受給の累計に追いつくのは概ね87歳です。";
+              }
+            }
+            if (e.startAge === 60) be += "繰上げは原則取り消せません。";
             san.textContent = "いまは" + e.startAge + "歳受給（" + (e.adjRate === 0 ? "増減なし" : (e.adjRate > 0 ? "+" : "") + (e.adjRate * 100).toFixed(1) + "%") + "）で計算しています。年金 月" + fmt(e.pensionMonthly) + "円です。" + be;
           }
           document.querySelectorAll("[data-start-age]").forEach(function (btn) {
@@ -7276,13 +7285,18 @@
               var fmtN = function (n) { return Math.round(n).toLocaleString('ja-JP'); };
               html += '<h3>繰上げ・繰下げ受給でどれだけ変わるか</h3><table>'
                 + scen.map(function (sc) {
-                    var diff = own65 - sc.own;
-                    var diffTxt = sc.startAge === 65 ? '基準' : (diff > 0 ? '不足額が約' + fmtN(diff) + '円改善' : '不足額が約' + fmtN(-diff) + '円増加');
+                    var diff = Math.round(own65) - Math.round(sc.own);
+                    var diffTxt = sc.startAge === 65 ? '基準' : diff === 0 ? '変化なし'
+                      : diff > 0 ? '不足額が約' + fmtN(diff) + '円改善' : '不足額が約' + fmtN(-diff) + '円増加';
                     return row(sc.startAge + '歳受給（' + (sc.adjRate === 0 ? '増減なし' : (sc.adjRate > 0 ? '+' : '') + (sc.adjRate * 100).toFixed(1) + '%') + '）',
                       '年金 月' + fmtN(sc.pensionMonthly) + '円／年金でまかなえる額 約' + fmtN(sc.pensionCover) + '円／老後の不足額 約' + fmtN(sc.own) + '円（65歳受給と比べて' + diffTxt + '）');
                   }).join('')
                 + '</table>'
-                + '<div class="ps-advice"><p>繰上げは1か月あたり0.4%減額、繰下げは1か月あたり0.7%増額です。累計受給額で65歳受給に追いつく目安は、60歳繰上げで概ね81歳（繰上げは原則取り消せません）、70歳繰下げで概ね82歳、75歳繰下げで概ね87歳です。繰下げ期間中の生活費（橋渡し）は不足額に入っていないため、その期間の支出は別に用意する必要があります。受給期間と物価上昇率の前提は現在の設定のままです。</p></div>';
+                + '<div class="ps-advice"><p>繰上げは1か月あたり0.4%減額、繰下げは1か月あたり0.7%増額です。'
+                + (est.pensionBase > 0 || est.fukaAnnual > 0
+                  ? '累計受給額で65歳受給に追いつく目安は、60歳繰上げで概ね81歳（繰上げは原則取り消せません）、70歳繰下げで概ね82歳、75歳繰下げで概ね87歳です。'
+                  : '公的年金が0円のため、累計受給額の逆転はありません。')
+                + '繰下げ期間中の生活費（橋渡し）は不足額に入っていないため、その期間の支出は別に用意する必要があります。受給期間と物価上昇率の前提は現在の設定のままです。</p></div>';
             }
             if (adv && !adv.hidden && adv.innerHTML.trim()) {
               html += '<div class="ps-advice">' + adv.innerHTML + '</div>';
