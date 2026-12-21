@@ -1,27 +1,27 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="文章を貼り付けて、読者が迷う箇所や、書き直しで抜けた条件を公開前に確認する無料の体験版。">
-<title>文章の公開前チェック｜敵役レビュー</title>
+<meta name="description" content="作文・記事・レポート・ゲラの推敲と点検に。読者が迷う箇所や、書き直しで変わった条件を確認できます。">
+<title>文章の推敲・点検｜敵役レビュー</title>
 <style>
 :root{color-scheme:light;--ink:#132925;--muted:#4f6560;--paper:#f4f7f3;--line:#cddad3;--accent:#174b3c;--deep:#122f29;--mint:#bdecd1;--warm:#f4d9a5}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.7 system-ui,sans-serif}a{color:var(--accent);text-underline-offset:.22em}button,input,select,textarea{font:inherit;color:inherit}button,input,select,textarea,a{scroll-margin:1rem}:focus-visible{outline:3px solid #2d8365;outline-offset:3px}.wrap{width:min(1100px,calc(100% - 2.4rem));margin-inline:auto}.hero{background:var(--deep);color:#fff;overflow:hidden}.hero-top{padding-block:1.2rem;border-bottom:1px solid #fff3;display:flex;gap:.85rem;flex-wrap:wrap;align-items:center}.brand{font-weight:800;letter-spacing:.08em}.eyebrow{color:var(--mint);font-size:.88rem}.hero-grid{display:grid;grid-template-columns:1.13fr .87fr;gap:clamp(1.5rem,5vw,4.5rem);align-items:center;padding-block:clamp(2.3rem,6vw,5rem)}h1{font-size:clamp(2.1rem,5.35vw,4.45rem);line-height:1.16;letter-spacing:-.055em;margin:.45rem 0 1rem}h1 span{display:block;color:var(--mint)}.lead{max-width:35rem;color:#e1ede7;margin-bottom:1.25rem}.cta{background:var(--mint);color:var(--deep);padding:.62rem .95rem;border-radius:.45rem;display:inline-block;font-weight:800;text-decoration:none}.preview{margin:0;border:1px solid #dce8e2;border-radius:1rem;background:#fff;color:var(--ink);padding:clamp(1.05rem,3vw,1.65rem);box-shadow:0 16px 42px #0003;transform:rotate(-2deg)}.preview small{color:var(--muted);font-weight:750}.preview blockquote{font-size:clamp(1.1rem,2vw,1.4rem);font-weight:750;margin:.6rem 0 1.1rem}.preview mark{background:var(--warm);color:inherit;padding:.1em .25em}.preview figcaption{padding:.65rem .8rem;background:#ecf8f0;border-left:3px solid #50a480;font-size:.95rem}.preview figcaption b{display:block}.section-intro{margin:2rem 0 1rem}.section-intro h2{margin:0}.section-intro p,.hint{color:var(--muted);margin:.25rem 0 .65rem}main{scroll-margin-top:1rem}.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:1.15rem;align-items:start}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.65rem);box-shadow:0 6px 24px #1329250a}h2{font-size:clamp(1.25rem,2.4vw,1.55rem);line-height:1.35;margin:0 0 .6rem}h3{margin:.15rem 0 .35rem;font-size:1.03rem}label,legend{font-weight:730}label:not(.check){display:block}select,textarea,input[type=text]{width:100%;background:#fcfdfb;border:1px solid #94aa9e;border-radius:.45rem;padding:.55rem .7rem;margin:.27rem 0 .45rem}select,button,input[type=text]{min-height:44px}textarea{display:block;min-height:8rem;resize:vertical}textarea[readonly]{min-height:10rem}.mini{padding:.8rem;background:#f0f7f1;border-radius:.55rem;margin:.6rem 0 1rem}.mini p{margin:.25rem 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.8rem 0}.pair>*{min-width:0}.pair select{max-width:100%}fieldset{border:0;padding:0;margin:1rem 0;min-width:0}.checks{display:grid;gap:.35rem;margin-top:.45rem}.check{border:1px solid var(--line);border-radius:.45rem;display:flex;align-items:center;gap:.6rem;padding:.45rem .65rem;min-height:44px;cursor:pointer}.check:has(input:checked){background:#edf8f0;border-color:#85af96}.check input{margin:0;width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}small{font-size:.875rem;color:var(--muted)}.tag{display:inline-block;background:var(--mint);color:var(--deep);font-weight:800;padding:.08rem .45rem;border-radius:.3rem;font-size:.8rem;margin-right:.35rem}.preset,button{font-weight:750;background:#fff;border:1px solid #93ab9e;border-radius:.45rem;padding:.55rem .8rem;cursor:pointer}.preset{width:100%;text-align:left;background:#f0f7f1}.preset[aria-pressed=true]{border:2px solid var(--accent);padding:calc(.55rem - 1px) calc(.8rem - 1px)}.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.55;cursor:default}.actions,.count{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.7rem 0 0}.count{justify-content:space-between}.result{background:#f4f8f5;border:1px solid var(--line);border-radius:.6rem;padding:.7rem .85rem;margin:.5rem 0;overflow-wrap:anywhere}.result p{margin:0;white-space:pre-line}.source{display:block;border-left:3px solid #9ab4a4;padding-left:.5rem;margin:.25rem 0}.group{margin:.9rem 0 1.2rem}.group>h3{border-bottom:1px solid var(--line);padding-bottom:.4rem}.group .result h4{margin:0;font-size:1rem}#state{margin-top:.35rem}footer{padding:1.2rem 0 2.4rem}
 @media(max-width:48rem){.grid,.hero-grid{grid-template-columns:1fr}.preview{transform:none}.hero-grid{gap:1.4rem}.section-intro{margin-top:1.4rem}}@media(max-width:25rem){.wrap{width:calc(100% - 1.5rem)}.pair{grid-template-columns:1fr}.actions .primary{width:100%}}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .preview{position:relative;transform:rotate(-2deg);border-color:#e6d9c4;border-radius:.18rem .72rem .72rem .18rem;background:repeating-linear-gradient(to bottom,#fff9ec 0,#fff9ec 31px,#efe2cb 32px,#fff9ec 33px);padding-left:clamp(1.3rem,4vw,2.5rem)}.preview::before{content:"";position:absolute;inset:0 auto 0 .8rem;border-left:1px solid #b9644955}.preview .sheet-label{margin:0;color:#6c4935;letter-spacing:.07em}.preview blockquote{line-height:1.7;margin:.62rem 0 .85rem}.preview mark{position:relative;background:none;display:inline-block;color:#7b2e21;padding:0 .14em}.preview mark::after{content:"";position:absolute;pointer-events:none;inset:-.01em -.04em;border:2px solid #a84b34;border-radius:47% 58% 51% 43%;transform:rotate(-6deg)}.preview figcaption{background:#fff1d8;border-left:3px solid #a84b34;color:#4e3026}.preview figcaption b{color:#7b2e21}.preview .sheet-footer{display:block;margin-top:.5rem;color:#6c4935;font-weight:500}@media(max-width:48rem){.preview{transform:none}}.editorial-tip{font-size:.96rem;color:var(--muted);border-left:3px solid #6a9b83;padding-left:.65rem}</style></head><body>
-<header class="hero"><div class="wrap"><div class="hero-top"><span class="brand">敵役レビュー</span><span class="eyebrow">体験版 · 登録不要</span></div><div class="hero-grid"><div><h1>文章の公開前チェック<span>読者は、どこで迷う？</span></h1><p class="lead">下書きを貼るだけ。読者が誤解しそうな一文や、書き直しで抜けた金額・期限の候補を見つけて、公開前に確かめられます。</p><a class="cta" href="#try">試してみる</a></div><figure class="preview"><small class="sheet-label">原稿の余白に、ひと言</small><blockquote><mark>対象の方</mark>に、最大3万円を給付します。</blockquote><figcaption><b>「私も申し込めるのかな？」</b>金額だけでなく、申し込める人の条件も、この一文のそばに。</figcaption><small class="sheet-footer">架空の制度を使ったチェック例</small></figure></div></div></header>
+<header class="hero"><div class="wrap"><div class="hero-top"><span class="brand">敵役レビュー</span><span class="eyebrow">体験版 · 登録不要</span></div><div class="hero-grid"><div><h1>文章の推敲・点検</h1><p class="lead"><strong>読者が迷いそうな箇所や、書き直しで抜けた金額・条件を、元の文章と見比べて確認できます。</strong><br>作文・記事・レポート・ゲラなど、用途に合わせて使えます。</p><a class="cta" href="#try">試してみる</a></div><figure class="preview"><small class="sheet-label">原稿の余白に、ひと言</small><blockquote><mark>対象の方</mark>に、最大3万円を給付します。</blockquote><figcaption><b>「私も申し込めるのかな？」</b>金額だけでなく、申し込める人の条件も、この一文のそばに。</figcaption><small class="sheet-footer">架空の制度を使ったチェック例</small></figure></div></div></header>
 <main class="wrap" id="try"><div class="section-intro"><h2>チェックを試す</h2><p class="editorial-tip">まずは「サンプルを入れる」。気になったところだけ、チェックを足せます。</p></div><div class="grid">
 <section class="card" aria-labelledby="inputTitle"><h2 id="inputTitle">下書きとチェック設定</h2>
 <button type="button" class="preset" id="preset" aria-pressed="false"><span class="tag">おすすめ</span>制度記事を公開前にチェック</button><small class="hint">読者の疑問と、書き直しで変わった条件をまとめて確認。</small>
-<div class="pair"><div><label for="skillSelect">文章の種類・型</label><select id="skillSelect"><option value="none">指定しない</option><option value="note">noteの解説記事</option><option value="report">報告書</option><option value="paper">論文</option><option value="summer">夏休みの作文</option><option value="polish">空白・段落だけ整える</option></select></div>
-<div><label for="audience">想定する読み手</label><select id="audience"><option value="general">指定しない</option><option value="new">初めて制度を知る人</option><option value="teen">中学生</option><option value="specialist">研究者・実務者</option></select></div></div>
+<div class="pair"><div><label for="skillSelect">文章の種類・型</label><select id="skillSelect"><option value="none">指定しない</option><option value="note">noteの解説記事</option><option value="report">報告書</option><option value="paper">論文</option><option value="summer">夏休みの作文</option><option value="polish">空白・段落だけ整える</option><optgroup label="古典の点検見本"><option value="kobun">古文（見本）</option><option value="kanbun">漢文（見本）</option></optgroup></select></div>
+<div id="audienceField"><label for="audience">想定する読み手</label><select id="audience"><option value="general">指定しない</option><option value="new">初めて制度を知る人</option><option value="teen">中学生</option><option value="specialist">研究者・実務者</option></select></div></div>
 <div id="skillPreview" class="mini" hidden><strong id="skillTitle"></strong><p id="skillSummary"></p><small id="skillRef" hidden>書き方の参考：<a id="skillBook" target="_blank" rel="noopener noreferrer"></a></small></div>
-<fieldset><legend>何をチェックする？（複数選択可）</legend><div class="checks">
+<p id="classicalNotice" class="mini" hidden>右側（スマホでは下）の結果欄に見本を表示します。入力文の現代語訳や採点は行いません。</p><div id="modernFields"><fieldset><legend>何をチェックする？（複数選択可）</legend><div class="checks">
 <label class="check"><input type="checkbox" id="chk_reader" checked>初めての読者が迷いそうな箇所</label><label class="check"><input type="checkbox" id="chk_review">案の根拠や見落とし</label><label class="check"><input type="checkbox" id="chk_faq">よくある質問への答え</label><label class="check"><input type="checkbox" id="chk_meaning">書き直しで変わった金額・条件</label><label class="check"><input type="checkbox" id="chk_beforeafter">読者が得られる答えの前後比較</label>
 </div></fieldset>
 <label for="draft">下書き・AIの回答</label><textarea id="draft" maxlength="6000" placeholder="文章を貼り付けるか、下のサンプルをお試しください。" aria-describedby="privacy"></textarea>
 <div id="extraBox" hidden><label for="extraDraft">書き直した後の文章</label><textarea id="extraDraft" maxlength="6000" placeholder="書き直した版をここに貼り付けます。"></textarea></div>
 <div id="faqBox" hidden><label for="question">読者からの質問を1つ</label><input type="text" id="question" maxlength="150" placeholder="例：いつまでに申請すればいいですか？"></div>
 <div class="count"><small id="privacy">ブラウザー内で処理。入力の送信・保存なし。</small><small id="count">0 / 6,000字</small></div>
-<div class="actions"><button type="button" class="primary" id="run" disabled>1項目をチェック</button><button type="button" id="sample">サンプルを入れる</button><button type="button" id="reset">入力をクリア</button></div>
+<div class="actions"><button type="button" class="primary" id="run" disabled>1項目をチェック</button><button type="button" id="sample">サンプルを入れる</button><button type="button" id="reset">入力をクリア</button></div></div>
 </section><section class="card" aria-labelledby="reviewTitle"><h2 id="reviewTitle" tabindex="-1">チェック結果</h2><p id="state" class="hint" role="status">文章を入れると、ここに結果が出ます。</p><div id="results" aria-live="polite"></div></section></div></main>
 <footer class="wrap"><small>この体験版は簡易ルールで候補を表示します。意味や制度の正しさは判定しません。外部AIは使っていません。参考書は出版社サイトへの案内で、書籍の内容は組み込んでいません。</small></footer>
 <script>
@@ -94,10 +94,12 @@ function formatDraft(input,key){
  return '【原文を整理】\n'+clean+'\n\n【追記・確認の見出し】\n'+outline.map(x=>'・'+x).join('\n');
 }
 
+const classical={kobun:['古文の点検見本','昔、野に行きて、花を折りけり。','現代語訳の例：昔、野へ行って、花を折った。','誰が花を折ったか、この一文だけでは分かりません。訳で主語を補うなら、前後の文に根拠があるかを確かめます。'],kanbun:['漢文の点検見本','春風吹花','書き下しの例：春風、花を吹く。／現代語訳の例：春風が花に吹きかかる。','原文では「吹」の後ろにある「花」を、書き下しでは「吹く」の前に置きます。原文と書き下しで語の対応を見比べます。']};
 const choices=()=>Object.keys(modes).filter(key=>get('chk_'+key).checked);
 const needAfter=keys=>keys.includes('beforeafter')||keys.includes('meaning');
 const presetsMatch=keys=>skillSelect.value==='note'&&audience.value==='new'&&keys.length===2&&keys.includes('reader')&&keys.includes('meaning');
 function readiness(keys){
+ if(classical[skillSelect.value])return '古典は固定の見本のみです。';
  if(!draft.value.trim())return '下書きを貼るか、サンプルをお試しください。';
  if(!keys.length&&skillSelect.value==='none')return 'チェック項目か、文章の型を1つ以上選んでください。';
  if(needAfter(keys)&&!extraDraft.value.trim())return '前後を比べるには、書き直した後の文章も入れてください。';
@@ -106,6 +108,8 @@ function readiness(keys){
 }
 function sync(){
  const keys=choices(),selected=skills[skillSelect.value],book=books[skillSelect.value],warning=readiness(keys);
+ const example=classical[skillSelect.value];
+ get('audienceField').hidden=Boolean(example);get('modernFields').hidden=Boolean(example);get('classicalNotice').hidden=!example;
  get('count').textContent=draft.value.length.toLocaleString('ja-JP')+' / 6,000字';
  get('extraBox').hidden=!needAfter(keys);get('faqBox').hidden=!keys.includes('faq');
  get('preset').setAttribute('aria-pressed',String(presetsMatch(keys)));
@@ -116,9 +120,14 @@ function sync(){
  run.textContent=keys.length?keys.length+'項目をチェック':'文章を簡単に整える';
  run.disabled=Boolean(warning);
  results.replaceChildren();
+ if(example){
+  state.textContent='用意した例です。入力した文章の結果ではありません。';
+  const view=block(example[0]);item(view,'原文・読み方',example[2],example[1]);item(view,'点検のポイント',example[3]);return;
+ }
  state.textContent=warning||'準備できました。ボタンを押すと、選んだ項目の結果が表示されます。';
 }
-for(const el of [skillSelect,audience,...Object.keys(modes).map(key=>get('chk_'+key))])el.addEventListener('change',sync);
+skillSelect.addEventListener('change',()=>{sync();if(classical[skillSelect.value])get('reviewTitle').focus();});
+for(const el of [audience,...Object.keys(modes).map(key=>get('chk_'+key))])el.addEventListener('change',sync);
 for(const el of [draft,extraDraft,question])el.addEventListener('input',sync);
 get('preset').addEventListener('click',()=>{
  skillSelect.value='note';audience.value='new';
