@@ -6,8 +6,8 @@
 <main class="grid"><section class="card" aria-labelledby="inputTitle"><h2 id="inputTitle">文章を見直す</h2><div class="skill"><label for="skillSelect">何をしたいですか？</label><select id="skillSelect" aria-describedby="skillHint"><option value="review">案を反対側からチェックする</option><option value="note">noteの解説記事にする</option><option value="report">報告書にする</option><option value="paper">論文の構成を整理する</option><option value="summer">夏休みの作文を組み立てる</option><option value="polish">読みづらさだけ直す</option></select><small id="skillHint">選ぶと、結果欄に仕上がりのイメージが出ます。</small></div><label for="draft">回答・企画案を貼り付ける</label><textarea id="draft" maxlength="6000" placeholder="まずはサンプルでお試しください。" aria-describedby="privacy"></textarea>
 <div class="count"><small id="privacy">入力はこのページの中だけで処理。送信・保存しません。</small><small id="count">0 / 6,000字</small></div>
 <div class="actions"><button type="button" class="primary" id="run" disabled>レビューを始める</button><button type="button" id="sample">サンプルを入れる</button><button type="button" id="reset">クリア</button></div></section>
-<section class="card" aria-labelledby="reviewTitle"><h2 id="reviewTitle" tabindex="-1">レビュー結果</h2><p id="state" role="status">文章を入れると、ここに結果が出ます。</p><div id="skillPreview" class="result" aria-live="polite" hidden><h3 id="skillTitle"></h3><p id="skillSummary"></p><small id="skillRef" hidden>書き方の参考：<a id="skillBook" target="_blank" rel="noopener noreferrer"></a></small><small>選択画面だけの試作です。文章は変換しません。</small></div><div id="results" aria-live="polite"></div></section></main>
-<footer><small>この体験版は、ブラウザー内の簡易ルールで文章を点検します。文章の仕上げ方を選ぶ機能は、画面だけの試作です。参考書籍は出版社への案内で、書籍の本文は使っていません。実際の文章変換や外部AIとの連携は行いません。</small></footer>
+<section class="card" aria-labelledby="reviewTitle"><h2 id="reviewTitle" tabindex="-1">レビュー結果</h2><p id="state" role="status">文章を入れると、ここに結果が出ます。</p><div id="skillPreview" class="result" aria-live="polite" hidden><h3 id="skillTitle"></h3><p id="skillSummary"></p><small id="skillRef" hidden>書き方の参考：<a id="skillBook" target="_blank" rel="noopener noreferrer"></a></small><small>簡易変換です。元の内容をもとに、見出しや段落だけを整えます。</small></div><div id="results" aria-live="polite"></div></section></main>
+<footer><small>この体験版は、ブラウザー内の簡易ルールで文章を点検します。文章の整形もブラウザーの中だけで行います。参考書籍は出版社への案内で、書籍の本文は使っていません。外部AIによる書き換えは行いません。</small></footer>
 <script>
 'use strict';
 const get=id=>document.getElementById(id), draft=get('draft'), run=get('run'), state=get('state'), results=get('results');
@@ -15,11 +15,12 @@ const sample='数字の多い記事向けに、公開前のチェックサービ
 let generation=0, busy=false;
 const skillSelect=get('skillSelect'),skillPreview=get('skillPreview'),skillTitle=get('skillTitle'),skillSummary=get('skillSummary');
 const books={report:['木下是雄『理科系の作文技術』','https://www.chuko.co.jp/shinsho/1981/09/100624.html'],paper:['木下是雄『理科系の作文技術』','https://www.chuko.co.jp/shinsho/1981/09/100624.html'],summer:['『はじめての作文力ドリル 小学低学年用』','https://hon.gakken.jp/book/1130543600'],polish:['本多勝一『日本語の作文技術』','https://publications.asahi.com/product/17593.html']};
-const skills={paper:['論文の構成を整理する','研究の問い → 方法 → 結果 → 結果から言えること'],summer:['夏休みの作文を組み立てる','心に残った出来事 → 見たこと・したこと → そのときの気持ち → 今思うこと。本人の体験を言葉にするための下書き案です。'],note:['noteの解説記事にする','読者の疑問 → 誰に関係するか → 何が変わるか → 次に確認すること'],report:['報告書にする','結論 → 確認できた事実 → 未確認のこと → 次の対応'],polish:['読みづらさだけ直す','原文と修正案を並べ、語順や読点を直した理由を表示']};
+const skills={paper:['論文の構成を整理する','研究の問い → 方法 → 結果 → 結果から言えること'],summer:['夏休みの作文を組み立てる','心に残った出来事 → 見たこと・したこと → そのときの気持ち → 今思うこと。本人の体験を言葉にするための下書き案です。'],note:['noteの解説記事にする','読者の疑問 → 誰に関係するか → 何が変わるか → 次に確認すること'],report:['報告書にする','結論 → 確認できた事実 → 未確認のこと → 次の対応'],polish:['読みづらさだけ直す','余分な空白と段落を整える。語順や文の意味は変えません。']};
 function chooseSkill(){
  const selected=skills[skillSelect.value]; clearOutput();
- get('reviewTitle').textContent=selected?'仕上がりのイメージ':'レビュー結果';
- skillPreview.hidden=!selected;state.hidden=!!selected;
+ get('reviewTitle').textContent=selected?'仕上がりのイメージと結果':'レビュー結果';
+ skillPreview.hidden=!selected;state.hidden=false;
+ if(selected)state.textContent='文章を入れて「この型で簡単に整える」を押すと、ここに結果が出ます。';
  const book=books[skillSelect.value];get('skillRef').hidden=!book;
  if(book){get('skillBook').textContent=book[0];get('skillBook').href=book[1];}else{get('skillBook').textContent='';get('skillBook').removeAttribute('href');}
  skillTitle.textContent=selected?.[0]||'';skillSummary.textContent=selected?.[1]||'';
@@ -40,12 +41,28 @@ function inspect(input){
   ['次に直す一点',compare?'同じサンプルを今の方法と提案の方法で試し、完了までの時間と見落としを比べる、と追記すると検証できます。':numeric.length&&!source?'まず数字の横に「実測」または「仮置き」と書き、仮置きなら確かめ方を一つ決めましょう。':'次に試すことを一つと、「どんな結果なら成功か」を一文で足しましょう。']
  ];
 }
-function sync(){get('count').textContent=draft.value.length.toLocaleString('ja-JP')+' / 6,000字';run.hidden=skillSelect.value!=='review';run.disabled=run.hidden||busy||!draft.value.trim()}
-function clearOutput(){generation++;busy=false;results.replaceChildren();state.textContent='文章を入れると、ここに結果が出ます。';sync()}
+function sync(){get('count').textContent=draft.value.length.toLocaleString('ja-JP')+' / 6,000字';run.textContent=skillSelect.value==='review'?'レビューを始める':'この型で簡単に整える';run.disabled=busy||!draft.value.trim()}
+function clearOutput(){generation++;busy=false;results.replaceChildren();state.textContent=skillSelect.value==='review'?'文章を入れると、ここに結果が出ます。':'文章を入れて「この型で簡単に整える」を押してください。';sync()}
 draft.addEventListener('input',()=>{if(busy||results.childElementCount)clearOutput();else sync()});
 get('sample').addEventListener('click',()=>{draft.value=sample;clearOutput();draft.focus()});
 get('reset').addEventListener('click',()=>{draft.value='';clearOutput();draft.focus()});
-run.addEventListener('click',async()=>{const value=draft.value.trim();if(!value||busy||skillSelect.value!=='review')return;const active=++generation;busy=true;sync();results.replaceChildren();state.textContent='確認項目を順に表示しています。';get('reviewTitle').focus();
+function formatDraft(input,key){
+ const clean=input.replace(/\r\n?/g,'\n').split('\n').map(line=>line.trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+ if(key==='polish')return clean;
+ const forms={
+ note:['読者に最初に伝えたいこと','誰に関係するか','次に確認すること'],
+ report:['結論','確認できた事実・未確認の点','次の対応'],
+ paper:['研究の問い','方法・結果','結果から言えること'],
+ summer:['心に残った出来事','そのときの気持ち','今思うこと']
+ };
+ const outline=forms[key]||[];
+ return '【原文を整理】\n'+clean+'\n\n【追記・確認の見出し】\n'+outline.map(x=>'・'+x).join('\n');
+}
+function renderFormat(value){
+ const card=document.createElement('article'),title=document.createElement('h3'),out=document.createElement('textarea');
+ card.className='result';title.textContent='整えた文章';out.value=formatDraft(value,skillSelect.value);out.readOnly=true;out.setAttribute('aria-label','整えた文章（コピーできます）');card.append(title,out);results.replaceChildren(card);state.textContent='整えました。見出しの中身はご自身で確認・追記してください。';if(skillSelect.value==='polish')state.textContent='余分な空白と段落だけ整えました。';out.focus();
+}
+run.addEventListener('click',async()=>{const value=draft.value.trim();if(!value||busy)return;if(skillSelect.value!=='review'){renderFormat(value);return;}const active=++generation;busy=true;sync();results.replaceChildren();state.textContent='確認項目を順に表示しています。';get('reviewTitle').focus();
  for(const [title,description] of inspect(value)){
   await new Promise(resolve=>setTimeout(resolve,240));if(active!==generation)return;
   const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');card.className='result';h.textContent=title;p.textContent=description;card.append(h,p);results.append(card);
