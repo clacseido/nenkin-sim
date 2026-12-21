@@ -158,6 +158,13 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
   .actions button:not(.primary){text-align:center}
 }
 @media print{body{background:#fff}.mast,.actions,.meta,.range-group{display:none}.layout{display:block}.panel{box-shadow:none;break-inside:avoid;margin-bottom:.6rem}}
+.common-panel{grid-column:1/-1}
+.common-panel .birth-controls{max-width:42rem}
+.common-panel .sim-jump{margin:.8rem 0 0}
+.sim-section{border-top:4px solid #0d6b48}
+.nisa-panel{border-top-color:#315783}
+.sim-result{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}
+@media print{.sim-section{break-inside:auto}}
 </style>
 </head>
 <body>
@@ -171,12 +178,10 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
   </header>
   <main>
     <form id="planner" class="layout" autocomplete="off" novalidate>
-    <section class="panel" aria-labelledby="formTitle">
-      <h2 id="formTitle">教育費とこどもNISAの条件</h2>
-      <p class="panel-intro">生まれた年月と進学先をもとに、各年度の教育費と必要な積立額を試算します。積立は初期設定では今月末からです。</p>
+    <section class="panel common-panel" aria-labelledby="formTitle">
+      <h2 id="formTitle">共通の設定</h2>
+      <p class="panel-intro">生まれた年月と積立開始月は、両方の試算で使います。</p>
       <noscript><p class="error">試算にはJavaScriptが必要です。入力は送信されません。</p></noscript>
-        <fieldset class="fields">
-          <legend class="only-sr">教育費の目標と積立</legend>
           <div class="field field-wide school-field" role="group" aria-labelledby="birthHeading">
             <p class="birth-heading" id="birthHeading">生まれた年月</p>
             <small id="birthHint" class="hint">生まれた年月から、各年度の教育費とこどもNISAの買付け期間を試算します。空欄の場合、こどもNISAの運用例だけを表示します。</small>
@@ -186,6 +191,21 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             </div>
             <div class="field birth-edge" id="birthEdgeField" hidden><label for="birthEdge">生まれた日の区分</label><select id="birthEdge" aria-describedby="birthEdgeHint"><option value="">選んでください</option><option id="birthEarlyOption" value="early">月のはじめ</option><option id="birthLateOption" value="late">それよりあと</option></select><small class="hint" id="birthEdgeHint"></small></div>
           </div>
+
+            <details id="dateDetails">
+              <summary>積立の開始月を変更する</summary>
+              <div class="fields detail-dates">
+                <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><div class="range-group"><div class="month-range"><button type="button" data-month="start" data-step="-1" aria-label="積立を始める月を1か月前へ">−</button><input id="startRange" type="range" min="24288" max="24851" step="1" value="24324" aria-label="積立を始める月をバーで調整"><button type="button" data-month="start" data-step="1" aria-label="積立を始める月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small class="hint">毎月末に積み立てる前提です。</small></div>
+              </div>
+            </details>
+
+      <p class="hint sim-jump"><a href="#educationSection">教育費の試算へ</a><span id="nisaResultDivider" aria-hidden="true"> ／ </span><a id="nisaResultLink" href="#nisaTitle">こどもNISAの結果へ</a></p>
+    </section>
+    <section class="panel sim-section education-panel" aria-labelledby="educationSection">
+      <h2 id="educationSection">教育費：預金で備える</h2>
+      <p class="panel-intro">進学先ごとに、各年度に用意する金額と毎月の預金額を試算します。</p>
+      <fieldset class="fields">
+        <legend class="only-sr">進学先と大学の生活費</legend>
           <details class="field field-wide" id="schoolSettings">
             <summary>幼稚園〜高校の進学先を変更する（初期設定は公立）</summary>
             <div class="fields detail-dates">
@@ -212,44 +232,13 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
               <small class="hint">出典：日本学生支援機構（JASSO）「令和6年度学生生活調査」<a href="https://www.jasso.go.jp/statistics/gakusei_chosa/__icsFiles/afieldfile/2026/10/16/data24_2.pdf#page=3" rel="noreferrer">集計表1-1（生活費）</a>・<a href="https://www.jasso.go.jp/statistics/gakusei_chosa/__icsFiles/afieldfile/2026/10/16/data24_1.pdf#page=8" rel="noreferrer">調査の概要</a></small>
             </div>
           </div>
-        </fieldset>
+
+      </fieldset>
         <div id="errors" class="error" role="alert" hidden></div>
         <div class="actions first-action"><button id="submitPlan" type="submit">入力した条件で試算する</button></div>
-          <p class="hint"><a id="nisaResultLink" href="#nisaTitle">こどもNISAの結果へ</a><span id="nisaResultDivider" aria-hidden="true"> ／ </span><a href="#educationOptions" data-open-option="educationOptions">教育費の預金・準備の設定へ</a> ／ <a href="#nisaOptions" data-open-option="nisaOptions">こどもNISAの積立・運用設定へ</a></p>
-        <p class="optional-hint hint">以下の条件は、必要なときだけ設定できます。</p>
-            <details id="dateDetails">
-              <summary>積立の開始月を変更する</summary>
-              <div class="fields detail-dates">
-                <div class="field"><label for="start">積立を始める月</label><input id="start" type="month" min="2024-01" max="2070-12" placeholder="例：2027-01"><div class="range-group"><div class="month-range"><button type="button" data-month="start" data-step="-1" aria-label="積立を始める月を1か月前へ">−</button><input id="startRange" type="range" min="24288" max="24851" step="1" value="24324" aria-label="積立を始める月をバーで調整"><button type="button" data-month="start" data-step="1" aria-label="積立を始める月を1か月後へ">＋</button></div><div class="range-limits" aria-hidden="true"><span>2024年1月</span><span>2070年12月</span></div></div><small class="hint">毎月末に積み立てる前提です。</small></div>
-              </div>
-            </details>
-        <details id="ageDetails">
-          <summary>こどもNISAの引き出し条件</summary>
-          <fieldset id="nisaAgeFields" class="fields" hidden>
-            <legend class="only-sr">こどもNISAの年齢区分</legend>
-            <p class="hint field-wide" id="nisaBirthState">最初の「生まれた年月」で入力した年月を使います。</p>
-            <a class="nisa-birth-action field-wide" id="nisaBirthAction" href="#birthYear" hidden>生まれた年を入力する</a>
-          </fieldset>
-        </details>
-          <details id="educationAid" class="field-wide education-aid">
-            <summary>教育費の援助・支援制度（任意）</summary>
-            <p class="hint">この試算には自動で入りません。支払うまでに使えると確認できた支援額だけ、目標額から一度引いてください。すでに減額済みの学費や、用意済みの預金に含めた金額は、重ねて引きません。</p>
-            <dl>
-              <dt>祖父母などに学費を払ってもらう</dt>
-              <dd>親・祖父母などの扶養義務者から、通常必要な教育費を必要なときにもらい、直接その費用に使う場合は贈与税がかかりません。先の分をまとめて貯めたり、NISAで運用したりするお金には、この扱いは使えません。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noreferrer">国税庁：贈与税がかからない場合</a></dd>
-              <dd>最大1,500万円の教育資金一括贈与の特例は、2026年3月31日で新規・追加の適用が終了しました。期限までに適用を受けた分は、条件を守れば引き続き使えます。こどもNISAの枠とは別です。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4510.htm" rel="noreferrer">国税庁：教育資金の一括贈与</a></dd>
-              <dt>授業料・入学金の減額や、返さなくてよい奨学金</dt>
-              <dd>高等教育の修学支援新制度では、対象校で家計や学業などの条件を満たすと、授業料・入学金の減額や、原則返済不要の給付型奨学金を受けられます。2025年度から、本人を含め扶養する子が3人以上などの条件を満たす多子世帯では、所得制限なしで授業料・入学金が一定額まで減額されます。資産などの要件と申請が必要で、現金の給付には別の基準があります。<a href="https://www.mext.go.jp/kyufu/outline/index.html" rel="noreferrer">文部科学省：修学支援新制度</a></dd>
-              <dt>借りる奨学金（貸与型）</dt>
-              <dd>あとで返すお金です。教育費が安くなるわけではないので、この試算では目標額から引きません。<a href="https://www.jasso.go.jp/shogakukin/about/taiyo/" rel="noreferrer">JASSO：貸与奨学金</a></dd>
-            </dl>
-            <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
-          </details>
-        <div class="actions reset-action"><button type="reset">最初の設定に戻す</button></div>
-    </section>
-    <div class="result-panels">
-    <section class="panel" aria-labelledby="resultTitle">
-      <h2 id="resultTitle" tabindex="-1">教育費に必要な積立額</h2>
+
+    <section class="sim-result" aria-labelledby="resultTitle">
+      <h3 id="resultTitle" tabindex="-1">各年度の教育費と必要な積立額</h3>
       <p class="result-lead"><a href="https://www.jfc.go.jp/n/finance/ippan/kyoikuhi/cost.html" rel="noreferrer">日本政策金融公庫の教育費の目安</a>を学費に使います。初年度は公庫の初年度額、2年目以降は在学期間の総額から初年度額を引いた残りを均等に配分し、毎年4月までに1年分を用意します。私立大学の初年度額は医歯系を除く平均です。支払い済みとみなす過去の年度は除き、預金の利息は0％とします。</p>
       <p id="milestoneLivingNote" class="hint" hidden><span id="milestoneLivingText"></span> <a id="milestoneLivingSource" href="https://www.jasso.go.jp/statistics/gakusei_chosa/__icsFiles/afieldfile/2026/10/16/data24_2.pdf#page=3" rel="noreferrer">生活費の根拠：JASSO「令和6年度学生生活調査」集計表1-1（大学学部・昼間部、生活費の小計）</a></p>
       <details id="educationOptions">
@@ -298,7 +287,24 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
       </details>
       <p id="live" class="only-sr" role="status"></p>
     </section>
-    <section class="panel" aria-label="こどもNISAの設定と結果">
+          <details id="educationAid" class="field-wide education-aid">
+            <summary>教育費の援助・支援制度（任意）</summary>
+            <p class="hint">この試算では、支援額を教育費から差し引きません。支援を受けられる場合は、対象・金額と、支払いまでに使えるかを別に確認してください。</p>
+            <dl>
+              <dt>祖父母などに学費を払ってもらう</dt>
+              <dd>親・祖父母などの扶養義務者から、通常必要な教育費を必要なときにもらい、直接その費用に使う場合は贈与税がかかりません。先の分をまとめて貯めたり、NISAで運用したりするお金には、この扱いは使えません。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noreferrer">国税庁：贈与税がかからない場合</a></dd>
+              <dd>最大1,500万円の教育資金一括贈与の特例は、2026年3月31日で新規・追加の適用が終了しました。期限までに適用を受けた分は、条件を守れば引き続き使えます。こどもNISAの枠とは別です。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4510.htm" rel="noreferrer">国税庁：教育資金の一括贈与</a></dd>
+              <dt>授業料・入学金の減額や、返さなくてよい奨学金</dt>
+              <dd>高等教育の修学支援新制度では、対象校で家計や学業などの条件を満たすと、授業料・入学金の減額や、原則返済不要の給付型奨学金を受けられます。2025年度から、本人を含め扶養する子が3人以上などの条件を満たす多子世帯では、所得制限なしで授業料・入学金が一定額まで減額されます。資産などの要件と申請が必要で、現金の給付には別の基準があります。<a href="https://www.mext.go.jp/kyufu/outline/index.html" rel="noreferrer">文部科学省：修学支援新制度</a></dd>
+              <dt>借りる奨学金（貸与型）</dt>
+              <dd>あとで返すお金です。教育費が安くなるわけではないので、この試算では必要な教育費から差し引きません。<a href="https://www.jasso.go.jp/shogakukin/about/taiyo/" rel="noreferrer">JASSO：貸与奨学金</a></dd>
+            </dl>
+            <p class="hint">2026年12月時点。支援が決まっていない分や、支払いに間に合わない給付は先に差し引かず、学校などに確認してください。</p>
+          </details>
+    </section>
+    <section class="panel sim-section nisa-panel" aria-labelledby="nisaSection">
+      <h2 id="nisaSection">こどもNISA：積立と運用</h2>
+      <p class="panel-intro">積み立てて運用した場合の口座残高を試算します。教育費の必要額からは差し引きません。</p>
       <details id="nisaOptions">
         <summary>こどもNISAの積立・運用設定（任意）</summary>
           <label class="check"><input id="depositOnly" type="checkbox" aria-controls="nisaSettings nisaResults"><span>教育費の試算だけ表示する</span></label>
@@ -311,8 +317,16 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
             <div class="field"><label for="down">下振れの例（年率％）</label><input id="down" type="text" maxlength="8" value="-3"><div class="range-group"><input id="downRange" type="range" min="-30000" max="30000" step="1" value="-3000" aria-label="下振れの年率（％）をバーで調整"><div class="range-limits" aria-hidden="true"><span>−30％</span><span>30％</span></div></div><small class="hint">初期値は年−3％。上の年率以下を入れます。</small></div>
           </fieldset>
       </details>
-      <div id="nisaResults" role="region" aria-labelledby="nisaTitle">
-      <h2 id="nisaTitle" tabindex="-1">こどもNISAの口座残高</h2>
+      <div id="nisaResults" class="sim-result" role="region" aria-labelledby="nisaTitle">
+      <h3 id="nisaTitle" tabindex="-1">こどもNISAの口座残高</h3>
+        <details id="ageDetails">
+          <summary>こどもNISAの引き出し条件</summary>
+          <fieldset id="nisaAgeFields" class="fields" hidden>
+            <legend class="only-sr">こどもNISAの年齢区分</legend>
+            <p class="hint field-wide" id="nisaBirthState">最初の「生まれた年月」で入力した年月を使います。</p>
+            <a class="nisa-birth-action field-wide" id="nisaBirthAction" href="#birthYear" hidden>生まれた年を入力する</a>
+          </fieldset>
+        </details>
       <p class="result-lead">口座残高は運用の見込みで、実際に引き出せる金額ではありません。教育費の必要額や不足額からは差し引きません。</p>
       <div id="nisaCards" class="cards"></div>
       <p id="periodNotice" class="callout" hidden></p>
@@ -336,7 +350,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
         </section>
       </div>
     </section>
-    </div>
+        <div class="actions reset-action common-panel"><button type="reset">最初の設定に戻す</button></div>
     </form>
   </main>
   <footer class="meta">
