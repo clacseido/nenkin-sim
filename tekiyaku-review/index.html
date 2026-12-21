@@ -1,34 +1,36 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>敵役レビュー｜体験版</title><style>
-:root{color-scheme:light;--ink:#10263a;--dim:#4c6478;--line:#d5e0e8;--blue:#165a72;--bg:#f1f6fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}header,main,footer{max-width:70rem;margin:auto;padding-inline:clamp(1rem,4vw,3rem)}header{padding-top:clamp(2rem,8vw,5rem);padding-bottom:1.5rem}.eyebrow{display:inline-block;color:var(--blue);font-weight:750;background:#e0eff4;padding:.18rem .65rem;border-radius:2rem}h1{font-size:clamp(1.8rem,5.6vw,3.4rem);line-height:1.15;margin:.75rem 0 .6rem;letter-spacing:-.035em}h2{font-size:1.3rem;margin:0 0 .6rem}p{margin:.35rem 0 1rem}.lead,small{color:var(--dim)}small{display:block;font-size:.88rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.7rem);box-shadow:0 5px 18px #10263a0b}label{display:block;font-weight:720}textarea{display:block;width:100%;min-height:13rem;border:1px solid #91a9ba;border-radius:.6rem;background:#fbfdff;color:inherit;padding:.8rem;font:inherit;resize:vertical;margin:.4rem 0}button{border:1px solid #92aaba;border-radius:.6rem;padding:.64rem .95rem;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;min-height:44px}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.58;cursor:default}button:focus-visible,textarea:focus-visible{outline:3px solid #2686a9;outline-offset:3px}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin-top:1rem}.count{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem}.result{background:#f5f8fb;border:1px solid var(--line);border-radius:.65rem;padding:.75rem .9rem;margin:.55rem 0}.result h3{margin:0;font-size:1rem}.result p{margin:.3rem 0 0;overflow-wrap:anywhere;white-space:pre-line}#state{color:var(--dim);font-size:.93rem}footer{padding-top:1rem;padding-bottom:2rem} [hidden]{display:none!important}@media(max-width:47rem){.grid{grid-template-columns:1fr}}
-.skill{display:grid;gap:.45rem;margin-bottom:1rem;padding:.85rem;border:1px solid var(--line);border-radius:.7rem;background:#f5f9fc}.skill select{width:100%;min-height:44px;border:1px solid #91a9ba;border-radius:.55rem;background:#fff;color:inherit;font:inherit;padding:.48rem .65rem}.skill select:focus-visible{outline:3px solid #2686a9;outline-offset:2px}#readerQuick{color:var(--blue)}#readerQuick[aria-pressed="true"]{background:#e0eff4;border-color:var(--blue)}.result .source{display:block;border-left:3px solid var(--line);padding-left:.6rem;margin:.4rem 0;color:var(--dim);overflow-wrap:anywhere}.result strong{color:var(--ink)}</style></head><body><header><span class="eyebrow">体験版 · 登録不要</span><h1>その案、反対側からも見てみる。</h1><p class="lead">AIの回答や自分の下書きを貼って、根拠・つまずき・次の一手を順に確認します。</p></header>
-<main class="grid"><section class="card" aria-labelledby="inputTitle"><h2 id="inputTitle">文章を見直す</h2><div class="skill"><label for="skillSelect">何をしたいですか？</label><select id="skillSelect" aria-describedby="skillHint"><option value="review">案を反対側からチェックする</option><option value="reader">初めての読者目線で見る</option><optgroup label="公開前の確認"><option value="beforeafter">読者テスト：書き直す前と後</option><option value="faq">よくある質問に答えられるか</option><option value="meaning">書き換えで条件が変わっていないか</option></optgroup><option value="note">noteの解説記事にする</option><option value="report">報告書にする</option><option value="paper">論文の構成を整理する</option><option value="summer">夏休みの作文を組み立てる</option><option value="polish">読みづらさだけ直す</option></select><div><button type="button" id="readerQuick" aria-pressed="false">初めての読者目線で見る</button></div><small id="skillHint">選ぶと、結果欄に仕上がりのイメージが出ます。</small></div><label for="draft">回答・企画案を貼り付ける</label><textarea id="draft" maxlength="6000" placeholder="まずはサンプルでお試しください。" aria-describedby="privacy"></textarea><div id="extraBox" hidden><label id="extraLabel" for="extraDraft">書き直した後の文章</label><textarea id="extraDraft" maxlength="6000"></textarea></div>
-<div class="count"><small id="privacy">入力はこのページの中だけで処理。送信・保存しません。</small><small id="count">0 / 6,000字</small></div>
-<div class="actions"><button type="button" class="primary" id="run" disabled>レビューを始める</button><button type="button" id="sample">サンプルを入れる</button><button type="button" id="reset">クリア</button></div></section>
-<section class="card" aria-labelledby="reviewTitle"><h2 id="reviewTitle" tabindex="-1">レビュー結果</h2><p id="state" role="status">文章を入れると、ここに結果が出ます。</p><div id="skillPreview" class="result" aria-live="polite" hidden><h3 id="skillTitle"></h3><p id="skillSummary"></p><small id="skillRef" hidden>書き方の参考：<a id="skillBook" target="_blank" rel="noopener noreferrer"></a></small><small>簡易変換です。元の内容をもとに、見出しや段落だけを整えます。</small></div><div id="results" aria-live="polite"></div></section></main>
-<footer><small>この体験版は、ブラウザー内の簡易ルールで文章を点検します。文章の整形もブラウザーの中だけで行います。参考書籍は出版社への案内で、書籍の本文は使っていません。外部AIによる書き換えは行いません。</small></footer>
+<meta name="description" content="文章を貼り付けて、読者が迷う箇所や、書き直しで抜けた条件を公開前に確認する無料の体験版。">
+<title>文章の公開前チェック｜敵役レビュー</title>
+<style>
+:root{color-scheme:light;--ink:#132925;--muted:#4f6560;--paper:#f4f7f3;--line:#cddad3;--accent:#174b3c;--deep:#122f29;--mint:#bdecd1;--warm:#f4d9a5}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.7 system-ui,sans-serif}a{color:var(--accent);text-underline-offset:.22em}button,input,select,textarea{font:inherit;color:inherit}button,input,select,textarea,a{scroll-margin:1rem}:focus-visible{outline:3px solid #2d8365;outline-offset:3px}.wrap{width:min(1100px,calc(100% - 2.4rem));margin-inline:auto}.hero{background:var(--deep);color:#fff;overflow:hidden}.hero-top{padding-block:1.2rem;border-bottom:1px solid #fff3;display:flex;gap:.85rem;flex-wrap:wrap;align-items:center}.brand{font-weight:800;letter-spacing:.08em}.eyebrow{color:var(--mint);font-size:.88rem}.hero-grid{display:grid;grid-template-columns:1.13fr .87fr;gap:clamp(1.5rem,5vw,4.5rem);align-items:center;padding-block:clamp(2.3rem,6vw,5rem)}h1{font-size:clamp(2.1rem,5.35vw,4.45rem);line-height:1.16;letter-spacing:-.055em;margin:.45rem 0 1rem}h1 span{display:block;color:var(--mint)}.lead{max-width:35rem;color:#e1ede7;margin-bottom:1.25rem}.cta{background:var(--mint);color:var(--deep);padding:.62rem .95rem;border-radius:.45rem;display:inline-block;font-weight:800;text-decoration:none}.preview{margin:0;border:1px solid #dce8e2;border-radius:1rem;background:#fff;color:var(--ink);padding:clamp(1.05rem,3vw,1.65rem);box-shadow:0 16px 42px #0003;transform:rotate(-2deg)}.preview small{color:var(--muted);font-weight:750}.preview blockquote{font-size:clamp(1.1rem,2vw,1.4rem);font-weight:750;margin:.6rem 0 1.1rem}.preview mark{background:var(--warm);color:inherit;padding:.1em .25em}.preview figcaption{padding:.65rem .8rem;background:#ecf8f0;border-left:3px solid #50a480;font-size:.95rem}.preview figcaption b{display:block}.section-intro{margin:2rem 0 1rem}.section-intro h2{margin:0}.section-intro p,.hint{color:var(--muted);margin:.25rem 0 .65rem}main{scroll-margin-top:1rem}.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:1.15rem;align-items:start}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.65rem);box-shadow:0 6px 24px #1329250a}h2{font-size:clamp(1.25rem,2.4vw,1.55rem);line-height:1.35;margin:0 0 .6rem}h3{margin:.15rem 0 .35rem;font-size:1.03rem}label,legend{font-weight:730}label:not(.check){display:block}select,textarea,input[type=text]{width:100%;background:#fcfdfb;border:1px solid #94aa9e;border-radius:.45rem;padding:.55rem .7rem;margin:.27rem 0 .45rem}select,button,input[type=text]{min-height:44px}textarea{display:block;min-height:8rem;resize:vertical}textarea[readonly]{min-height:10rem}.mini{padding:.8rem;background:#f0f7f1;border-radius:.55rem;margin:.6rem 0 1rem}.mini p{margin:.25rem 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.8rem 0}.pair>*{min-width:0}.pair select{max-width:100%}fieldset{border:0;padding:0;margin:1rem 0;min-width:0}.checks{display:grid;gap:.35rem;margin-top:.45rem}.check{border:1px solid var(--line);border-radius:.45rem;display:flex;align-items:center;gap:.6rem;padding:.45rem .65rem;min-height:44px;cursor:pointer}.check:has(input:checked){background:#edf8f0;border-color:#85af96}.check input{margin:0;width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}small{font-size:.875rem;color:var(--muted)}.tag{display:inline-block;background:var(--mint);color:var(--deep);font-weight:800;padding:.08rem .45rem;border-radius:.3rem;font-size:.8rem;margin-right:.35rem}.preset,button{font-weight:750;background:#fff;border:1px solid #93ab9e;border-radius:.45rem;padding:.55rem .8rem;cursor:pointer}.preset{width:100%;text-align:left;background:#f0f7f1}.preset[aria-pressed=true]{border:2px solid var(--accent);padding:calc(.55rem - 1px) calc(.8rem - 1px)}.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.55;cursor:default}.actions,.count{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.7rem 0 0}.count{justify-content:space-between}.result{background:#f4f8f5;border:1px solid var(--line);border-radius:.6rem;padding:.7rem .85rem;margin:.5rem 0;overflow-wrap:anywhere}.result p{margin:0;white-space:pre-line}.source{display:block;border-left:3px solid #9ab4a4;padding-left:.5rem;margin:.25rem 0}.group{margin:.9rem 0 1.2rem}.group>h3{border-bottom:1px solid var(--line);padding-bottom:.4rem}.group .result h4{margin:0;font-size:1rem}#state{margin-top:.35rem}footer{padding:1.2rem 0 2.4rem}
+@media(max-width:48rem){.grid,.hero-grid{grid-template-columns:1fr}.preview{transform:none}.hero-grid{gap:1.4rem}.section-intro{margin-top:1.4rem}}@media(max-width:25rem){.wrap{width:calc(100% - 1.5rem)}.pair{grid-template-columns:1fr}.actions .primary{width:100%}}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body>
+<header class="hero"><div class="wrap"><div class="hero-top"><span class="brand">敵役レビュー</span><span class="eyebrow">体験版 · 登録不要</span></div><div class="hero-grid"><div><h1>文章の公開前チェック<span>読者は、どこで迷う？</span></h1><p class="lead">下書きを貼るだけ。読者が誤解しそうな一文や、書き直しで抜けた金額・期限の候補を見つけて、公開前に確かめられます。</p><a class="cta" href="#try">試してみる</a></div><figure class="preview"><small>たとえば、こんな一文</small><blockquote><mark>対象の方</mark>に、最大3万円を給付します。</blockquote><figcaption><b>読者の疑問：私は対象？</b>対象になる条件を、金額と同じ場所に書くと伝わりやすくなります。</figcaption></figure></div></div></header>
+<main class="wrap" id="try"><div class="section-intro"><h2>チェックを試す</h2><p>文章の種類と読み手を選び、見たい項目にチェックを入れます。</p></div><div class="grid">
+<section class="card" aria-labelledby="inputTitle"><h2 id="inputTitle">下書きとチェック設定</h2>
+<button type="button" class="preset" id="preset" aria-pressed="false"><span class="tag">おすすめ</span>制度記事を公開前にチェック</button><small class="hint">読者の疑問と、書き直しで変わった条件をまとめて確認。</small>
+<div class="pair"><div><label for="skillSelect">文章の種類・型</label><select id="skillSelect"><option value="none">指定しない</option><option value="note">noteの解説記事</option><option value="report">報告書</option><option value="paper">論文</option><option value="summer">夏休みの作文</option><option value="polish">空白・段落だけ整える</option></select></div>
+<div><label for="audience">想定する読み手</label><select id="audience"><option value="general">指定しない</option><option value="new">初めて制度を知る人</option><option value="teen">中学生</option><option value="specialist">研究者・実務者</option></select></div></div>
+<div id="skillPreview" class="mini" hidden><strong id="skillTitle"></strong><p id="skillSummary"></p><small id="skillRef" hidden>書き方の参考：<a id="skillBook" target="_blank" rel="noopener noreferrer"></a></small></div>
+<fieldset><legend>何をチェックする？（複数選択可）</legend><div class="checks">
+<label class="check"><input type="checkbox" id="chk_reader" checked>初めての読者が迷いそうな箇所</label><label class="check"><input type="checkbox" id="chk_review">案の根拠や見落とし</label><label class="check"><input type="checkbox" id="chk_faq">よくある質問への答え</label><label class="check"><input type="checkbox" id="chk_meaning">書き直しで変わった金額・条件</label><label class="check"><input type="checkbox" id="chk_beforeafter">読者が得られる答えの前後比較</label>
+</div></fieldset>
+<label for="draft">下書き・AIの回答</label><textarea id="draft" maxlength="6000" placeholder="文章を貼り付けるか、下のサンプルをお試しください。" aria-describedby="privacy"></textarea>
+<div id="extraBox" hidden><label for="extraDraft">書き直した後の文章</label><textarea id="extraDraft" maxlength="6000" placeholder="書き直した版をここに貼り付けます。"></textarea></div>
+<div id="faqBox" hidden><label for="question">読者からの質問を1つ</label><input type="text" id="question" maxlength="150" placeholder="例：いつまでに申請すればいいですか？"></div>
+<div class="count"><small id="privacy">ブラウザー内で処理。入力の送信・保存なし。</small><small id="count">0 / 6,000字</small></div>
+<div class="actions"><button type="button" class="primary" id="run" disabled>1項目をチェック</button><button type="button" id="sample">サンプルを入れる</button><button type="button" id="reset">入力をクリア</button></div>
+</section><section class="card" aria-labelledby="reviewTitle"><h2 id="reviewTitle" tabindex="-1">チェック結果</h2><p id="state" class="hint" role="status">文章を入れると、ここに結果が出ます。</p><div id="results" aria-live="polite"></div></section></div></main>
+<footer class="wrap"><small>この体験版は簡易ルールで候補を表示します。意味や制度の正しさは判定しません。外部AIは使っていません。参考書は出版社サイトへの案内で、書籍の内容は組み込んでいません。</small></footer>
 <script>
 'use strict';
-const get=id=>document.getElementById(id), draft=get('draft'), run=get('run'), state=get('state'), results=get('results');
-const sample='数字の多い記事向けに、公開前のチェックサービスを作ります。\n月500円で提供し、初月に100人が登録すると想定します。\n外部AIに原稿を送る予定です。無料のAIより便利になるはずです。';
-let generation=0, busy=false;
-const skillSelect=get('skillSelect'),skillPreview=get('skillPreview'),skillTitle=get('skillTitle'),skillSummary=get('skillSummary');
+const get=id=>document.getElementById(id), draft=get('draft'), extraDraft=get('extraDraft'), question=get('question'), skillSelect=get('skillSelect'), audience=get('audience'), run=get('run'), state=get('state'), results=get('results');
+const modes={reader:'読者が迷いそうな箇所',review:'根拠や見落とし',faq:'よくある質問',meaning:'書き直しで変わった金額・条件',beforeafter:'読者が得られる答えの前後比較'};
+const lenses={general:'指定なし',new:'初めて制度を知る人',teen:'中学生',specialist:'研究者・実務者'};
 const books={report:['木下是雄『理科系の作文技術』','https://www.chuko.co.jp/shinsho/1981/09/100624.html'],paper:['木下是雄『理科系の作文技術』','https://www.chuko.co.jp/shinsho/1981/09/100624.html'],summer:['『はじめての作文力ドリル 小学低学年用』','https://hon.gakken.jp/book/1130543600'],polish:['本多勝一『日本語の作文技術』','https://publications.asahi.com/product/17593.html']};
 const skills={paper:['論文の構成を整理する','研究の問い → 方法 → 結果 → 結果から言えること'],summer:['夏休みの作文を組み立てる','心に残った出来事 → 見たこと・したこと → そのときの気持ち → 今思うこと。本人の体験を言葉にするための下書き案です。'],note:['noteの解説記事にする','読者の疑問 → 誰に関係するか → 何が変わるか → 次に確認すること'],report:['報告書にする','結論 → 確認できた事実 → 未確認のこと → 次の対応'],polish:['読みづらさだけ直す','余分な空白と段落を整える。語順や文の意味は変えません。']};
-function chooseSkill(){
- const selected=skills[skillSelect.value],reader=skillSelect.value==='reader'; clearOutput();
- extraBox.hidden=!extraMode();get('extraLabel').textContent=skillSelect.value==='faq'?'よくある質問を1つ入力':'書き直した後の文章';
- get('readerQuick').setAttribute('aria-pressed',String(reader));
- get('reviewTitle').textContent=reader?'初めての読者からの疑問':selected?'仕上がりのイメージと結果':'レビュー結果';
- skillPreview.hidden=!selected;state.hidden=false;
- if(selected)state.textContent='文章を入れて「この型で簡単に整える」を押すと、ここに結果が出ます。';
- const book=books[skillSelect.value];get('skillRef').hidden=!book;
- if(book){get('skillBook').textContent=book[0];get('skillBook').href=book[1];}else{get('skillBook').textContent='';get('skillBook').removeAttribute('href');}
- skillTitle.textContent=selected?.[0]||'';skillSummary.textContent=selected?.[1]||'';
-}
-skillSelect.addEventListener('change',chooseSkill);
-get('readerQuick').addEventListener('click',()=>{skillSelect.value='reader';chooseSkill();});
 function inspect(input){
  const normalized=input.normalize('NFKC');
  const numbers=normalized.match(/(?:\d[\d,]*(?:\.\d+)?)(?:万円|円|%|人|件|日|回|分|時間)/g) || [];
@@ -44,16 +46,7 @@ function inspect(input){
   ['次に直す一点',compare?'同じサンプルを今の方法と提案の方法で試し、完了までの時間と見落としを比べる、と追記すると検証できます。':numeric.length&&!source?'まず数字の横に「実測」または「仮置き」と書き、仮置きなら確かめ方を一つ決めましょう。':'次に試すことを一つと、「どんな結果なら成功か」を一文で足しましょう。']
  ];
 }
-const extraDraft=get('extraDraft'),extraBox=get('extraBox');
-const extraMode=()=>['beforeafter','faq','meaning'].includes(skillSelect.value);
-function sync(){get('count').textContent=draft.value.length.toLocaleString('ja-JP')+' / 6,000字';run.textContent=skillSelect.value==='review'?'レビューを始める':skillSelect.value==='reader'?'読者が迷う箇所を探す':'この型で簡単に整える';if(extraMode())run.textContent='公開前チェックを試す';run.disabled=busy||!draft.value.trim()||(extraMode()&&!extraDraft.value.trim())}
-function clearOutput(){generation++;busy=false;results.replaceChildren();state.textContent=skillSelect.value==='review'?'文章を入れると、ここに結果が出ます。':skillSelect.value==='reader'?'文章を貼るか、サンプルでお試しください。疑問と直す方向を表示します。':'文章を入れて「この型で簡単に整える」を押してください。';if(extraMode())state.textContent='入力欄を２つ埋めるか、サンプルをお試しください。';sync()}
-extraDraft.addEventListener('input',clearOutput);
-draft.addEventListener('input',()=>{if(busy||results.childElementCount)clearOutput();else sync()});
-get('sample').addEventListener('click',()=>{if(extraMode()){const changed=skillSelect.value==='meaning';draft.value='対象の方に、支援金を最大3万円給付します。所定の期間内に申請してください。';extraDraft.value=skillSelect.value==='faq'?'いつまでに申請すればいいですか？':changed?'対象の方に支援金を3万円給付します。':'対象：対象の案内が届いた方。支援金は最大3万円。申請期限：8月31日。';clearOutput();draft.focus();return;}draft.value=skillSelect.value==='reader'?'対象の方に、支援金を最大3万円給付します。\n所定の期間内に、必要書類を添えて申請してください。':sample;clearOutput();draft.focus()});
-get('reset').addEventListener('click',()=>{draft.value='';extraDraft.value='';clearOutput();draft.focus()});
-function renderExtra(before,after){
- const key=skillSelect.value;
+function extraCards(key,before,after){
  const normalize=s=>s.normalize('NFKC');
  const lines=s=>s.match(/[^。\n！？!?]+[。！？!?]?/g)||[];
  const find=(s,re)=>lines(s).find(line=>re.test(normalize(line)))?.trim()||'原文から明示を拾えませんでした。';
@@ -74,11 +67,9 @@ function renderExtra(before,after){
   const a=tokens(before),b=tokens(after),lost=[...a].filter(x=>!b.has(x)),added=[...b].filter(x=>!a.has(x));
   cards.push(['書き換え後に見つからない表現',lost.join('、')||'検出なし'],['書き換え後に新しく出た表現',added.join('、')||'検出なし']);
  }
- results.replaceChildren();
- for(const [name,val] of cards){const article=document.createElement('article'),title=document.createElement('h3'),p=document.createElement('p');article.className='result';title.textContent=name;p.textContent=val;article.append(title,p);results.append(article);}
- state.textContent='簡易ルールによる結果です。AIによる読者の回答や、意味・正しさの判定ではありません。';get('reviewTitle').focus();
+ return cards;
 }
-function renderReader(value){
+function readerCards(value,target){
  const lines=(value.match(/[^。\n！？!?]+[。！？!?]?/g)||[]).map(s=>s.trim()).filter(Boolean);
  const cases=[
   [/対象の方|対象となる方|一定の条件|該当する方|対象者/, '私は対象ですか？','分かっている対象条件を、この文のすぐ後ろに書きます。条件が未確認なら、その旨を示します。'],
@@ -88,10 +79,7 @@ function renderReader(value){
  ];
  const found=cases.flatMap(([pattern,question,tip])=>{const line=lines.find(x=>pattern.test(x));return line?[[line,question,tip]]:[]}).slice(0,3);
  if(!found.length&&lines.some(x=>x.length>75))found.push([lines.find(x=>x.length>75),'どこまでが条件ですか？','一文に条件と結論が重なっていれば、二文に分けてください。']);
- results.replaceChildren();
- for(const [line,question,tip] of found){const card=document.createElement('article'),title=document.createElement('h3'),source=document.createElement('small'),body=document.createElement('p');card.className='result';title.textContent=question;source.className='source';source.textContent='原文：'+(line.length>120?line.slice(0,120)+'…':line);body.textContent='直す方向：'+tip;card.append(title,source,body);results.append(card);}
- state.textContent=found.length?'つまずき候補を'+found.length+'件表示しました。簡易ルールによる候補で、内容の正誤は判定していません。':'簡易ルールで拾える候補はありませんでした。読者が迷わないことを保証するものではありません。';
- get('reviewTitle').focus();
+ return found;
 }
 function formatDraft(input,key){
  const clean=input.replace(/\r\n?/g,'\n').split('\n').map(line=>line.trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
@@ -105,16 +93,85 @@ function formatDraft(input,key){
  const outline=forms[key]||[];
  return '【原文を整理】\n'+clean+'\n\n【追記・確認の見出し】\n'+outline.map(x=>'・'+x).join('\n');
 }
-function renderFormat(value){
- const card=document.createElement('article'),title=document.createElement('h3'),out=document.createElement('textarea');
- card.className='result';title.textContent='整えた文章';out.value=formatDraft(value,skillSelect.value);out.readOnly=true;out.setAttribute('aria-label','整えた文章（コピーできます）');card.append(title,out);results.replaceChildren(card);state.textContent='整えました。見出しの中身はご自身で確認・追記してください。';if(skillSelect.value==='polish')state.textContent='余分な空白と段落だけ整えました。';out.focus();
+
+const choices=()=>Object.keys(modes).filter(key=>get('chk_'+key).checked);
+const needAfter=keys=>keys.includes('beforeafter')||keys.includes('meaning');
+const presetsMatch=keys=>skillSelect.value==='note'&&audience.value==='new'&&keys.length===2&&keys.includes('reader')&&keys.includes('meaning');
+function readiness(keys){
+ if(!draft.value.trim())return '下書きを貼るか、サンプルをお試しください。';
+ if(!keys.length&&skillSelect.value==='none')return 'チェック項目か、文章の型を1つ以上選んでください。';
+ if(needAfter(keys)&&!extraDraft.value.trim())return '前後を比べるには、書き直した後の文章も入れてください。';
+ if(keys.includes('faq')&&!question.value.trim())return '読者からの質問を1つ入れてください。';
+ return '';
 }
-run.addEventListener('click',async()=>{const value=draft.value.trim();if(!value||busy)return;if(extraMode()){if(extraDraft.value.trim())renderExtra(value,extraDraft.value.trim());return;}if(skillSelect.value==='reader'){renderReader(value);return;}if(skillSelect.value!=='review'){renderFormat(value);return;}const active=++generation;busy=true;sync();results.replaceChildren();state.textContent='確認項目を順に表示しています。';get('reviewTitle').focus();
- for(const [title,description] of inspect(value)){
-  await new Promise(resolve=>setTimeout(resolve,240));if(active!==generation)return;
-  const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');card.className='result';h.textContent=title;p.textContent=description;card.append(h,p);results.append(card);
- }
- if(active!==generation)return;state.textContent='3つの視点で確認しました。判断のヒントにしてください。';busy=false;sync();
+function sync(){
+ const keys=choices(),selected=skills[skillSelect.value],book=books[skillSelect.value],warning=readiness(keys);
+ get('count').textContent=draft.value.length.toLocaleString('ja-JP')+' / 6,000字';
+ get('extraBox').hidden=!needAfter(keys);get('faqBox').hidden=!keys.includes('faq');
+ get('preset').setAttribute('aria-pressed',String(presetsMatch(keys)));
+ get('skillPreview').hidden=!selected;get('skillRef').hidden=!book;
+ get('skillTitle').textContent=selected?.[0]||'';get('skillSummary').textContent=selected?.[1]||'';
+ if(book){get('skillBook').textContent=book[0];get('skillBook').href=book[1];}
+ else {get('skillBook').textContent='';get('skillBook').removeAttribute('href');}
+ run.textContent=keys.length?keys.length+'項目をチェック':'文章を簡単に整える';
+ run.disabled=Boolean(warning);
+ results.replaceChildren();
+ state.textContent=warning||'準備できました。ボタンを押すと、選んだ項目の結果が表示されます。';
+}
+for(const el of [skillSelect,audience,...Object.keys(modes).map(key=>get('chk_'+key))])el.addEventListener('change',sync);
+for(const el of [draft,extraDraft,question])el.addEventListener('input',sync);
+get('preset').addEventListener('click',()=>{
+ skillSelect.value='note';audience.value='new';
+ for(const key of Object.keys(modes))get('chk_'+key).checked=key==='reader'||key==='meaning';
+ sync();
 });
-chooseSkill();
+const sampleText='対象の方に、支援金を最大3万円給付します。所定の期間内に、必要書類を添えて申請してください。';
+get('sample').addEventListener('click',()=>{
+ draft.value=sampleText;
+ extraDraft.value='対象：対象の案内が届いた方。支援金は3万円。申請期限：8月31日。必要書類を添えて申請してください。';
+ question.value='いつまでに申請すればいいですか？';sync();draft.focus();
+});
+get('reset').addEventListener('click',()=>{draft.value='';extraDraft.value='';question.value='';sync();draft.focus();});
+function block(title){
+ const group=document.createElement('section'), h=document.createElement('h3');
+ group.className='group';h.textContent=title;group.append(h);results.append(group);return group;
+}
+function item(target,title,body,source){
+ const card=document.createElement('article'),h=document.createElement('h4'),p=document.createElement('p');
+ card.className='result';h.textContent=title;card.append(h);
+ if(source){const cite=document.createElement('small');cite.className='source';cite.textContent='原文：'+source;card.append(cite);}
+ p.textContent=body;card.append(p);target.append(card);
+}
+function readerTip(kind,q,tip){
+ if(kind==='teen'){
+  if(q.includes('対象'))return '「どんな人が申し込めるか」を、短い一文で先に示します。'+tip;
+  if(q.includes('受け取れる'))return '「最大」とは必ずもらえる額ではない、とやさしい言葉で説明します。'+tip;
+  return '難しい言葉に短い説明を添えます。'+tip;
+ }
+ if(kind==='specialist')return tip+'根拠資料や定義があれば、その文のそばに示します。';
+ if(kind==='new')return tip+'読者が自分で判断できる書き方か確認します。';
+ return tip;
+}
+run.addEventListener('click',()=>{
+ const keys=choices();if(readiness(keys))return;results.replaceChildren();
+ const raw=draft.value.trim(),after=extraDraft.value.trim();
+ for(const key of keys){
+  const target=block(modes[key]+(key==='reader'&&audience.value!=='general'?'｜'+lenses[audience.value]:''));
+  if(key==='reader'){
+   const found=readerCards(raw,audience.value);
+   for(const [line,q,tip] of found)item(target,q,'直す方向：'+readerTip(audience.value,q,tip),line.length>140?line.slice(0,140)+'…':line);
+   if(!found.length)item(target,'簡易ルールで拾える候補はありません','読者が迷わないことを保証するものではありません。');
+  }else{
+   const cards=key==='review'?inspect(raw):extraCards(key,raw,key==='faq'?question.value.trim():after);
+   for(const [name,val] of cards)item(target,name,val);
+  }
+ }
+ if(skills[skillSelect.value]){
+  const target=block('簡易整形｜'+skills[skillSelect.value][0]),out=document.createElement('textarea');
+  out.value=formatDraft(raw,skillSelect.value);out.readOnly=true;out.setAttribute('aria-label','整えた文章（コピーできます）');target.append(out);
+ }
+ state.textContent=(keys.length?keys.length+'項目の結果を表示しました。':'簡易整形の結果を表示しました。')+'内容の正しさは判定していません。';
+ get('reviewTitle').focus();
+});
+sync();
 </script></body></html>
