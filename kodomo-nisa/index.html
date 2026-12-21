@@ -321,7 +321,6 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
       <p class="panel-intro">積み立てて運用した場合の口座残高を試算します。教育費の必要額からは差し引きません。</p>
       <details id="nisaOptions">
         <summary>こどもNISAの積立・運用設定（任意）</summary>
-          <label class="check"><input id="depositOnly" type="checkbox" aria-controls="nisaSettings nisaResults"><span>教育費の試算だけ表示する</span></label>
         <p class="hint">入力した条件は、ここを閉じてもこどもNISAの試算に使われます。</p>
           <fieldset id="nisaSettings" class="fields">
             <legend>こどもNISAの運用条件</legend>
@@ -335,7 +334,7 @@ button:hover{box-shadow:inset 0 0 0 1px currentColor}
       <h3 id="nisaTitle" tabindex="-1">こどもNISAの口座残高</h3>
         <details id="ageDetails">
           <summary>こどもNISAの引き出し条件</summary>
-          <fieldset id="nisaAgeFields" class="fields" hidden>
+          <fieldset id="nisaAgeFields" class="fields">
             <legend class="only-sr">こどもNISAの年齢区分</legend>
             <p class="hint field-wide" id="nisaBirthState">最初の「生まれた年月」で入力した年月を使います。</p>
             <a class="nisa-birth-action field-wide" id="nisaBirthAction" href="#birthYear" hidden>生まれた年を入力する</a>
@@ -573,7 +572,7 @@ else root.EducationNisa=api;
 const E=globalThis.EducationNisa,$=k=>document.getElementById(k);
 const fields=["start","budget","cash","buffer","rate","down","birthYear","birthMonth","birthEdge","nisaBudget","nisaDate"];
 const ageFields=["birthYear","birthMonth","birthEdge"];
-const educationOptionFields=["budget","cash","buffer"], nisaOptionFields=["depositOnly","rate","down","nisaBudget","nisaDate"];
+const educationOptionFields=["budget","cash","buffer"], nisaOptionFields=["rate","down","nisaBudget","nisaDate"];
 const yen=n=>Math.floor(n+1e-7).toLocaleString("ja-JP")+"円";
 const months=n=>n.toLocaleString("ja-JP")+"か月";
 const orgFor=k=>k==="start"?"dateDetails":
@@ -629,9 +628,7 @@ function onAmountKey(ev,k){
   ev.preventDefault();setRangeAmount(k,next,true);
 }
 let submitted=false;
-const nisaOn=()=>!$("depositOnly").checked;
 let birthSource=null;
-function setNisa(on){$("depositOnly").checked=!on;}
 function jstMonth(){
   const jst=new Date(Date.now()+9*60*60*1000);return jst.getUTCFullYear()*12+jst.getUTCMonth();
 }
@@ -661,13 +658,6 @@ function nisaValuationMonth(x){
   return {date:inDateRange(fallback)?fallback:null,reason:"10年で試算する例"};
 }
 function syncNisa(){
-  const enabled=nisaOn();
-  $("nisaAgeFields").hidden=!enabled;
-  $("nisaSettings").hidden=!enabled;
-  $("nisaResults").hidden=!enabled;
-  $("nisaResultLink").hidden=!enabled;
-  $("nisaResultDivider").hidden=!enabled;
-  if(!enabled)return;
   const [y,m]=readBirth(),edge=$("birthEdge").value;
   const key=y.kind!=="ok"?"birthYear":m.kind!=="ok"?"birthMonth":[1,4].includes(m.value)&&!["early","late"].includes(edge)?"birthEdge":"";
   const notes={birthYear:"引き出せるか確認するには、生まれた年を入力してください。",birthMonth:"引き出せるか確認するには、生まれた月も選んでください。",birthEdge:"ここで日の区分を選ぶと、試算結果がすぐに変わります。"};
@@ -687,17 +677,17 @@ function readBirth(){
   return [E.integer($("birthYear").value,2000,birthYearLimit()),E.integer($("birthMonth").value,1,12)];
 }
 function showAge(){
-  const [y,month]=readBirth(),m=month.value,compare=nisaOn();
+  const [y,month]=readBirth(),m=month.value;
   const source=JSON.stringify([y.kind,y.value,month.kind,m]);
   if(birthSource!==null&&birthSource!==source){
     $("birthEdge").value="";
   }
   birthSource=source;
-  $("birthEdgeField").hidden=y.kind!=="ok"||!(m===4||m===1&&compare);
+  $("birthEdgeField").hidden=y.kind!=="ok"||!(m===4||m===1);
   if($("birthEdgeField").hidden)return;
   $("birthEarlyOption").textContent=m===1?"1日・2日":"1日";
   $("birthLateOption").textContent=m===1?"3日以降":"2日以降";
-  $("birthEdgeHint").textContent=m===1?"こどもNISAで買い付けられる最後の年を判定します。1日・2日生まれは、3日以降生まれより1年早く買付けが終わります。誕生日そのものは不要です。":compare?"進学の目安とこどもNISAの年齢の条件を確認します。":"進学の目安を1つに絞りたいときに選びます。";
+  $("birthEdgeHint").textContent=m===1?"こどもNISAで買い付けられる最後の年を判定します。1日・2日生まれは、3日以降生まれより1年早く買付けが終わります。誕生日そのものは不要です。":"進学の目安とこどもNISAの年齢の条件を確認します。";
 }
 function showErrors(issues,focus){
   const pairs=Object.entries(issues);
@@ -759,7 +749,6 @@ function renderNisa(x,issues){
   $("fullNisaValuation").textContent="";
   $("fullNisaYearRows").textContent="";
   $("periodNotice").hidden=true;
-  if(!nisaOn())return;
   const entries=Object.fromEntries(Object.entries(issues).filter(([key])=>nisaInputs.includes(key)));
   const {date,reason}=nisaValuationMonth(x);
   if(entries.nisaDate){cards.append(showNisaIssues(entries));return;}
@@ -954,7 +943,7 @@ function render(focus=false){
 }
 $("nisaResultLink").addEventListener("click",e=>{
   e.preventDefault();
-  if(nisaOn())$("nisaTitle").focus();
+  $("nisaTitle").focus();
 });
 $("planner").addEventListener("submit",e=>{
   e.preventDefault();
@@ -1060,7 +1049,6 @@ $("editBirthYear").addEventListener("click",()=>{const field=$("birthYear");fiel
 const universityLivingFields=["includeUniversityLiving","universityResidence"];
 $("planner").addEventListener("change",e=>{
   const key=e.target.id;
-  if(key==="depositOnly"){submitted=true;render(false);return;}
   if(key.startsWith("schoolStage")||universityLivingFields.includes(key)){render(false);return;}
   if(key.endsWith("Range")&&hasExtra(key.slice(0,-5))){
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,true);return;
@@ -1079,7 +1067,7 @@ $("planner").addEventListener("input",e=>{
     const k=key.slice(0,-5), step=extra[k][2];changeExtra(k,Math.round(Number(e.target.value)/step)*step,false);return;
   }
   if(hasExtra(key))syncExtra(key);
-  if(key==="depositOnly"||key==="birthMonth"||universityLivingFields.includes(key))return;
+  if(key==="birthMonth"||universityLivingFields.includes(key))return;
   if(key==="birthYear"){showAge();syncNisa();}
 
   if(key.endsWith("Range")&&canSlide(key.slice(0,-5))){
@@ -1092,10 +1080,10 @@ $("planner").addEventListener("input",e=>{
 });
 $("planner").addEventListener("reset",()=>{
   submitted=true;
-  setTimeout(()=>{$("ageDetails").open=false;$("educationOptions").open=false;$("nisaOptions").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;$("schoolSettings").open=false;$("compareInflation").checked=false;$("inflationHistory").open=false;birthSource=null;setNisa(true);defaultDates();syncAllRanges();syncExtras();render(false);},0);
+  setTimeout(()=>{$("ageDetails").open=false;$("educationOptions").open=false;$("nisaOptions").open=false;$("educationAid").open=false;$("dateDetails").open=false;$("fullNisaWhy").open=false;$("schoolSettings").open=false;$("compareInflation").checked=false;$("inflationHistory").open=false;birthSource=null;defaultDates();syncAllRanges();syncExtras();render(false);},0);
 });
 for(const k of Object.keys(sliders))$(k+"Range").addEventListener("keydown",e=>onAmountKey(e,k));
-defaultDates();syncAllRanges();syncExtras();setNisa(true);submitted=true;render(false);
+defaultDates();syncAllRanges();syncExtras();submitted=true;render(false);
 })();
 </script>
 </body>
