@@ -57,3 +57,8 @@ test('exact yen and a one-yen increase across the NISA allocation boundary',()=>
 test('future value uses the same whole-yen budget with a partial first year and cash overflow',()=>{
   for(const cap of [0,10000,100000])verify(1000000,.03,cap,Math.min(cap,2000),5);
 });
+
+test('monthly total stays integral with seven months of exhausted NISA allowance',()=>{
+  const result=verify(1000000,0,100000,0,7);
+  assert.equal(result.rawMonthly,28028);
+});

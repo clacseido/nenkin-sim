@@ -4645,7 +4645,7 @@
             var nisaRangeMaxEl = $("rNisaLimitRangeMax");
             if (nisaRangeMaxEl) nisaRangeMaxEl.textContent = "上限 月" + fmt(nisaCap) + "円";
           }
-          var rawMonthly = allocKikin + allocIdeco + allocSmall + allocNisa + allocOut;
+          var rawMonthly = allocKikin + allocIdeco + allocSmall + monthlyRemainder;
           var allocNote = $("rAllocSurplusNote");
           if (allocNote) {
             var nisaAverageCeil = nisaCeil - (nisaCeil - nisaThisYearCeil) * monthsThisYear / months;
