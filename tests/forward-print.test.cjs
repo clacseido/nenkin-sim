@@ -21,7 +21,7 @@ function prepare({valid=true, extras=false}={}) {
   for(const id of ['fTaxBlueRow','fTaxContribRow','fTaxSpouseRow','fSmallRow','fKikinRow']) nodes[id]={hidden:!extras};
   const doc={title:'シミュレーター',getElementById:id=>nodes[id]||null,querySelector:()=>null};
   const events={};
-  const win={__estLast:{inputsValid:valid}, addEventListener:(type,cb)=>events[type]=cb};
+  const win={nenkinTaxEstimateConfirmed:()=>true,__estLast:{inputsValid:valid}, addEventListener:(type,cb)=>events[type]=cb};
   vm.runInNewContext(h.slice(a,b),{document:doc,window:win});
   events.beforeprint();
   const result={content:sheet.innerHTML,title:doc.title};

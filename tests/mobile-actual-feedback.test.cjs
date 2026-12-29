@@ -26,7 +26,7 @@ function harness(e={}) {
   if (e.footerRect) nodes.mobileSummary={getBoundingClientRect:()=>e.footerRect};
   if (e.stage) nodes.step2Title={getBoundingClientRect:()=>({top:e.stage.top})};
   const doc=events({querySelector:(s)=>e.stage && s==='.est-panel'?panel.estimate:null,body:{style:{setProperty(){}, removeProperty(){}},classList:{toggle(n,v){assert.equal(n,'has-mobile-actual-feedback');pad=v;}}},getElementById:id=>nodes[id]});
-  const win=events({matchMedia:()=>mq,visualViewport:viewport,innerHeight:800,innerWidth:390});
+  const win=events({nenkinTaxEstimateConfirmed:()=>true,matchMedia:()=>mq,visualViewport:viewport,innerHeight:800,innerWidth:390});
   const helpers=vm.runInNewContext(js,{document:doc,window:win,setTimeout:f=>q.push(f)});
   const flush=()=>{while(q.length)q.shift()();};
   return {source,row,output,field,range,panel,control,doc,win,mq,viewport,flush,estimate,taxes,pad:()=>pad,explain:helpers.explanation,moneyKey:helpers.moneyKey};
@@ -100,7 +100,7 @@ test('new notes and labels do not add navigation, and are absent from print',()=
 });
 test('all current static calculator inputs and known dynamic controls have specific guidance',()=>{
   const x=harness();
-  const inputParts=h.split('    <script>')[0].match(/<(?:input|select)\b[^>]*>/gi);
+  const inputParts=h.split('<body')[1].split('<script>')[0].match(/<(?:input|select)\b[^>]*>/gi);
   const skip=new Set(['helpInput','changelog-category']);
   const known=[];
   for(const part of inputParts){
