@@ -1399,7 +1399,7 @@
             </div>
 
             <div class="field">
-              <label for="estPension">年金額（月額・世帯分）</label>
+              <label for="estPension">65歳から受け取る場合の公的年金額（月額・世帯分）</label>
               <p class="hint" id="estPensionNote"></p>
               <p class="seg-wrap-label">年金額の置き方</p>
               <select id="estPreset" class="input-select" aria-label="年金額の置き方">
@@ -1410,13 +1410,13 @@
                 <option value="custom">直接入力</option>
               </select>
               <div class="input-row" style="margin-top:10px">
-                <input type="text" class="money" id="estPension" inputmode="numeric" min="0" step="100" value="70608" />
+                <input type="text" class="money" id="estPension" inputmode="numeric" min="0" step="100" value="70608" aria-describedby="estPensionBasisHint" />
                 <span class="unit">円／月</span>
               </div>
-              <input type="range" id="estPensionRange" min="0" max="500000" step="1" value="71000" aria-label="年金額（スライダー）" />
+              <input type="range" id="estPensionRange" min="0" max="500000" step="1" value="71000" aria-label="65歳から受け取る場合の公的年金額（スライダー）" aria-describedby="estPensionBasisHint" />
               <div class="range-scale"><span>0円</span><span>25万円</span><span>50万円</span></div>
               <p class="hint">減額の目安は、老齢基礎年金の計算式（満額 × 算入月数 ÷ 480か月）で算入期間が360か月相当になるケースです。厚生年金の上乗せ分はそのままにして、基礎年金分だけを置き換えています。</p>
-              <p class="hint">厚生年金の受給額は、加入期間や給与（標準報酬月額の等級）で大きく変わります。初期値は平均・標準モデルですが、<strong>ねんきんネット</strong>（日本年金機構）の「将来の年金見込額」や、毎年届く「ねんきん定期便」の見込額が分かる場合は、「直接入力」に切り替えて世帯分の月額を入れてください。夫婦の場合は2人分を合計した額です。「直接入力」に切り替えただけでは、試算に使う金額は変わりません。</p>
+              <p class="hint" id="estPensionBasisHint">厚生年金の受給額は、加入期間や給与（標準報酬月額の等級）で大きく変わります。初期値は平均・標準モデルですが、<strong>ねんきんネット</strong>（日本年金機構）では「65歳から受け取る」設定で試算した月額、ねんきん定期便では65歳から受け取る場合の見込月額を、「直接入力」に切り替えて入れてください。夫婦の場合は2人分を合計した額です。繰上げ・繰下げによる増減は、この下で選ぶ受給開始年齢に合わせて計算します。「直接入力」に切り替えただけでは、試算に使う金額は変わりません。</p>
             </div>
 
             <div class="field">
