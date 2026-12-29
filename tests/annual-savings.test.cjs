@@ -50,7 +50,7 @@ test('PC and phone use identical SVG bytes; tax and actual capital remain separa
  assert.match(s,/見込み：約300,000円/);assert.match(s,/目標：約500,000円/);assert.match(s,/200,000円 足りません/);
  assert.match(s,/未入力/);assert.match(s,/20,000円。積立額には足していません/);
  assert.equal(p,m);assert.match(p,/data:image\/svg\+xml,/);assert.equal(h,false);
- assert.match(render({hasActual:true,monthly:0})[0],/実際に積み立てる額：月0円/);
+ assert.match(render({hasActual:true,monthly:0})[0],/入力した月額0円で試算しています/);
 });
 test('zero target, above target, invalids and missing interim valuations are distinct',()=>{
  assert.doesNotMatch(render({target:500000})[0],/<progress/);assert.match(render({target:500000})[0],/新しい積立がなくても/);

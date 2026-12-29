@@ -33,7 +33,7 @@ const start=html.indexOf('(function mobileCalculatorFeedback()');
 const owl=html.slice(start,html.indexOf('        function editingText()',start));
 const d={getElementById:id=>id==='idecoZeroSavingCopy'?{content:{textContent:'今払う税金は減りません。'}}:{}};
 const generic=vm.runInNewContext(owl+'return {controlInfo,moneyKey,moneyMetrics,moneyChangeNote,moneyLabels};})()',{
-  document:d,window:{matchMedia:()=>({matches:true})}
+  document:d,window:{nenkinTaxEstimateConfirmed:()=>true,matchMedia:()=>({matches:true})}
 });
 const fields=[...html.matchAll(/<input\b[^>]*>/g)].map(m=>m[0])
   .filter(x=>/class="[^"]*\bmoney\b/.test(x))

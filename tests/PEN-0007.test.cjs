@@ -35,7 +35,7 @@ function buildPrintSheet(blue, contribution, outInvest = false) {
     getElementById: (id) => elements[id] || null,
     querySelector: () => null,
   };
-  const window = {
+  const window = {nenkinTaxEstimateConfirmed:()=>true,
     addEventListener: (event, callback) => listeners.set(event, callback),
   };
 
